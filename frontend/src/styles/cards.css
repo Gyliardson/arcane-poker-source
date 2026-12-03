@@ -1,0 +1,1149 @@
+/* Pixel-Art Playing Cards & School-Framed Arcane Power Cards */
+
+/* === PLAYING CARDS (3D Flip Capable + Crisp 1:1 Pixel Art Sprites) === */
+.playing-card {
+  position: relative;
+  width: var(--card-w, 80px);
+  height: var(--card-h, 112px);
+  user-select: none;
+  flex-shrink: 0;
+  perspective: 820px;
+  transition: transform var(--anim-dur) cubic-bezier(0.22, 1, 0.36, 1), opacity var(--anim-dur) ease, filter var(--anim-dur) ease;
+}
+
+.playing-card.lg {
+  width: var(--card-lg-w, 88px);
+  height: var(--card-lg-h, 124px);
+}
+
+.playing-card.sm {
+  width: var(--card-sm-w, 60px);
+  height: var(--card-sm-h, 84px);
+}
+
+.playing-card.subdued {
+  opacity: 0.48;
+  filter: saturate(0.68) brightness(0.84);
+}
+
+.card-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.card-sprite-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Front Face (Seamless Parchment Tile + 9-Slice 1:1 Filigree Rim + Serif Rank + Crisp Suit) */
+.card-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  background-color: var(--card-ivory);
+  background-image: url('../assets/pixel/textures/parchment-tile.png');
+  background-size: 96px 96px;
+  clip-path: polygon(
+    3px 0,
+    calc(100% - 3px) 0,
+    100% 3px,
+    100% calc(100% - 3px),
+    calc(100% - 3px) 100%,
+    3px 100%,
+    0 calc(100% - 3px),
+    0 3px
+  );
+  color: var(--card-ink);
+  filter: drop-shadow(0 4px 0 rgba(10, 14, 16, 0.56)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.48));
+  overflow: hidden;
+}
+
+.card-face-rim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  border: 14px solid transparent;
+  border-image: url('../assets/pixel/frames/frame-card-face.png') 14 / 14px / 0px stretch;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.card-face.red {
+  color: var(--card-crimson);
+}
+
+.card-face-back-flip {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.card-corner {
+  position: absolute;
+  top: 6px;
+  left: 7px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.88;
+  gap: 2px;
+}
+
+.playing-card.sm .card-corner {
+  top: 4px;
+  left: 5px;
+  gap: 1px;
+}
+
+.card-corner .rk {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 1.46rem;
+  letter-spacing: -0.05em;
+  line-height: 0.84;
+}
+
+.playing-card.lg .card-corner .rk {
+  font-size: 1.62rem;
+}
+
+.playing-card.sm .card-corner .rk {
+  font-size: 1.04rem;
+}
+
+.card-corner-suit {
+  display: block;
+  width: 12px;
+  height: 12px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.playing-card.sm .card-corner-suit {
+  width: 10px;
+  height: 10px;
+}
+
+.card-court-watermark {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.74;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.playing-card.sm .card-court-watermark {
+  width: 32px;
+  height: 32px;
+}
+
+.card-center-suit {
+  position: absolute;
+  left: 50%;
+  top: 59%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.card-center-suit img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 1px 0 rgba(255, 250, 236, 0.55));
+}
+
+.playing-card.sm .card-center-suit img {
+  width: 24px;
+  height: 24px;
+}
+
+/* Back Face (Ornate Royal Purple & Gold Pixel Art) */
+.card-back {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+  filter: drop-shadow(0 4px 0 rgba(8, 12, 16, 0.6)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+}
+
+/* Empty Turn / River / 5-Phase Recessed Felt Card Alcoves */
+.card-slot-empty {
+  position: relative;
+  width: var(--card-w, 80px);
+  height: var(--card-h, 112px);
+  border-radius: 3px;
+  border: 1px solid rgba(201, 159, 73, 0.24);
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(16, 54, 44, 0.36) 0%, rgba(4, 17, 14, 0.62) 100%);
+  box-shadow:
+    inset 0 2px 12px rgba(0, 0, 0, 0.48),
+    inset 0 0 0 1px rgba(118, 212, 183, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 2px;
+  font-family: var(--font-ui);
+  font-size: 0.54rem;
+  font-weight: 700;
+  color: rgba(220, 238, 228, 0.82);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-align: center;
+  transition-property: border-color, background-color, box-shadow, color;
+  transition-duration: var(--anim-dur);
+  transition-timing-function: ease;
+}
+
+.card-slot-empty::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(201, 159, 73, 0.14);
+  pointer-events: none;
+}
+
+.alcove-corner {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-color: rgba(201, 159, 73, 0.56);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.alcove-corner.tl {
+  top: 2px;
+  left: 2px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.alcove-corner.tr {
+  top: 2px;
+  right: 2px;
+  border-width: 1.5px 1.5px 0 0;
+}
+
+.alcove-corner.bl {
+  bottom: 2px;
+  left: 2px;
+  border-width: 0 0 1.5px 1.5px;
+}
+
+.alcove-corner.br {
+  bottom: 2px;
+  right: 2px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.alcove-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(240, 207, 123, 0.68);
+  opacity: 0.85;
+}
+
+.alcove-label {
+  max-width: 100%;
+  padding: 0 2px;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+@media (max-height: 780px) and (min-width: 1020px) {
+  .card-slot-empty {
+    font-size: 0.48rem;
+  }
+
+  .alcove-label {
+    letter-spacing: -0.01em;
+    padding: 0 1px;
+  }
+}
+
+.card-slot-empty.seal-alcove {
+  border-color: rgba(199, 125, 255, 0.36);
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(88, 28, 135, 0.24) 0%, rgba(7, 18, 22, 0.68) 100%);
+}
+
+.card-slot-empty.seal-alcove .alcove-corner {
+  border-color: rgba(199, 125, 255, 0.65);
+}
+
+.card-slot-empty.seal-alcove .alcove-emblem {
+  color: #d8b4fe;
+}
+
+.card-slot-empty.slot-anticipating {
+  border-style: solid;
+  border-color: var(--gold-bright);
+  background: radial-gradient(ellipse at center, rgba(240, 207, 123, 0.28) 0%, rgba(12, 46, 36, 0.78) 100%);
+  color: var(--gold-spec);
+  box-shadow:
+    0 0 20px rgba(240, 207, 123, 0.48),
+    inset 0 0 16px rgba(240, 207, 123, 0.34);
+  animation: slotAnticipatePulse var(--anim-banner, 360ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.card-slot-empty.slot-anticipating .alcove-corner {
+  border-color: var(--gold-spec);
+}
+
+.card-slot-empty.slot-anticipating .alcove-emblem {
+  color: var(--gold-spec);
+}
+
+/* Interactive Target & Status Overlays */
+.playing-card.selectable {
+  cursor: pointer;
+  transform: translateY(-7px);
+  animation: targetGlowPulse 1.5s ease-in-out infinite;
+}
+
+.playing-card.selectable:hover {
+  transform: translateY(-11px) scale(1.04);
+  filter: drop-shadow(0 0 14px rgba(255, 243, 196, 0.72));
+}
+
+.playing-card.selectable:focus-visible {
+  outline: 2px solid var(--gold-spec);
+  outline-offset: 4px;
+}
+
+.playing-card.winning-highlight .card-face {
+  filter: drop-shadow(0 0 12px rgba(240, 207, 123, 0.88));
+}
+
+.playing-card.winning-highlight::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 4px;
+  border: 2px solid var(--gold-spec);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.playing-card.shielded::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 4px;
+  border: 2px solid var(--cyan-bright);
+  filter: drop-shadow(0 0 8px rgba(91, 214, 255, 0.6));
+  pointer-events: none;
+  z-index: 4;
+}
+
+.playing-card.anchored::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 4px;
+  border: 2px solid var(--cat-manipulation);
+  filter: drop-shadow(0 0 8px rgba(240, 190, 89, 0.6));
+  pointer-events: none;
+  z-index: 4;
+}
+
+.card-badge-tag {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  z-index: 6;
+  clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+}
+
+.card-badge-tag.shield {
+  background: #0b3a58;
+  color: #dcf6ff;
+  border: 1px solid #5bd6ff;
+}
+
+.card-badge-tag.anchor {
+  background: #573409;
+  color: #fff4c6;
+  border: 1px solid #f0be59;
+}
+
+.card-badge-tag.revealed {
+  background: #3d1870;
+  color: #f4e4ff;
+  border: 1px solid #c77dff;
+}
+
+.card-badge-tag.spied {
+  background: #4e1a36;
+  color: #ffdce8;
+  border: 1px solid #f472b6;
+}
+
+.card-badge-tag.threat {
+  background: #6f1629;
+  color: #ffe4ea;
+  border: 1px solid #fb7185;
+  top: auto;
+  bottom: -11px;
+}
+
+.card-badge-tag.sealed {
+  top: 4px;
+  padding: 1px 6px;
+  font-size: 0.54rem;
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, rgba(46, 18, 84, 0.96) 0%, rgba(24, 10, 46, 0.98) 100%);
+  color: #f6eaff;
+  border: 1px solid rgba(212, 155, 255, 0.86);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.68), 0 0 8px rgba(199, 125, 255, 0.35);
+}
+
+.card-badge-tag.sealed.imminent {
+  background: linear-gradient(180deg, rgba(72, 26, 118, 0.98) 0%, rgba(36, 15, 62, 0.98) 100%);
+  border-color: var(--gold-bright);
+  color: var(--gold-spec);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.72), 0 0 12px rgba(240, 207, 123, 0.52);
+}
+
+.sealed-clasp-gem {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--gold-bright);
+  box-shadow: 0 0 5px rgba(240, 207, 123, 0.7);
+  flex-shrink: 0;
+}
+
+.card-unused-tag {
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 6;
+  background: rgba(18, 22, 36, 0.96);
+  color: #d0d7e8;
+  border: 1px solid rgba(201, 159, 73, 0.52);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+}
+
+.card-owner-pip {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 6;
+  clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+}
+
+.card-owner-pip.owner-me {
+  background: rgba(10, 44, 66, 0.96);
+  color: #c8f2ff;
+  border: 1px solid #5bd6ff;
+}
+
+.card-owner-pip.owner-opp {
+  background: rgba(54, 20, 88, 0.96);
+  color: #f2deff;
+  border: 1px solid #c77dff;
+}
+
+.card-owner-pip.owner-both {
+  background: rgba(68, 46, 12, 0.96);
+  color: var(--gold-spec);
+  border: 1px solid var(--gold-bright);
+}
+
+/* === SEALED CARD DIEGETIC BINDING & UNSEAL PRESENTATION (P01.2) === */
+.playing-card.sealed-card::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 4px;
+  border: 1.5px solid rgba(199, 125, 255, 0.78);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.36);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.playing-card.sealed-card.sealed-imminent::after {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 16px rgba(240, 207, 123, 0.52), 0 0 22px rgba(199, 125, 255, 0.35);
+  animation: sealImminentBreathe 2.4s ease-in-out infinite;
+}
+
+.playing-card.sealed-newly-opened::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 4px;
+  border: 1.5px solid rgba(240, 207, 123, 0.65);
+  box-shadow: 0 0 12px rgba(240, 207, 123, 0.26);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.sealed-binding-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.sealed-velvet-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(56, 20, 98, 0.28) 0%, rgba(12, 7, 26, 0.62) 100%);
+}
+
+.sealed-binding-layer.owner-player.is-imminent .sealed-velvet-veil {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(240, 207, 123, 0.22) 0%, rgba(44, 16, 80, 0.48) 54%, rgba(12, 7, 26, 0.62) 100%);
+}
+
+.sealed-ribbons-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.card-wax-seal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 4;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.72));
+}
+
+.wax-seal-rune-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sealRuneSlowSpin 18s linear infinite;
+}
+
+.sealed-binding-layer.is-imminent .wax-seal-rune-ring {
+  animation-duration: 7.5s;
+}
+
+.card-unseal-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 243, 196, 0.92) 0%, rgba(199, 125, 255, 0.35) 52%, transparent 78%);
+  animation: unsealLightFlash var(--anim-fx, 620ms) ease-out forwards;
+}
+
+.card-event-tag {
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 6;
+  background: rgba(14, 24, 42, 0.94);
+  color: var(--gold-bright);
+  border: 1px solid var(--gold-primary);
+  clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+}
+
+.playing-card.under-threat::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 4px;
+  border: 2px solid #fb7185;
+  filter: drop-shadow(0 0 9px rgba(251, 113, 133, 0.72));
+  pointer-events: none;
+  z-index: 4;
+}
+
+.card-target-hint {
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #fae08e 0%, #c99838 100%);
+  color: var(--gold-ink);
+  font-family: var(--font-serif);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 1px 8px;
+  border: 1px solid #fff3c4;
+  white-space: nowrap;
+  z-index: 6;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* === SCHOOL-FRAMED ARCANE POWER CARDS (1:1 9-Slice Chamfered Frames) === */
+.power-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  border: 9px solid transparent;
+  border-image: url('../assets/pixel/frames/frame-power-manipulation.png') 9 fill / 9px / 0px stretch;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  padding: 5px 7px;
+  gap: 6px;
+  color: var(--text-main);
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.5));
+  transition: transform var(--anim-fast) ease-out, filter var(--anim-fast) ease-out, opacity var(--anim-fast) ease-out;
+}
+
+.power-card.compact {
+  border-width: 9px;
+  padding: 3px 5px;
+  gap: 4px;
+}
+
+.power-card.cat-manipulation {
+  border-image-source: url('../assets/pixel/frames/frame-power-manipulation.png');
+}
+
+.power-card.cat-information {
+  border-image-source: url('../assets/pixel/frames/frame-power-information.png');
+}
+
+.power-card.cat-protection {
+  border-image-source: url('../assets/pixel/frames/frame-power-protection.png');
+}
+
+.power-card.cat-interference {
+  border-image-source: url('../assets/pixel/frames/frame-power-interference.png');
+}
+
+.power-card.interactive:hover:not(:disabled) {
+  transform: translateY(-4px);
+  filter: brightness(1.14) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.68));
+}
+
+.power-card.interactive:active:not(:disabled) {
+  transform: translateY(-1px) scale(0.99);
+}
+
+.power-card.focus-empowered {
+  filter: drop-shadow(0 0 11px rgba(75, 227, 160, 0.34)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.56));
+}
+
+.power-card.selected {
+  border-image-source: url('../assets/pixel/frames/frame-power-selected.png');
+  filter: drop-shadow(0 0 14px rgba(240, 207, 123, 0.52)) drop-shadow(0 9px 18px rgba(0, 0, 0, 0.65));
+  transform: translateY(-3px);
+}
+
+.power-card.unavailable {
+  opacity: 0.8;
+  filter: saturate(0.72) brightness(0.92) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+
+.power-card-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.power-medallion-socket {
+  position: relative;
+  flex-shrink: 0;
+  padding: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, rgba(255, 243, 196, 0.14) 0%, rgba(7, 10, 20, 0.88) 72%);
+  border: 1px solid rgba(201, 159, 73, 0.42);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.72), 0 0 10px rgba(0, 0, 0, 0.4);
+  margin-top: 1px;
+  transition-property: border-color, box-shadow;
+  transition-duration: var(--anim-fast);
+  transition-timing-function: ease-out;
+}
+
+.power-card.cat-manipulation .power-medallion-socket {
+  border-color: rgba(240, 190, 89, 0.58);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.72), 0 0 10px rgba(240, 190, 89, 0.18);
+}
+
+.power-card.cat-information .power-medallion-socket {
+  border-color: rgba(91, 214, 255, 0.58);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.72), 0 0 10px rgba(91, 214, 255, 0.2);
+}
+
+.power-card.cat-protection .power-medallion-socket {
+  border-color: rgba(75, 227, 160, 0.58);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.72), 0 0 10px rgba(75, 227, 160, 0.2);
+}
+
+.power-card.cat-interference .power-medallion-socket {
+  border-color: rgba(199, 125, 255, 0.58);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.72), 0 0 10px rgba(199, 125, 255, 0.22);
+}
+
+.power-card.interactive:hover:not(:disabled) .power-medallion-socket,
+.power-card.selected .power-medallion-socket {
+  border-color: var(--gold-spec);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65), 0 0 14px rgba(240, 207, 123, 0.45);
+}
+
+.power-medallion-wrap {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.power-card.compact .power-medallion-wrap {
+  width: 32px;
+  height: 32px;
+}
+
+.power-medallion-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+}
+
+.power-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.power-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.power-title-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.power-school-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-primary);
+  line-height: 1.05;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.power-card.cat-manipulation .power-school-eyebrow {
+  color: var(--cat-manipulation);
+}
+
+.power-card.cat-information .power-school-eyebrow {
+  color: var(--cat-information);
+}
+
+.power-card.cat-protection .power-school-eyebrow {
+  color: var(--cat-protection);
+}
+
+.power-card.cat-interference .power-school-eyebrow {
+  color: var(--cat-interference);
+}
+
+.power-cast-echo {
+  color: var(--gold-spec);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0;
+}
+
+.power-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.power-name {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: #fff8e6;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+
+.power-card.compact .power-name {
+  font-size: 0.99rem;
+}
+
+/* Faceted Arcane Cost Gem Socket */
+.cost-crystal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: linear-gradient(180deg, rgba(16, 52, 82, 0.94) 0%, rgba(8, 26, 44, 0.96) 100%);
+  border: 1px solid rgba(126, 227, 255, 0.72);
+  box-shadow: inset 0 1px 0 rgba(220, 246, 255, 0.3), 0 2px 6px rgba(0, 0, 0, 0.45);
+  color: #e4f8ff;
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 0.9rem;
+  line-height: 1;
+  flex-shrink: 0;
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0 50%);
+}
+
+.cost-crystal.discounted {
+  background: linear-gradient(180deg, rgba(18, 82, 58, 0.95) 0%, rgba(10, 44, 32, 0.98) 100%);
+  border-color: var(--cat-protection);
+  color: #ccffe6;
+  box-shadow: 0 0 10px rgba(75, 227, 160, 0.42), inset 0 1px 0 rgba(217, 255, 239, 0.35);
+}
+
+.cost-crystal.insufficient {
+  background: linear-gradient(180deg, rgba(72, 20, 34, 0.92) 0%, rgba(40, 11, 20, 0.96) 100%);
+  border-color: rgba(251, 113, 133, 0.65);
+  color: #ffd0d8;
+}
+
+.cost-strike {
+  text-decoration: line-through;
+  opacity: 0.66;
+  font-size: 0.74rem;
+}
+
+/* Compact Spell Plate Traits + Arcane Phase Constellation (Replaces 6-8 Grey Chips!) */
+.power-traits-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 16px;
+}
+
+.trait-seal {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  font-family: var(--font-display);
+  font-size: 0.59rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, 4px 100%, 0 50%);
+}
+
+.trait-seal.instant {
+  background: rgba(66, 44, 12, 0.9);
+  border: 1px solid rgba(240, 207, 123, 0.75);
+  color: var(--gold-spec);
+}
+
+.trait-seal.focus {
+  background: rgba(12, 54, 82, 0.88);
+  border: 1px solid rgba(91, 214, 255, 0.64);
+  color: #ccf3ff;
+}
+
+.trait-seal.reactive {
+  background: rgba(14, 62, 44, 0.88);
+  border: 1px solid rgba(75, 227, 160, 0.64);
+  color: #bffce0;
+}
+
+.phase-constellation {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px;
+  background: rgba(8, 12, 22, 0.55);
+  border: 1px solid rgba(201, 159, 73, 0.22);
+  border-radius: 2px;
+}
+
+.constellation-node {
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  display: inline-block;
+}
+
+.constellation-node.allowed {
+  background: rgba(240, 207, 123, 0.68);
+}
+
+.constellation-node.locked {
+  background: transparent;
+  border: 1px solid rgba(167, 177, 202, 0.36);
+}
+
+.constellation-node.current.allowed {
+  background: var(--gold-spec);
+  box-shadow: 0 0 6px rgba(255, 243, 196, 0.9);
+  transform: rotate(45deg) scale(1.22);
+}
+
+.constellation-node.current.locked {
+  border-color: #fb7185;
+  background: rgba(251, 113, 133, 0.45);
+}
+
+.constellation-range {
+  font-size: 0.61rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-left: 2px;
+  white-space: nowrap;
+}
+
+.power-rules-phases {
+  font-size: 0.72rem;
+  color: var(--gold-bright);
+  margin-bottom: 4px;
+}
+
+.power-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.phase-chip {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-soft);
+}
+
+.phase-chip.cat-chip {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.focus-chip {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(12, 54, 82, 0.78);
+  border: 1px solid rgba(91, 214, 255, 0.52);
+  color: #b8ebff;
+}
+
+.focus-chip.reactive {
+  background: rgba(16, 60, 44, 0.78);
+  border-color: rgba(75, 227, 160, 0.52);
+  color: #b2f8d7;
+}
+
+.focus-chip.instant {
+  background: rgba(54, 38, 12, 0.84);
+  border-color: rgba(240, 207, 123, 0.65);
+  color: var(--gold-spec);
+}
+
+.power-flow-hint {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 0.69rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 2px 6px;
+  margin-top: auto;
+  border-left: 2px solid var(--gold-primary);
+  background: rgba(10, 15, 28, 0.56);
+  color: var(--text-soft);
+}
+
+.power-flow-hint.instant {
+  border-left-color: var(--gold-bright);
+  color: var(--gold-spec);
+  background: rgba(48, 34, 10, 0.52);
+}
+
+.power-flow-hint.advance {
+  border-left-color: var(--cat-protection);
+  color: #b7fae0;
+}
+
+.power-flow-hint.react {
+  border-left-color: #fb7185;
+  color: #ffd9e2;
+}
+
+.focus-cap-warn {
+  color: #fde68a;
+  font-weight: 700;
+}
+
+.power-summary {
+  font-size: 0.79rem;
+  line-height: 1.32;
+  color: var(--text-soft);
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.power-card.compact .power-summary {
+  font-size: 0.75rem;
+  line-height: 1.26;
+}
+
+.power-copied-note {
+  font-size: 0.73rem;
+  color: #f0deff;
+  padding: 2px 7px;
+  background: rgba(84, 30, 128, 0.36);
+  border-left: 2px solid var(--cat-interference);
+}
+
+.power-rules-detail {
+  font-size: 0.77rem;
+  line-height: 1.42;
+  color: var(--text-muted);
+  padding-top: 6px;
+  border-top: 1px solid rgba(201, 159, 73, 0.2);
+}
+
+.power-extra-note {
+  font-size: 0.77rem;
+  color: var(--gold-bright);
+  padding-top: 5px;
+  border-top: 1px solid rgba(201, 159, 73, 0.22);
+}
+
+.power-disabled-reason {
+  font-size: 0.71rem;
+  line-height: 1.22;
+  color: #ffd3db;
+  background: rgba(68, 16, 30, 0.58);
+  border-left: 2px solid #e85872;
+  padding: 2px 7px;
+  margin-top: auto;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 9px;
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0 50%);
+}
+
+.role-badge.synergy {
+  background: rgba(14, 68, 48, 0.9);
+  color: #a6f7d2;
+  border: 1px solid #3bd18f;
+}
+
+.role-badge.versatility {
+  background: rgba(12, 54, 82, 0.9);
+  color: #b4e9ff;
+  border: 1px solid #48c6f2;
+}
+
+.role-badge.wildcard {
+  background: rgba(64, 24, 98, 0.9);
+  color: #f0dbff;
+  border: 1px solid #b76bf2;
+}
+
+.power-upgrade-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: rgba(56, 38, 10, 0.92);
+  border: 1px solid rgba(240, 207, 123, 0.85);
+  vertical-align: middle;
+}

@@ -1,0 +1,711 @@
+/* ============================================================================
+ * Proposal A - "Mesa do Cartomante"
+ * Top-down dark walnut table lit by a single candle. Modes are physical objects
+ * (map, chronicle book, deck on felt) with paper tags. A pointer-driven reading
+ * lamp brightens objects and flips their cast shadows. Everything is em-based
+ * on a 100em x 56.25em stage (1em = 16px at 1600x900).
+ * ============================================================================ */
+
+.pa-root {
+  --pa-serif: 'IM Fell English', 'Crimson Pro', Georgia, serif;
+  --pa-sc: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  --pa-brass: #f0cf7b;
+  --pa-ink: #2a1d0f;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  font-family: var(--pa-serif);
+  font-size: clamp(9.5px, min(calc(100vw / 100), calc(100vh / 56.25)), 30px);
+  color: #f3e7cf;
+  background: #0d0805;
+  isolation: isolate;
+}
+
+.pa-stage {
+  position: relative;
+  z-index: 4;
+  flex: none;
+  width: 100em;
+  height: 56.25em;
+  margin: auto;
+}
+
+/* ---- Room: table, light, dust ------------------------------------------------ */
+.pa-table {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #35200f;
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0, transparent calc(8em - 0.2em), rgba(0, 0, 0, 0.7) calc(8em - 0.2em), rgba(0, 0, 0, 0.7) 8em),
+    linear-gradient(180deg, rgba(255, 196, 130, 0.07) 0 8em, transparent 8em 16em, rgba(0, 0, 0, 0.16) 16em 24em, rgba(255, 196, 130, 0.025) 24em 32em),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='320'><filter id='w' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.005 0.2' numOctaves='5' seed='8' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.05  0 0 0 0 0.02  1.5 0 0 0 -0.45'/></filter><rect width='100%25' height='100%25' filter='url(%23w)'/></svg>");
+  background-size: 100% 32em, 100% 32em, 56em 20em;
+}
+
+.pa-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 78% at 52% 48%, transparent 28%, rgba(2, 1, 0, 0.62) 78%, rgba(0, 0, 0, 0.9) 100%);
+}
+
+.pa-pool {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.pa-pool-candle {
+  background: radial-gradient(circle at var(--cx, 86%) var(--cy, 20%), rgba(255, 160, 80, 0.36) 0, rgba(255, 130, 50, 0.13) 26em, transparent 56em);
+  animation: pa-flicker 3.4s ease-in-out infinite;
+}
+.pa-pool-pointer {
+  background: radial-gradient(circle at var(--lx, 86%) var(--ly, 20%), rgba(255, 200, 135, 0.2) 0, rgba(255, 170, 90, 0.07) 16em, transparent 34em);
+}
+
+.pa-dust {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---- Title ---------------------------------------------------------------------- */
+.pa-title-block {
+  position: absolute;
+  left: 6em;
+  top: 3.1em;
+}
+.pa-kicker {
+  margin: 0 0 0.1em 0.2em;
+  font-style: italic;
+  font-size: 1.6em;
+  letter-spacing: 0.04em;
+  color: #dcb96f;
+}
+.pa-title {
+  margin: 0;
+  font-family: var(--pa-sc);
+  font-weight: 400;
+  font-size: 6.6em;
+  line-height: 1;
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(180deg, #fff0bd 0%, #e8c46e 36%, #a67828 62%, #dfb85d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0.04em 0 rgba(255, 238, 180, 0.22)) drop-shadow(0 0.07em 0.22em rgba(0, 0, 0, 0.95));
+}
+.pa-title-block::after {
+  content: '';
+  display: block;
+  width: 78%;
+  height: 0.12em;
+  margin: 0.2em 0 0 0.2em;
+  background: linear-gradient(90deg, rgba(201, 159, 73, 0.85), rgba(201, 159, 73, 0));
+}
+
+/* ---- Candle --------------------------------------------------------------------- */
+.pa-candle {
+  position: absolute;
+  left: 83.75em;
+  top: 3.6em;
+  width: 7.5em;
+  height: 21.25em;
+  pointer-events: none;
+}
+.pa-candle-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0.4em 0.6em rgba(0, 0, 0, 0.7));
+}
+.pa-candle-halo {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  width: 34em;
+  height: 34em;
+  margin: -17em 0 0 -17em;
+  background: radial-gradient(circle, rgba(255, 196, 110, 0.5) 0, rgba(255, 150, 60, 0.15) 30%, transparent 62%);
+  mix-blend-mode: screen;
+  animation: pa-flicker 3s ease-in-out infinite;
+}
+.pa-flame {
+  animation: pa-flame 2.8s ease-in-out infinite;
+}
+
+/* ---- Interactive objects ---------------------------------------------------------- */
+.pa-modes {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.pa-obj {
+  position: absolute;
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 1.4em;
+  --boost: 0;
+}
+.pa-obj:hover,
+.pa-obj:focus-visible {
+  --boost: 1;
+}
+.pa-obj:focus {
+  outline: none;
+}
+.pa-obj:focus-visible {
+  outline: 0.2em dashed var(--pa-brass);
+  outline-offset: 0.8em;
+}
+.pa-obj:disabled {
+  cursor: progress;
+}
+
+.pa-obj-body {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform: rotate(var(--rot, 0deg)) translate(var(--tx, 0), var(--ty, 0)) scale(var(--sc, 1));
+  transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 300ms ease;
+  filter: drop-shadow(var(--sx, 0.4em) var(--sy, 0.8em) 1em rgba(0, 0, 0, 0.72))
+    brightness(calc(0.62 + 0.38 * max(var(--lit, 0.5), var(--boost, 0))));
+  will-change: transform;
+}
+.pa-obj:active .pa-obj-body {
+  --sc: 0.985;
+}
+
+/* Map */
+.pa-obj-map {
+  left: 31.25em;
+  top: 14.4em;
+  width: 41.25em;
+  height: 30.6em;
+}
+.pa-map-body {
+  --rot: -2.4deg;
+}
+.pa-map-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.ml-host:not(.ml-reduced) .pa-obj-map:hover .pa-map-body,
+.ml-host:not(.ml-reduced) .pa-obj-map:focus-visible .pa-map-body {
+  --rot: -0.8deg;
+  --ty: -0.55em;
+  --sc: 1.025;
+}
+.pa-route {
+  animation: pa-march 22s linear infinite;
+}
+.pa-obj-map:hover .pa-route {
+  animation-duration: 6s;
+}
+.pa-pin-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pa-pulse 2.6s ease-in-out infinite;
+}
+.pa-pin-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.pa-obj-map:hover .pa-pin-body {
+  animation: pa-hop 0.9s ease-in-out infinite;
+}
+
+/* Chronicle book */
+.pa-obj-book {
+  left: 6.25em;
+  top: 15.4em;
+  width: 21.25em;
+  height: 28.75em;
+}
+.pa-book-body {
+  --rot: 4.5deg;
+  perspective: 70em;
+}
+.pa-book-pages,
+.pa-book-cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.pa-book-pages svg,
+.pa-book-cover svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.pa-book-cover {
+  transform-origin: 0 50%;
+  transition: transform 480ms cubic-bezier(0.2, 0.85, 0.2, 1);
+}
+.ml-host:not(.ml-reduced) .pa-obj-book:hover .pa-book-cover,
+.ml-host:not(.ml-reduced) .pa-obj-book:focus-visible .pa-book-cover {
+  transform: rotateY(-38deg);
+}
+.ml-host:not(.ml-reduced) .pa-obj-book:hover .pa-book-body,
+.ml-host:not(.ml-reduced) .pa-obj-book:focus-visible .pa-book-body {
+  --ty: -0.4em;
+  --rot: 3deg;
+}
+.pa-rib {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: pa-sway 5.4s ease-in-out infinite;
+}
+.pa-rib.r2 {
+  animation-delay: -1.8s;
+}
+.pa-rib.r3 {
+  animation-delay: -3.4s;
+}
+
+/* Deck on felt */
+.pa-obj-deck {
+  left: 76.9em;
+  top: 25.6em;
+  width: 18.75em;
+  height: 18.75em;
+}
+.pa-mat {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 32%, #1f6350 0, #11433a 55%, #072a22 100%);
+  box-shadow:
+    inset 0 0 0 0.22em #07140f,
+    inset 0 0 0 0.36em rgba(201, 159, 73, 0.6),
+    inset 0 0 2.4em rgba(0, 0, 0, 0.75);
+}
+.pa-mat::after {
+  content: '';
+  position: absolute;
+  inset: 1.1em;
+  border-radius: 50%;
+  border: 1px dashed rgba(201, 159, 73, 0.42);
+}
+.pa-deck {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9.375em;
+  height: 13.125em;
+  margin: -6.5625em 0 0 -4.6875em;
+}
+.pa-dcard {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 0.75em;
+  transition: transform 460ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.pa-dcard svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pa-dcard-stack {
+  background: #2b1658;
+  border: 0.12em solid #8a6a2a;
+}
+.pa-dcard-stack.s1 {
+  transform: translate(0.22em, 0.36em) rotate(1.6deg);
+}
+.pa-dcard-stack.s2 {
+  transform: translate(0.06em, 0.18em) rotate(-1.1deg);
+}
+.pa-dcard-stack.s3 {
+  transform: translate(-0.1em, 0.06em) rotate(0.6deg);
+}
+.pa-dcard-face {
+  box-shadow: 0 0.2em 0.5em rgba(0, 0, 0, 0.5);
+}
+.pa-face-left {
+  transform: translate(-2.5em, 0.3em) rotate(-8deg);
+}
+.pa-face-right {
+  transform: translate(2.6em, 0.2em) rotate(7deg);
+}
+.pa-dcard-top {
+  box-shadow: 0 0.25em 0.6em rgba(0, 0, 0, 0.55);
+}
+.pa-seal-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5em;
+  height: 5em;
+  margin: -2.5em 0 0 -2.5em;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 140, 0.55), transparent 70%);
+  animation: pa-breathe 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.ml-host:not(.ml-reduced) .pa-obj-deck:hover .pa-face-left,
+.ml-host:not(.ml-reduced) .pa-obj-deck:focus-visible .pa-face-left,
+.ml-reduced .pa-face-left {
+  transform: translate(-6.4em, 0.5em) rotate(-15deg);
+}
+.ml-host:not(.ml-reduced) .pa-obj-deck:hover .pa-face-right,
+.ml-host:not(.ml-reduced) .pa-obj-deck:focus-visible .pa-face-right,
+.ml-reduced .pa-face-right {
+  transform: translate(6.6em, 0.2em) rotate(13deg);
+}
+.ml-host:not(.ml-reduced) .pa-obj-deck:hover .pa-dcard-top,
+.ml-host:not(.ml-reduced) .pa-obj-deck:focus-visible .pa-dcard-top {
+  transform: translateY(-0.9em) scale(1.04);
+}
+.ml-host:not(.ml-reduced) .pa-obj-deck:hover .pa-seal-glow {
+  animation-duration: 1.4s;
+}
+
+/* ---- Props -------------------------------------------------------------------------------------- */
+.pa-prop {
+  position: absolute;
+  pointer-events: none;
+  transform: rotate(var(--rot, 0deg));
+  filter: drop-shadow(var(--sx, 0.4em) var(--sy, 0.7em) 0.7em rgba(0, 0, 0, 0.7)) brightness(calc(0.62 + 0.38 * var(--lit, 0.5)));
+}
+.pa-prop-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pa-prop-ink {
+  --rot: 6deg;
+  left: 55em;
+  top: 4.6em;
+  width: 7.2em;
+  height: 8.2em;
+}
+.pa-prop-seal {
+  --rot: -4deg;
+  left: 66em;
+  top: 7.2em;
+  width: 10em;
+  height: 6em;
+}
+
+/* ---- Paper tags -------------------------------------------------------------------- */
+.pa-tag {
+  position: absolute;
+  display: block;
+  min-width: 12.5em;
+  padding: 0.7em 1.2em 0.8em 2.4em;
+  color: var(--pa-ink);
+  border-radius: 0.35em 0.9em 0.9em 0.35em;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='120'><filter id='p' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.8 0.4' numOctaves='3' seed='5'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.08  0 0 0 0.45 -0.1'/></filter><rect width='100%25' height='100%25' filter='url(%23p)'/></svg>"),
+    linear-gradient(160deg, #f1e3bd 0%, #dcc592 100%);
+  box-shadow: 0 0.3em 0.7em rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(90, 60, 20, 0.35);
+  transform: rotate(var(--tag-rot, 1.6deg));
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.pa-tag-hole {
+  position: absolute;
+  left: 0.8em;
+  top: 50%;
+  width: 0.9em;
+  height: 0.9em;
+  margin-top: -0.45em;
+  border-radius: 50%;
+  background: #1a1008;
+  box-shadow: inset 0 0.08em 0.15em rgba(0, 0, 0, 0.9), 0 0 0 0.14em #b4883a;
+}
+.pa-tag-kicker {
+  display: block;
+  font-family: var(--pa-sc);
+  font-size: 1.2em;
+  letter-spacing: 0.07em;
+  opacity: 0.78;
+}
+.pa-tag-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 400;
+  font-size: 1.95em;
+  line-height: 1.12;
+}
+.pa-tag-primary {
+  padding-right: 1.5em;
+}
+.pa-tag-primary .pa-tag-title {
+  font-size: 2.32em;
+}
+.pa-tag-primary .pa-tag-kicker {
+  font-size: 1.3em;
+  color: #6d2a12;
+  opacity: 1;
+}
+.pa-tag-arrow {
+  flex: none;
+  width: 0.75em;
+  height: 0.75em;
+  color: #7a2a14;
+  animation: pa-nudge 1.8s ease-in-out infinite;
+}
+.pa-tag-primary::after {
+  content: '';
+  position: absolute;
+  right: -0.45em;
+  top: -0.45em;
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a73, #b3281f 55%, #5a0f0c);
+  box-shadow: 0 0.12em 0.3em rgba(0, 0, 0, 0.6);
+  animation: pa-breathe 2.6s ease-in-out infinite;
+}
+.pa-obj-map .pa-tag {
+  left: 56%;
+  top: 86.5%;
+  --tag-rot: 1.4deg;
+  transform: translateX(-50%) rotate(var(--tag-rot, 1.4deg));
+}
+.pa-obj-book .pa-tag {
+  left: 4%;
+  top: 99%;
+  --tag-rot: -2deg;
+}
+.pa-obj-deck .pa-tag {
+  left: 2%;
+  top: 100%;
+  --tag-rot: 1.5deg;
+}
+.ml-host:not(.ml-reduced) .pa-obj:hover .pa-tag,
+.ml-host:not(.ml-reduced) .pa-obj:focus-visible .pa-tag {
+  transform: rotate(0deg) translateY(-0.25em);
+}
+.ml-host:not(.ml-reduced) .pa-obj-map:hover .pa-tag,
+.ml-host:not(.ml-reduced) .pa-obj-map:focus-visible .pa-tag {
+  transform: translateX(-50%) rotate(0deg) translateY(-0.25em);
+}
+
+/* New expedition: a loose slip of paper under the map. */
+.pa-note {
+  position: absolute;
+  left: 30.8em;
+  top: 46.8em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.5em 1.05em 0.54em 0.85em;
+  border: 0;
+  border-radius: 0.3em;
+  font-family: var(--pa-serif);
+  font-size: 1.48em;
+  color: var(--pa-ink);
+  background: linear-gradient(165deg, #e9dab0, #cdb780);
+  box-shadow: 0 0.25em 0.6em rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(90, 60, 20, 0.35);
+  transform: rotate(-2.2deg);
+  cursor: pointer;
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 200ms ease;
+}
+.pa-note:hover,
+.pa-note:focus-visible {
+  transform: rotate(-0.5deg) translateY(-0.15em);
+  filter: brightness(1.08);
+}
+.pa-note:focus {
+  outline: none;
+}
+.pa-note:focus-visible {
+  outline: 0.14em dashed var(--pa-brass);
+  outline-offset: 0.4em;
+}
+.pa-note:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+.pa-note-dot {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a73, #a3231a);
+  box-shadow: 0 0.06em 0.15em rgba(0, 0, 0, 0.6);
+}
+
+/* ---- Utilities & tally ----------------------------------------------------------------- */
+.pa-utils {
+  position: absolute;
+  left: 6em;
+  top: 51.3em;
+  display: flex;
+  gap: 2.4em;
+}
+.pa-util {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.35em 0.3em;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: #ead9b3;
+  font-family: var(--pa-serif);
+  font-size: 1.45em;
+  transition: color 160ms ease;
+}
+.pa-token {
+  display: grid;
+  place-items: center;
+  width: 2.3em;
+  height: 2.3em;
+  border-radius: 50%;
+  color: #2a1805;
+  background: radial-gradient(circle at 35% 30%, #f6dc94, #b4883a 55%, #6b4a15);
+  box-shadow: 0 0.14em 0.4em rgba(0, 0, 0, 0.75), inset 0 0 0 0.1em rgba(0, 0, 0, 0.25);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pa-token svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+.pa-util-label {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 0.1em;
+  transition: background-size 240ms ease;
+}
+.pa-util:hover,
+.pa-util:focus-visible {
+  color: #fff3c4;
+}
+.pa-util:hover .pa-util-label,
+.pa-util:focus-visible .pa-util-label {
+  background-size: 100% 1px;
+}
+.ml-host:not(.ml-reduced) .pa-util:hover .pa-token {
+  transform: translateY(-0.15em);
+}
+.pa-util:active .pa-token {
+  transform: translateY(0.05em);
+}
+.pa-util:focus {
+  outline: none;
+}
+.pa-util:focus-visible {
+  outline: 0.14em dashed var(--pa-brass);
+  outline-offset: 0.3em;
+  border-radius: 0.6em;
+}
+
+.pa-tally {
+  position: absolute;
+  left: 76.9em;
+  top: 51.1em;
+  width: 18.75em;
+  color: #d3ae72;
+  opacity: 0.8;
+}
+.pa-tally-svg {
+  display: block;
+  height: 2.3em;
+  width: auto;
+  max-width: 100%;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7));
+}
+.pa-tally-label {
+  margin: 0.25em 0 0;
+  font-style: italic;
+  font-size: 1.3em;
+}
+
+/* ---- Launch transition ------------------------------------------------------------------- */
+.pa-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 520ms ease-in;
+}
+.pa-root[data-launching] .pa-curtain {
+  opacity: 1;
+}
+.pa-root[data-launching] .pa-obj,
+.pa-root[data-launching] .pa-note {
+  pointer-events: none;
+}
+.pa-obj[data-state='chosen'] .pa-obj-body {
+  --sc: 1.16;
+  --ty: -1.2em;
+  --rot: 0deg;
+  transition-duration: 520ms;
+}
+.pa-obj[data-state='away'],
+.pa-note[data-state='away'] {
+  opacity: 0.18;
+  transition: opacity 420ms ease;
+}
+
+/* ---- Compact fallback: very high zoom keeps the stage proportional and lets the room scroll ---- */
+@media (max-width: 760px) {
+  .pa-tag-title {
+    font-size: 1.7em;
+  }
+}
+
+/* ---- Keyframes ------------------------------------------------------------------------------- */
+@keyframes pa-flicker {
+  0%, 100% { opacity: 0.92; }
+  18% { opacity: 1; }
+  34% { opacity: 0.84; }
+  52% { opacity: 0.98; }
+  73% { opacity: 0.88; }
+}
+@keyframes pa-flame {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  18% { transform: scale(0.96, 1.06) skewX(2.4deg); }
+  37% { transform: scale(1.04, 0.95) skewX(-2deg); }
+  61% { transform: scale(0.98, 1.04) skewX(1.2deg); }
+  80% { transform: scale(1.02, 0.98) skewX(-1.2deg); }
+}
+@keyframes pa-march {
+  to { stroke-dashoffset: -240; }
+}
+@keyframes pa-pulse {
+  0%, 100% { transform: scale(0.8); opacity: 0.55; }
+  50% { transform: scale(1.3); opacity: 1; }
+}
+@keyframes pa-hop {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-9px); }
+}
+@keyframes pa-sway {
+  0%, 100% { transform: rotate(-2.4deg); }
+  50% { transform: rotate(2.8deg); }
+}
+@keyframes pa-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes pa-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(0.25em); }
+}

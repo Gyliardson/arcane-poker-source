@@ -1,0 +1,354 @@
+/* Base Primitives, Textured Surfaces, 9-Slice Chamfered Frames & Buttons */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--bg-abyss);
+  background-image:
+    radial-gradient(ellipse at 50% 24%, rgba(20, 68, 56, 0.24) 0%, transparent 58%),
+    radial-gradient(circle at 2% 46%, rgba(124, 64, 212, 0.22) 0%, transparent 28%),
+    url('../assets/pixel/textures/wood-tile.png');
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 128px 128px;
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+[role='button']:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--gold-spec);
+  outline-offset: 2px;
+}
+
+/* Custom Brass Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(8, 10, 19, 0.8);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(160, 124, 52, 0.62);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-bright);
+}
+
+/* --- 9-Slice Chamfered Metallic Panels (1:1 Slice-to-Border Ratio) --- */
+.pixel-panel {
+  position: relative;
+  border: 12px solid transparent;
+  border-image: url('../assets/pixel/frames/frame-panel-gold.png') 12 fill / 12px / 0px stretch;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  padding: 12px 14px;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.58));
+}
+
+.pixel-panel-inset {
+  position: relative;
+  background-color: rgba(9, 12, 22, 0.84);
+  background-image: url('../assets/pixel/textures/slate-tile.png');
+  background-size: 128px 128px;
+  background-blend-mode: multiply;
+  border: 1px solid rgba(201, 159, 73, 0.32);
+  clip-path: polygon(
+    4px 0,
+    calc(100% - 4px) 0,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    0 calc(100% - 4px),
+    0 4px
+  );
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* --- Chamfered Metallic Buttons (9-Slice 7px -> 7px 1:1) --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 14px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  position: relative;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  transition: transform var(--anim-fast) ease-out, filter var(--anim-fast) ease-out, opacity var(--anim-fast) ease-out;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+a.btn {
+  text-decoration: none;
+}
+
+.btn-primary {
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  color: #fff6dc;
+  text-shadow: 0 1px 2px rgba(22, 13, 3, 0.88);
+  border: 7px solid transparent;
+  border-image: url('../assets/pixel/frames/frame-btn-gold.png') 7 fill / 7px / 0px stretch;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+  padding: 3px 14px;
+}
+
+.btn-primary:hover:not(:disabled) {
+  border-image-source: url('../assets/pixel/frames/frame-btn-gold-hover.png');
+  filter: drop-shadow(0 6px 14px rgba(210, 162, 65, 0.34));
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-main);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  border: 7px solid transparent;
+  border-image: url('../assets/pixel/frames/frame-btn-slate.png') 7 fill / 7px / 0px stretch;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+  padding: 3px 12px;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  color: var(--gold-spec);
+  filter: brightness(1.18) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+  transform: translateY(-1px);
+}
+
+.btn-arcane {
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #dff5ff;
+  text-shadow: 0 1px 2px rgba(4, 15, 28, 0.85);
+  border: 7px solid transparent;
+  border-image: url('../assets/pixel/frames/frame-btn-arcane.png') 7 fill / 7px / 0px stretch;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.48));
+  padding: 3px 13px;
+}
+
+.btn-arcane:hover:not(:disabled) {
+  filter: brightness(1.18) drop-shadow(0 5px 14px rgba(52, 184, 235, 0.32));
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  background: rgba(16, 21, 38, 0.78);
+  color: var(--text-soft);
+  border: 1px solid rgba(201, 159, 73, 0.38);
+  padding: 5px 11px;
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  color: var(--gold-bright);
+  border-color: var(--gold-bright);
+  background: rgba(25, 32, 56, 0.94);
+}
+
+.btn-danger {
+  background: linear-gradient(180deg, #7c1831 0%, #520f20 100%);
+  color: #ffe4e6;
+  border: 1.5px solid #fb7185;
+  padding: 6px 12px;
+}
+
+.btn:disabled {
+  opacity: 0.46;
+  filter: grayscale(0.28);
+  transform: none;
+}
+
+.btn-sm {
+  min-height: 30px;
+  padding: 2px 10px;
+  font-size: 0.84rem;
+}
+
+.btn-lg {
+  min-height: 44px;
+  padding: 4px 20px;
+  font-size: 1.1rem;
+}
+
+/* --- Compact Badges & Etched Pills --- */
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border: 1px solid rgba(201, 159, 73, 0.46);
+  background: rgba(12, 16, 29, 0.9);
+  color: var(--gold-bright);
+  white-space: nowrap;
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+}
+
+.badge-pill.cyan {
+  border-color: rgba(91, 214, 255, 0.56);
+  background: rgba(12, 42, 64, 0.78);
+  color: #c8f0ff;
+}
+
+.badge-pill.emerald {
+  border-color: rgba(75, 227, 160, 0.54);
+  background: rgba(14, 58, 43, 0.76);
+  color: #b8f9db;
+}
+
+.badge-pill.amber {
+  border-color: rgba(240, 190, 89, 0.58);
+  background: rgba(62, 42, 13, 0.78);
+  color: #fee9a6;
+}
+
+.badge-pill.purple {
+  border-color: rgba(199, 125, 255, 0.56);
+  background: rgba(48, 22, 82, 0.76);
+  color: #f0deff;
+}
+
+.badge-pill.crimson {
+  border-color: rgba(244, 63, 94, 0.6);
+  background: rgba(74, 16, 32, 0.82);
+  color: #ffd1d7;
+}
+
+/* --- Modals & Toasts --- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  background: rgba(5, 6, 13, 0.82);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 780px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 12px solid transparent;
+  border-image: url('../assets/pixel/frames/frame-panel-gold.png') 12 fill / 12px / 0px stretch;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  padding: 14px 18px;
+  filter: drop-shadow(0 22px 54px rgba(0, 0, 0, 0.82));
+}
+
+dialog.modal-card {
+  background: transparent;
+  color: var(--text-main);
+}
+
+.modal-card h2 {
+  font-family: var(--font-display);
+  color: var(--gold-bright);
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+}
+
+.toast-error {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 1000;
+  background: #360c19;
+  border: 1.5px solid #fb7185;
+  color: #ffe4e6;
+  padding: 10px 14px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+  font-size: 0.86rem;
+}
+
+/* --- Popover Bubble --- */
+.tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.tooltip-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  z-index: 450;
+  width: 224px;
+  padding: 9px 11px;
+  background: #0d1122;
+  border: 1.5px solid var(--gold-primary);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+  color: var(--text-soft);
+  font-size: 0.76rem;
+  line-height: 1.44;
+  text-align: left;
+}
+
+.tooltip-bubble.bottom {
+  bottom: auto;
+  top: calc(100% + 8px);
+}

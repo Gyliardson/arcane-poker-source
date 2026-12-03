@@ -1,0 +1,3812 @@
+{
+  "schema_version": "1.1",
+  "code_license": "PolyForm-Noncommercial-1.0.0",
+  "third_party_audio_note": "See LICENSING.md for original code coverage and earlier MIT grants. Source records below keep their individual licenses.",
+  "updated_at": "2026-11-28",
+  "source_packs": [
+    {
+      "pack_id": "kenney_casino_audio",
+      "title": "54 Casino sound effects (cards, dice, chips)",
+      "author": "Kenney",
+      "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "Kenney (CC0 1.0 Public Domain) - https://kenney.nl / OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/kenney_casino_audio_license_evidence.txt",
+      "bundled_license_docs": [
+        "License.txt"
+      ],
+      "categories_hint": [
+        "cards",
+        "chips",
+        "foley"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/kenney_casino-audio.zip",
+          "filename": "kenney_casino-audio.zip",
+          "bytes": 876839,
+          "sha256": "f36250766ac5bc378c13708ddf12a23a8e54a3251f8d482c7536e51b5dbafa18"
+        }
+      ],
+      "audio_file_count": 55
+    },
+    {
+      "pack_id": "kenney_rpg_audio",
+      "title": "50 RPG sound effects",
+      "author": "Kenney",
+      "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "Kenney (CC0 1.0 Public Domain) - https://kenney.nl / OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/kenney_rpg_audio_license_evidence.txt",
+      "bundled_license_docs": [
+        "license.txt"
+      ],
+      "categories_hint": [
+        "wood",
+        "metal",
+        "leather",
+        "ui",
+        "doors"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip",
+          "filename": "RPGsounds_Kenney.zip",
+          "bytes": 690952,
+          "sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231"
+        }
+      ],
+      "audio_file_count": 51
+    },
+    {
+      "pack_id": "haeldb_card_sounds",
+      "title": "Card Game sounds",
+      "author": "HaelDB",
+      "page_url": "https://opengameart.org/content/card-game-sounds",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "HaelDB (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/haeldb_card_sounds_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "cards"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/Cardsounds.zip",
+          "filename": "Cardsounds.zip",
+          "bytes": 238226,
+          "sha256": "0c01b7807909119a4d93364fa3661f7c4be1421721e65da8a816edd71cf3f899"
+        }
+      ],
+      "audio_file_count": 10
+    },
+    {
+      "pack_id": "bmaczero_playing_cards",
+      "title": "Playing Card Sounds",
+      "author": "BMacZero",
+      "page_url": "https://opengameart.org/content/playing-card-sounds",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "BMacZero (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/bmaczero_playing_cards_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "cards",
+        "shuffle"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/shuffle.wav",
+          "filename": "shuffle.wav",
+          "bytes": 68652,
+          "sha256": "eedc3d3112c593f0a9bc3697dcb496e1b03ac5423b0f45f89e412f7b62818729"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/shuffleandbridge.wav",
+          "filename": "shuffleandbridge.wav",
+          "bytes": 158764,
+          "sha256": "7178fdd4b85875fc74aa0aaf534acbec8dad393006156cf7e679443dd6a4f85b"
+        }
+      ],
+      "audio_file_count": 2
+    },
+    {
+      "pack_id": "rubberduck_80_rpg",
+      "title": "80 CC0 RPG SFX",
+      "author": "rubberduck",
+      "page_url": "https://opengameart.org/content/80-cc0-rpg-sfx",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "rubberduck (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/rubberduck_80_rpg_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "rpg",
+        "magic",
+        "metal",
+        "wood",
+        "ui"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip",
+          "filename": "80-CC0-RPG-SFX_0.zip",
+          "bytes": 1845114,
+          "sha256": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd"
+        }
+      ],
+      "audio_file_count": 80
+    },
+    {
+      "pack_id": "rubberduck_100_sfx_1",
+      "title": "100 CC0 SFX",
+      "author": "rubberduck",
+      "page_url": "https://opengameart.org/content/100-cc0-sfx",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "rubberduck (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/rubberduck_100_sfx_1_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "foley",
+        "bells",
+        "glass",
+        "clicks"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip",
+          "filename": "100-CC0-SFX_0.zip",
+          "bytes": 2921904,
+          "sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706"
+        }
+      ],
+      "audio_file_count": 100
+    },
+    {
+      "pack_id": "rubberduck_100_sfx_2",
+      "title": "100 CC0 SFX #2",
+      "author": "rubberduck",
+      "page_url": "https://opengameart.org/content/100-cc0-sfx-2",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "rubberduck (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/rubberduck_100_sfx_2_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "foley",
+        "glass",
+        "metal",
+        "wood"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/sfx_100_v2.zip",
+          "filename": "sfx_100_v2.zip",
+          "bytes": 2367871,
+          "sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b"
+        }
+      ],
+      "audio_file_count": 100
+    },
+    {
+      "pack_id": "rubberduck_75_breaking",
+      "title": "75 CC0 breaking / falling / hit sfx",
+      "author": "rubberduck",
+      "page_url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "rubberduck (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/rubberduck_75_breaking_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "glass",
+        "wood",
+        "metal",
+        "impacts"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip",
+          "filename": "sfx_breaking_and_falling.zip",
+          "bytes": 1624406,
+          "sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451"
+        }
+      ],
+      "audio_file_count": 75
+    },
+    {
+      "pack_id": "artisticdude_rpg_pack",
+      "title": "RPG Sound Pack",
+      "author": "artisticdude",
+      "page_url": "https://opengameart.org/content/rpg-sound-pack",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "artisticdude (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/artisticdude_rpg_pack_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "coins",
+        "cloth",
+        "books",
+        "magic",
+        "inventory"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/rpg_sound_pack.zip",
+          "filename": "rpg_sound_pack.zip",
+          "bytes": 12465564,
+          "sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421"
+        }
+      ],
+      "audio_file_count": 96
+    },
+    {
+      "pack_id": "vehicle_fantasy_accessory",
+      "title": "Fantasy Accessory SFX Library",
+      "author": "Vehicle",
+      "page_url": "https://opengameart.org/content/fantasy-accessory-sfx-library",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "Vehicle (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/vehicle_fantasy_accessory_license_evidence.txt",
+      "bundled_license_docs": [
+        "readme.txt"
+      ],
+      "categories_hint": [
+        "glass",
+        "crystals",
+        "cloth",
+        "paper",
+        "metal"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/accessory.zip",
+          "filename": "accessory.zip",
+          "bytes": 14561483,
+          "sha256": "1d1166b2469be771d8894cd77ffcd6d500bcb676e2b6cb1c9cecacf97e957217"
+        }
+      ],
+      "audio_file_count": 156
+    },
+    {
+      "pack_id": "ogrebane_dark_ambiences",
+      "title": "Dark Ambiences",
+      "author": "Ogrebane",
+      "page_url": "https://opengameart.org/content/dark-ambiences",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "Ogrebane (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/ogrebane_dark_ambiences_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "ambient",
+        "abyss",
+        "wind"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/dark_ambiences.zip",
+          "filename": "dark_ambiences.zip",
+          "bytes": 3129422,
+          "sha256": "4e95c28a468cbde21d6300aa0bb9a5aedbee01b393e712418c49d6b4b8a758bb"
+        }
+      ],
+      "audio_file_count": 5
+    },
+    {
+      "pack_id": "pagdev_fireplace",
+      "title": "Fireplace Sound loop",
+      "author": "PagDev",
+      "page_url": "https://opengameart.org/content/fireplace-sound-loop",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "PagDev (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/pagdev_fireplace_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "ambient",
+        "fire"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/fire.wav",
+          "filename": "fire.wav",
+          "bytes": 10324410,
+          "sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330"
+        }
+      ],
+      "audio_file_count": 1
+    },
+    {
+      "pack_id": "bart_ticking_clock",
+      "title": "Ticking clock.",
+      "author": "bart",
+      "page_url": "https://opengameart.org/content/ticking-clock",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "bart (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/bart_ticking_clock_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "clockwork",
+        "amber"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/ticking_clock.wav",
+          "filename": "ticking_clock.wav",
+          "bytes": 2822588,
+          "sha256": "dc4dc1bf2c4bbeee5fd0841a87610ed19d851a92abc973ce0f5ff3caec40d537"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/ticks.zip",
+          "filename": "ticks.zip",
+          "bytes": 234982,
+          "sha256": "7a5f8820848b21ebc665c9b2d90e41b4c98d953585558b00aa44bebcea56e414"
+        }
+      ],
+      "audio_file_count": 5
+    },
+    {
+      "pack_id": "bmaczero_clock_wind",
+      "title": "Clock Wind Sounds",
+      "author": "BMacZero",
+      "page_url": "https://opengameart.org/content/clock-wind-sounds",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "BMacZero (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/bmaczero_clock_wind_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "clockwork",
+        "amber"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/singlewind3.wav",
+          "filename": "singlewind3.wav",
+          "bytes": 13356,
+          "sha256": "dbe2be55d7778b9b2e57b010a8be10dd081f02941e20bdfb518f1ff341ac4f3b"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/singlewind2.wav",
+          "filename": "singlewind2.wav",
+          "bytes": 14380,
+          "sha256": "86a7731f216c682b178a51032d8e5f290816fe4f3f0adb0b75bd205c087f1542"
+        }
+      ],
+      "audio_file_count": 2
+    },
+    {
+      "pack_id": "jaggedstone_magic_spells",
+      "title": "Magic Spell SFX",
+      "author": "JaggedStone",
+      "page_url": "https://opengameart.org/content/magic-spell-sfx",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "JaggedStone (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/jaggedstone_magic_spells_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "magic"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/magical_1_0.ogg",
+          "filename": "magical_1_0.ogg",
+          "bytes": 59071,
+          "sha256": "119f9061a566c72c1c58444b03f8685b833079ef268dda02fe742eb34d3bc68f"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/magical_2.ogg",
+          "filename": "magical_2.ogg",
+          "bytes": 39689,
+          "sha256": "84a70f63f3f21e5ba4a48285b760a663d422ad3feddba2f3cbadd94b76cdc52e"
+        }
+      ],
+      "audio_file_count": 2
+    },
+    {
+      "pack_id": "springspring_pleasing_bell",
+      "title": "Pleasing Bell Sound Effect",
+      "author": "Spring Spring",
+      "page_url": "https://opengameart.org/content/pleasing-bell-sound-effect",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "Spring Spring (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/springspring_pleasing_bell_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "bells"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/pleasing-bell.wav",
+          "filename": "pleasing-bell.wav",
+          "bytes": 109392,
+          "sha256": "3c851939ccf9146e49c1be0272386fdca1b1442bb034a5e6dcdfb3e0e144a411"
+        }
+      ],
+      "audio_file_count": 1
+    },
+    {
+      "pack_id": "cynicmusic_bell_arpeggio",
+      "title": "Bell Arpeggio 24",
+      "author": "cynicmusic",
+      "page_url": "https://opengameart.org/content/bell-arpeggio-24",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "cynicmusic (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/cynicmusic_bell_arpeggio_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "bells",
+        "chime"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/24.wav",
+          "filename": "24.wav",
+          "bytes": 454512,
+          "sha256": "130ccfeca4cea5edd7998fa1124a28ec0d03e3e3a985e745118e67bde47d90f1"
+        }
+      ],
+      "audio_file_count": 1
+    },
+    {
+      "pack_id": "cynicmusic_crystal_cave",
+      "title": "Crystal Cave (song18)",
+      "author": "cynicmusic",
+      "page_url": "https://opengameart.org/content/crystal-cave-song18",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "cynicmusic (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/cynicmusic_crystal_cave_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "music",
+        "ambient",
+        "crystal"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/song18_0.mp3",
+          "filename": "song18_0.mp3",
+          "bytes": 534852,
+          "sha256": "42349d7c615fe947866100a90289d61a1e64620e11f2d041b37166eaaa4e5840"
+        }
+      ],
+      "audio_file_count": 1
+    },
+    {
+      "pack_id": "isaiah658_echoes_past",
+      "title": "Echoes of the Past",
+      "author": "isaiah658",
+      "page_url": "https://opengameart.org/content/echoes-of-the-past",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "attribution_text": "isaiah658 (CC0 1.0 Public Domain) - OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/isaiah658_echoes_past_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "music",
+        "ambient"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/echoes_of_the_past.wav",
+          "filename": "echoes_of_the_past.wav",
+          "bytes": 8466476,
+          "sha256": "ec149d7daceb8d0d5f20816ae401d8e04ea8e5960fc558d378c2c27139835292"
+        }
+      ],
+      "audio_file_count": 1
+    },
+    {
+      "pack_id": "lrsf_fantasy_sfx",
+      "title": "Fantasy Sound Effects Library",
+      "author": "Little Robot Sound Factory",
+      "page_url": "https://opengameart.org/content/fantasy-sound-effects-library",
+      "license": "CC-BY-3.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": true,
+      "attribution_text": "Little Robot Sound Factory (CC-BY 3.0) - www.littlerobotsoundfactory.com / OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/lrsf_fantasy_sfx_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "magic",
+        "ui",
+        "doors",
+        "bells"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/Fantasy%20Sound%20Library.zip",
+          "filename": "Fantasy Sound Library.zip",
+          "bytes": 31024230,
+          "sha256": "5649523e6be5180f81141bc00f9a1597a1297f193896b7295e6ffebaeb41bb53"
+        }
+      ],
+      "audio_file_count": 90
+    },
+    {
+      "pack_id": "cynicmusic_mysterious_ambience",
+      "title": "Mysterious Ambience (song21)",
+      "author": "cynicmusic",
+      "page_url": "https://opengameart.org/content/mysterious-ambience-song21",
+      "license": "CC-BY-3.0",
+      "commercial_use": true,
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": true,
+      "attribution_text": "cynicmusic (CC-BY 3.0) - pixelsphere.org / OpenGameArt",
+      "acquired_date": "2026-11-28",
+      "evidence_file": "docs/licenses_evidence/cynicmusic_mysterious_ambience_license_evidence.txt",
+      "bundled_license_docs": [],
+      "categories_hint": [
+        "music",
+        "ambient"
+      ],
+      "archives": [
+        {
+          "url": "https://opengameart.org/sites/default/files/song21_0.mp3",
+          "filename": "song21_0.mp3",
+          "bytes": 466283,
+          "sha256": "9b83b4c7e86ade6aeeffa71e2d928c3d84be30802c239151eaae7365f12d9151"
+        }
+      ],
+      "audio_file_count": 1
+    }
+  ],
+  "derived_assets": [
+    {
+      "id": "card_deal_1",
+      "output_file": "frontend/public/audio/card_deal_1.ogg",
+      "output_sha256": "29b3b55b52af4e22fa52f2aa3ec44e5e5cb84e0cb566d2ad3eb924581c2ab5b0",
+      "category": "cards",
+      "license": "CC0-1.0",
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-slide-1.ogg",
+          "source_sha256": "006cf9822d15d7063f8899e56041f41646df30adb6fbd8b974ee5d5420012690",
+          "modifications": "silence_trim, slice(0.00s,0.18), rate=0.980x, bp(260-6800Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-place-1.ogg",
+          "source_sha256": "d8f26c33a665dcbdcc6f632f6050bc9dd548feb0d4942d4547615926d3926810",
+          "modifications": "silence_trim, slice(0.00s,0.16), rate=0.960x, bp(90-4800Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ],
+      "creation_type": "external_recording",
+      "tools": [
+        "Python/NumPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "build_card_deal_1",
+      "processing": [
+        "goal06_layered_foley_room_glue",
+        "preserved_bit_exact_in_goal06_1"
+      ],
+      "distribution_rights": "Commercial and non-commercial distribution permitted (CC0-1.0 / original DSP)."
+    },
+    {
+      "id": "card_deal_2",
+      "output_file": "frontend/public/audio/card_deal_2.ogg",
+      "output_sha256": "c422f5645b179d080bc992e4dd29c0a1cdb4206478dc6eb6a96407cee08dac36",
+      "category": "cards",
+      "license": "CC0-1.0",
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-slide-2.ogg",
+          "source_sha256": "e674a1679ec87b507047fe012d068ad2c412125f56186f0e732684705c2a6888",
+          "modifications": "silence_trim, slice(0.00s,0.18), rate=1.020x, bp(260-6800Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-place-2.ogg",
+          "source_sha256": "903d5050718595e87864dd755643b476ab1a5533080dcc2dddc72570d33ba9f8",
+          "modifications": "silence_trim, slice(0.00s,0.16), rate=1.000x, bp(90-4800Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ],
+      "creation_type": "external_recording",
+      "tools": [
+        "Python/NumPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "build_card_deal_2",
+      "processing": [
+        "goal06_layered_foley_room_glue",
+        "preserved_bit_exact_in_goal06_1"
+      ],
+      "distribution_rights": "Commercial and non-commercial distribution permitted (CC0-1.0 / original DSP)."
+    },
+    {
+      "id": "card_deal_3",
+      "output_file": "frontend/public/audio/card_deal_3.ogg",
+      "output_sha256": "3fdfc59edf3ce4d51d19c9dbd27e183bc158e49900169ed39b57d1d67dddc55e",
+      "category": "cards",
+      "creation_type": "external_recording",
+      "license": "CC0-1.0",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "card_deal_3_v062_v062",
+      "seed": 7201,
+      "musical_mode": "Atonal Physical Foley (Tabletop Room Matched)",
+      "processing": [
+        "full_natural_foley_zero_cut",
+        "dynamic_mix_zero_truncation",
+        "full_fft_chamber_reverb",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-slide-3.ogg",
+          "source_sha256": "af2ab62656cb3df73316ce5771b8ee1111a840962b21607e3202151e7413c52c",
+          "modifications": "post_resample_full(rate=1.040x), sos_bp(220-6400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-place-3.ogg",
+          "source_sha256": "1d988631a6e5201ed1bb0d728f2e43a3ec79401258426858793598044ac95841",
+          "modifications": "post_resample_full(rate=1.020x), artistic_release(dur=0.22s,rel=0.09s), sos_bp(90-4800Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "card_deal_4",
+      "output_file": "frontend/public/audio/card_deal_4.ogg",
+      "output_sha256": "34d66ace4b50a57533c4e3681f13bfdd27004feb393ae55e56b6bf20b7b9b490",
+      "category": "cards",
+      "creation_type": "external_recording",
+      "license": "CC0-1.0",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "card_deal_4_v062_v062",
+      "seed": 7202,
+      "musical_mode": "Atonal Physical Foley (Tabletop Room Matched)",
+      "processing": [
+        "full_natural_foley_zero_cut",
+        "dynamic_mix_zero_truncation",
+        "full_fft_chamber_reverb",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-slide-4.ogg",
+          "source_sha256": "b9c82bcdbe6b7d00a06e2546bd2683a9ab082ca5fd090a42882f33eddd925b7f",
+          "modifications": "post_resample_full(rate=0.960x), sos_bp(220-6400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-place-4.ogg",
+          "source_sha256": "18e3ba713b7259605fd27cdc048085ed56cf86b32403f070b6cb125019f77183",
+          "modifications": "post_resample_full(rate=0.960x), sos_bp(90-4800Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "card_flip",
+      "output_file": "frontend/public/audio/card_flip.ogg",
+      "output_sha256": "8f54a470bfa6c212410e9c55fc18c347e6f6617c21ae0e63a234c86b8917c11f",
+      "category": "cards",
+      "license": "CC0-1.0",
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-shove-1.ogg",
+          "source_sha256": "1ea667aa6795d5f14239192116ebcbd8f3f47eb1c7faaf2ec56844b9067b8b06",
+          "modifications": "silence_trim, slice(0.00s,0.22), bp(180-6400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "haeldb_card_sounds",
+          "source_rel_path": "haeldb_card_sounds/cockatrice/draw.wav",
+          "source_sha256": "55e3d04cdaacde727ccc9bf177ff2ab3ab68eca1408c4d74479db75f72bc306c",
+          "modifications": "silence_trim, slice(0.00s,0.16), bp(240-5800Hz)",
+          "author": "HaelDB",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/card-game-sounds",
+          "attribution_required": false
+        }
+      ],
+      "creation_type": "external_recording",
+      "tools": [
+        "Python/NumPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "build_card_flip",
+      "processing": [
+        "goal06_layered_foley_room_glue",
+        "preserved_bit_exact_in_goal06_1"
+      ],
+      "distribution_rights": "Commercial and non-commercial distribution permitted (CC0-1.0 / original DSP)."
+    },
+    {
+      "id": "card_flip_2",
+      "output_file": "frontend/public/audio/card_flip_2.ogg",
+      "output_sha256": "6e28876cddb13d45c929ddafac207571e10d7e3786cd16744591727d8617a061",
+      "category": "cards",
+      "license": "CC0-1.0",
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-shove-2.ogg",
+          "source_sha256": "8e95c1d3ae94b5b91bc663432ad7c3bf4e03a541c22ec10fa51c65fe0e29054b",
+          "modifications": "silence_trim, slice(0.00s,0.22), bp(180-6400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-slide-5.ogg",
+          "source_sha256": "8638ab0c17f029aded0e27a4f9b9bb9f8c621b19a6e9975e855cb40ea63e2201",
+          "modifications": "silence_trim, slice(0.00s,0.18), rate=1.060x, bp(220-6000Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ],
+      "creation_type": "external_recording",
+      "tools": [
+        "Python/NumPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "build_card_flip_2",
+      "processing": [
+        "goal06_layered_foley_room_glue",
+        "preserved_bit_exact_in_goal06_1"
+      ],
+      "distribution_rights": "Commercial and non-commercial distribution permitted (CC0-1.0 / original DSP)."
+    },
+    {
+      "id": "card_move",
+      "output_file": "frontend/public/audio/card_move.ogg",
+      "output_sha256": "053124136d0c5de0e9528a5eb8d7c9f7ae337a15b4b1fed4e5838ae77d99d0f3",
+      "category": "cards",
+      "creation_type": "external_recording",
+      "license": "CC0-1.0",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "card_move_v062_v062",
+      "seed": 7203,
+      "musical_mode": "Atonal Physical Foley (Tabletop Room Matched)",
+      "processing": [
+        "full_natural_foley_zero_cut",
+        "dynamic_mix_zero_truncation",
+        "full_fft_chamber_reverb",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-slide-8.ogg",
+          "source_sha256": "95d9aa26f8c63af9934f27a8e3b7e9b583f177640f0bbd6982f12dba52b9ae6b",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(170-5600Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/cloth1.ogg",
+          "source_sha256": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(150-3800Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "card_reveal_major",
+      "output_file": "frontend/public/audio/card_reveal_major.ogg",
+      "output_sha256": "a7d0ccc52493170f3e76e22cc56b9fc92dbcefe82db78ac104fc23f1bd4ba30c",
+      "category": "cards",
+      "license": "CC0-1.0",
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-fan-1.ogg",
+          "source_sha256": "7a9758ccad8899baef1b9f60b4064e4baa724a548293832fdaea07e6e07e638d",
+          "modifications": "silence_trim, slice(0.00s,0.36), bp(160-6200Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-place-1.ogg",
+          "source_sha256": "d8f26c33a665dcbdcc6f632f6050bc9dd548feb0d4942d4547615926d3926810",
+          "modifications": "silence_trim, slice(0.00s,0.22), bp(80-4200Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ],
+      "creation_type": "hybrid_composition",
+      "tools": [
+        "Python/NumPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "build_card_reveal_major",
+      "processing": [
+        "goal06_layered_foley_room_glue",
+        "preserved_bit_exact_in_goal06_1"
+      ],
+      "distribution_rights": "Commercial and non-commercial distribution permitted (CC0-1.0 / original DSP)."
+    },
+    {
+      "id": "card_shuffle",
+      "output_file": "frontend/public/audio/card_shuffle.ogg",
+      "output_sha256": "9893e6e5fc5704da8fe00cd12f4fa5fc70123716902a5d5f6bbaf1c160760393",
+      "category": "cards",
+      "creation_type": "external_recording",
+      "license": "CC0-1.0",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "card_shuffle_v062_v062",
+      "seed": 7204,
+      "musical_mode": "Atonal Physical Foley (Tabletop Room Matched)",
+      "processing": [
+        "full_natural_foley_zero_cut",
+        "dynamic_mix_zero_truncation",
+        "full_fft_chamber_reverb",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "bmaczero_playing_cards",
+          "source_rel_path": "bmaczero_playing_cards/shuffle.wav",
+          "source_sha256": "eedc3d3112c593f0a9bc3697dcb496e1b03ac5423b0f45f89e412f7b62818729",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(130-6800Hz)",
+          "author": "BMacZero",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/playing-card-sounds",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-place-1.ogg",
+          "source_sha256": "d8f26c33a665dcbdcc6f632f6050bc9dd548feb0d4942d4547615926d3926810",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(90-3400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "sealed_unseal",
+      "output_file": "frontend/public/audio/sealed_unseal.ogg",
+      "output_sha256": "3abbffa4e8474489b0117db3adc1e5511e4d328bd8bdd418bdc8721cdab00223",
+      "category": "cards",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "sealed_unseal_v062_primary_v062",
+      "seed": 7210,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "rubberduck_75_breaking",
+          "source_rel_path": "rubberduck_75_breaking/bfh1_rock_hit_01.ogg",
+          "source_sha256": "a9c0d7e562bdcc7619bb100206305ac2300f9bb7e4533bdfbae46da4289fe994",
+          "modifications": "post_resample_full(rate=1.150x), sos_bp(120-5400Hz)",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "rubberduck_75_breaking",
+          "source_rel_path": "rubberduck_75_breaking/bfh1_wood_breaking_01.ogg",
+          "source_sha256": "24e84b95c0fc94a1a5fb9e04edcdabbbfed987e787fcbd9c55c4651ced5c37f8",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(180-6000Hz)",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-shove-4.ogg",
+          "source_sha256": "0a1ad3a2f16bd2ed73349e6342426ca7a59a6e26b7e26e36d51d51c2c2349d6f",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(160-6000Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "pass_check",
+      "output_file": "frontend/public/audio/pass_check.ogg",
+      "output_sha256": "cc42402b47cb870eb9983828e421e10d0e4ded6ec737206b00d744560256c95b",
+      "category": "gameplay",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "pass_check_v062_v062",
+      "seed": 7212,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "vehicle_fantasy_accessory",
+          "source_rel_path": "vehicle_fantasy_accessory/sfx/wood-bowl-put-wood-02.wav",
+          "source_sha256": "c6b85f559a599a923d6bb60870c6352d6781c7d71a4e1b73954a4497d82bae3a",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(75-2500Hz)",
+          "author": "Vehicle",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/fantasy-accessory-sfx-library",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-place-2.ogg",
+          "source_sha256": "903d5050718595e87864dd755643b476ab1a5533080dcc2dddc72570d33ba9f8",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(90-1800Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "vehicle_fantasy_accessory",
+          "source_rel_path": "vehicle_fantasy_accessory/sfx/wood-bowl-put-wood-02.wav",
+          "source_sha256": "c6b85f559a599a923d6bb60870c6352d6781c7d71a4e1b73954a4497d82bae3a",
+          "modifications": "post_resample_full(rate=1.060x), sos_bp(75-2700Hz)",
+          "author": "Vehicle",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/fantasy-accessory-sfx-library",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "pass_check_2",
+      "output_file": "frontend/public/audio/pass_check_2.ogg",
+      "output_sha256": "f7d123e49e400c749ac29ca7a7038fa32b58c80be256306fa358a2889d53050b",
+      "category": "gameplay",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "pass_check_2_v062_v062",
+      "seed": 7213,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "vehicle_fantasy_accessory",
+          "source_rel_path": "vehicle_fantasy_accessory/sfx/wood-bowl-put-wood-06.wav",
+          "source_sha256": "cb3a74b68a0a69d42af6a4331ee03b0245546df1574a4adf27b5684343645f3b",
+          "modifications": "post_resample_full(rate=0.980x), sos_bp(75-2500Hz)",
+          "author": "Vehicle",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/fantasy-accessory-sfx-library",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "vehicle_fantasy_accessory",
+          "source_rel_path": "vehicle_fantasy_accessory/sfx/wood-bowl-put-wood-09.wav",
+          "source_sha256": "dfdf80174edc0272a40e4e698cb9d622f76379fb8abc0f78d5e088a34692ea50",
+          "modifications": "post_resample_full(rate=1.040x), sos_bp(75-2700Hz)",
+          "author": "Vehicle",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/fantasy-accessory-sfx-library",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "ui_click",
+      "output_file": "frontend/public/audio/ui_click.ogg",
+      "output_sha256": "1028c47c0fa96486c0d7bac54f88f392633dc24dcc1934fed7959ed5e40400c7",
+      "category": "ui",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "ui_click_v062_primary_v062",
+      "seed": 7220,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/metalClick.ogg",
+          "source_sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+          "modifications": "post_resample_full(rate=1.120x), sos_bp(360-5200Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "ui_click_2",
+      "output_file": "frontend/public/audio/ui_click_2.ogg",
+      "output_sha256": "b57c1123d908c7f341948a6d8d4a6e44b35b009f8fe1a44a3977e7913f4ce2c1",
+      "category": "ui",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "ui_click_2_v062_v062",
+      "seed": 7222,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "rubberduck_100_sfx_1",
+          "source_rel_path": "rubberduck_100_sfx_1/switch_01.ogg",
+          "source_sha256": "a24004ad0adbc08571324456963533c496bd27cf4808b40cb90833dc06b95792",
+          "modifications": "post_resample_full(rate=1.080x), sos_bp(320-4800Hz)",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/100-cc0-sfx",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "ui_hover",
+      "output_file": "frontend/public/audio/ui_hover.ogg",
+      "output_sha256": "a232a7b87a38b44ca5ebedae0784bf9e17dce20708c714fc58bb8f96a3eb076f",
+      "category": "ui",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "ui_hover_v062_v062",
+      "seed": 7223,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "rubberduck_100_sfx_1",
+          "source_rel_path": "rubberduck_100_sfx_1/paper_01.ogg",
+          "source_sha256": "b2b2b55e44761c7a45283bce0196f41f72207180fb08c970d7dcf93b705d280c",
+          "modifications": "post_resample_full(rate=1.120x), artistic_release(dur=0.11s,rel=0.06s), sos_bp(420-3800Hz)",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/100-cc0-sfx",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "ui_select",
+      "output_file": "frontend/public/audio/ui_select.ogg",
+      "output_sha256": "1fcd689ae136fda2e5a0ce0dafc5957f00549e1c961d15736d3c88d28b5bc588",
+      "category": "ui",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "ui_select_v062_primary_v062",
+      "seed": 7224,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/metalLatch.ogg",
+          "source_sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.15s,rel=0.07s), sos_bp(280-5400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "ui_cancel",
+      "output_file": "frontend/public/audio/ui_cancel.ogg",
+      "output_sha256": "2c8a325b7d1a063e02b897cfa92eed985f45b28aa4db762d4881f77fe14c4ed4",
+      "category": "ui",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "ui_cancel_v062_primary_v062",
+      "seed": 7226,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/bookClose.ogg",
+          "source_sha256": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32",
+          "modifications": "post_resample_full(rate=1.060x), sos_bp(120-3400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "grimoire_open",
+      "output_file": "frontend/public/audio/grimoire_open.ogg",
+      "output_sha256": "efa91012c799a8ae0eb6acaebe76ed1ffd2c1f7d76e954ea668ff667390c9de4",
+      "category": "ui",
+      "creation_type": "external_recording",
+      "license": "CC0-1.0",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "grimoire_open_v062_v062",
+      "seed": 7205,
+      "musical_mode": "Atonal Physical Foley (Tabletop Room Matched)",
+      "processing": [
+        "full_natural_foley_zero_cut",
+        "dynamic_mix_zero_truncation",
+        "full_fft_chamber_reverb",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/bookOpen.ogg",
+          "source_sha256": "953390534377222bee89ac8cd9e60a58fdc037c71a4d7c18c43cd647c7f34ba8",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(130-5600Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/bookFlip2.ogg",
+          "source_sha256": "3409042acbfaebc24c1a6327dc073e36f9250841712e96c5040da566a97df73c",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(170-5800Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/cloth1.ogg",
+          "source_sha256": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(140-3400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "grimoire_swap",
+      "output_file": "frontend/public/audio/grimoire_swap.ogg",
+      "output_sha256": "1d1ea7a3bcdb8da616fa454fe473a27342f97f8b63d8cda1bffea9b655647699",
+      "category": "ui",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "grimoire_swap_v062_v062",
+      "seed": 7206,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/bookPlace2.ogg",
+          "source_sha256": "831874e8fd142d4d0a03ff009f1f83966338a7878c0f6f38c613ae5b80dd731e",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(100-4400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "vehicle_fantasy_accessory",
+          "source_rel_path": "vehicle_fantasy_accessory/sfx/keyhole-lockbox-insert-03.wav",
+          "source_sha256": "2c1d8a6c0998324f8bd9417212cf2ae1dbc7f84cca146640511bbe1150480da4",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(240-5600Hz)",
+          "author": "Vehicle",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/fantasy-accessory-sfx-library",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "private_choice_open",
+      "output_file": "frontend/public/audio/private_choice_open.ogg",
+      "output_sha256": "158d039be1f4843cab66dfb31aed54c6b72350b3258ea1358a9362c34b11fce9",
+      "category": "ui",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "approval_tier": "provisional_production_authorized",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "private_choice_open_v062_candidate_v062",
+      "seed": 7230,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/bookFlip3.ogg",
+          "source_sha256": "c85db5dceb3f1df073e960630277eaa88a5afda0477c1ddd68dad707621767be",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(180-5200Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "private_choice_confirm",
+      "output_file": "frontend/public/audio/private_choice_confirm.ogg",
+      "output_sha256": "3b052b48f1a89f49e6f6f072b5217a8e6a5aebcfc3ec037887afe82cdf207737",
+      "category": "ui",
+      "license": "CC0-1.0",
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-place-2.ogg",
+          "source_sha256": "903d5050718595e87864dd755643b476ab1a5533080dcc2dddc72570d33ba9f8",
+          "modifications": "silence_trim, slice(0.00s,0.18), bp(110-4600Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/metalClick.ogg",
+          "source_sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+          "modifications": "silence_trim, slice(0.00s,0.1), bp(320-5800Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ],
+      "creation_type": "hybrid_composition",
+      "tools": [
+        "Python/NumPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "build_private_choice_confirm",
+      "processing": [
+        "goal06_layered_foley_room_glue",
+        "preserved_bit_exact_in_goal06_1"
+      ],
+      "distribution_rights": "Commercial and non-commercial distribution permitted (CC0-1.0 / original DSP)."
+    },
+    {
+      "id": "turn_yours",
+      "output_file": "frontend/public/audio/turn_yours.ogg",
+      "output_sha256": "fc9d069c9676f03435b17e9905f4f49047e78eb5bfb0caae3b35c34e18393ad6",
+      "category": "priority",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (100% original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "turn_yours_v1",
+      "seed": 6501,
+      "musical_mode": "D Dorian (D4-A4 fifth)",
+      "processing": [
+        "csound_intimate_pluck_modal_reverbsc",
+        "natural_tail_master"
+      ],
+      "sources": [],
+      "approved_variant": "v061"
+    },
+    {
+      "id": "turn_opponent",
+      "output_file": "frontend/public/audio/turn_opponent.ogg",
+      "output_sha256": "c9d4ce723bbb7d9c90f05e91305310a110d823141ea95746f56efab47cc687e6",
+      "category": "priority",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (100% original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "turn_opponent_v1",
+      "seed": 6502,
+      "musical_mode": "D Dorian (A3-D3 descending fourth)",
+      "processing": [
+        "csound_intimate_wood_bronze_reverbsc",
+        "natural_tail_master"
+      ],
+      "sources": [],
+      "approved_variant": "v061"
+    },
+    {
+      "id": "phase_revelacao",
+      "output_file": "frontend/public/audio/phase_revelacao.ogg",
+      "output_sha256": "8ac4fe625081ccdb26ddcb8d1227de3217da394591d283211dafcc7b4917d807",
+      "category": "phase",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary CC0-1.0 foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "phase_revelacao_ritualistic_v1",
+      "seed": 6101,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-slide-1.ogg",
+          "source_sha256": "006cf9822d15d7063f8899e56041f41646df30adb6fbd8b974ee5d5420012690",
+          "modifications": "post_resample_full(rate=0.960x), sos_bp(260-4800Hz), subtle physical tabletop reveal anchor",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ],
+      "approved_variant": "ritualistic"
+    },
+    {
+      "id": "phase_convergencia",
+      "output_file": "frontend/public/audio/phase_convergencia.ogg",
+      "output_sha256": "f078c58680be532805edc1ca4bb256a1bc81f875eacfd6b66fc065d1e07b3ae6",
+      "category": "phase",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (100% original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "phase_convergencia_crystalline_v1",
+      "seed": 6202,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_spatial_convergence_modal_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [],
+      "approved_variant": "crystalline"
+    },
+    {
+      "id": "phase_ascensao",
+      "output_file": "frontend/public/audio/phase_ascensao.ogg",
+      "output_sha256": "3527eea2a9273daa584ca7a07511e69fcfac8099520ece4ea7442c7ff87def0e",
+      "category": "phase",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (100% original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "phase_ascensao_ritualistic_v1",
+      "seed": 6301,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_ascending_modal_bloom_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [],
+      "approved_variant": "ritualistic"
+    },
+    {
+      "id": "phase_turn",
+      "output_file": "frontend/public/audio/phase_turn.ogg",
+      "output_sha256": "3fc8ca959279f5cf1415c5bc50bf956bd6812a62b54bb1bbf1f06aed39d369f5",
+      "category": "phase",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary CC0-1.0 foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "phase_turn_ritualistic_v1",
+      "seed": 6450,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-shove-3.ogg",
+          "source_sha256": "399520d483a1466fcaa850b9c407b4edbd5c7f0cbdf17e84dea12e9636326d0d",
+          "modifications": "post_resample_full(rate=0.980x), sos_bp(180-4400Hz), classic Turn tabletop card glide",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ],
+      "approved_variant": "v061"
+    },
+    {
+      "id": "phase_river",
+      "output_file": "frontend/public/audio/phase_river.ogg",
+      "output_sha256": "bb3dacc39d11b12b3b1f4e2b44006ffa078a2916e3e6cfea498b0357e3254954",
+      "category": "phase",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (100% original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "phase_river_crystalline_v1",
+      "seed": 6402,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_solemn_modal_sanctuary_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [],
+      "approved_variant": "crystalline"
+    },
+    {
+      "id": "concentrate_cast",
+      "output_file": "frontend/public/audio/concentrate_cast.ogg",
+      "output_sha256": "b7c09261bf7cb354446fcf9da54941574b055bc6f959bbcf819a3bd0d4ef4449",
+      "category": "resource",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "approval_tier": "provisional_production_authorized",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "concentrate_cast_v062_alt_v062",
+      "seed": 7005,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "arcana_gain",
+      "output_file": "frontend/public/audio/arcana_gain.ogg",
+      "output_sha256": "4d86d9d79525e3d021c82a33eb286513d978278d83ad1c0856f7a2093547e245",
+      "category": "resource",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "arcana_gain_v062_v062",
+      "seed": 7001,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "arcana_spend",
+      "output_file": "frontend/public/audio/arcana_spend.ogg",
+      "output_sha256": "993abc3ccd6c8316b54b882b16c08fe33499f689a78a49f9f181b531312af9a5",
+      "category": "resource",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "arcana_spend_v062_v062",
+      "seed": 7002,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "focus_gain",
+      "output_file": "frontend/public/audio/focus_gain.ogg",
+      "output_sha256": "ce757606ac3708ab1301ea7eba633caef9dd9af28dedfd5637c88e7c7c273843",
+      "category": "resource",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "focus_gain_v062_crystalline_v062",
+      "seed": 7003,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "pact_recovery",
+      "output_file": "frontend/public/audio/pact_recovery.ogg",
+      "output_sha256": "aef14491785c56455e0aadc7b2acbee51681fb23b6dc8fca9fd65558490900b5",
+      "category": "resource",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (100% original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "pact_recovery_crystalline_v1",
+      "seed": 6702,
+      "musical_mode": "D Dorian (ascending D-F-A-D-E Arcana return)",
+      "processing": [
+        "csound_thematic_return_modal_reverbsc",
+        "natural_tail_master"
+      ],
+      "sources": [],
+      "approved_variant": "crystalline"
+    },
+    {
+      "id": "power_transmutacao",
+      "output_file": "frontend/public/audio/power_transmutacao.ogg",
+      "output_sha256": "fb8a74c8bf56a273dcfd6db1adae3930fd0f0a846776443c0bf99c39afa40d57",
+      "category": "power",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_transmutacao_v062_primary_v062",
+      "seed": 7101,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-shove-1.ogg",
+          "source_sha256": "1ea667aa6795d5f14239192116ebcbd8f3f47eb1c7faaf2ec56844b9067b8b06",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.22s,rel=0.08s), sos_bp(200-5200Hz), transmuted card turn",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "power_escolha_arcana",
+      "output_file": "frontend/public/audio/power_escolha_arcana.ogg",
+      "output_sha256": "08e816bf634fae169ea536762a728e1f42feb05519de5440b40db7b1cc1f9895",
+      "category": "power",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_escolha_arcana_v062_v062",
+      "seed": 7103,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-slide-1.ogg",
+          "source_sha256": "006cf9822d15d7063f8899e56041f41646df30adb6fbd8b974ee5d5420012690",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.20s,rel=0.08s), sos_bp(220-5200Hz), left choice draw",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-slide-3.ogg",
+          "source_sha256": "af2ab62656cb3df73316ce5771b8ee1111a840962b21607e3202151e7413c52c",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.20s,rel=0.08s), sos_bp(220-5200Hz), right choice draw",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "power_reescrever_destino",
+      "output_file": "frontend/public/audio/power_reescrever_destino.ogg",
+      "output_sha256": "bbd562b44e847b94ac54288518999fd30708d326a550c18ebcded466efd6d028",
+      "category": "power",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_reescrever_destino_v062_primary_v062",
+      "seed": 7104,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-shove-4.ogg",
+          "source_sha256": "0a1ad3a2f16bd2ed73349e6342426ca7a59a6e26b7e26e36d51d51c2c2349d6f",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.22s,rel=0.09s), sos_bp(160-4400Hz), board card rewrite",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "power_eco_do_passado",
+      "output_file": "frontend/public/audio/power_eco_do_passado.ogg",
+      "output_sha256": "7fb7a465ac93709da0123e56a82e25d1cbc4932dbead26f22b4cc3b33c91c402",
+      "category": "power",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_eco_do_passado_v062_primary_v062",
+      "seed": 7106,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "rubberduck_100_sfx_1",
+          "source_rel_path": "rubberduck_100_sfx_1/paper_02.ogg",
+          "source_sha256": "4d0c68b367bd3fbdf9817e764908e5524b2cad6536eb0911fc74f6ab4f60c50a",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.22s,rel=0.09s), sos_bp(240-4400Hz), recovered discard card",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/100-cc0-sfx",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "power_investida_arcana",
+      "output_file": "frontend/public/audio/power_investida_arcana.ogg",
+      "output_sha256": "9954c7e71a32989f8de2adcac1ab887e420ca75697a79fa6f6a9da1aa8cc882a",
+      "category": "power",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_investida_arcana_v062_v062",
+      "seed": 7108,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-slide-4.ogg",
+          "source_sha256": "b9c82bcdbe6b7d00a06e2546bd2683a9ab082ca5fd090a42882f33eddd925b7f",
+          "modifications": "post_resample_full(rate=1.060x), artistic_release(dur=0.18s,rel=0.08s), sos_bp(220-5200Hz), brisk lunge slide",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-place-2.ogg",
+          "source_sha256": "903d5050718595e87864dd755643b476ab1a5533080dcc2dddc72570d33ba9f8",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.18s,rel=0.08s), sos_bp(120-4400Hz), decisive commit seat",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "power_pacto_arcano",
+      "output_file": "frontend/public/audio/power_pacto_arcano.ogg",
+      "output_sha256": "420567a6e5de48056f16a9daf7240797bbb0ae957722238cd797af1c7f116eb0",
+      "category": "power",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary CC0-1.0 foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_pacto_arcano_crystalline_v1",
+      "seed": 6602,
+      "musical_mode": "D Dorian (inward A-F-D commitment)",
+      "processing": [
+        "csound_ritual_siphon_modal_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/bookClose.ogg",
+          "source_sha256": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32",
+          "modifications": "post_resample_full(rate=0.940x), sos_bp(90-3200Hz), parchment tome sacrifice fold",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "rubberduck_100_sfx_1",
+          "source_rel_path": "rubberduck_100_sfx_1/paper_02.ogg",
+          "source_sha256": "4d0c68b367bd3fbdf9817e764908e5524b2cad6536eb0911fc74f6ab4f60c50a",
+          "modifications": "post_resample_full(rate=0.960x), artistic_release(dur=0.26s,rel=0.10s), sos_bp(260-4400Hz), sacrificed card parchment brush",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/100-cc0-sfx",
+          "attribution_required": false
+        }
+      ],
+      "approved_variant": "crystalline"
+    },
+    {
+      "id": "power_transposicao_arcana",
+      "output_file": "frontend/public/audio/power_transposicao_arcana.ogg",
+      "output_sha256": "7c10b19da3f38ebb3861fe15aa017314f0ec022d595ffb8cff0a2d85c73249bf",
+      "category": "power",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_transposicao_arcana_v062_primary_v062",
+      "seed": 7109,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-slide-6.ogg",
+          "source_sha256": "be85da181ac879c20cb667d0f9f156dbdc236d3751737ad27359a15e946430a0",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.26s,rel=0.10s), sos_bp(220-5000Hz), physical card exchange",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "power_olho_arcano",
+      "output_file": "frontend/public/audio/power_olho_arcano.ogg",
+      "output_sha256": "2853d76284572cba60c06d52205080ce388f7f795d03a7deab57d96566eb6cc1",
+      "category": "power",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_olho_arcano_v062_primary_v062",
+      "seed": 7201,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "haeldb_card_sounds",
+          "source_rel_path": "haeldb_card_sounds/cockatrice/draw.wav",
+          "source_sha256": "55e3d04cdaacde727ccc9bf177ff2ab3ab68eca1408c4d74479db75f72bc306c",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.16s,rel=0.07s), sos_bp(280-5200Hz), subtle revealed card glimpse",
+          "author": "HaelDB",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/card-game-sounds",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "power_pressagio",
+      "output_file": "frontend/public/audio/power_pressagio.ogg",
+      "output_sha256": "c4c476760d47193cdcea67ca20164f65b0b3ddc1048ff51bc3e308284255af05",
+      "category": "power",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_pressagio_v062_v062",
+      "seed": 7203,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "rubberduck_100_sfx_1",
+          "source_rel_path": "rubberduck_100_sfx_1/paper_03.ogg",
+          "source_sha256": "90147dde68b9e2082404f439165bbcb6f7c2364e88e9373d1cd1f7446a37f7b2",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.16s,rel=0.07s), sos_bp(320-5000Hz), feather-light deck top peek",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/100-cc0-sfx",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "power_oraculo",
+      "output_file": "frontend/public/audio/power_oraculo.ogg",
+      "output_sha256": "bea4d736383e004cc52c66898e54dd438d59cec33ff46c93da592c39a1188eec",
+      "category": "power",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_oraculo_v062_primary_v062",
+      "seed": 7204,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-slide-2.ogg",
+          "source_sha256": "e674a1679ec87b507047fe012d068ad2c412125f56186f0e732684705c2a6888",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.20s,rel=0.08s), sos_bp(220-4800Hz), deck order adjustment",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "power_catalisador",
+      "output_file": "frontend/public/audio/power_catalisador.ogg",
+      "output_sha256": "c3d89638be02ce2cb601dcd0dbe7947c4732cf9cee64ecdb5489d7470bd058fe",
+      "category": "power",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "approval_tier": "provisional_production_authorized",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_catalisador_v062_alt_v062",
+      "seed": 7207,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "power_marca_do_destino",
+      "output_file": "frontend/public/audio/power_marca_do_destino.ogg",
+      "output_sha256": "d583e3ac2078dedef97043b39870b7fa5c96f10d8b1a6a826dcb6b12604aeabc",
+      "category": "power",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_marca_do_destino_v062_v062",
+      "seed": 7206,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "power_escudo_arcano",
+      "output_file": "frontend/public/audio/power_escudo_arcano.ogg",
+      "output_sha256": "745f5fdeac7a52475aee906fcb5ad4676f314374191871f559749d6c30ffee07",
+      "category": "power",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "approval_tier": "provisional_production_authorized",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_escudo_arcano_v062_alt_v062",
+      "seed": 7301,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "power_ancora",
+      "output_file": "frontend/public/audio/power_ancora.ogg",
+      "output_sha256": "4c7d3cc0cff08602d4bd97ac0009e43924255653ee907a8209eba91485d2cba8",
+      "category": "power",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_ancora_v062_primary_v062",
+      "seed": 7302,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "rubberduck_80_rpg",
+          "source_rel_path": "rubberduck_80_rpg/chain_01.ogg",
+          "source_sha256": "d376caf0f61384b1d2e0b447f64f06be56d0ee0622ba70dd01cfdd78b3a10687",
+          "modifications": "post_resample_full(rate=0.920x), artistic_release(dur=0.28s,rel=0.10s), sos_bp(220-4800Hz), iron anchor chain settle",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/80-cc0-rpg-sfx",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "power_desorientar",
+      "output_file": "frontend/public/audio/power_desorientar.ogg",
+      "output_sha256": "0d93717184216c346f541d22b063476f4ee393fb659c4595a2162b9e8ac6de15",
+      "category": "power",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_desorientar_v062_primary_v062",
+      "seed": 7401,
+      "musical_mode": "D Dorian with intentional tritone/microtonal instability (Eb/G#)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-shove-3.ogg",
+          "source_sha256": "399520d483a1466fcaa850b9c407b4edbd5c7f0cbdf17e84dea12e9636326d0d",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.20s,rel=0.08s), sos_bp(180-5000Hz), forced rival card swap",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "power_silencio",
+      "output_file": "frontend/public/audio/power_silencio.ogg",
+      "output_sha256": "1004b969a46cb8d66c86e43639648d9bfe151039df693518d50a27ccc297c03e",
+      "category": "power",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_silencio_v062_primary_v062",
+      "seed": 7403,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "power_silencio_expire",
+      "output_file": "frontend/public/audio/power_silencio_expire.ogg",
+      "output_sha256": "d808c2a7755eb8f9ac23ee29203123f929054905cac969bbba1a69541159a909",
+      "category": "power",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_silencio_expire_v062_v062",
+      "seed": 7405,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "power_espelho",
+      "output_file": "frontend/public/audio/power_espelho.ogg",
+      "output_sha256": "7c481334734f3b7fcf6c3c07b6b6536ba7051899489fe9edeba0e5321da30b5c",
+      "category": "power",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_espelho_v062_primary_v062",
+      "seed": 7406,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "power_dissipacao",
+      "output_file": "frontend/public/audio/power_dissipacao.ogg",
+      "output_sha256": "1ee254e5d2248b77ff75c98948dffef24315be31fdb048b81e845a2b68c5d6a8",
+      "category": "power",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "power_dissipacao_v062_primary_v062",
+      "seed": 7408,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "reaction_alert",
+      "output_file": "frontend/public/audio/reaction_alert.ogg",
+      "output_sha256": "5f9ca133dc2d143dfb068892c0c2966c82a40132315f25d10bd8f076e8b951c4",
+      "category": "reaction",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "reaction_alert_v062_v062",
+      "seed": 7304,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "reaction_block_shield",
+      "output_file": "frontend/public/audio/reaction_block_shield.ogg",
+      "output_sha256": "dd0be56b4b4b3fe88625fac4fb89a868b3729a35dc48535f662e3c891f7bcb68",
+      "category": "reaction",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "reaction_block_shield_v062_v062",
+      "seed": 7305,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "reaction_block_anchor",
+      "output_file": "frontend/public/audio/reaction_block_anchor.ogg",
+      "output_sha256": "ccce63728d8aedbb92170303b15fc5aa7c571565e538df06d9aa43b42d2228ff",
+      "category": "reaction",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "reaction_block_anchor_v062_v062",
+      "seed": 7306,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "rubberduck_80_rpg",
+          "source_rel_path": "rubberduck_80_rpg/chain_02.ogg",
+          "source_sha256": "dd3b753e54fd4e6ed94c36231d1950fafd681ff4a93462cfa3980099a6454ecb",
+          "modifications": "post_resample_full(rate=0.940x), artistic_release(dur=0.26s,rel=0.10s), sos_bp(220-5000Hz), anchor chain intercept",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/80-cc0-rpg-sfx",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "showdown_reveal",
+      "output_file": "frontend/public/audio/showdown_reveal.ogg",
+      "output_sha256": "b0b87120fc14a90efbe3b7ea1eb5b1b40bd66089b51124059f6736dcf30eb209",
+      "category": "outcome",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "showdown_reveal_v062_primary_v062",
+      "seed": 7420,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/card-fan-1.ogg",
+          "source_sha256": "7a9758ccad8899baef1b9f60b4064e4baa724a548293832fdaea07e6e07e638d",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(160-5600Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "showdown_win",
+      "output_file": "frontend/public/audio/showdown_win.ogg",
+      "output_sha256": "b726c5e51abef47bc22dde3f4e7718eaf7ed680623ed9eaf0002bef00c5d238c",
+      "category": "outcome",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "approval_tier": "provisional_production_authorized",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "showdown_win_v062_alt_v062",
+      "seed": 7422,
+      "musical_mode": "D Dorian -> D Picardy Triumph",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "showdown_lose",
+      "output_file": "frontend/public/audio/showdown_lose.ogg",
+      "output_sha256": "10dc4fb8631462f32178086aeb163b8beea0f76a93956441db9c4d53ca4bd605",
+      "category": "outcome",
+      "creation_type": "external_recording",
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "approval_tier": "provisional_production_authorized",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "showdown_lose_v062_fix_tail",
+      "seed": 7423,
+      "musical_mode": "D Minor (Original Showdown Lose Tail-Remediated)",
+      "processing": [
+        "extended_musical_release_0.72s",
+        "dynamic_mix_zero_truncation",
+        "full_fft_chamber_reverb",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "lrsf_fantasy_sfx",
+          "source_rel_path": "lrsf_fantasy_sfx/Fantasy Sound Library/Wav/Jingle_Lose_00.wav",
+          "source_sha256": "1736d5ba5ee81bbb584cb1996e701c9cd20941d391f0cc65d4ac6b4deaada072",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=2.35s,rel=0.72s), sos_bp(75-3200Hz), natural_extended_release_fixing_1.55s_goal06_cutoff",
+          "author": "Little Robot Sound Factory",
+          "license": "CC-BY-3.0",
+          "page_url": "https://opengameart.org/content/fantasy-sound-effects-library",
+          "attribution_required": true
+        },
+        {
+          "pack_id": "rubberduck_100_sfx_1",
+          "source_rel_path": "rubberduck_100_sfx_1/gong_02.ogg",
+          "source_sha256": "eb53bd74d92ed2422568ed5770615b177b0a4d281f55959e6aa263d756412524",
+          "modifications": "post_resample_full(rate=0.780x), sos_bp(65-1500Hz)",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/100-cc0-sfx",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "showdown_tie",
+      "output_file": "frontend/public/audio/showdown_tie.ogg",
+      "output_sha256": "939b5582c5fce4a4fe0a8bd32d97266cbd99a6599509a871d6bf563a3918a811",
+      "category": "outcome",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "showdown_tie_v062_primary_v062",
+      "seed": 7425,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "guardian_intro",
+      "output_file": "frontend/public/audio/guardian_intro.ogg",
+      "output_sha256": "2a5558d1702b2e42fbe5fcf8f9913014625f3832a39b57d3469a062cf4721056",
+      "category": "guardian",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "guardian_intro_v062_primary_v062",
+      "seed": 7401,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/doorClose_4.ogg",
+          "source_sha256": "fd21c0e7a9d0317375d2561590f0770dd3380ee35507d064862cb44d6f71595b",
+          "modifications": "post_resample_full(rate=0.860x), sos_bp(55-2200Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "guardian_bastiao",
+      "output_file": "frontend/public/audio/guardian_bastiao.ogg",
+      "output_sha256": "3354b8a147508148045140d8c342159a06676fb5f64f704e1e81e89a09cb6437",
+      "category": "guardian",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "guardian_bastiao_v062_primary_v062",
+      "seed": 7403,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "rubberduck_75_breaking",
+          "source_rel_path": "rubberduck_75_breaking/bfh1_metal_hit_02.ogg",
+          "source_sha256": "e368991507cfb1ad84743fa64289bd8731acd1b8fa256db1612a30cd0c7d2725",
+          "modifications": "post_resample_full(rate=0.860x), artistic_release(dur=0.32s,rel=0.14s), sos_bp(90-3600Hz)",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "guardian_lente",
+      "output_file": "frontend/public/audio/guardian_lente.ogg",
+      "output_sha256": "1ebc9caa50a1d94c0794cd146ffd9f2b5f50463efd7f73598e363fe91b5de209",
+      "category": "guardian",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "guardian_lente_v062_primary_v062",
+      "seed": 7405,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "guardian_sacrificio",
+      "output_file": "frontend/public/audio/guardian_sacrificio.ogg",
+      "output_sha256": "62740bbd47f86d23663653d8c6ba857c2a9dbb85db18ec4c34ed0f391caa912f",
+      "category": "guardian",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary CC0-1.0 foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "guardian_sacrificio_ritual_v1",
+      "seed": 6801,
+      "musical_mode": "D Dorian (Guardian Pacto-synergy motif)",
+      "processing": [
+        "csound_guardian_ritual_modal_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/bookClose.ogg",
+          "source_sha256": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32",
+          "modifications": "post_resample_full(rate=0.860x), sos_bp(80-2800Hz), ritual altar seal thud",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ],
+      "approved_variant": "v061"
+    },
+    {
+      "id": "guardian_ampulheta",
+      "output_file": "frontend/public/audio/guardian_ampulheta.ogg",
+      "output_sha256": "ec07c125c83bbd6f9bbf6d78bd94652f0bb2070b6ea4442b502137839bc17035",
+      "category": "guardian",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "guardian_ampulheta_v062_primary_v062",
+      "seed": 7407,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "bart_ticking_clock",
+          "source_rel_path": "bart_ticking_clock/ticking clock - tick1.wav",
+          "source_sha256": "b597797e43c9acc583c643b66153db1b9e9abf6fea7c536cb7613654a25bfa18",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(280-5000Hz)",
+          "author": "bart",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/ticking-clock",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "bart_ticking_clock",
+          "source_rel_path": "bart_ticking_clock/ticking clock - tick2.wav",
+          "source_sha256": "d6f9002cbf5e94060bdca749243bfec53e9402710b47d70c0773a30722a0970a",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(280-5000Hz)",
+          "author": "bart",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/ticking-clock",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "vehicle_fantasy_accessory",
+          "source_rel_path": "vehicle_fantasy_accessory/sfx/wood-bowl-drop-grain-02.wav",
+          "source_sha256": "e238df081002da5d753f0a59dd762ecc64b5c2df2a27113ff770fccac160fde7",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.52s,rel=0.22s), sos_bp(520-6200Hz)",
+          "author": "Vehicle",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/fantasy-accessory-sfx-library",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "guardian_fenda",
+      "output_file": "frontend/public/audio/guardian_fenda.ogg",
+      "output_sha256": "82e03a709f30d27c8a0ca241090878116be7fcad6180513bf76783626363b37a",
+      "category": "guardian",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "guardian_fenda_v062_primary_v062",
+      "seed": 7409,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "guardian_tear",
+      "output_file": "frontend/public/audio/guardian_tear.ogg",
+      "output_sha256": "420b056d9a52ad0f587c63014dc9e9d4ad0ffadd1c7e6077dba952ffea83693d",
+      "category": "guardian",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "guardian_tear_v062_primary_v062",
+      "seed": 7411,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "map_node_select",
+      "output_file": "frontend/public/audio/map_node_select.ogg",
+      "output_sha256": "0d4cb1ae9ee740d4e98012dde3335c3de90a83835ec11ef5b0dfbf6884523a6a",
+      "category": "exploration",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "approval_tier": "provisional_production_authorized",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "map_node_select_v062_candidate_v062",
+      "seed": 7501,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/chip-lay-3.ogg",
+          "source_sha256": "bf24ebb417b6279568800dffdb0205d3ec8854c7efe179e8964755a6341727aa",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(140-4200Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "map_node_select_2",
+      "output_file": "frontend/public/audio/map_node_select_2.ogg",
+      "output_sha256": "3958234b4b2bb3f32ea8e323645b6a860f6dc5bf2783bea6c298570d6dcacc6c",
+      "category": "exploration",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "approval_tier": "provisional_production_authorized",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "map_node_select_2_v062_candidate_v062",
+      "seed": 7502,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_casino_audio",
+          "source_rel_path": "kenney_casino_audio/Audio/chip-lay-1.ogg",
+          "source_sha256": "4b2111252ccb64eed67f171e061053849cfbb29873536c03948646f244a3905c",
+          "modifications": "post_resample_full(rate=0.940x), sos_bp(160-4400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "map_travel",
+      "output_file": "frontend/public/audio/map_travel.ogg",
+      "output_sha256": "aebc52c46ad9953fa7d7828d4a4a2213541800b256e16d4c4168fc6987dc5610",
+      "category": "exploration",
+      "creation_type": "external_recording",
+      "license": "CC0-1.0",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "map_travel_v062_v062",
+      "seed": 7503,
+      "musical_mode": "Atonal Physical Foley (Commerce / Exploration Room Matched)",
+      "processing": [
+        "full_natural_foley_zero_cut",
+        "dynamic_mix_zero_truncation",
+        "full_fft_chamber_reverb",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/footstep05.ogg",
+          "source_sha256": "817957e1f95d97fd36870064c41673895575cde17bccb245f50364c86ed10198",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(85-2500Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "rubberduck_100_sfx_1",
+          "source_rel_path": "rubberduck_100_sfx_1/paper_02.ogg",
+          "source_sha256": "4d0c68b367bd3fbdf9817e764908e5524b2cad6536eb0911fc74f6ab4f60c50a",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(200-4200Hz)",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/100-cc0-sfx",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/footstep06.ogg",
+          "source_sha256": "6cabfe7ae95d227a84066c6e17014ac31cc7c89b14ef51d7877e98352d4a64fb",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(85-2500Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "event_enter",
+      "output_file": "frontend/public/audio/event_enter.ogg",
+      "output_sha256": "06a9bfc92664b952baf188dc50d14b36542a245673b85c8a00bd457150599c91",
+      "category": "exploration",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "event_enter_v062_primary_v062",
+      "seed": 7504,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/doorOpen_1.ogg",
+          "source_sha256": "4ab93bab96522d8eb109ff96dc57cb6765deb02448fe14c10472084be5bb2a0b",
+          "modifications": "post_resample_full(rate=0.920x), sos_bp(90-3400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "event_choose",
+      "output_file": "frontend/public/audio/event_choose.ogg",
+      "output_sha256": "ea19d581af693736ea92269810c9d7e89abfb2fa0b42d79ac3dec98ba0fa0804",
+      "category": "exploration",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "event_choose_v062_primary_v062",
+      "seed": 7506,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/bookPlace1.ogg",
+          "source_sha256": "26f3ce60fbde85b678b0ad7f6624d80535fe540d88232ad1e38e47a96662d977",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(110-4000Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "merchant_enter",
+      "output_file": "frontend/public/audio/merchant_enter.ogg",
+      "output_sha256": "0a0875e34dbb5a5786562317adb5dbaece8cdfdd8a5bbd490fe157dda8b21c7d",
+      "category": "commerce",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "merchant_enter_v062_primary_v062",
+      "seed": 7510,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/handleCoins2.ogg",
+          "source_sha256": "4b857968d64f9ac9336a10ffac6694d7547e1f01566ad6857b30bc8db3ee6c32",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(420-7400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "merchant_buy",
+      "output_file": "frontend/public/audio/merchant_buy.ogg",
+      "output_sha256": "c8d7c328a609cb8f9337df02696e5507460318bf117815c92373fd0edf45a986",
+      "category": "commerce",
+      "creation_type": "hybrid_composition",
+      "license": "CC-BY-3.0 + CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "merchant_buy_v062_v062",
+      "seed": 7512,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "lrsf_fantasy_sfx",
+          "source_rel_path": "lrsf_fantasy_sfx/Fantasy Sound Library/Wav/Pickup_Gold_00.wav",
+          "source_sha256": "bf6cd367bf47b6307ef3e20b73b67910736ba11a800bb6e97c271392e720463b",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(420-7800Hz)",
+          "author": "Little Robot Sound Factory",
+          "license": "CC-BY-3.0",
+          "page_url": "https://opengameart.org/content/fantasy-sound-effects-library",
+          "attribution_required": true
+        },
+        {
+          "pack_id": "lrsf_fantasy_sfx",
+          "source_rel_path": "lrsf_fantasy_sfx/Fantasy Sound Library/Wav/Inventory_Open_00.wav",
+          "source_sha256": "887123ed65c38c652d3b8dc5fb7d6f5d519f215755c7e74a2c2291aaa6c252cd",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(160-4200Hz)",
+          "author": "Little Robot Sound Factory",
+          "license": "CC-BY-3.0",
+          "page_url": "https://opengameart.org/content/fantasy-sound-effects-library",
+          "attribution_required": true
+        },
+        {
+          "pack_id": "artisticdude_rpg_pack",
+          "source_rel_path": "artisticdude_rpg_pack/RPG Sound Pack/inventory/coin2.wav",
+          "source_sha256": "4147e7fbe404d2cd97ba7b5af61e88ebe4f652626589c4ee9d570595262b8802",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(360-7400Hz)",
+          "author": "artisticdude",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/rpg-sound-pack",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "merchant_sell",
+      "output_file": "frontend/public/audio/merchant_sell.ogg",
+      "output_sha256": "1682db608d281994fe358a1277313c95248ff8b5a189499a1e927ca9486df19a",
+      "category": "commerce",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "merchant_sell_v062_v062",
+      "seed": 7513,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "rubberduck_100_sfx_1",
+          "source_rel_path": "rubberduck_100_sfx_1/paper_01.ogg",
+          "source_sha256": "b2b2b55e44761c7a45283bce0196f41f72207180fb08c970d7dcf93b705d280c",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(220-4200Hz)",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/100-cc0-sfx",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "artisticdude_rpg_pack",
+          "source_rel_path": "artisticdude_rpg_pack/RPG Sound Pack/inventory/coin3.wav",
+          "source_sha256": "b7ee8ca02c9ba9293e6ea91bc518213b44aea39636c05801af7b7d8c542e738e",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(380-7400Hz)",
+          "author": "artisticdude",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/rpg-sound-pack",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/handleCoins2.ogg",
+          "source_sha256": "4b857968d64f9ac9336a10ffac6694d7547e1f01566ad6857b30bc8db3ee6c32",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(380-7400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "sanctuary_heal",
+      "output_file": "frontend/public/audio/sanctuary_heal.ogg",
+      "output_sha256": "dfb9e222521ddc77bc47a50563420524e6231e0db37176025f959bf8de7a948a",
+      "category": "exploration",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "sanctuary_heal_v062_primary_v062",
+      "seed": 7520,
+      "musical_mode": "D Dorian -> Warm Restorative Major",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "reward_claim",
+      "output_file": "frontend/public/audio/reward_claim.ogg",
+      "output_sha256": "97518d14763341fdf6c6542b5f47efedd2786e3a4d560b7ee9b43681ca94afd0",
+      "category": "roguelike",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "reward_claim_v062_primary_v062",
+      "seed": 7522,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/bookPlace3.ogg",
+          "source_sha256": "b1afa711e1cabfe5b2c56e20e20e0f9d82142d067727447fa992ddc43dbdb06e",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(110-4200Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "fragments_gain",
+      "output_file": "frontend/public/audio/fragments_gain.ogg",
+      "output_sha256": "aa55dafcf1a125587d14d114d5a818f37be61c42d80ef0b21547a3d6c100cfa8",
+      "category": "commerce",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "approval_tier": "provisional_production_authorized",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "fragments_gain_v062_alt_v062",
+      "seed": 7524,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "artifact_equip",
+      "output_file": "frontend/public/audio/artifact_equip.ogg",
+      "output_sha256": "355e54b52d96988a7f2f7554fc60015d370220245899973aab4cb232785e4ecc",
+      "category": "roguelike",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "artifact_equip_v062_primary_v062",
+      "seed": 7525,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "vehicle_fantasy_accessory",
+          "source_rel_path": "vehicle_fantasy_accessory/sfx/keyhole-lockbox-unlock-01.wav",
+          "source_sha256": "4a8307c941dc56d984fc460b4730b70bf4833252c29922f08457b96d1ce10df0",
+          "modifications": "post_resample_full(rate=1.000x), sos_bp(220-5400Hz)",
+          "author": "Vehicle",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/fantasy-accessory-sfx-library",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "upgrade_forge",
+      "output_file": "frontend/public/audio/upgrade_forge.ogg",
+      "output_sha256": "0394ecdb101a4bae098ffc42bc41467104d5b96fb141401b3404c2013413a4f0",
+      "category": "roguelike",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "upgrade_forge_v062_primary_v062",
+      "seed": 7527,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "rubberduck_75_breaking",
+          "source_rel_path": "rubberduck_75_breaking/bfh1_metal_hit_03.ogg",
+          "source_sha256": "9ae472059557118675f843f5a0a16eea20331d1d1ee2a60a1b4757580579f00f",
+          "modifications": "post_resample_full(rate=1.000x), artistic_release(dur=0.36s,rel=0.16s), sos_bp(120-5000Hz)",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "wager_seal",
+      "output_file": "frontend/public/audio/wager_seal.ogg",
+      "output_sha256": "6b103b019ce832124021ae4b5bddcb1a0b805511c395165126030f8e347f1de1",
+      "category": "roguelike",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "wager_seal_v062_primary_v062",
+      "seed": 7529,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/bookClose.ogg",
+          "source_sha256": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32",
+          "modifications": "post_resample_full(rate=0.880x), sos_bp(85-3200Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "rubberduck_75_breaking",
+          "source_rel_path": "rubberduck_75_breaking/bfh1_rock_hit_01.ogg",
+          "source_sha256": "a9c0d7e562bdcc7619bb100206305ac2300f9bb7e4533bdfbae46da4289fe994",
+          "modifications": "post_resample_full(rate=0.820x), sos_bp(75-3000Hz)",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "act_transition",
+      "output_file": "frontend/public/audio/act_transition.ogg",
+      "output_sha256": "db4bfdbc8c9903cba8afa644b89e18299fd8902355b20cf7b109896e20958a9a",
+      "category": "outcome",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "act_transition_v062_primary_v062",
+      "seed": 7430,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "rubberduck_75_breaking",
+          "source_rel_path": "rubberduck_75_breaking/bfh1_rock_breaking_02.ogg",
+          "source_sha256": "3e06b794511f693b6aaca5eee1d47491bab74d814746a68de6c8bf4eec744ccc",
+          "modifications": "post_resample_full(rate=0.840x), artistic_release(dur=0.56s,rel=0.24s), sos_bp(70-3200Hz)",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "journey_victory",
+      "output_file": "frontend/public/audio/journey_victory.ogg",
+      "output_sha256": "7d58cf659d9d4682a06f1777b5ecb23c4e04652ec956e5407f448777a9bef73d",
+      "category": "outcome",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "journey_victory_v062_primary_v062",
+      "seed": 7432,
+      "musical_mode": "D Dorian -> D Major Crowning Cadence",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "journey_voluntary_end",
+      "output_file": "frontend/public/audio/journey_voluntary_end.ogg",
+      "output_sha256": "d2a8f0e8c8d45510af401463f48760fc0fba4fcd4eebda50ed011c771bb43c81",
+      "category": "outcome",
+      "creation_type": "hybrid_composition",
+      "license": "CC0-1.0 + Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker; auxiliary open-licensed foley where listed).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "journey_voluntary_end_v062_primary_v062",
+      "seed": 7434,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": [
+        {
+          "pack_id": "kenney_rpg_audio",
+          "source_rel_path": "kenney_rpg_audio/OGG/bookClose.ogg",
+          "source_sha256": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32",
+          "modifications": "post_resample_full(rate=0.880x), sos_bp(90-3400Hz)",
+          "author": "Kenney",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/50-rpg-sound-effects",
+          "attribution_required": false
+        }
+      ]
+    },
+    {
+      "id": "journey_defeat",
+      "output_file": "frontend/public/audio/journey_defeat.ogg",
+      "output_sha256": "fb9b9302f029093a2974ebeb68446154210f849b5f994b5b7efc82bf21cf65d0",
+      "category": "outcome",
+      "creation_type": "original_synthesis",
+      "license": "Original-Synthesis",
+      "distribution_rights": "Commercial and non-commercial distribution permitted (original synthesis by Arcane Poker).",
+      "tools": [
+        "Csound 6.18",
+        "Python/NumPy/SciPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "journey_defeat_v062_primary_v062",
+      "seed": 7436,
+      "musical_mode": "D Dorian (D-E-F-G-A-B-C)",
+      "processing": [
+        "csound_modal_fm_pluck_reverbsc",
+        "dynamic_mix_zero_truncation",
+        "natural_tail_master"
+      ],
+      "sources": []
+    },
+    {
+      "id": "ambient_menu",
+      "output_file": "frontend/public/audio/ambient_menu.ogg",
+      "output_sha256": "19b231732d8eb4c6126ce29ea483856faaadb981f5dd479563b337556c31033c",
+      "category": "ambient",
+      "license": "CC0-1.0",
+      "sources": [
+        {
+          "pack_id": "pagdev_fireplace",
+          "source_rel_path": "pagdev_fireplace/fire.wav",
+          "source_sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330",
+          "modifications": "bp(90-3200Hz)",
+          "author": "PagDev",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/fireplace-sound-loop",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "rubberduck_100_sfx_2",
+          "source_rel_path": "rubberduck_100_sfx_2/sfx100v2_loop_ambient_03.ogg",
+          "source_sha256": "313ed49a7c84406f388aefa6d107f3fb08efda584dfc0f337dfe8900a90f1b85",
+          "modifications": "bp(55-680Hz)",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/100-cc0-sfx-2",
+          "attribution_required": false
+        }
+      ],
+      "creation_type": "external_recording",
+      "tools": [
+        "Python/NumPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "build_ambient_menu",
+      "processing": [
+        "goal06_layered_foley_room_glue",
+        "preserved_bit_exact_in_goal06_1"
+      ],
+      "distribution_rights": "Commercial and non-commercial distribution permitted (CC0-1.0 / original DSP)."
+    },
+    {
+      "id": "ambient_emerald",
+      "output_file": "frontend/public/audio/ambient_emerald.ogg",
+      "output_sha256": "3a256cc78c5629252b1f1dfd5f81a970643e391bc5e9eb4ba651bd0e1572b88c",
+      "category": "ambient",
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        {
+          "pack_id": "lrsf_fantasy_sfx",
+          "source_rel_path": "lrsf_fantasy_sfx/Fantasy Sound Library/Wav/Ambience_Cave_00.wav",
+          "source_sha256": "cdf81afb481f540a68e3385f4136661e7d9dd887a2bbb97adf352e85203570f9",
+          "modifications": "bp(55-1800Hz)",
+          "author": "Little Robot Sound Factory",
+          "license": "CC-BY-3.0",
+          "page_url": "https://opengameart.org/content/fantasy-sound-effects-library",
+          "attribution_required": true
+        },
+        {
+          "pack_id": "pagdev_fireplace",
+          "source_rel_path": "pagdev_fireplace/fire.wav",
+          "source_sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330",
+          "modifications": "bp(110-2600Hz)",
+          "author": "PagDev",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/fireplace-sound-loop",
+          "attribution_required": false
+        }
+      ],
+      "creation_type": "external_recording",
+      "tools": [
+        "Python/NumPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "build_ambient_emerald",
+      "processing": [
+        "goal06_layered_foley_room_glue",
+        "preserved_bit_exact_in_goal06_1"
+      ],
+      "distribution_rights": "Commercial and non-commercial distribution permitted with attribution (CC-BY-3.0)."
+    },
+    {
+      "id": "ambient_arcane_table",
+      "output_file": "frontend/public/audio/ambient_arcane_table.ogg",
+      "output_sha256": "98347165f5075f29d4ef1709b2d1a7bee323b270694b6954f7802fdfa3d9b31b",
+      "category": "ambient",
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        {
+          "pack_id": "lrsf_fantasy_sfx",
+          "source_rel_path": "lrsf_fantasy_sfx/Fantasy Sound Library/Wav/Ambience_Cave_00.wav",
+          "source_sha256": "cdf81afb481f540a68e3385f4136661e7d9dd887a2bbb97adf352e85203570f9",
+          "modifications": "bp(55-1800Hz)",
+          "author": "Little Robot Sound Factory",
+          "license": "CC-BY-3.0",
+          "page_url": "https://opengameart.org/content/fantasy-sound-effects-library",
+          "attribution_required": true
+        },
+        {
+          "pack_id": "pagdev_fireplace",
+          "source_rel_path": "pagdev_fireplace/fire.wav",
+          "source_sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330",
+          "modifications": "bp(110-2600Hz)",
+          "author": "PagDev",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/fireplace-sound-loop",
+          "attribution_required": false
+        }
+      ],
+      "creation_type": "external_recording",
+      "tools": [
+        "Python/NumPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "build_ambient_arcane_table",
+      "processing": [
+        "goal06_layered_foley_room_glue",
+        "preserved_bit_exact_in_goal06_1"
+      ],
+      "distribution_rights": "Commercial and non-commercial distribution permitted with attribution (CC-BY-3.0)."
+    },
+    {
+      "id": "ambient_amber",
+      "output_file": "frontend/public/audio/ambient_amber.ogg",
+      "output_sha256": "db6b238abd5628ce7af5b5f946fabaf2a029870bb3577ee391fe219a570993bf",
+      "category": "ambient",
+      "license": "CC0-1.0",
+      "sources": [
+        {
+          "pack_id": "rubberduck_100_sfx_2",
+          "source_rel_path": "rubberduck_100_sfx_2/sfx100v2_loop_ambient_04.ogg",
+          "source_sha256": "1a3c6e80fd4f630abc2377f88734dabc58b9d08256426e33f985e0e606a5a0e6",
+          "modifications": "bp(60-1600Hz)",
+          "author": "rubberduck",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/100-cc0-sfx-2",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "bart_ticking_clock",
+          "source_rel_path": "bart_ticking_clock/ticking_clock.wav",
+          "source_sha256": "dc4dc1bf2c4bbeee5fd0841a87610ed19d851a92abc973ce0f5ff3caec40d537",
+          "modifications": "rate=0.720x, bp(240-2200Hz)",
+          "author": "bart",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/ticking-clock",
+          "attribution_required": false
+        }
+      ],
+      "creation_type": "external_recording",
+      "tools": [
+        "Python/NumPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "build_ambient_amber",
+      "processing": [
+        "goal06_layered_foley_room_glue",
+        "preserved_bit_exact_in_goal06_1"
+      ],
+      "distribution_rights": "Commercial and non-commercial distribution permitted (CC0-1.0 / original DSP)."
+    },
+    {
+      "id": "ambient_amethyst",
+      "output_file": "frontend/public/audio/ambient_amethyst.ogg",
+      "output_sha256": "6dec07b155272f1fb2b316caad75f0c893499497ce24108294e53c98d5edcd26",
+      "category": "ambient",
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        {
+          "pack_id": "ogrebane_dark_ambiences",
+          "source_rel_path": "ogrebane_dark_ambiences/dark_ambiences/ambience-1.wav",
+          "source_sha256": "23c9438b65835f8e493a00de244387be33e0303e774e15022692cabb1b707df0",
+          "modifications": "bp(45-1200Hz)",
+          "author": "Ogrebane",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/dark-ambiences",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "ogrebane_dark_ambiences",
+          "source_rel_path": "ogrebane_dark_ambiences/dark_ambiences/ambience-5.wav",
+          "source_sha256": "2a07090eb244e42445f7286dc68811bcb79d2f236825f770058b02669a11828f",
+          "modifications": "bp(50-1400Hz)",
+          "author": "Ogrebane",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/dark-ambiences",
+          "attribution_required": false
+        },
+        {
+          "pack_id": "lrsf_fantasy_sfx",
+          "source_rel_path": "lrsf_fantasy_sfx/Fantasy Sound Library/Wav/Ambience_Cave_00.wav",
+          "source_sha256": "cdf81afb481f540a68e3385f4136661e7d9dd887a2bbb97adf352e85203570f9",
+          "modifications": "bp(50-1600Hz)",
+          "author": "Little Robot Sound Factory",
+          "license": "CC-BY-3.0",
+          "page_url": "https://opengameart.org/content/fantasy-sound-effects-library",
+          "attribution_required": true
+        }
+      ],
+      "creation_type": "external_recording",
+      "tools": [
+        "Python/NumPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "build_ambient_amethyst",
+      "processing": [
+        "goal06_layered_foley_room_glue",
+        "preserved_bit_exact_in_goal06_1"
+      ],
+      "distribution_rights": "Commercial and non-commercial distribution permitted with attribution (CC-BY-3.0)."
+    },
+    {
+      "id": "music_exploration",
+      "output_file": "frontend/public/audio/music_exploration.ogg",
+      "output_sha256": "57e9a6c34f0ecabf2e9d27d685676d522f1ea7713cf4206d49311800e1caee9b",
+      "category": "music",
+      "license": "CC0-1.0",
+      "sources": [
+        {
+          "pack_id": "isaiah658_echoes_past",
+          "source_rel_path": "isaiah658_echoes_past/echoes_of_the_past.wav",
+          "source_sha256": "ec149d7daceb8d0d5f20816ae401d8e04ea8e5960fc558d378c2c27139835292",
+          "modifications": "bp(45-4200Hz)",
+          "author": "isaiah658",
+          "license": "CC0-1.0",
+          "page_url": "https://opengameart.org/content/echoes-of-the-past",
+          "attribution_required": false
+        }
+      ],
+      "creation_type": "external_recording",
+      "tools": [
+        "Python/NumPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "build_music_exploration",
+      "processing": [
+        "goal06_layered_foley_room_glue",
+        "preserved_bit_exact_in_goal06_1"
+      ],
+      "distribution_rights": "Commercial and non-commercial distribution permitted (CC0-1.0 / original DSP)."
+    },
+    {
+      "id": "music_duel",
+      "output_file": "frontend/public/audio/music_duel.ogg",
+      "output_sha256": "abc4a343649d05e6e16bb30148c1410ccfead1da76f718768d15ecea3b52de27",
+      "category": "music",
+      "license": "CC-BY-3.0",
+      "sources": [
+        {
+          "pack_id": "cynicmusic_mysterious_ambience",
+          "source_rel_path": "cynicmusic_mysterious_ambience/song21_0.mp3",
+          "source_sha256": "9b83b4c7e86ade6aeeffa71e2d928c3d84be30802c239151eaae7365f12d9151",
+          "modifications": "bp(45-3400Hz)",
+          "author": "cynicmusic",
+          "license": "CC-BY-3.0",
+          "page_url": "https://opengameart.org/content/mysterious-ambience-song21",
+          "attribution_required": true
+        }
+      ],
+      "creation_type": "external_recording",
+      "tools": [
+        "Python/NumPy",
+        "FFmpeg"
+      ],
+      "recipe_id": "build_music_duel",
+      "processing": [
+        "goal06_layered_foley_room_glue",
+        "preserved_bit_exact_in_goal06_1"
+      ],
+      "distribution_rights": "Commercial and non-commercial distribution permitted with attribution (CC-BY-3.0)."
+    }
+  ],
+  "total_derived_assets": 91,
+  "production_tools": [
+    {
+      "name": "Csound 6.18 (double samples)",
+      "role": "Offline procedural synthesis (modal resonators, FM, physical pluck, reverbsc)",
+      "license": "LGPL-2.1-or-later",
+      "runtime_dependency": false,
+      "output_ownership": "Rendered WAV/OGG waveforms are original works authored by Arcane Poker with no copyleft obligation on output audio.",
+      "url": "https://github.com/csound/csound"
+    },
+    {
+      "name": "Python 3.13 + NumPy + SciPy",
+      "role": "Offline orchestration, dynamic zero-truncation mixing, SOS filtering, FFT convolution reverb, objective acoustic analysis",
+      "license": "PSF / BSD-3-Clause",
+      "runtime_dependency": false,
+      "url": "https://docs.scipy.org/doc/scipy/reference/signal.html"
+    },
+    {
+      "name": "FFmpeg / FFprobe (libvorbis)",
+      "role": "Offline OGG Vorbis encoding, ebur128 true-peak/LUFS measurement, A/V validation",
+      "license": "LGPL/GPL CLI tool (external build-time encoder only)",
+      "runtime_dependency": false,
+      "url": "https://ffmpeg.org/"
+    }
+  ],
+  "creation_type_summary": {
+    "original_synthesis": 28,
+    "hybrid_composition": 45,
+    "external_recording": 18
+  },
+  "preserved_goal06_assets_count": 81,
+  "remediated_goal06_1_assets": [
+    "phase_revelacao",
+    "phase_convergencia",
+    "phase_ascensao",
+    "phase_river",
+    "power_pacto_arcano",
+    "pact_recovery",
+    "phase_turn",
+    "turn_yours",
+    "turn_opponent",
+    "guardian_sacrificio"
+  ],
+  "approved_selections_manifest": "docs/AUDIO_APPROVED_SELECTIONS.json"
+}

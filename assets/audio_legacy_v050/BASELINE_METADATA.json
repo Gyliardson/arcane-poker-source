@@ -1,0 +1,177 @@
+{
+  "archived_at": "2026-11-28",
+  "baseline_commit": "b06e5c5",
+  "branch": "experiment/strategic-v060",
+  "generator_script": "scripts/generate_audio_assets.py",
+  "audio_engine_defaults": {
+    "masterVolume": 0.85,
+    "sfxVolume": 0.9,
+    "ambientVolume": 0.35,
+    "muted": false,
+    "localStorageKey": "arcane_poker_audio_v050",
+    "maxConcurrentSfx": 14
+  },
+  "total_files": 40,
+  "files": {
+    "ambient_arcane_table.ogg": {
+      "bytes": 248897,
+      "sha256": "39bfa88f9e74da0b0732c08ef38fac2bf5f9eaeb1e0d779919c960c91237dbf8"
+    },
+    "arcana_gain.ogg": {
+      "bytes": 13749,
+      "sha256": "e8a86d017d4f4ddbefbfcdab59a7ad36f69d9dac47f7575a793e86902b1850bc"
+    },
+    "arcana_spend.ogg": {
+      "bytes": 8963,
+      "sha256": "9bdb12bb44b36290baddfee43daa7d4d9dedbfed990f7762f1f06a8c364fb75f"
+    },
+    "card_deal_1.ogg": {
+      "bytes": 8231,
+      "sha256": "6f03b6e2fdc41f73fb0623369504a255f0453b64a11bd3a916d04f078469c3c2"
+    },
+    "card_deal_2.ogg": {
+      "bytes": 8191,
+      "sha256": "64d1f0eee376d4fe6a160996c9350a8e7609aa159d263f9e83c7eddd7a75cd79"
+    },
+    "card_deal_3.ogg": {
+      "bytes": 8228,
+      "sha256": "6ff316c5644bdfe7cd74d0647cbe3cc4a6ac65b3480d3ac115b531b8a1105285"
+    },
+    "card_flip.ogg": {
+      "bytes": 8945,
+      "sha256": "460acce59a48afc9378dbc843bd8e8c5ab52603052c58ddef48a5123f9b162fa"
+    },
+    "card_reveal_major.ogg": {
+      "bytes": 13156,
+      "sha256": "b85c61dd73c8f9f1c470b33d47fe3bf678480cf24f896114fe2e112c09c732de"
+    },
+    "card_shuffle.ogg": {
+      "bytes": 11887,
+      "sha256": "d6444bcfabdef6be831280ee117d5daeab4daa38bf1f2a4031aac99f819c9485"
+    },
+    "focus_gain.ogg": {
+      "bytes": 13617,
+      "sha256": "3dc523442c0e651da14ddc335f1998c8e1205edad535fb8b74220e77f3729a54"
+    },
+    "manifest.json": {
+      "bytes": 19733,
+      "sha256": "dd7060126b46bebc56b287e65138c34c27fe8f0e17ddf959c9c3a804a8656e64"
+    },
+    "pass_check.ogg": {
+      "bytes": 8911,
+      "sha256": "b4ad0258c47c397dcae1c9b56ee3ae46d9597e33bb66004a466d242f4c05a4f0"
+    },
+    "phase_river.ogg": {
+      "bytes": 17399,
+      "sha256": "939cfe4851feb6fbfe263aca5892b02aca0dd0a06a6afaee9877e90beb6b9906"
+    },
+    "phase_turn.ogg": {
+      "bytes": 16114,
+      "sha256": "d06b152ec0dcdda2182d5400a7240093dc4cb3b4c240e0ecacb5cfc66a0769d1"
+    },
+    "power_ancora.ogg": {
+      "bytes": 15077,
+      "sha256": "9c03807bf5ffdb7c98d8ca11d814eaaffa3afba54b172d6472a5a78711dae03c"
+    },
+    "power_desorientar.ogg": {
+      "bytes": 16584,
+      "sha256": "5c7d7b253ff542adaf253979fbf11954c8f2fc4b0e2e10185d9db1c7ccbbcb57"
+    },
+    "power_eco_do_passado.ogg": {
+      "bytes": 18053,
+      "sha256": "053f76487eec6bedac1d226d906f6f9a8256e2a0d6cb7136286da826a27f93f7"
+    },
+    "power_escolha_arcana.ogg": {
+      "bytes": 19374,
+      "sha256": "f99956adb180988be67c53ec7a38c66cb0142c1a0a6a0ad2d1d19f2cb83eb6c7"
+    },
+    "power_escudo_arcano.ogg": {
+      "bytes": 13985,
+      "sha256": "8c120834a05841b6e2bd13134791b082c948252ca45c4e7d0e075874d1a3cf7c"
+    },
+    "power_espelho.ogg": {
+      "bytes": 19748,
+      "sha256": "442469fca044e12619a9c211bc3f94fcebcfe6dc581ce44ca630e9bd784ed3db"
+    },
+    "power_olho_arcano.ogg": {
+      "bytes": 18092,
+      "sha256": "b3357506ccd20cedc4904cfb4af26ff8fd59d6760d946e23904ac895c5e9024d"
+    },
+    "power_oraculo.ogg": {
+      "bytes": 19563,
+      "sha256": "0f2a6f57e8d65d663bd71a40abbb46691bb1d2047f4e278029fdd79c3d8cd8ea"
+    },
+    "power_pressagio.ogg": {
+      "bytes": 14132,
+      "sha256": "b6d68911495970391b76e6e213d64d378ab0a427c94334adc1533313b7e578fb"
+    },
+    "power_reescrever_destino.ogg": {
+      "bytes": 20067,
+      "sha256": "04e4cab6c1842542ffafe6f88a706621523a223c601c3f5a44165afda0364780"
+    },
+    "power_silencio.ogg": {
+      "bytes": 15796,
+      "sha256": "10136c1d6958cb1eed6032f722db5d9138a69ef7fabcc8bb3b40c7dde7837d02"
+    },
+    "power_silencio_expire.ogg": {
+      "bytes": 10032,
+      "sha256": "41494f1a17aa7a1cbc98fea2baa5620d1a0092ec2e1561b3998f022ab2027d1d"
+    },
+    "power_transmutacao.ogg": {
+      "bytes": 17522,
+      "sha256": "b014d48fc6bb890335ed5890d554c44803238dc4fe14eed731615d48cf1a454f"
+    },
+    "reaction_alert.ogg": {
+      "bytes": 12488,
+      "sha256": "2821e36c2d5b0a17368f07678c4a4767aee24c66eeee185a60ea0fae531ae5a3"
+    },
+    "reaction_block_anchor.ogg": {
+      "bytes": 17661,
+      "sha256": "85eb81485ac39d9bcaf722fa4880a2b69c35d0b3ae64a2b7b2472fbd136b16c4"
+    },
+    "reaction_block_shield.ogg": {
+      "bytes": 18570,
+      "sha256": "f1719ff76f9a20ebe20058666842164661f0680ff2d364924abd3c76dc80c0e0"
+    },
+    "reward_claim.ogg": {
+      "bytes": 17558,
+      "sha256": "9dc87056333ea1007be2567e57e7c9fe2b415dfb2659754f7aab8b7eb4748372"
+    },
+    "showdown_lose.ogg": {
+      "bytes": 24553,
+      "sha256": "44cbbfe5537b381e22f714a26bd6f41ec482f39c1e094c33b6f99281a375e560"
+    },
+    "showdown_tie.ogg": {
+      "bytes": 14107,
+      "sha256": "b7f0cb2da9f8a8b243a3729029f90b7ddb94597a30402c8b55880f45b9c790a4"
+    },
+    "showdown_win.ogg": {
+      "bytes": 26717,
+      "sha256": "a66b72f688104df1e293252d8a3fe69c344c405f4999e785ef34d941b6cbee94"
+    },
+    "turn_opponent.ogg": {
+      "bytes": 7916,
+      "sha256": "411e5f702fcfc686f56e7605063e1ecf68024776870d7defac5a71386a85c1d4"
+    },
+    "turn_yours.ogg": {
+      "bytes": 14040,
+      "sha256": "145c533aedbf60294fd0b868a2f1a7da6aa608a9c371a647c41709afe30be551"
+    },
+    "ui_cancel.ogg": {
+      "bytes": 6920,
+      "sha256": "0a764b054641f315c318de52bd0cd369cfb5a0cb608cc7ae6cb7554fbb7b4cb4"
+    },
+    "ui_click.ogg": {
+      "bytes": 6281,
+      "sha256": "e3cd190e138c83b8ed0509a9c457d01c4b8d96255b18f7cb4c3ab9a572dc4d14"
+    },
+    "ui_hover.ogg": {
+      "bytes": 5588,
+      "sha256": "06c64e5f052a89a5218b56e03a216ec98d6ba7d5061f12b19643f5636eb98548"
+    },
+    "ui_select.ogg": {
+      "bytes": 7955,
+      "sha256": "96c1383c95831c4f695b1ab8c8d005fad0ce7d6f42fce946e12e7c790912a3ad"
+    }
+  }
+}

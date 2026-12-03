@@ -1,0 +1,24 @@
+name: Bug report / Relato de bug
+description: Report unexpected game behavior, layout, audio or performance.
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+      description: Describe what you expected, what happened, and any visible error.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use test data. Remove account details, credentials and private information from any evidence.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version, game mode, browser and operating system
+      placeholder: Web beta, Independent Duel, desktop browser and operating system versions
+    validations:
+      required: true

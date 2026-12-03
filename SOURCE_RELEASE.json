@@ -1,0 +1,8 @@
+{
+  "manifest_sha256": "c3e10a2ccb1bfb761515779449d06627e4ebd11cee76c8fc1ca2f9201186d991",
+  "previous_public_commit": null,
+  "released_at": "2026-12-03T01:00:00+00:00",
+  "schema": 1,
+  "source_zip_sha256": "85b45a3cf3f739b90fdb2aa74bbc3172272b53006f5f72305c25d765d34aaff9",
+  "version": "0.5.3-source.1"
+}

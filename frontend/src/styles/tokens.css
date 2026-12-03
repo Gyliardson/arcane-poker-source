@@ -1,0 +1,143 @@
+/* Arcane Poker Design System v0.5.2 — "Pixel Arcano Clean"
+ * Unified palette, typography, material surfaces, and centralized motion scale.
+ */
+:root {
+  /* Core Surfaces & Surround */
+  --bg-abyss: #0c0a14;
+  --bg-wood: #15101e;
+  --bg-obsidian: #0f1323;
+  --bg-slate: #151b30;
+  --bg-slate-elevated: #1d2542;
+  --bg-inset: #0a0d18;
+
+  /* Duel Table Baize Felt */
+  --felt-center: #164f41;
+  --felt-mid: #0f3a30;
+  --felt-edge: #071e19;
+  --felt-etch: rgba(118, 212, 183, 0.16);
+  --felt-line: rgba(201, 159, 73, 0.24);
+
+  /* Aged Brass & Burnished Gold */
+  --gold-spec: #fff3c4;
+  --gold-bright: #f0cf7b;
+  --gold-primary: #c99f49;
+  --gold-dim: #836226;
+  --gold-dark: #4a3613;
+  --gold-ink: #1b1204;
+
+  /* Playing Card Parchment */
+  --card-ivory: #f7f0df;
+  --card-parchment: #e9dcbe;
+  --card-border: #bfa77d;
+  --card-ink: #1b2230;
+  --card-crimson: #b82532;
+
+  /* Text Hierarchy (AA-calibrated legibility on dark obsidian & felt) */
+  --text-main: #f5efe0;
+  --text-soft: #d9dfec;
+  --text-muted: #a7b1ca;
+  --text-dim: #8b96b4;
+
+  /* Arcane School Palettes */
+  --cat-manipulation: #f0be59;
+  --cat-manipulation-border: #b3812b;
+  --cat-information: #5bd6ff;
+  --cat-information-border: #257ea8;
+  --cat-protection: #4be3a0;
+  --cat-protection-border: #1e7d56;
+  --cat-interference: #c77dff;
+  --cat-interference-border: #7a3ab5;
+
+  /* Status & Accents */
+  --cyan-bright: #7ee3ff;
+  --cyan-primary: #34b8eb;
+  --crimson-heart: #db3a45;
+  --danger-bg: rgba(98, 16, 36, 0.48);
+  --danger-border: rgba(235, 76, 104, 0.48);
+  --danger-text: #fec4ce;
+
+  /* Pixel Geometry */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+
+  /* Offline Bundled Typography (Zero External Network Fonts) */
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-serif: 'Crimson Pro', Georgia, serif;
+  --font-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+
+  /* Exact Native-Matched Card Sizing Scale (1:1 Pixel Integrity) */
+  --card-w: 80px;
+  --card-h: 112px;
+  --card-lg-w: 88px;
+  --card-lg-h: 124px;
+  --card-sm-w: 60px;
+  --card-sm-h: 84px;
+
+  /* Choreography Motion Scale (Synchronized with config/pacingConfig.ts) */
+  --anim-fast: 150ms;
+  --anim-dur: 270ms;
+  --anim-deal: 420ms;
+  --anim-flip: 500ms;
+  --anim-fx: 620ms;
+  --anim-vfx-path: 840ms;
+  --anim-vfx-impact-delay: 220ms;
+  --anim-enemy-pulse: 560ms;
+  --anim-phase-pop: 460ms;
+  --anim-delta-float: 1200ms;
+  --anim-close: 185ms;
+  --anim-light: 340ms;
+  --anim-banner: 360ms;
+}
+
+.speed-fast {
+  --anim-fast: 75ms;
+  --anim-dur: 130ms;
+  --anim-deal: 185ms;
+  --anim-flip: 220ms;
+  --anim-fx: 260ms;
+  --anim-vfx-path: 360ms;
+  --anim-vfx-impact-delay: 90ms;
+  --anim-enemy-pulse: 240ms;
+  --anim-phase-pop: 200ms;
+  --anim-delta-float: 680ms;
+  --anim-close: 70ms;
+  --anim-light: 140ms;
+  --anim-banner: 160ms;
+}
+
+.speed-reduced,
+.reduced-motion {
+  --anim-fast: 0ms;
+  --anim-dur: 0ms;
+  --anim-deal: 0ms;
+  --anim-flip: 0ms;
+  --anim-fx: 0ms;
+  --anim-vfx-path: 0ms;
+  --anim-vfx-impact-delay: 0ms;
+  --anim-enemy-pulse: 0ms;
+  --anim-phase-pop: 0ms;
+  --anim-delta-float: 0ms;
+  --anim-close: 0ms;
+  --anim-light: 0ms;
+  --anim-banner: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --anim-fast: 0ms;
+    --anim-dur: 0ms;
+    --anim-deal: 0ms;
+    --anim-flip: 0ms;
+    --anim-fx: 0ms;
+    --anim-vfx-path: 0ms;
+    --anim-vfx-impact-delay: 0ms;
+    --anim-enemy-pulse: 0ms;
+    --anim-phase-pop: 0ms;
+    --anim-delta-float: 0ms;
+    --anim-close: 0ms;
+    --anim-light: 0ms;
+    --anim-banner: 0ms;
+  }
+}

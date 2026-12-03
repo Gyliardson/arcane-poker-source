@@ -1,0 +1,12 @@
+pack_id: cynicmusic_mysterious_ambience
+title: Mysterious Ambience (song21)
+author: cynicmusic
+page_url: https://opengameart.org/content/mysterious-ambience-song21
+verified_license: CC-BY-3.0
+verified_date: 2026-11-28
+commercial_use_allowed: true
+modification_allowed: true
+redistribution_allowed: true
+attribution_required: true
+attribution_text: cynicmusic (CC-BY 3.0) - pixelsphere.org / OpenGameArt
+page_license_excerpt: License(s):&nbsp; CC-BY 3.0

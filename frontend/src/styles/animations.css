@@ -1,0 +1,1128 @@
+/* Choreographed State-Synchronized Game Animations v0.5.2 (Perceptual Transitions & Action Boundaries) */
+
+/* 1. Hole card deal flying physically from the deck into hand */
+@keyframes dealPlayerCard {
+  0% {
+    opacity: 0;
+    transform: translate(110px, -165px) rotate(-14deg) scale(0.72);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-3px, 4px) rotate(1.5deg) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes dealOpponentCard {
+  0% {
+    opacity: 0;
+    transform: translate(-115px, 120px) rotate(11deg) scale(0.74);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(2px, -3px) rotate(-1deg) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+}
+
+/* 2. Community card slide from deck + real 3D flip (back -> face) */
+@keyframes dealSlideBoard {
+  0% {
+    opacity: 0;
+    transform: translateX(var(--deal-dx, -110px)) translateY(-8px) rotate(-5deg) scale(0.84);
+  }
+  45% {
+    opacity: 1;
+    transform: translateX(calc(var(--deal-dx, -110px) * 0.2)) translateY(-10px) rotate(-1.5deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes flipBackToFace {
+  0% {
+    transform: rotateY(180deg);
+  }
+  32% {
+    transform: rotateY(180deg);
+  }
+  78% {
+    transform: rotateY(-8deg);
+  }
+  100% {
+    transform: rotateY(0deg);
+  }
+}
+
+/* In-place 3D flip (Olho Arcano reveal & pre-Showdown opponent hole reveal) */
+@keyframes flipInPlace {
+  0% {
+    transform: rotateY(180deg) scale(0.95);
+    filter: brightness(1.25) drop-shadow(0 0 14px rgba(91, 214, 255, 0.72));
+  }
+  72% {
+    transform: rotateY(-8deg) scale(1.04);
+    filter: brightness(1.16) drop-shadow(0 0 12px rgba(240, 207, 123, 0.55));
+  }
+  100% {
+    transform: rotateY(0deg) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Bespoke Sealed Card Unsealing Ceremony: Lift + Wax-Seal Break + True 3D Flip + Golden Resonance */
+@keyframes sealedCardLift {
+  0% {
+    transform: translateY(0) scale(0.97);
+    filter: brightness(1.1) drop-shadow(0 0 12px rgba(199, 125, 255, 0.72));
+  }
+  28% {
+    transform: translateY(-10px) scale(1.05);
+    filter: brightness(1.42) drop-shadow(0 0 24px rgba(240, 207, 123, 0.9));
+  }
+  64% {
+    transform: translateY(-6px) scale(1.06);
+    filter: brightness(1.26) drop-shadow(0 0 22px rgba(255, 243, 196, 0.85));
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Pure 3D transform without filter so preserve-3d & backface-visibility stay true! */
+@keyframes sealedCardUnseal {
+  0% {
+    transform: perspective(720px) rotateY(180deg);
+  }
+  26% {
+    transform: perspective(720px) rotateY(168deg);
+  }
+  64% {
+    transform: perspective(720px) rotateY(-8deg);
+  }
+  86% {
+    transform: perspective(720px) rotateY(2deg);
+  }
+  100% {
+    transform: perspective(720px) rotateY(0deg);
+  }
+}
+
+@keyframes sealRuneSlowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sealImminentBreathe {
+  0%,
+  100% {
+    opacity: 0.76;
+    filter: drop-shadow(0 0 6px rgba(240, 207, 123, 0.42));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 14px rgba(255, 243, 196, 0.76));
+  }
+}
+
+@keyframes unsealLightFlash {
+  0% {
+    opacity: 0;
+  }
+  38% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes arcanaTraySurge {
+  0% {
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 0 rgba(91, 214, 255, 0);
+  }
+  35% {
+    box-shadow: inset 0 0 16px rgba(126, 227, 255, 0.48), 0 0 20px rgba(91, 214, 255, 0.56);
+  }
+  100% {
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 0 rgba(91, 214, 255, 0);
+  }
+}
+
+@keyframes arcanaTraySpend {
+  0% {
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 0 rgba(240, 207, 123, 0);
+  }
+  30% {
+    box-shadow: inset 0 0 14px rgba(240, 207, 123, 0.42), 0 0 16px rgba(240, 207, 123, 0.36);
+  }
+  100% {
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 0 rgba(240, 207, 123, 0);
+  }
+}
+
+/* 3. Bespoke Power Card Choreography (All 12 Powers Distinct & Chamfer-Safe) */
+
+/* Transmutacao / Escolha Arcana: warm golden alchemy lift & gilded shimmer */
+@keyframes fxTransmute {
+  0% {
+    transform: scale(0.93) translateY(2px);
+    filter: brightness(1.52) drop-shadow(0 0 20px rgba(240, 190, 89, 0.92));
+  }
+  40% {
+    transform: translateY(-9px) scale(1.06) rotate(-1.5deg);
+    filter: brightness(1.32) drop-shadow(0 0 22px rgba(255, 243, 196, 0.9));
+  }
+  75% {
+    transform: translateY(-2px) scale(1.01) rotate(0.6deg);
+    filter: brightness(1.12) drop-shadow(0 0 12px rgba(240, 190, 89, 0.55));
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
+}
+
+/* Reescrever Destino: emphatic destiny rewrite flash & heavy lock-in */
+@keyframes fxRewrite {
+  0% {
+    transform: scale(1.08) translateY(-10px) rotate(2deg);
+    filter: brightness(1.65) drop-shadow(0 0 26px rgba(240, 190, 89, 0.95));
+  }
+  38% {
+    transform: scale(0.96) translateY(2px) rotate(-1.2deg);
+    filter: brightness(1.35) drop-shadow(0 0 20px rgba(255, 243, 196, 0.85));
+  }
+  72% {
+    transform: scale(1.03) translateY(-2px);
+    filter: brightness(1.14) drop-shadow(0 0 14px rgba(240, 190, 89, 0.65));
+  }
+  100% {
+    transform: scale(1) translateY(0) rotate(0deg);
+    filter: brightness(1);
+  }
+}
+
+/* Eco do Passado: sepia-gold reverse pull from discard with memory glow */
+@keyframes fxEcho {
+  0% {
+    opacity: 0.72;
+    transform: translateX(34px) translateY(-12px) scale(0.92);
+    filter: sepia(0.55) brightness(1.42) drop-shadow(0 0 20px rgba(240, 190, 89, 0.85));
+  }
+  58% {
+    opacity: 1;
+    transform: translateX(-3px) translateY(-3px) scale(1.04);
+    filter: sepia(0.22) brightness(1.18) drop-shadow(0 0 16px rgba(255, 243, 196, 0.72));
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Olho Arcano (opponent spying player's card): sapphire scan pulse */
+@keyframes fxSpyScan {
+  0% {
+    transform: scale(1);
+    filter: brightness(1.12) drop-shadow(0 0 12px rgba(91, 214, 255, 0.85));
+  }
+  45% {
+    transform: translateY(-5px) scale(1.04);
+    filter: brightness(1.34) drop-shadow(0 0 22px rgba(126, 227, 255, 0.95));
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes cardScanBar {
+  0% {
+    top: -12%;
+    opacity: 0.95;
+  }
+  85% {
+    top: 102%;
+    opacity: 0.85;
+  }
+  100% {
+    top: 112%;
+    opacity: 0;
+  }
+}
+
+/* Desorientar: smooth amethyst disruption snap (refined without jittery rattle) */
+@keyframes fxDisorient {
+  0% {
+    transform: translateX(0) rotate(0deg) scale(1);
+    filter: brightness(1.42) drop-shadow(0 0 22px rgba(199, 125, 255, 0.92));
+  }
+  26% {
+    transform: translateX(-6px) rotate(-2.5deg) scale(1.04);
+    filter: brightness(1.34) drop-shadow(0 0 20px rgba(199, 125, 255, 0.88));
+  }
+  56% {
+    transform: translateX(5px) rotate(2deg) scale(1.03);
+    filter: brightness(1.2) drop-shadow(0 0 16px rgba(244, 114, 182, 0.78));
+  }
+  100% {
+    transform: translateX(0) rotate(0deg) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Escudo Arcano: emerald-cyan crystalline ward lock */
+@keyframes fxWardShield {
+  0% {
+    transform: scale(1.08);
+    filter: brightness(1.42) drop-shadow(0 0 22px rgba(91, 214, 255, 0.92));
+  }
+  48% {
+    transform: scale(0.97);
+    filter: brightness(1.18) drop-shadow(0 0 16px rgba(75, 227, 160, 0.85));
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Ancora: heavy iron vertical anchor drop & table lock */
+@keyframes fxWardAnchor {
+  0% {
+    transform: translateY(-13px) scale(1.07);
+    filter: brightness(1.44) drop-shadow(0 0 22px rgba(240, 190, 89, 0.92));
+  }
+  46% {
+    transform: translateY(3px) scale(0.98);
+    filter: brightness(1.22) drop-shadow(0 0 18px rgba(75, 227, 160, 0.78));
+  }
+  74% {
+    transform: translateY(-1px) scale(1.01);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Defensive Reaction Block Deflect: crisp barrier flash */
+@keyframes fxBlockDeflect {
+  0% {
+    transform: scale(1.1);
+    filter: brightness(1.6) drop-shadow(0 0 26px rgba(75, 227, 160, 0.98));
+  }
+  40% {
+    transform: scale(0.95);
+    filter: brightness(1.28) drop-shadow(0 0 20px rgba(91, 214, 255, 0.9));
+  }
+  72% {
+    transform: scale(1.03);
+    filter: brightness(1.14) drop-shadow(0 0 12px rgba(240, 207, 123, 0.7));
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Pressagio / Oraculo predicted board reveal */
+@keyframes fxPredictHit {
+  0% {
+    transform: translateY(-6px) scale(1.05);
+    filter: brightness(1.42) drop-shadow(0 0 20px rgba(91, 214, 255, 0.95));
+  }
+  65% {
+    transform: translateY(-1px) scale(1.02);
+    filter: brightness(1.16) drop-shadow(0 0 14px rgba(240, 207, 123, 0.75));
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Marca do Destino: sapphire-brass astrolabe lock stamp */
+@keyframes fxMark {
+  0% {
+    transform: scale(1.07);
+    filter: brightness(1.38) drop-shadow(0 0 18px rgba(91, 214, 255, 0.92));
+  }
+  45% {
+    transform: scale(0.97);
+    filter: brightness(1.22) drop-shadow(0 0 14px rgba(240, 207, 123, 0.78));
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Dissipacao: violet-gold shatter recoil clearing an active ward/effect */
+@keyframes fxDispel {
+  0% {
+    transform: scale(1.06);
+    filter: brightness(1.55) drop-shadow(0 0 22px rgba(199, 125, 255, 0.95));
+  }
+  35% {
+    transform: translateX(-3px) scale(0.96);
+    filter: brightness(1.32) drop-shadow(0 0 16px rgba(255, 243, 196, 0.8));
+  }
+  70% {
+    transform: translateX(2px) scale(1.01);
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Transposicao Arcana: smooth spatial exchange arc */
+@keyframes fxTranspose {
+  0% {
+    transform: translateX(-18px) translateY(-6px) scale(0.95);
+    filter: brightness(1.45) drop-shadow(0 0 20px rgba(240, 190, 89, 0.9));
+  }
+  52% {
+    transform: translateX(6px) translateY(-4px) scale(1.05);
+    filter: brightness(1.28) drop-shadow(0 0 18px rgba(199, 125, 255, 0.85));
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Pacto Arcano: crimson sacrifice lift with sapphire Arcana ember glow */
+@keyframes fxPact {
+  0% {
+    transform: translateY(4px) scale(0.94);
+    filter: brightness(1.42) drop-shadow(0 0 18px rgba(219, 58, 69, 0.92));
+  }
+  48% {
+    transform: translateY(-7px) scale(1.04);
+    filter: brightness(1.25) drop-shadow(0 0 18px rgba(91, 214, 255, 0.82));
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Fallback generic alter & ward */
+@keyframes magicAlterCard {
+  0% {
+    transform: scale(0.92) rotate(-2deg);
+    filter: brightness(1.42) drop-shadow(0 0 18px rgba(199, 125, 255, 0.85));
+  }
+  45% {
+    transform: translateY(-7px) scale(1.05) rotate(1deg);
+    filter: brightness(1.2) drop-shadow(0 0 18px rgba(91, 214, 255, 0.85));
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
+}
+
+@keyframes magicWardSnap {
+  0% {
+    transform: scale(1.07);
+    filter: brightness(1.36);
+  }
+  55% {
+    transform: scale(0.98);
+    filter: brightness(1.08);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* 4. SVG Spatial Trajectory & Impact Animations (Uniform pathLength=100) */
+@keyframes vfxPathDraw {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0.96;
+  }
+  32% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  78% {
+    stroke-dashoffset: 0;
+    opacity: 0.72;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes vfxSecondaryDraw {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.82;
+  }
+  76% {
+    opacity: 0.56;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes vfxRingExpand {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.35);
+  }
+  70% {
+    opacity: 0.55;
+    transform: scale(1.28);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes vfxImpactPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  75% {
+    opacity: 0.82;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes vfxOriginFlare {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.45);
+  }
+  55% {
+    opacity: 0.35;
+    transform: scale(1.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes vfxDashFlow {
+  from {
+    stroke-dashoffset: 26;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes vfxReticleSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 5. Priority Illumination, Control Handoff & Deck/Discard Pulses */
+@keyframes controlHandoffSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-18%) scaleY(0.95);
+  }
+  35% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(18%) scaleY(1);
+  }
+}
+
+@keyframes sigilPhasePulse {
+  0% {
+    opacity: 0.44;
+    filter: brightness(1);
+  }
+  42% {
+    opacity: 0.88;
+    filter: brightness(1.45) drop-shadow(0 0 18px rgba(240, 207, 123, 0.65));
+  }
+  100% {
+    opacity: 0.44;
+    filter: brightness(1);
+  }
+}
+
+@keyframes deckScryPulse {
+  0% {
+    transform: scale(1);
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+  }
+  40% {
+    transform: translateY(-4px) scale(1.03);
+    filter: brightness(1.32) drop-shadow(0 0 18px rgba(91, 214, 255, 0.88));
+  }
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+  }
+}
+
+@keyframes calloutEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.95);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(0) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes calloutExit {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.96);
+  }
+}
+
+@keyframes phaseRibbonEnter {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scaleX(0.76) scaleY(0.92);
+  }
+  62% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scaleX(1.02) scaleY(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes phaseRibbonExit {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scaleX(1.08);
+  }
+}
+
+@keyframes engravedWatermarkEnter {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.88);
+    letter-spacing: 0.28em;
+  }
+  58% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.02);
+    letter-spacing: 0.2em;
+  }
+  100% {
+    opacity: 0.96;
+    transform: translate(-50%, -50%) scale(1);
+    letter-spacing: 0.2em;
+  }
+}
+
+@keyframes engravedWatermarkExit {
+  0% {
+    opacity: 0.96;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+@keyframes prioBannerEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.82);
+  }
+  65% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+@keyframes prioBannerExit {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(1.06);
+  }
+}
+
+@keyframes slotAnticipatePulse {
+  0% {
+    transform: scale(0.95);
+    filter: brightness(1);
+  }
+  55% {
+    transform: scale(1.045);
+    filter: brightness(1.32);
+  }
+  100% {
+    transform: scale(1.015);
+    filter: brightness(1.16);
+  }
+}
+
+@keyframes phaseIntroHalo {
+  0% {
+    transform: scale(1);
+    filter: brightness(1.1) drop-shadow(0 0 8px rgba(240, 207, 123, 0.55));
+  }
+  50% {
+    transform: scale(1.12);
+    filter: brightness(1.48) drop-shadow(0 0 22px rgba(255, 243, 196, 0.95));
+  }
+  100% {
+    transform: scale(1.03);
+    filter: brightness(1.18) drop-shadow(0 0 14px rgba(240, 207, 123, 0.72));
+  }
+}
+
+/* 6. Arcana crystal gain / spend and floating delta */
+@keyframes crystalGain {
+  0% {
+    transform: scale(0.68);
+    filter: brightness(1.75) drop-shadow(0 0 8px rgba(126, 227, 255, 0.95));
+  }
+  55% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes deltaFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(5px) scale(0.88);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.96);
+  }
+}
+
+/* 7. Target selection, enemy activity & candle flicker */
+@keyframes targetGlowPulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 8px rgba(240, 207, 123, 0.72));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(255, 243, 196, 0.96));
+  }
+}
+
+@keyframes candleFlicker {
+  0%,
+  100% {
+    opacity: 0.92;
+    filter: drop-shadow(0 0 12px rgba(145, 70, 245, 0.5));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 18px rgba(130, 170, 255, 0.72));
+  }
+}
+
+@keyframes enemyPulse {
+  0% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+  35% {
+    filter: brightness(1.42) drop-shadow(0 0 14px rgba(199, 125, 255, 0.88));
+    transform: scale(1.06);
+  }
+  100% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+}
+
+@keyframes crestCharge {
+  0% {
+    filter: drop-shadow(0 0 6px rgba(199, 125, 255, 0.35)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+    transform: scale(1);
+  }
+  55% {
+    filter: brightness(1.22) drop-shadow(0 0 16px rgba(240, 207, 123, 0.72)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+    transform: scale(1.035);
+  }
+  100% {
+    filter: brightness(1.1) drop-shadow(0 0 12px rgba(199, 125, 255, 0.68)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+    transform: scale(1.015);
+  }
+}
+
+@keyframes silenceFadeRelease {
+  0% {
+    opacity: 0.95;
+    transform: scale(1);
+    filter: brightness(1.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+    filter: brightness(1);
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes stageFadeIn {
+  from {
+    opacity: 0.78;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes phaseBannerGlow {
+  0% {
+    filter: brightness(1.42) drop-shadow(0 0 16px rgba(240, 207, 123, 0.88));
+    transform: scale(1.07);
+  }
+  100% {
+    filter: brightness(1) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+    transform: scale(1);
+  }
+}
+
+/* Animation Utility Classes */
+.anim-deal {
+  animation: dealPlayerCard var(--anim-deal) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-deal-opp {
+  animation: dealOpponentCard var(--anim-deal) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-reveal {
+  animation: dealSlideBoard var(--anim-flip) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-reveal .card-flip-inner {
+  animation: flipBackToFace var(--anim-flip) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-flip-reveal .card-flip-inner {
+  animation: flipInPlace var(--anim-flip) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-sealed-unseal {
+  animation: sealedCardLift calc(var(--anim-flip) * 1.24) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-sealed-unseal .card-flip-inner {
+  animation: sealedCardUnseal calc(var(--anim-flip) * 1.24) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-magic-alter {
+  animation: magicAlterCard var(--anim-fx) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-ward-snap {
+  animation: magicWardSnap var(--anim-dur) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fx-transmute {
+  animation: fxTransmute var(--anim-fx) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fx-rewrite {
+  animation: fxRewrite calc(var(--anim-fx) * 1.12) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fx-echo {
+  animation: fxEcho calc(var(--anim-fx) * 1.08) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fx-spy-scan {
+  animation: fxSpyScan calc(var(--anim-fx) * 1.02) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fx-disorient {
+  animation: fxDisorient var(--anim-fx) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-fx-ward-shield {
+  animation: fxWardShield var(--anim-fx) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fx-ward-anchor {
+  animation: fxWardAnchor calc(var(--anim-fx) * 1.04) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fx-block-deflect {
+  animation: fxBlockDeflect calc(var(--anim-fx) * 1.14) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fx-predict-hit {
+  animation: fxPredictHit calc(var(--anim-fx) * 1.08) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fx-mark {
+  animation: fxMark var(--anim-fx) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fx-dispel {
+  animation: fxDispel var(--anim-fx) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-fx-transpose {
+  animation: fxTranspose calc(var(--anim-fx) * 1.12) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-fx-pact {
+  animation: fxPact var(--anim-fx) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.card-scan-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18%;
+  background: linear-gradient(180deg, transparent, rgba(126, 227, 255, 0.85), transparent);
+  pointer-events: none;
+  z-index: 5;
+  animation: cardScanBar calc(var(--anim-fx) * 0.92) ease-in-out forwards;
+}
+
+.vfx-path-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: vfxPathDraw var(--anim-vfx-path, calc(var(--anim-fx) * 1.35)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vfx-secondary-draw {
+  animation: vfxSecondaryDraw var(--anim-vfx-path, calc(var(--anim-fx) * 1.35)) ease-out forwards;
+}
+
+.vfx-ring-expand {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vfxRingExpand calc(var(--anim-fx) * 1.05) cubic-bezier(0.16, 1, 0.3, 1) var(--anim-vfx-impact-delay, 180ms) both;
+}
+
+.vfx-impact-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vfxImpactPop calc(var(--anim-fx) * 1.1) cubic-bezier(0.16, 1, 0.3, 1) var(--anim-vfx-impact-delay, 160ms) both;
+}
+
+.vfx-origin-flare {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vfxOriginFlare calc(var(--anim-fx) * 0.78) ease-out forwards;
+}
+
+.vfx-dash-flow {
+  animation: vfxDashFlow 0.7s linear infinite;
+}
+
+.vfx-reticle-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vfxReticleSpin 3.6s linear infinite;
+}
+
+.anim-handoff-sweep {
+  animation: controlHandoffSweep calc(var(--anim-fx) * 1.15) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-sigil-phase {
+  animation: sigilPhasePulse calc(var(--anim-fx) * 1.25) ease-out;
+}
+
+.anim-deck-scry {
+  animation: deckScryPulse calc(var(--anim-fx) * 1.1) ease-out;
+}
+
+.anim-callout-enter {
+  animation: calloutEnter var(--anim-dur) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-callout-exit {
+  animation: calloutExit var(--anim-close, 180ms) ease-out forwards;
+}
+
+.vfx-beam-exiting {
+  opacity: 0;
+  transition: opacity var(--anim-close, 180ms) ease-out;
+}
+
+@keyframes horizonBloom {
+  0% {
+    transform: scale(0.92);
+    filter: brightness(1.38);
+  }
+  48% {
+    transform: scale(1.07);
+    filter: brightness(1.24);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+.phase-intro-halo {
+  animation: phaseIntroHalo var(--anim-banner, 360ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes horizonChainPulse {
+  0% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+  45% {
+    filter: brightness(1.32);
+    transform: scale(1.045);
+  }
+  100% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+}
+
+.anim-horizon-bloom {
+  animation: horizonBloom var(--anim-banner, 360ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-horizon-chain {
+  animation: horizonChainPulse 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-crystal-pop {
+  animation: crystalGain var(--anim-dur) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.anim-delta-float {
+  animation: deltaFloat var(--anim-delta-float, 1550ms) ease-out forwards;
+}
+
+.anim-enemy-pulse {
+  animation: enemyPulse var(--anim-enemy-pulse, 560ms) ease-out;
+}
+
+.crest-charging {
+  animation: crestCharge var(--anim-dur) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-phase-pop {
+  animation: phaseBannerGlow var(--anim-phase-pop, 460ms) ease-out;
+}
+
+.anim-stage-enter {
+  animation: stageFadeIn var(--anim-dur) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.anim-modal-enter {
+  animation: modalSlideIn var(--anim-dur) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.anim-candle {
+  animation: candleFlicker 3.8s ease-in-out infinite;
+}
+
+/* Complete Reduced-Motion Respect */
+.speed-reduced *,
+.speed-reduced *::before,
+.speed-reduced *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

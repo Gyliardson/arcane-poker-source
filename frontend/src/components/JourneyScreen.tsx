@@ -1,0 +1,569 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api, ApiConnectionError } from '../api/client';
+import { arcaneAudio, type AudioSceneId } from '../audio/AudioEngine';
+import type {
+  ActionDTO,
+  JourneyArtifactSpec,
+  JourneyMode,
+  JourneySessionPayloadDTO,
+  PowerCatalogItem,
+  RunDTO,
+} from '../types/game';
+import { CloseIcon, MenuIcon, PlayIcon } from './ArcaneIcons';
+import { ConnectionErrorPanel } from './ConnectionErrorPanel';
+import { GameTable } from './GameTable';
+import { JourneyActCompleteScreen } from './journey/JourneyActCompleteScreen';
+import { JourneyEndScreen } from './journey/JourneyEndScreen';
+import { JourneyEventScreen } from './journey/JourneyEventScreen';
+import { JourneyMapScreen } from './journey/JourneyMapScreen';
+import { JourneyMerchantScreen } from './journey/JourneyMerchantScreen';
+import { JourneyPrepScreen } from './journey/JourneyPrepScreen';
+import { JourneyRewardScreen } from './journey/JourneyRewardScreen';
+import { JourneyStarterDraft } from './journey/JourneyStarterDraft';
+import { JourneyTopBar } from './journey/JourneyTopBar';
+
+interface Props {
+  mode?: JourneyMode;
+  initialSeed?: number;
+  forceNew?: boolean;
+  isolated?: boolean;
+  animationSpeed: 'normal' | 'fast' | 'reduced';
+  muted: boolean;
+  onToggleMute: () => void;
+  onOpenSettings: () => void;
+  onSwitchToExpedition?: () => void;
+  onBackToMenu: () => void;
+}
+
+function resolveDomainScene(domainId?: string | null, actNumber?: number | null): AudioSceneId {
+  if (domainId) {
+    if (domainId.includes('ambar')) return 'amber';
+    if (domainId.includes('ametista')) return 'amethyst';
+    if (domainId.includes('esmeralda')) return 'emerald';
+  }
+  if (actNumber === 2) return 'amber';
+  if (actNumber === 3) return 'amethyst';
+  return 'emerald';
+}
+
+export const JourneyScreen: React.FC<Props> = ({
+  mode = 'expedition',
+  initialSeed,
+  forceNew = false,
+  isolated = false,
+  animationSpeed,
+  muted,
+  onToggleMute,
+  onOpenSettings,
+  onSwitchToExpedition,
+  onBackToMenu,
+}) => {
+  const [session, setSession] = useState<JourneySessionPayloadDTO | null>(null);
+  const [sessionSeq, setSessionSeq] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const inFlight = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        setBusy(true);
+        const current = await api.getJourneySession(mode);
+        if (cancelled) return;
+        const shouldStart = !current.active || (forceNew && loadAttempt === 0);
+        const next = shouldStart ? await api.startNewJourney(initialSeed, mode) : current;
+        if (cancelled) return;
+        setSession(next);
+        setSessionSeq((s) => s + 1);
+        setConnectionError(null);
+      } catch (e: any) {
+        if (!cancelled) {
+          if (e instanceof ApiConnectionError) {
+            setConnectionError(e.message);
+          } else {
+            setError(String(e?.message || e || 'Falha ao iniciar jornada.'));
+          }
+        }
+      } finally {
+        if (!cancelled) setBusy(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, initialSeed, forceNew, loadAttempt]);
+
+  const journeyStage = session?.active ? session.stage : null;
+  const journeyDomainId = session?.act_map?.domain_id ?? null;
+  const journeyAct = session?.act_map?.act_number ?? null;
+  const journeyLives = session?.lives ?? null;
+  const journeyFragments = session?.build?.fragments ?? null;
+
+  useEffect(() => {
+    if (!session?.active || !journeyStage) {
+      return;
+    }
+    const domainScene = resolveDomainScene(journeyDomainId, journeyAct);
+    const contextMode =
+      journeyStage === 'match'
+        ? 'duel'
+        : journeyStage === 'victory' || journeyStage === 'defeat' || journeyStage === 'voluntary_end'
+        ? 'none'
+        : 'exploration';
+    void arcaneAudio.setScene(domainScene, contextMode);
+  }, [session?.active, journeyStage, journeyDomainId, journeyAct]);
+
+  useEffect(
+    () => () => {
+      arcaneAudio.cancelPendingSfx();
+    },
+    [],
+  );
+
+  const prevJourneyStageRef = useRef<string | null>(null);
+  const prevJourneyActRef = useRef<number | null>(null);
+  const prevJourneyLivesRef = useRef<number | null>(null);
+  const prevJourneyFragmentsRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!journeyStage) return;
+    const prevStage = prevJourneyStageRef.current;
+    if (prevStage !== null && journeyStage !== prevStage) {
+      if (journeyStage === 'merchant') {
+        arcaneAudio.play('merchant_enter', { volume: 0.78 });
+      } else if (journeyStage === 'event') {
+        arcaneAudio.play('event_enter', { volume: 0.78 });
+      } else if (journeyStage === 'victory') {
+        arcaneAudio.duckAmbient(1500);
+        arcaneAudio.play('journey_victory', { volume: 0.94 });
+      } else if (journeyStage === 'defeat') {
+        arcaneAudio.duckAmbient(1300);
+        arcaneAudio.play('journey_defeat', { volume: 0.9 });
+      } else if (journeyStage === 'voluntary_end') {
+        arcaneAudio.duckAmbient(1200);
+        arcaneAudio.play('journey_voluntary_end', { volume: 0.88 });
+      }
+    }
+    prevJourneyStageRef.current = journeyStage;
+
+    if (journeyAct !== null && prevJourneyActRef.current !== null && journeyAct > prevJourneyActRef.current) {
+      arcaneAudio.play('act_transition', { volume: 0.9 });
+    }
+    if (journeyAct !== null) prevJourneyActRef.current = journeyAct;
+
+    if (journeyLives !== null && prevJourneyLivesRef.current !== null && journeyLives > prevJourneyLivesRef.current) {
+      arcaneAudio.play('sanctuary_heal', { volume: 0.86 });
+    }
+    if (journeyLives !== null) prevJourneyLivesRef.current = journeyLives;
+
+    if (
+      journeyFragments !== null &&
+      prevJourneyFragmentsRef.current !== null &&
+      journeyFragments > prevJourneyFragmentsRef.current &&
+      prevStage !== 'merchant'
+    ) {
+      arcaneAudio.play('fragments_gain', { volume: 0.76, delayMs: 90 });
+    }
+    if (journeyFragments !== null) prevJourneyFragmentsRef.current = journeyFragments;
+  }, [journeyStage, journeyAct, journeyLives, journeyFragments]);
+
+  const runCall = useCallback(async (fn: () => Promise<JourneySessionPayloadDTO>) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setError(null);
+    setConnectionError(null);
+    try {
+      const next = await fn();
+      setSession(next);
+      setSessionSeq((s) => s + 1);
+    } catch (e: any) {
+      if (e instanceof ApiConnectionError) {
+        setConnectionError(e.message);
+      } else {
+        setError(String(e?.message || e || 'Operação indisponível na jornada.'));
+      }
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }, []);
+
+  const powersMap = useMemo(() => {
+    const m: Record<string, PowerCatalogItem> = {};
+    for (const p of session?.powers_catalog || []) {
+      m[p.id] = p;
+    }
+    if (session?.catalogs?.powers) {
+      for (const p of session.catalogs.powers) {
+        if (!m[p.id]) {
+          m[p.id] = {
+            id: p.id,
+            name: p.name,
+            category: p.category,
+            base_cost: p.base_cost,
+            valid_phases: [],
+            grants_focus: p.grants_focus,
+            is_reactive: p.is_reactive,
+            summary: p.summary,
+            rules_detail: p.rules_detail,
+            unlocked: true,
+          };
+        }
+      }
+    }
+    return m;
+  }, [session?.powers_catalog, session?.catalogs?.powers]);
+
+  const artifactsMap = useMemo(() => {
+    const m: Record<string, JourneyArtifactSpec> = {};
+    for (const a of session?.catalogs?.artifacts || []) {
+      m[a.artifact_id] = a;
+    }
+    return m;
+  }, [session?.catalogs?.artifacts]);
+
+  const syntheticRun: RunDTO | null = useMemo(() => {
+    if (!session || !session.active || !session.build || !session.encounter_meta || !session.variant) {
+      return null;
+    }
+    const em = session.encounter_meta;
+    const act = session.act_number || session.current_node?.act || 1;
+    return {
+      run_id: `journey_${session.journey_id}`,
+      run_seed: session.seed ?? 0,
+      rules_version: session.match?.rules_version ?? '1.1.0',
+      stage: 'match',
+      lives: session.lives,
+      max_lives: session.max_lives,
+      rerolls_remaining: session.build.free_rerolls,
+      encounter_index: session.current_node_index ?? 0,
+      encounter_number: (session.act_map?.visited_path.length ?? 1),
+      total_encounters: session.act_map?.total_layers ?? 5,
+      current_act: act,
+      current_encounter: {
+        enemy_id: em.enemy_id,
+        name: em.name,
+        title: em.title,
+        act,
+        encounter_index: session.current_node_index ?? 0,
+        is_boss: Boolean(session.current_node?.enemy?.is_boss),
+        archetype: em.archetype,
+        scouted_powers: session.match?.opponent.known_powers || [],
+        total_equipped_count: em.total_equipped_count,
+        modifier: em.modifier,
+        guardian_ability: session.current_node?.enemy?.guardian_ability,
+        flavor: session.variant.description,
+      },
+      encounters_overview: [],
+      grimoire: session.build.grimoire_formation,
+      grimoire_max_size: 6,
+      equipped_powers: session.match?.me.equipped_powers ?? session.build.grimoire_formation.slice(0, 4),
+      equipped_slots: 4,
+      draft_stage: 3,
+      current_offer: [],
+      current_event: null,
+      boss_attempts: 0,
+      encounters_won: session.duels_won ?? 0,
+      encounters_lost: Math.max(0, (session.duels_played ?? 0) - (session.duels_won ?? 0)),
+      newly_unlocked_ids: [],
+      last_match_summary: null,
+      telemetry: {
+        total_duration_sec: 0,
+        avg_decision_sec: 0,
+        avg_hand_sec: 0,
+        avg_match_sec: 0,
+        hand_durations_sec: [],
+        match_durations_sec: [],
+        reward_durations_sec: [],
+      },
+    };
+  }, [session]);
+
+  if (connectionError) {
+    return (
+      <div className="journey-root">
+        <div className="run-topbar">
+          <button type="button" className="topbar-btn" onClick={onBackToMenu}>
+            <MenuIcon size={15} />
+            <span>Menu Principal</span>
+          </button>
+        </div>
+        <ConnectionErrorPanel
+          message={connectionError}
+          isolated={isolated}
+          onRetry={() => {
+            setSession(null);
+            setBusy(true);
+            setConnectionError(null);
+            setLoadAttempt((a) => a + 1);
+          }}
+          onBack={onBackToMenu}
+        />
+      </div>
+    );
+  }
+
+  if (!session || !session.active || !session.build) {
+    return (
+      <div className="loading-shell" data-testid="journey-loading">
+        <div className="pixel-panel" style={{ padding: 24, textAlign: 'center' }}>
+          <h2 style={{ marginTop: 0 }}>
+            {mode === 'chronicle' ? 'Abrindo Crônica I...' : 'Cartografando Nova Expedição...'}
+          </h2>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busy}
+            onClick={() => void runCall(() => api.startNewJourney(initialSeed, mode))}
+          >
+            <PlayIcon size={14} />
+            <span>Iniciar Travessia</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const stage = session.stage;
+  const domainTheme = session.act_map?.domain_theme || 'emerald';
+
+  return (
+    <div
+      className={`journey-root domain-${domainTheme} stage-${stage || 'idle'}`}
+      data-testid="journey-screen"
+      data-journey-mode={mode}
+      data-domain-theme={domainTheme}
+    >
+      <JourneyTopBar
+        mode={mode}
+        stage={stage}
+        lives={session.lives}
+        maxLives={session.max_lives}
+        fragments={session.build.fragments}
+        freeRerolls={session.build.free_rerolls}
+        equippedArtifactsCount={session.build.equipped_artifacts.length}
+        maxEquippedArtifacts={session.build.max_equipped_artifacts}
+        actMap={session.act_map}
+        nodes={session.nodes}
+        muted={muted}
+        busy={busy}
+        onToggleMute={onToggleMute}
+        onOpenSettings={onOpenSettings}
+        onAbandon={() => {
+          arcaneAudio.play('card_shuffle', { volume: 0.78 });
+          void runCall(() => api.startNewJourney(undefined, mode));
+        }}
+        onBackToMenu={onBackToMenu}
+      />
+
+      {(stage === 'initial_core' || stage === 'initial_draft') && (
+        <JourneyStarterDraft
+          session={session}
+          powersMap={powersMap}
+          busy={busy}
+          onPickCore={(coreId) => {
+            arcaneAudio.play('ui_select', { volume: 0.85 });
+            void runCall(() => api.pickJourneyCore(coreId, mode));
+          }}
+          onPickDraft={(powerId) => {
+            arcaneAudio.play('ui_select', { volume: 0.85 });
+            void runCall(() => api.pickJourneyStarterDraft(powerId, mode));
+          }}
+        />
+      )}
+
+      {stage === 'map' && session.act_map && (
+        <JourneyMapScreen
+          session={session}
+          powersMap={powersMap}
+          artifactsMap={artifactsMap}
+          animationSpeed={animationSpeed}
+          busy={busy}
+          onTravel={(nodeId) => {
+            arcaneAudio.play('map_travel', { volume: 0.84 });
+            void runCall(() => api.travelJourneyMap(nodeId, mode));
+          }}
+          onUpdateLoadout={(grimoireFormation, equippedArtifacts) => {
+            arcaneAudio.play(equippedArtifacts ? 'artifact_equip' : 'grimoire_swap', { volume: 0.80 });
+            void runCall(() => api.updateJourneyLoadout(grimoireFormation, equippedArtifacts, mode));
+          }}
+          onSellPower={(powerId) => {
+            arcaneAudio.play('merchant_sell', { volume: 0.82 });
+            void runCall(() => api.sellJourneyPower(powerId, mode));
+          }}
+          onSellArtifact={(artifactId) => {
+            arcaneAudio.play('merchant_sell', { volume: 0.82 });
+            void runCall(() => api.sellJourneyArtifact(artifactId, mode));
+          }}
+        />
+      )}
+
+      {stage === 'prep' && session.prep && (
+        <JourneyPrepScreen
+          session={session}
+          powersMap={powersMap}
+          artifactsMap={artifactsMap}
+          busy={busy}
+          onUpdateLoadout={(grimoireFormation, equippedArtifacts) => {
+            arcaneAudio.play(equippedArtifacts ? 'artifact_equip' : 'grimoire_swap', { volume: 0.80 });
+            void runCall(() => api.updateJourneyLoadout(grimoireFormation, equippedArtifacts, mode));
+          }}
+          onSellPower={(powerId) => {
+            arcaneAudio.play('merchant_sell', { volume: 0.82 });
+            void runCall(() => api.sellJourneyPower(powerId, mode));
+          }}
+          onSellArtifact={(artifactId) => {
+            arcaneAudio.play('merchant_sell', { volume: 0.82 });
+            void runCall(() => api.sellJourneyArtifact(artifactId, mode));
+          }}
+          onStartDuel={(wagerId) => {
+            arcaneAudio.play('ui_select', { volume: 0.88 });
+            void runCall(() => api.startJourneyDuel(wagerId, mode));
+          }}
+          onDeclineChallenge={() => {
+            arcaneAudio.play('ui_click', { volume: 0.75 });
+            void runCall(() => api.declineJourneyChallenge(mode));
+          }}
+        />
+      )}
+
+      {stage === 'match' && syntheticRun && session.match && (
+        <GameTable
+          run={syntheticRun}
+          match={session.match}
+          stepEvents={session.step_events || []}
+          sessionSeq={sessionSeq}
+          animationSpeed={animationSpeed}
+          opponentAi={null}
+          powersMap={powersMap}
+          artifactsMap={artifactsMap}
+          busy={busy}
+          presentationMode="main"
+          onAction={(action: ActionDTO) =>
+            void runCall(() => api.submitJourneyAction(action, session.decision_token, mode))
+          }
+          onNextHand={(reservePower?: string) =>
+            void runCall(() =>
+              api.continueJourneyNextHand(
+                session.match!.hand_number,
+                session.grimoire_token,
+                reservePower,
+                mode,
+              ),
+            )
+          }
+          onContinueAfterMatch={() => void runCall(() => api.finishJourneyMatch(mode))}
+          continueMatchLabel="Concluir Duelo e Avançar"
+        />
+      )}
+
+      {stage === 'reward' && session.reward && (
+        <JourneyRewardScreen
+          session={session}
+          powersMap={powersMap}
+          busy={busy}
+          onClaim={(offerId, branchUpgradeId) => {
+            arcaneAudio.play('reward_claim', { volume: 0.88 });
+            if (branchUpgradeId) {
+              arcaneAudio.play('upgrade_forge', { volume: 0.80, delayMs: 110 });
+            }
+            void runCall(() => api.claimJourneyReward(offerId, branchUpgradeId, mode));
+          }}
+          onReroll={() => {
+            arcaneAudio.play('card_shuffle', { volume: 0.78 });
+            void runCall(() => api.rerollJourneyReward(mode));
+          }}
+          onSkip={() => {
+            arcaneAudio.play('ui_click', { volume: 0.75 });
+            void runCall(() => api.skipJourneyReward(mode));
+          }}
+        />
+      )}
+
+      {stage === 'merchant' && session.merchant && (
+        <JourneyMerchantScreen
+          session={session}
+          powersMap={powersMap}
+          artifactsMap={artifactsMap}
+          busy={busy}
+          onBuy={(offerId) => {
+            arcaneAudio.play('merchant_buy', { volume: 0.86 });
+            void runCall(() => api.buyJourneyMerchant(offerId, mode));
+          }}
+          onReroll={() => {
+            arcaneAudio.play('card_shuffle', { volume: 0.78 });
+            void runCall(() => api.rerollJourneyMerchant(mode));
+          }}
+          onSellPower={(powerId) => {
+            arcaneAudio.play('merchant_sell', { volume: 0.82 });
+            void runCall(() => api.sellMerchantPower(powerId, mode));
+          }}
+          onSellArtifact={(artifactId) => {
+            arcaneAudio.play('merchant_sell', { volume: 0.82 });
+            void runCall(() => api.sellMerchantArtifact(artifactId, mode));
+          }}
+          onLeave={() => {
+            arcaneAudio.play('ui_cancel', { volume: 0.74 });
+            void runCall(() => api.leaveJourneyMerchant(mode));
+          }}
+        />
+      )}
+
+      {stage === 'event' && session.event && (
+        <JourneyEventScreen
+          session={session}
+          busy={busy}
+          onChoose={(choiceId) => {
+            arcaneAudio.play('event_choose', { volume: 0.84 });
+            void runCall(() => api.chooseJourneyEvent(choiceId, mode));
+          }}
+        />
+      )}
+
+      {stage === 'act_complete' && (
+        <JourneyActCompleteScreen
+          session={session}
+          powersMap={powersMap}
+          artifactsMap={artifactsMap}
+          busy={busy}
+          onAdvanceAct={() => {
+            arcaneAudio.play('ui_select', { volume: 0.85 });
+            void runCall(() => api.advanceJourneyAct(mode));
+          }}
+          onConcludeVoluntarily={() => {
+            arcaneAudio.play('ui_select', { volume: 0.85 });
+            void runCall(() => api.concludeJourneyExpedition(mode));
+          }}
+        />
+      )}
+
+      {(stage === 'victory' || stage === 'defeat' || stage === 'voluntary_end') && (
+        <JourneyEndScreen
+          session={session}
+          powersMap={powersMap}
+          artifactsMap={artifactsMap}
+          busy={busy}
+          onNewJourney={() => {
+            arcaneAudio.play('ui_select', { volume: 0.88 });
+            void runCall(() => api.startNewJourney(undefined, mode));
+          }}
+          onStartExpeditionFromChronicle={onSwitchToExpedition}
+          onBackToMenu={onBackToMenu}
+        />
+      )}
+
+      {error && (
+        <div className="toast-error" role="alert" data-testid="journey-error-toast">
+          <span>{error}</span>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setError(null)}>
+            <CloseIcon size={13} />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};

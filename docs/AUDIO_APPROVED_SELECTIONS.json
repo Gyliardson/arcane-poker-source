@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.0",
+  "source_feedback_file": "docs/feedback/arcane_poker_audio_feedback_v061_original.json",
+  "updated_at": "2026-11-28",
+  "policy": "Explicit canonical selections approved by the project owner. Selective builders and future re-runs MUST honor these selections and NEVER silently revert them to default directions or alter locked hashes.",
+  "goal06_1_approved_canonical": {
+    "phase_revelacao": {
+      "approved_variant": "ritualistic",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/phase_revelacao__ritualistic.ogg",
+      "source_candidate_wav": "training_data/goal06_1/wav_masters/candidates/phase_revelacao__ritualistic.wav",
+      "approval_status": "approved_definitive",
+      "locked_sha256": "8ac4fe625081ccdb26ddcb8d1227de3217da394591d283211dafcc7b4917d807"
+    },
+    "phase_convergencia": {
+      "approved_variant": "crystalline",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/phase_convergencia__crystalline.ogg",
+      "source_candidate_wav": "training_data/goal06_1/wav_masters/candidates/phase_convergencia__crystalline.wav",
+      "approval_status": "approved_definitive",
+      "locked_sha256": "f078c58680be532805edc1ca4bb256a1bc81f875eacfd6b66fc065d1e07b3ae6"
+    },
+    "phase_ascensao": {
+      "approved_variant": "ritualistic",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/phase_ascensao__ritualistic.ogg",
+      "source_candidate_wav": "training_data/goal06_1/wav_masters/candidates/phase_ascensao__ritualistic.wav",
+      "approval_status": "approved_definitive",
+      "locked_sha256": "3527eea2a9273daa584ca7a07511e69fcfac8099520ece4ea7442c7ff87def0e"
+    },
+    "phase_river": {
+      "approved_variant": "crystalline",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/phase_river__crystalline.ogg",
+      "source_candidate_wav": "training_data/goal06_1/wav_masters/candidates/phase_river__crystalline.wav",
+      "approval_status": "approved_definitive",
+      "locked_sha256": "bb3dacc39d11b12b3b1f4e2b44006ffa078a2916e3e6cfea498b0357e3254954"
+    },
+    "power_pacto_arcano": {
+      "approved_variant": "crystalline",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/power_pacto_arcano__crystalline.ogg",
+      "source_candidate_wav": "training_data/goal06_1/wav_masters/candidates/power_pacto_arcano__crystalline.wav",
+      "approval_status": "approved_definitive",
+      "locked_sha256": "420567a6e5de48056f16a9daf7240797bbb0ae957722238cd797af1c7f116eb0"
+    },
+    "pact_recovery": {
+      "approved_variant": "crystalline",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/pact_recovery__crystalline.ogg",
+      "source_candidate_wav": "training_data/goal06_1/wav_masters/candidates/pact_recovery__crystalline.wav",
+      "approval_status": "approved_definitive",
+      "locked_sha256": "aef14491785c56455e0aadc7b2acbee51681fb23b6dc8fca9fd65558490900b5"
+    },
+    "turn_yours": {
+      "approved_variant": "v061",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/turn_yours__v061.ogg",
+      "source_candidate_wav": "training_data/goal06_1/wav_masters/candidates/turn_yours__v061.wav",
+      "approval_status": "approved_definitive",
+      "locked_sha256": "fc9d069c9676f03435b17e9905f4f49047e78eb5bfb0caae3b35c34e18393ad6"
+    },
+    "turn_opponent": {
+      "approved_variant": "v061",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/turn_opponent__v061.ogg",
+      "source_candidate_wav": "training_data/goal06_1/wav_masters/candidates/turn_opponent__v061.wav",
+      "approval_status": "approved_definitive",
+      "locked_sha256": "c9d4ce723bbb7d9c90f05e91305310a110d823141ea95746f56efab47cc687e6"
+    },
+    "phase_turn": {
+      "approved_variant": "v061",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/phase_turn__v061.ogg",
+      "source_candidate_wav": "training_data/goal06_1/wav_masters/candidates/phase_turn__v061.wav",
+      "approval_status": "approved_definitive",
+      "locked_sha256": "3fc8ca959279f5cf1415c5bc50bf956bd6812a62b54bb1bbf1f06aed39d369f5"
+    },
+    "guardian_sacrificio": {
+      "approved_variant": "v061",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/guardian_sacrificio__v061.ogg",
+      "source_candidate_wav": "training_data/goal06_1/wav_masters/candidates/guardian_sacrificio__v061.wav",
+      "approval_status": "approved_definitive",
+      "locked_sha256": "62740bbd47f86d23663653d8c6ba857c2a9dbb85db18ec4c34ed0f391caa912f"
+    }
+  },
+  "goal06_approved_definitive_locked": [
+    "card_deal_1",
+    "card_deal_2",
+    "card_flip",
+    "card_flip_2",
+    "card_reveal_major",
+    "private_choice_confirm",
+    "ambient_menu",
+    "music_duel"
+  ],
+  "goal06_approved_with_optional_alternatives": [],
+  "unrated_beds_preserved_until_contextual_review": [
+    "ambient_emerald",
+    "ambient_arcane_table",
+    "ambient_amber",
+    "ambient_amethyst",
+    "music_exploration"
+  ],
+  "preserved_goal06_hashes": {
+    "card_deal_1": "29b3b55b52af4e22fa52f2aa3ec44e5e5cb84e0cb566d2ad3eb924581c2ab5b0",
+    "card_deal_2": "c422f5645b179d080bc992e4dd29c0a1cdb4206478dc6eb6a96407cee08dac36",
+    "card_flip": "8f54a470bfa6c212410e9c55fc18c347e6f6617c21ae0e63a234c86b8917c11f",
+    "card_flip_2": "6e28876cddb13d45c929ddafac207571e10d7e3786cd16744591727d8617a061",
+    "card_reveal_major": "a7d0ccc52493170f3e76e22cc56b9fc92dbcefe82db78ac104fc23f1bd4ba30c",
+    "private_choice_confirm": "3b052b48f1a89f49e6f6f072b5217a8e6a5aebcfc3ec037887afe82cdf207737",
+    "ambient_menu": "19b231732d8eb4c6126ce29ea483856faaadb981f5dd479563b337556c31033c",
+    "music_duel": "abc4a343649d05e6e16bb30148c1410ccfead1da76f718768d15ecea3b52de27",
+    "concentrate_cast": "e78263d65af2f53d65475f4084b4a42444f3819bb47c9bd8be1c7e8f71abdf07",
+    "power_catalisador": "cd5bc42ff44c393ace92393c3866d868e04839b4f3c577c01621ffbf61a41d60",
+    "power_escudo_arcano": "391eea6357f4b245365c6167c55c7dc3f98ebf967dd3f4588b6c1217558dcc1b",
+    "showdown_win": "ae09286b4b6f9e48a99d23d779fe8a2b19038ef0d2c3b138e26cd9ea28b10883",
+    "showdown_lose": "3abea6de53fdb5539c1cb439df954f90e84a8a4a29ce078465a005d69b706b1a",
+    "fragments_gain": "067151deaeedca13a494ddd6666817b5a8cd43ad59e9136938bd3d435cf7a770",
+    "ambient_emerald": "3a256cc78c5629252b1f1dfd5f81a970643e391bc5e9eb4ba651bd0e1572b88c",
+    "ambient_arcane_table": "98347165f5075f29d4ef1709b2d1a7bee323b270694b6954f7802fdfa3d9b31b",
+    "ambient_amber": "db6b238abd5628ce7af5b5f946fabaf2a029870bb3577ee391fe219a570993bf",
+    "ambient_amethyst": "6dec07b155272f1fb2b316caad75f0c893499497ce24108294e53c98d5edcd26",
+    "music_exploration": "57e9a6c34f0ecabf2e9d27d685676d522f1ea7713cf4206d49311800e1caee9b",
+    "private_choice_open": "bad296d20c5f757843196838ac2fe55166e8425a321971bdc0306e53974b6f1c",
+    "map_node_select": "89f3fdc61da627c7a5af423d7c5dd86ab6bf6af12e122b7bb26dc28121db43ba",
+    "map_node_select_2": "dd3fc1f2ac3b9981399dec20912792289815dbfeeec23490bf48a6f34b6f537f"
+  },
+  "goal07_provisional_production_authorized": {
+    "concentrate_cast": {
+      "promoted_variant": "v062_alt",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/concentrate_cast__v062_alt.ogg",
+      "previous_archived_ogg": "assets/audio_goal06_1_review/previous/concentrate_cast.ogg",
+      "previous_sha256": "e78263d65af2f53d65475f4084b4a42444f3819bb47c9bd8be1c7e8f71abdf07",
+      "promoted_sha256": "b7c09261bf7cb354446fcf9da54941574b055bc6f959bbcf819a3bd0d4ef4449",
+      "approval_status": "provisional_production_authorized",
+      "unselected_candidates": [],
+      "selection_rationale": "Promotes serene D Dorian Csound channeling motif replacing Goal 06 hybrid cloth+gem foley."
+    },
+    "power_catalisador": {
+      "promoted_variant": "v062_alt",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/power_catalisador__v062_alt.ogg",
+      "previous_archived_ogg": "assets/audio_goal06_1_review/previous/power_catalisador.ogg",
+      "previous_sha256": "cd5bc42ff44c393ace92393c3866d868e04839b4f3c577c01621ffbf61a41d60",
+      "promoted_sha256": "c3d89638be02ce2cb601dcd0dbe7947c4732cf9cee64ecdb5489d7470bd058fe",
+      "approval_status": "provisional_production_authorized",
+      "unselected_candidates": [],
+      "selection_rationale": "Promotes twin-crystal harmonic resonance in D Dorian replacing Goal 06 lockbox+gem foley."
+    },
+    "power_escudo_arcano": {
+      "promoted_variant": "v062_alt",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/power_escudo_arcano__v062_alt.ogg",
+      "previous_archived_ogg": "assets/audio_goal06_1_review/previous/power_escudo_arcano.ogg",
+      "previous_sha256": "391eea6357f4b245365c6167c55c7dc3f98ebf967dd3f4588b6c1217558dcc1b",
+      "promoted_sha256": "745f5fdeac7a52475aee906fcb5ad4676f314374191871f559749d6c30ffee07",
+      "approval_status": "provisional_production_authorized",
+      "unselected_candidates": [],
+      "selection_rationale": "Promotes crystalline dome expansion in pure fifths aligned with reaction_block_shield."
+    },
+    "showdown_win": {
+      "promoted_variant": "v062_alt",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/showdown_win__v062_alt.ogg",
+      "previous_archived_ogg": "assets/audio_goal06_1_review/previous/showdown_win.ogg",
+      "previous_sha256": "ae09286b4b6f9e48a99d23d779fe8a2b19038ef0d2c3b138e26cd9ea28b10883",
+      "promoted_sha256": "b726c5e51abef47bc22dde3f4e7718eaf7ed680623ed9eaf0002bef00c5d238c",
+      "approval_status": "provisional_production_authorized",
+      "unselected_candidates": [],
+      "selection_rationale": "Promotes Csound D Dorian -> D Picardy crystalline triumph cadence, distinct from act_transition."
+    },
+    "showdown_lose": {
+      "promoted_variant": "v062_fix_tail",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/showdown_lose__v062_fix_tail.ogg",
+      "previous_archived_ogg": "assets/audio_goal06_1_review/previous/showdown_lose.ogg",
+      "previous_sha256": "3abea6de53fdb5539c1cb439df954f90e84a8a4a29ce078465a005d69b706b1a",
+      "promoted_sha256": "10dc4fb8631462f32178086aeb163b8beea0f76a93956441db9c4d53ca4bd605",
+      "approval_status": "provisional_production_authorized",
+      "unselected_candidates": [
+        "assets/audio_goal06_1_review/candidates/showdown_lose__v062_csound_alt.ogg"
+      ],
+      "selection_rationale": "Mandatory selection: eliminates the 1.55s cutoff cliff (24.45 dB -> 4.44 dB) while preserving original Jingle_Lose identity; keeps v062_csound_alt as unselected alternative."
+    },
+    "fragments_gain": {
+      "promoted_variant": "v062_alt",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/fragments_gain__v062_alt.ogg",
+      "previous_archived_ogg": "assets/audio_goal06_1_review/previous/fragments_gain.ogg",
+      "previous_sha256": "067151deaeedca13a494ddd6666817b5a8cd43ad59e9136938bd3d435cf7a770",
+      "promoted_sha256": "aa55dafcf1a125587d14d114d5a818f37be61c42d80ef0b21547a3d6c100cfa8",
+      "approval_status": "provisional_production_authorized",
+      "unselected_candidates": [],
+      "selection_rationale": "Promotes faceted crystalline shard flourish distinct from commerce coins and duel Arcana."
+    },
+    "private_choice_open": {
+      "promoted_variant": "v062_candidate",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/private_choice_open__v062_candidate.ogg",
+      "previous_archived_ogg": "assets/audio_goal06_1_review/previous/private_choice_open.ogg",
+      "previous_sha256": "bad296d20c5f757843196838ac2fe55166e8425a321971bdc0306e53974b6f1c",
+      "promoted_sha256": "158d039be1f4843cab66dfb31aed54c6b72350b3258ea1358a9362c34b11fce9",
+      "approval_status": "provisional_production_authorized",
+      "unselected_candidates": [],
+      "selection_rationale": "Promotes clean parchment reveal + hushed D4->A4 crystalline breath eliminating the 32.67 dB cutoff cliff."
+    },
+    "map_node_select": {
+      "promoted_variant": "v062_candidate",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/map_node_select__v062_candidate.ogg",
+      "previous_archived_ogg": "assets/audio_goal06_1_review/previous/map_node_select.ogg",
+      "previous_sha256": "89f3fdc61da627c7a5af423d7c5dd86ab6bf6af12e122b7bb26dc28121db43ba",
+      "promoted_sha256": "0d4cb1ae9ee740d4e98012dde3335c3de90a83835ec11ef5b0dfbf6884523a6a",
+      "approval_status": "provisional_production_authorized",
+      "unselected_candidates": [],
+      "selection_rationale": "Promotes tactile wood-and-brass map token placement eliminating the 34.53 dB cutoff cliff."
+    },
+    "map_node_select_2": {
+      "promoted_variant": "v062_candidate",
+      "source_candidate_ogg": "assets/audio_goal06_1_review/candidates/map_node_select_2__v062_candidate.ogg",
+      "previous_archived_ogg": "assets/audio_goal06_1_review/previous/map_node_select_2.ogg",
+      "previous_sha256": "dd3fc1f2ac3b9981399dec20912792289815dbfeeec23490bf48a6f34b6f537f",
+      "promoted_sha256": "3958234b4b2bb3f32ea8e323645b6a860f6dc5bf2783bea6c298570d6dcacc6c",
+      "approval_status": "provisional_production_authorized",
+      "unselected_candidates": [],
+      "selection_rationale": "Promotes companion soft map token variation matching map_node_select."
+    }
+  }
+}

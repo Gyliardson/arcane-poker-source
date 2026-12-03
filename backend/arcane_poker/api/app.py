@@ -1,0 +1,380 @@
+"""FastAPI local backend serving REST API and production frontend bundle."""
+
+from __future__ import annotations
+
+from contextlib import asynccontextmanager, contextmanager
+from functools import wraps
+import logging
+import os
+from pathlib import Path
+from threading import Lock
+from typing import Optional
+
+from fastapi import APIRouter, FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from arcane_poker.api.journey_routes import register_journey_routes
+from arcane_poker.api.lab_routes import register_lab_routes, register_public_grimoire
+from arcane_poker.api.player_sessions import PlayerSessions, PreviewIdentity
+from arcane_poker.api.request_limits import CommandBodyLimit
+from arcane_poker.api.schemas import (
+    ClaimRewardRequest,
+    DraftPickRequest,
+    EquipPowersRequest,
+    EventChoiceRequest,
+    MatchActionRequest,
+    NewRunRequest,
+    RunAiEvalRequest,
+    UpdateSettingsRequest,
+)
+from arcane_poker.api.session import GameSessionManager
+from arcane_poker.config.balance import GAME_VERSION, RULES_VERSION
+from arcane_poker.engine import IllegalActionError
+from arcane_poker.lab.session import LabSessionManager
+from arcane_poker.persistence.writer_lock import exclusive_writer
+from arcane_poker.progression.journey_manager import JourneySessionManager
+from arcane_poker.progression.strategic_rival import ExpeditionPolicy
+
+logger = logging.getLogger(__name__)
+
+
+def create_app(
+    data_dir: Optional[Path | str] = None,
+    checkpoint_dir: Optional[Path | str] = None,
+    reports_dir: Optional[Path | str] = None,
+    frontend_dist_dir: Optional[Path | str] = None,
+    lab_data_dir: Optional[Path | str] = None,
+    *,
+    mode: str | None = None,
+    session_key: str | None = None,
+    session_capacity: int | None = None,
+    secure_cookie: bool | None = None,
+) -> FastAPI:
+    root = Path(__file__).resolve().parents[3]
+    mode = mode if mode is not None else os.environ.get("ARCANE_MODE", "local")
+    if mode not in {"local", "isolated", "web"}:
+        raise ValueError("ARCANE_MODE must be local, isolated or web")
+    if (os.environ.get("RENDER") == "true" or os.environ.get("ARCANE_DEPLOY_ENVIRONMENT")) and mode != "web":
+        raise ValueError("Hosted environments must use web mode")
+    web = None
+    if mode == "web":
+        from arcane_poker.api.web_runtime import WEB_VERSION, WebRuntime
+
+        web = WebRuntime()
+    isolated = mode != "local"
+    if mode == "isolated" and data_dir is None and not os.environ.get("ARCANE_DATA_DIR"):
+        raise ValueError("ARCANE_DATA_DIR is required in isolated mode")
+    if session_capacity is None:
+        session_capacity = int(os.environ.get("ARCANE_SESSION_CAPACITY", "128")) if isolated else 128
+    if session_capacity < 1:
+        raise ValueError("The session capacity must be positive")
+    if secure_cookie is None:
+        secure_cookie = os.environ.get("ARCANE_COOKIE_SECURE", "1") != "0"
+    d_dir = Path(data_dir) if data_dir is not None else Path(os.environ.get("ARCANE_DATA_DIR", root / "data"))
+    c_dir = (
+        Path(checkpoint_dir)
+        if checkpoint_dir is not None
+        else Path(os.environ.get("ARCANE_CHECKPOINT_DIR", root / "training_data" / "checkpoints"))
+    )
+    r_dir = (
+        Path(reports_dir)
+        if reports_dir is not None
+        else Path(os.environ.get("ARCANE_REPORTS_DIR", root / "reports"))
+    )
+    f_dist = (
+        Path(frontend_dist_dir)
+        if frontend_dist_dir is not None
+        else Path(os.environ.get("ARCANE_FRONTEND_DIST", root / "frontend" / "dist"))
+    )
+    l_dir = (
+        Path(lab_data_dir)
+        if lab_data_dir is not None
+        else Path(os.environ.get("ARCANE_LAB_DATA_DIR", d_dir / "lab_p01"))
+    )
+
+    @asynccontextmanager
+    async def isolated_lifespan(app: FastAPI):
+        if web is not None:
+            web.store.pool.open()
+            try:
+                yield
+            finally:
+                web.store.pool.close()
+            return
+        with exclusive_writer(d_dir):
+            yield
+
+    app = FastAPI(
+        title="Arcane Poker API", version=GAME_VERSION,
+        docs_url=None if isolated else "/docs", redoc_url=None if isolated else "/redoc",
+        openapi_url=None if isolated else "/openapi.json",
+        lifespan=isolated_lifespan if isolated else None,
+    )
+    identity = None
+    players = None
+    session = None
+    local_lock = Lock()
+    if web is not None:
+        app.add_middleware(CommandBodyLimit, limit=16 * 1024)
+        register_journey_routes(app, web.journey, isolated=True)
+        register_public_grimoire(app, web.grimoire)
+    elif isolated:
+        app.add_middleware(CommandBodyLimit, limit=16 * 1024)
+        identity = PreviewIdentity(session_key or os.environ.get("ARCANE_SESSION_KEY", ""), secure=secure_cookie)
+        players = PlayerSessions(d_dir / "players", session_capacity)
+        register_journey_routes(app, players.journey_dependency(identity), isolated=True)
+        register_public_grimoire(app, players.grimoire_dependency(identity))
+    else:
+        session = GameSessionManager(data_dir=d_dir, checkpoint_dir=c_dir, reports_dir=r_dir)
+        app.state.session = session
+        lab_session = LabSessionManager(lab_dir=l_dir)
+        duel_session = LabSessionManager(lab_dir=l_dir / "duel_p02")
+        journey_session = JourneySessionManager(
+            journey_dir=d_dir / "progression_p04",
+            expedition_policy=ExpeditionPolicy.load(os.environ.get("ARCANE_STRATEGIC_EXPEDITION_MANIFEST")),
+        )
+        app.state.journey_session = journey_session
+        register_lab_routes(app, lab_session, duel_session, LabSessionManager(l_dir / "powers_p03_2a"),
+                            LabSessionManager(l_dir / "duel_p03"))
+        register_journey_routes(app, lambda: journey_session)
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+            allow_methods=["GET", "POST"],
+            allow_headers=["Content-Type", "If-Match"],
+        )
+
+    @contextmanager
+    def profile_session(request: Request, response: Response | None = None):
+        if identity is None or players is None:
+            with local_lock:
+                yield session
+            return
+        owner = identity.resolve(request)
+        if owner is None:
+            if response is None:
+                raise HTTPException(401, detail="Sua sessão expirou. Volte ao menu para jogar.")
+            owner = identity.issue(response)
+        with players.lease(owner) as entry, entry.lock:
+            if entry.game is None:
+                entry.game = GameSessionManager(entry.root, c_dir, r_dir, profile_only=True)
+            yield entry.game
+
+    def serialize_local(handler):
+        @wraps(handler)
+        def locked(*args, **kwargs):
+            with local_lock:
+                return handler(*args, **kwargs)
+
+        return locked
+
+    local_routes = APIRouter()
+
+    if isolated:
+        @app.middleware("http")
+        async def private_api(request: Request, call_next):
+            if web is not None:
+                return await web.protect(request, call_next)
+            if not request.url.path.startswith("/api/"):
+                return await call_next(request)
+            origin = request.headers.get("origin")
+            same_origin = f"{request.url.scheme}://{request.url.netloc}"
+            if (origin and origin != same_origin) or request.headers.get("sec-fetch-site") == "cross-site":
+                return JSONResponse({"detail": "Origem indisponível."}, status_code=403)
+            response = await call_next(request)
+            response.headers["Cache-Control"] = "no-store"
+            return response
+
+        @app.exception_handler(RequestValidationError)
+        async def invalid_request(request: Request, exc: RequestValidationError):
+            return JSONResponse({"detail": "Dados inválidos para esta ação."}, status_code=422)
+
+        @app.exception_handler(OSError)
+        async def storage_error(request: Request, exc: OSError):
+            logger.error("Could not read or write player storage (%s)", type(exc).__name__)
+            return JSONResponse({"detail": "Não foi possível acessar o progresso. Tente novamente."}, status_code=503)
+
+    @app.get("/api/health")
+    def health():
+        return {
+            "status": "ok",
+            "game_version": GAME_VERSION,
+            "rules_version": RULES_VERSION,
+            "loaded_models_count": len(session.registry.list_loaded_models()) if session else 0,
+            "incompatible_models_count": len(session.registry.list_incompatible_models()) if session else 0,
+            **({"release": web.version, "web_version": WEB_VERSION} if web is not None else {}),
+        }
+
+    @app.get("/api/bootstrap")
+    def bootstrap(request: Request, response: Response):
+        if web is not None:
+            with web.player(request, optional=True) as (principal, snapshots):
+                profile = web.profile(principal, snapshots)
+                account = "none" if principal is None else "visitor" if principal.anonymous else "registered"
+                return {**profile.get_bootstrap(), "local_tools": False, "account": account,
+                        "release": web.version, "web_version": WEB_VERSION}
+        with profile_session(request, response) as profile:
+            return {**profile.get_bootstrap(), "local_tools": not isolated}
+
+    @app.post("/api/settings")
+    def update_settings(req: UpdateSettingsRequest, request: Request):
+        if isolated and req.ai_policy_mode is not None:
+            raise HTTPException(400, detail="Configuração de rival indisponível.")
+        if web is not None:
+            with web.player(request) as (principal, snapshots):
+                return web.profile(principal, snapshots).update_settings(**req.model_dump())
+        with profile_session(request) as profile:
+            return profile.update_settings(**req.model_dump())
+
+    if web is not None:
+        @app.get("/api/ready")
+        def ready():
+            web.store.readiness()
+            return {"status": "ready", "release": web.version,
+                    **({"environment": web.environment} if web.environment else {})}
+
+        @app.post("/api/account/delete", status_code=204)
+        def delete_account(request: Request):
+            with web.player(request) as (principal, _):
+                web.identity.delete_user(principal)
+            return Response(status_code=204)
+
+    @local_routes.post("/api/run/new")
+    @serialize_local
+    def start_new_run(req: NewRunRequest):
+        return session.start_new_run(seed=req.seed)
+
+    @local_routes.post("/api/run/migrate-legacy")
+    @serialize_local
+    def migrate_legacy_run():
+        try:
+            return session.migrate_legacy_run()
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    @local_routes.get("/api/replays")
+    @serialize_local
+    def list_replays():
+        return {
+            "rules_version": RULES_VERSION,
+            "replays": session.store.list_match_replays(),
+        }
+
+    @local_routes.get("/api/run/current")
+    @serialize_local
+    def get_current_run():
+        return session.build_session_payload()
+
+    @local_routes.post("/api/run/abandon")
+    @serialize_local
+    def abandon_run():
+        return session.abandon_run()
+
+    @local_routes.post("/api/run/draft")
+    @serialize_local
+    def pick_draft(req: DraftPickRequest):
+        try:
+            return session.pick_draft(req.power_id)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    @local_routes.post("/api/run/equip")
+    @serialize_local
+    def equip_powers(req: EquipPowersRequest):
+        try:
+            return session.equip_and_start_match(req.power_ids)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    @local_routes.post("/api/match/action")
+    @serialize_local
+    def match_action(req: MatchActionRequest):
+        try:
+            return session.submit_match_action(req.model_dump())
+        except (IllegalActionError, ValueError) as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    @local_routes.post("/api/match/next-hand")
+    @serialize_local
+    def next_hand():
+        try:
+            return session.start_next_hand()
+        except (IllegalActionError, ValueError) as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    @local_routes.post("/api/match/continue")
+    @serialize_local
+    def continue_after_match():
+        try:
+            return session.continue_after_match()
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    @local_routes.post("/api/run/reward/reroll")
+    @serialize_local
+    def reroll_reward():
+        try:
+            return session.reroll_reward()
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    @local_routes.post("/api/run/reward/claim")
+    @serialize_local
+    def claim_reward(req: ClaimRewardRequest):
+        try:
+            return session.claim_reward(req.power_id, req.replace_power_id)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    @local_routes.post("/api/run/event/choose")
+    @serialize_local
+    def choose_event(req: EventChoiceRequest):
+        try:
+            return session.resolve_event(req.choice_id, req.replace_power_id)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    @local_routes.get("/api/ai/lab")
+    @serialize_local
+    def ai_lab():
+        return session.get_ai_lab_data()
+
+    @local_routes.post("/api/ai/evaluate")
+    @serialize_local
+    def run_ai_eval(req: RunAiEvalRequest):
+        try:
+            return session.run_live_ai_evaluation(
+                archetype=req.archetype,
+                opponent=req.opponent,
+                pairs=req.pairs,
+                seed=req.seed,
+            )
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    if not isolated:
+        app.include_router(local_routes)
+        review_audio_dir = root / "assets" / "audio_goal06_1_review"
+        if review_audio_dir.is_dir():
+            app.mount("/audio-review", StaticFiles(directory=review_audio_dir), name="audio-review")
+
+    @app.api_route("/api/{unmatched:path}", methods=["GET", "POST"], include_in_schema=False)
+    def unknown_api(unmatched: str):
+        raise HTTPException(404, detail="Recurso indisponível.")
+
+    if web is None and f_dist.is_dir() and (f_dist / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=f_dist, html=True), name="frontend")
+
+    return app
+
+
+app = create_app()
+
+if __name__ == "__main__":
+    import uvicorn
+
+    port = int(os.environ.get("ARCANE_PORT", "8000"))
+    uvicorn.run("arcane_poker.api.app:app", host="127.0.0.1", port=port, reload=False)

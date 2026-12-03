@@ -1,0 +1,351 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import type { BootstrapDTO, JourneyOverviewDTO } from '../types/game';
+import { AmbientParticles } from './AmbientParticles';
+import { ChevronsRightIcon, CodexIcon, LabChartIcon, SettingsIcon } from './ArcaneIcons';
+import { PortalGateArt } from './menu/PortalGateArt';
+import type { PortalKind } from './menu/PortalGateArt';
+
+interface Props {
+  bootstrap: BootstrapDTO;
+  journeyOverview: JourneyOverviewDTO | null;
+  busy: boolean;
+  animationSpeed?: 'normal' | 'fast' | 'reduced';
+  onPlayExpedition: (forceNew?: boolean) => void;
+  onPlayChronicle: () => void;
+  onPlayGrimoire: () => void;
+  onOpenCodex: () => void;
+  onOpenSettings: () => void;
+  onOpenDevHub: () => void;
+  onOpenAccount?: () => void;
+}
+
+const PORTAL_ORDER: ReadonlyArray<{ id: PortalKind; role: 'left' | 'center' | 'right'; roman: string }> = [
+  { id: 'chronicle', role: 'left', roman: 'I' },
+  { id: 'expedition', role: 'center', roman: 'II' },
+  { id: 'duel', role: 'right', roman: 'III' },
+];
+
+export const MainMenu: React.FC<Props> = ({
+  bootstrap,
+  journeyOverview,
+  busy,
+  animationSpeed = 'normal',
+  onPlayExpedition,
+  onPlayChronicle,
+  onPlayGrimoire,
+  onOpenCodex,
+  onOpenSettings,
+  onOpenDevHub,
+  onOpenAccount,
+}) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [focusedMode, setFocusedMode] = useState<PortalKind | null>(null);
+  const [launching, setLaunching] = useState<PortalKind | null>(null);
+  const launchLockRef = useRef(false);
+  const timersRef = useRef<number[]>([]);
+
+  const osReduced =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = animationSpeed === 'reduced' || osReduced;
+  const transitionMs = reducedMotion ? 0 : animationSpeed === 'fast' ? 140 : 340;
+
+  useEffect(
+    () => () => {
+      timersRef.current.forEach((t) => window.clearTimeout(t));
+      timersRef.current = [];
+    },
+    [],
+  );
+
+  // Smooth pointer-driven parallax (zero overhead when Reduced Motion is active)
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const setVars = (px: number, py: number) => {
+      el.style.setProperty('--px', px.toFixed(4));
+      el.style.setProperty('--py', py.toFixed(4));
+    };
+    setVars(0, 0);
+    if (reducedMotion) return;
+
+    const target = { x: 0, y: 0 };
+    const curr = { x: 0, y: 0 };
+    let raf = 0;
+
+    const tick = () => {
+      curr.x += (target.x - curr.x) * 0.08;
+      curr.y += (target.y - curr.y) * 0.08;
+      setVars(curr.x, curr.y);
+      if (Math.abs(target.x - curr.x) > 0.001 || Math.abs(target.y - curr.y) > 0.001) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        raf = 0;
+      }
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const onMove = (ev: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      target.x = Math.max(-1, Math.min(1, ((ev.clientX - r.left) / r.width) * 2 - 1));
+      target.y = Math.max(-1, Math.min(1, ((ev.clientY - r.top) / r.height) * 2 - 1));
+      kick();
+    };
+    const onLeave = () => {
+      target.x = 0;
+      target.y = 0;
+      kick();
+    };
+    el.addEventListener('pointermove', onMove, { passive: true });
+    el.addEventListener('pointerleave', onLeave, { passive: true });
+    return () => {
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [reducedMotion]);
+
+  const launchPortal = useCallback(
+    (kind: PortalKind, action: () => void) => {
+      if (launchLockRef.current || busy) return;
+      if (transitionMs <= 0) {
+        action();
+        return;
+      }
+      launchLockRef.current = true;
+      setLaunching(kind);
+      timersRef.current.push(window.setTimeout(action, transitionMs));
+      timersRef.current.push(
+        window.setTimeout(() => {
+          launchLockRef.current = false;
+          setLaunching(null);
+        }, transitionMs + 1600),
+      );
+    },
+    [busy, transitionMs],
+  );
+
+  const activeExp = journeyOverview?.expedition ?? null;
+  const activeChron = journeyOverview?.chronicle ?? null;
+  const rec = journeyOverview?.records;
+  const bestActs = rec?.best_acts_completed ?? 0;
+  const duelsWon = rec?.total_duels_won ?? 0;
+  const bossesDefeated = rec?.total_bosses_defeated ?? 0;
+  const bestStreak = rec?.best_win_streak ?? 0;
+  const chroniclesDone = rec?.chronicles_completed ?? 0;
+
+  const modes: Record<
+    PortalKind,
+    {
+      title: string;
+      kicker: string;
+      blurb: string;
+      testId: string;
+      onSelect: () => void;
+    }
+  > = {
+    expedition: {
+      title: activeExp ? 'Continuar Expedição' : 'Expedições',
+      kicker: activeExp ? `Ato ${activeExp.act_number} em curso` : 'A jornada principal',
+      blurb: 'Mapas, eventos do Véu, relíquias e Empório.',
+      testId: 'btn-play-expedition',
+      onSelect: () => onPlayExpedition(false),
+    },
+    chronicle: {
+      title: activeChron ? 'Continuar Crônicas' : 'Crônicas',
+      kicker: activeChron ? 'Travessia em curso' : 'Campanha em 3 atos',
+      blurb: 'A Primeira Travessia pelos três domínios.',
+      testId: 'btn-play-chronicle',
+      onSelect: onPlayChronicle,
+    },
+    duel: {
+      title: 'Duelo Independente',
+      kicker: 'Confronto direto · MD5',
+      blurb: 'Monte o grimório 3+1+2 e desafie qualquer arquétipo.',
+      testId: 'btn-play-grimoire',
+      onSelect: onPlayGrimoire,
+    },
+  };
+
+  const recordsAria =
+    `Duelos vencidos: ${duelsWon}. Recorde de atos: ${bestActs}. ` +
+    `Maior sequência: ${bestStreak}. Guardiões derrotados: ${bossesDefeated}. ` +
+    `Crônicas concluídas: ${chroniclesDone}.`;
+
+  const activeAtmosphere = launching ?? focusedMode ?? 'none';
+
+  return (
+    <div
+      ref={rootRef}
+      className="pm-root"
+      data-testid="main-menu"
+      data-focus={activeAtmosphere}
+      data-launching={launching ?? undefined}
+    >
+      {/* Environmental depth layers */}
+      <div className="pm-sky" aria-hidden="true" />
+      <svg
+        className="pm-vault-arch"
+        viewBox="0 0 1600 900"
+        preserveAspectRatio="xMidYMin slice"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <radialGradient id="pm-rose-fade" cx="0.5" cy="0.34" r="0.46">
+            <stop offset="0" stopColor="#f0cf7b" stopOpacity="0.24" />
+            <stop offset="0.55" stopColor="#5bd6ff" stopOpacity="0.09" />
+            <stop offset="1" stopColor="#050711" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <g fill="none" stroke="url(#pm-rose-fade)" strokeWidth="1.4">
+          <circle cx="800" cy="310" r="240" />
+          <circle cx="800" cy="310" r="324" strokeDasharray="4 10" />
+          <circle cx="800" cy="310" r="424" strokeOpacity="0.58" />
+          <path d="M120 900 V340 C120 120 420 0 800 -60 C1180 0 1480 120 1480 340 V900" strokeWidth="1.8" />
+          <path d="M260 900 V360 C260 175 500 72 800 18 C1100 72 1340 175 1340 360 V900" strokeOpacity="0.7" />
+          <path d="M800 50 V570 M540 310 H1060 M616 126 L984 494 M984 126 L616 494" strokeOpacity="0.45" />
+        </g>
+      </svg>
+      <div className="pm-aura" aria-hidden="true" />
+      <div className="pm-pillars" aria-hidden="true">
+        <span className="pm-pillar pm-pillar-l" />
+        <span className="pm-pillar pm-pillar-r" />
+      </div>
+      <div className="pm-floor" aria-hidden="true">
+        <div className="pm-floor-mist" />
+        <div className="pm-floor-grid" />
+        <div className="pm-floor-spill pm-spill-chronicle" />
+        <div className="pm-floor-spill pm-spill-expedition" />
+        <div className="pm-floor-spill pm-spill-duel" />
+      </div>
+      <AmbientParticles className="pm-motes" reducedMotion={reducedMotion} />
+      <div className="pm-vignette" aria-hidden="true" />
+
+      <div className="pm-chamber">
+        {/* Top Sanctuary Header: Monumental Carved Title + Strictly 3 Utility Buttons */}
+        <header className="pm-header">
+          <div className="pm-brand">
+            <span className="pm-eyebrow">Os Domínios do Véu</span>
+            <h1 className="pm-title">Arcane Poker</h1>
+            <span className="pm-rule" aria-hidden="true" />
+          </div>
+
+          <nav className="pm-utils menu-secondary-actions" aria-label="Utilitários" data-testid="menu-secondary-actions">
+            <button
+              type="button"
+              className="pm-util"
+              onClick={onOpenCodex}
+              data-testid="btn-open-codex"
+              title="Catálogo completo de poderes, regras e arquétipos."
+            >
+              <CodexIcon size={14} className="pm-util-icon" />
+              <span>Códice (18 Poderes)</span>
+            </button>
+            <button
+              type="button"
+              className="pm-util"
+              onClick={onOpenSettings}
+              data-testid="btn-open-settings"
+              title="Áudio, ritmo de leitura, animações e acessibilidade."
+            >
+              <SettingsIcon size={14} className="pm-util-icon" />
+              <span>Configurações</span>
+            </button>
+            {bootstrap.local_tools !== false && <button
+              type="button"
+              className="pm-util"
+              onClick={onOpenDevHub}
+              data-testid="btn-open-dev-hub"
+              title="Arquivo Histórico (Campanha Clássica v0.5.3, Controle P02) e Laboratórios de Diagnóstico."
+            >
+              <LabChartIcon size={14} className="pm-util-icon" />
+              <span>Arquivo &amp; Dev</span>
+            </button>}
+            {onOpenAccount && <button type="button" className="pm-util" onClick={onOpenAccount}><span>Conta</span></button>}
+          </nav>
+        </header>
+
+        {/* Three Gothic Portals in Perspective */}
+        <main className="pm-portals" aria-label="Modos de jogo" data-testid="menu-primary-actions">
+          {PORTAL_ORDER.map(({ id, role, roman }) => {
+            const mode = modes[id];
+            const isHero = id === 'expedition';
+            const state = launching ? (launching === id ? 'entering' : 'receding') : 'idle';
+            return (
+              <div key={id} className={`pm-portal-slot pm-slot-${role}`} data-mode={id} data-state={state}>
+                <button
+                  type="button"
+                  className={`pm-gate pm-gate-${id}${isHero ? ' pm-gate-hero' : ''}`}
+                  data-testid={mode.testId}
+                  disabled={busy}
+                  onClick={() => launchPortal(id, mode.onSelect)}
+                  onMouseEnter={() => setFocusedMode(id)}
+                  onMouseLeave={() => setFocusedMode((prev) => (prev === id ? null : prev))}
+                  onFocus={() => setFocusedMode(id)}
+                  onBlur={() => setFocusedMode((prev) => (prev === id ? null : prev))}
+                  title={mode.blurb}
+                >
+                  <span className="pm-gate-numeral" aria-hidden="true">
+                    {roman}
+                  </span>
+                  <span className="pm-gate-frame">
+                    <PortalGateArt kind={id} uid={`main-${id}`} />
+                  </span>
+                  <span className="pm-threshold">
+                    <span className="pm-threshold-kicker">{mode.kicker}</span>
+                    <strong className="pm-threshold-title">
+                      <span>{mode.title}</span>
+                      {isHero && <ChevronsRightIcon size={16} className="pm-threshold-arrow" />}
+                    </strong>
+                    <span className="pm-threshold-blurb">{mode.blurb}</span>
+                  </span>
+                </button>
+
+                {isHero && activeExp && (
+                  <button
+                    type="button"
+                    className="pm-new-exp"
+                    data-testid="btn-new-expedition"
+                    disabled={busy}
+                    onClick={() => onPlayExpedition(true)}
+                    title="Iniciar uma nova Expedição procedural do zero"
+                  >
+                    Nova Expedição
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </main>
+
+        {/* Quiet Floor Inscription: Contextual Prompt + Personal Records */}
+        <footer className="pm-footer">
+          <div className="pm-whisper" aria-live="polite">
+            {focusedMode
+              ? `Limiar selecionado: ${modes[focusedMode].title} — clique ou pressione Enter para atravessar.`
+              : `Escolha um limiar para atravessar o Véu. (${bootstrap.web_version ? `Beta web ${bootstrap.web_version}` : `v${bootstrap.game_version || '0.5.3'}`})`}
+          </div>
+          <div className="pm-records" role="group" aria-label={recordsAria} data-testid="menu-records-strip">
+            <span>Duelos {duelsWon}</span>
+            <i aria-hidden="true" />
+            <span>Recorde {bestActs > 0 ? `Ato ${bestActs}` : '—'}</span>
+            <i aria-hidden="true" />
+            <span>Guardiões {bossesDefeated}</span>
+            {chroniclesDone > 0 && (
+              <>
+                <i aria-hidden="true" />
+                <span>Crônicas {chroniclesDone}</span>
+              </>
+            )}
+          </div>
+        </footer>
+      </div>
+
+      <div className="pm-flight-veil" aria-hidden="true" />
+    </div>
+  );
+};

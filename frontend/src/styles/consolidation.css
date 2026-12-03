@@ -1,0 +1,661 @@
+/* ============================================================================
+ * Arcane Poker — Goal 07.2B Artistic Consolidation & Hardening Layer
+ *
+ * Bridges the two approved visual benchmarks across the entire product:
+ *   1. Portal do Véu: obsidian-slate sanctuary depth, carved brass hairlines,
+ *      calm breathing room, purposeful hierarchy (zero repetitive admin boxes).
+ *   2. Duel Table: emerald baize craft, tactile cards, sharp interactive feedback.
+ *
+ * Also fixes all verified layout & interaction defects:
+ *   - Showdown 1024x768 vertical overflow (previously 230px)
+ *   - Merchant 1366x820 vertical overflow (previously 16px)
+ *   - Observed Powers ("Dossiê Observado") stacking & viewport clamp
+ *   - Accidental text selection on interactive tabletop & chrome controls
+ * ============================================================================ */
+
+/* ---- 1. GLOBAL INTERACTION HYGIENE (Zero Accidental Text Selection on Controls) ---- */
+button,
+.btn,
+.badge-pill,
+.phase-pip,
+.power-card,
+.journey-top-bar,
+.run-top-bar,
+.priority-horizon-rail,
+.obs-trigger,
+.merchant-purse-pill,
+.codex-tab-btn,
+.settings-seg-btn {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input[type='range']:focus-visible {
+  outline: 2px solid #7ee3ff;
+  outline-offset: 2px;
+}
+
+/* ---- 2. UNIFIED SANCTUARY MODALS (Settings, Codex, DevArchive, Grimoire) ---- */
+.sanctuary-modal-backdrop {
+  background: radial-gradient(ellipse 74% 66% at 50% 42%, rgba(12, 24, 38, 0.78) 0%, rgba(3, 5, 11, 0.9) 100%);
+  backdrop-filter: blur(6px);
+}
+
+.sanctuary-modal {
+  background:
+    radial-gradient(ellipse 84% 46% at 50% 0%, rgba(26, 74, 68, 0.24) 0%, transparent 66%),
+    linear-gradient(180deg, #0d1322 0%, #080c17 100%) !important;
+  border: 1px solid rgba(240, 207, 123, 0.42) !important;
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 243, 196, 0.12) !important;
+  padding: 20px 24px 22px !important;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.settings-modal-card.sanctuary-modal {
+  width: min(720px, calc(100vw - 28px));
+  max-width: 720px;
+}
+
+.codex-modal-card.sanctuary-modal {
+  width: min(1020px, calc(100vw - 28px));
+  max-width: 1020px;
+}
+
+.sanctuary-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(240, 207, 123, 0.22);
+}
+
+.sanctuary-modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sanctuary-modal-emblem {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(240, 207, 123, 0.16) 0%, rgba(12, 18, 32, 0.92) 72%);
+  border: 1px solid rgba(240, 207, 123, 0.48);
+  color: var(--gold-bright);
+  flex-shrink: 0;
+}
+
+.sanctuary-modal-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold-spec);
+}
+
+.sanctuary-modal-sub {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.sanctuary-modal-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* ---- 3. SETTINGS OVERHAUL (CP03) ---- */
+.settings-save-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 26, 40, 0.72);
+  border: 1px solid rgba(201, 159, 73, 0.26);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+.settings-save-pill.is-live {
+  background: rgba(18, 62, 48, 0.65);
+  border-color: rgba(75, 227, 160, 0.62);
+  color: #bdf7de;
+}
+
+.settings-sections-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.settings-section {
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(201, 159, 73, 0.14);
+}
+.settings-section:first-child {
+  padding-top: 2px;
+}
+.settings-section:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.settings-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.settings-section-head.compact {
+  margin-bottom: 10px;
+}
+
+.settings-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.settings-section-desc {
+  margin: 3px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--text-muted);
+}
+
+.settings-section-desc kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(240, 207, 123, 0.12);
+  border: 1px solid rgba(240, 207, 123, 0.34);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--gold-spec);
+}
+
+.settings-audio-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.settings-muted-banner {
+  margin-bottom: 10px;
+  padding: 7px 11px;
+  border-left: 3px solid #eb4c68;
+  background: rgba(98, 16, 36, 0.34);
+  font-size: 0.78rem;
+  color: #fec4ce;
+}
+
+.settings-section.is-muted .audio-sliders-grid {
+  opacity: 0.48;
+}
+
+.settings-choice-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.settings-seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 5px;
+  border: 1px solid rgba(201, 159, 73, 0.24);
+  background: rgba(14, 21, 36, 0.74);
+  color: var(--text-soft);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 140ms ease;
+}
+
+.settings-seg-btn:hover {
+  border-color: rgba(240, 207, 123, 0.56);
+  background: rgba(22, 32, 54, 0.86);
+  color: var(--text-main);
+}
+
+.settings-seg-btn.is-active {
+  border-color: var(--gold-bright);
+  background: linear-gradient(180deg, rgba(66, 52, 20, 0.76) 0%, rgba(32, 26, 12, 0.9) 100%);
+  color: var(--gold-spec);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.22);
+}
+
+.settings-seg-label {
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+.settings-seg-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.settings-seg-btn.is-active .settings-seg-hint {
+  color: rgba(255, 243, 196, 0.84);
+}
+
+.settings-profile-note {
+  margin: 8px 0 0;
+  font-size: 0.77rem;
+  color: var(--text-soft);
+}
+
+.settings-alert-box {
+  margin-top: 10px;
+  padding: 8px 11px;
+  background: rgba(66, 38, 10, 0.55);
+  border-left: 3px solid var(--gold-bright);
+  font-size: 0.77rem;
+  color: #fde68a;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* ---- 4. CODEX OVERHAUL (CP03 — 18 Powers & Progressive Disclosure) ---- */
+.codex-tab-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(201, 159, 73, 0.2);
+  padding-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.codex-tab-btn {
+  padding: 7px 14px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.codex-tab-btn:hover {
+  color: var(--text-main);
+  background: rgba(240, 207, 123, 0.08);
+}
+
+.codex-tab-btn.is-active {
+  color: var(--gold-spec);
+  background: rgba(240, 207, 123, 0.14);
+  border-color: rgba(240, 207, 123, 0.52);
+}
+
+.codex-summary-strip {
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-left: 3px solid var(--gold-primary);
+  background: rgba(14, 34, 34, 0.52);
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--text-soft);
+}
+
+.codex-filter-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.codex-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 159, 73, 0.24);
+  background: rgba(12, 18, 32, 0.72);
+  color: var(--text-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.codex-filter-pill:hover {
+  border-color: rgba(240, 207, 123, 0.55);
+}
+
+.codex-filter-pill.is-active {
+  background: rgba(91, 214, 255, 0.16);
+  border-color: rgba(91, 214, 255, 0.65);
+  color: #e4f8ff;
+}
+
+.codex-filter-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+.codex-rules-stack,
+.codex-unlocks-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.codex-rules-block h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  letter-spacing: 0.05em;
+  color: var(--gold-bright);
+}
+
+.codex-rules-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.83rem;
+  line-height: 1.54;
+  color: var(--text-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.codex-advanced-details {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px solid rgba(201, 159, 73, 0.22);
+  border-radius: 4px;
+  background: rgba(10, 16, 28, 0.64);
+}
+.codex-advanced-details summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+.codex-advanced-details[open] summary {
+  margin-bottom: 8px;
+}
+
+.codex-archetypes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.codex-archetype-row {
+  padding: 11px 12px;
+  background: rgba(12, 18, 32, 0.72);
+  border: 1px solid rgba(201, 159, 73, 0.22);
+  border-radius: 4px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.codex-arch-name {
+  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+}
+.codex-arch-title {
+  font-size: 0.74rem;
+  color: var(--gold-bright);
+  margin-bottom: 3px;
+}
+.codex-arch-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.codex-modifiers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+.codex-modifier-row {
+  padding: 9px 12px;
+  background: rgba(12, 18, 32, 0.66);
+  border: 1px solid rgba(201, 159, 73, 0.2);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.codex-modifier-row strong {
+  color: var(--gold-bright);
+  font-size: 0.84rem;
+}
+.codex-modifier-row span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.codex-unlocks-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.codex-unlock-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(12, 18, 32, 0.68);
+  border: 1px solid rgba(201, 159, 73, 0.2);
+  border-radius: 4px;
+}
+.codex-unlock-row.is-unlocked {
+  border-color: rgba(75, 227, 160, 0.45);
+}
+.codex-unlock-desc {
+  font-size: 0.79rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ---- 5. COHESIVE NON-DUEL CHAMBERS (Portal do Véu Atmosphere + Duel Craft) ---- */
+.sanctuary-chamber-shell {
+  background-image:
+    radial-gradient(ellipse 76% 42% at 50% 0%, rgba(28, 102, 86, 0.48) 0%, rgba(10, 32, 30, 0.78) 54%, rgba(6, 10, 18, 0.97) 100%),
+    url('../assets/pixel/textures/felt-tile.png');
+  border: 1px solid rgba(240, 207, 123, 0.24);
+}
+
+/* Expand Grimoire Setup cleanly from cramped 940px to balanced sanctuary width */
+.grimoire-setup-v2 {
+  width: min(1160px, calc(100vw - 32px)) !important;
+  max-width: 1160px !important;
+  background:
+    radial-gradient(ellipse 74% 38% at 50% 0%, rgba(26, 86, 74, 0.34) 0%, transparent 68%),
+    linear-gradient(180deg, #0c1424 0%, #070b15 100%) !important;
+  border: 1px solid rgba(240, 207, 123, 0.42) !important;
+}
+
+/* ---- 6. KNOWN BUG FIX: MERCHANT 16px VERTICAL OVERFLOW AT 1366x820 ---- */
+.merchant-chamber.sanctuary-chamber-shell {
+  padding: 14px 22px 14px;
+  gap: 10px;
+}
+.merchant-scale-emblem {
+  width: 44px;
+  height: 44px;
+}
+.merchant-cases-grid {
+  gap: 9px;
+}
+.merchant-display-case {
+  padding: 9px 11px;
+}
+.merchant-display-case .jsc-desc {
+  line-height: 1.32;
+}
+.merchant-sell-bench {
+  padding: 8px 12px;
+  gap: 6px;
+}
+
+/* ---- 8. KNOWN BUG FIX: SHOWDOWN 230px VERTICAL OVERFLOW AT 1024x768 ---- */
+.modal-card.showdown-modal {
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+}
+
+@media (max-width: 1120px), (max-height: 790px) {
+  .modal-card.showdown-modal {
+    padding: 10px 14px 12px !important;
+    max-height: calc(100vh - 16px) !important;
+    overflow-y: auto !important;
+  }
+  .showdown-tribunal-header {
+    gap: 8px !important;
+    margin-bottom: 4px !important;
+  }
+  .showdown-tribunal-header h2 {
+    font-size: 1.2rem !important;
+    line-height: 1.1 !important;
+  }
+  .showdown-crest-icon {
+    display: none !important;
+  }
+  .showdown-score-ribbon {
+    margin: 2px auto 4px !important;
+    padding: 2px 10px !important;
+    font-size: 0.78rem !important;
+  }
+  .showdown-verdict-breakdown {
+    margin: 0 auto 5px !important;
+    padding: 5px 9px !important;
+    gap: 2px !important;
+  }
+  .svb-reason-row {
+    font-size: 0.72rem !important;
+    padding-top: 2px !important;
+  }
+  .showdown-versus-grid {
+    gap: 8px !important;
+    margin-bottom: 5px !important;
+  }
+  .showdown-side-box {
+    padding: 6px 8px !important;
+    gap: 4px !important;
+  }
+  .showdown-private-cards .playing-card {
+    --card-w: 54px !important;
+    --card-h: 76px !important;
+  }
+  .showdown-board-block {
+    gap: 3px !important;
+    margin-bottom: 5px !important;
+  }
+  .showdown-board-strip {
+    padding: 5px 8px 6px !important;
+  }
+  .showdown-board-strip .playing-card.sm {
+    --card-sm-w: 48px !important;
+    --card-sm-h: 68px !important;
+  }
+  .grimoire-adaptation-panel {
+    margin-block: 4px 5px !important;
+    padding: 5px 9px !important;
+  }
+  .grimoire-adapt-header {
+    margin-bottom: 4px !important;
+    font-size: 0.76rem !important;
+  }
+  .grimoire-adapt-card {
+    padding: 4px 7px !important;
+    font-size: 0.74rem !important;
+  }
+  .showdown-footer-cta .btn-lg {
+    min-height: 36px !important;
+    padding: 6px 16px !important;
+    font-size: 0.92rem !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .settings-choice-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- 9. RIVAL DOSSIER & GUARDIAN SPECIALTY SCANNABILITY (CP06) ---- */
+.jrs-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  margin-right: 4px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(240, 207, 123, 0.14);
+  border: 1px solid rgba(240, 207, 123, 0.36);
+  color: var(--gold-bright);
+  vertical-align: middle;
+}
+.jrs-tag.jrs-guardian {
+  background: rgba(199, 125, 255, 0.16);
+  border-color: rgba(199, 125, 255, 0.45);
+  color: #e4c6ff;
+}
+.jrs-tag.jrs-counter {
+  background: rgba(75, 227, 160, 0.14);
+  border-color: rgba(75, 227, 160, 0.42);
+  color: #b7f7dc;
+}
+.web-account {
+  width: min(540px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+
+.web-account-inner {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 18px;
+}
+
+.web-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.web-account a {
+  color: var(--gold-bright);
+}

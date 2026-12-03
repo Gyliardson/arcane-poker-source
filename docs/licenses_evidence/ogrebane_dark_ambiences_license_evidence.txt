@@ -1,0 +1,12 @@
+pack_id: ogrebane_dark_ambiences
+title: Dark Ambiences
+author: Ogrebane
+page_url: https://opengameart.org/content/dark-ambiences
+verified_license: CC0-1.0
+verified_date: 2026-11-28
+commercial_use_allowed: true
+modification_allowed: true
+redistribution_allowed: true
+attribution_required: false
+attribution_text: Ogrebane (CC0 1.0 Public Domain) - OpenGameArt
+page_license_excerpt: License(s):&nbsp; CC0

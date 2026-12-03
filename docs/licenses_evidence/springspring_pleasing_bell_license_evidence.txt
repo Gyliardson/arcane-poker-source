@@ -1,0 +1,12 @@
+pack_id: springspring_pleasing_bell
+title: Pleasing Bell Sound Effect
+author: Spring Spring
+page_url: https://opengameart.org/content/pleasing-bell-sound-effect
+verified_license: CC0-1.0
+verified_date: 2026-11-28
+commercial_use_allowed: true
+modification_allowed: true
+redistribution_allowed: true
+attribution_required: false
+attribution_text: Spring Spring (CC0 1.0 Public Domain) - OpenGameArt
+page_license_excerpt: License(s):&nbsp; CC0

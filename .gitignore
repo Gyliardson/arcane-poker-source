@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/test-results-web/
+frontend/test-results-isolated/
+supabase/.temp/
+frontend/playwright-report/
+frontend/test-results/
+*.tsbuildinfo
+
+# Local runtime state & large ML artifacts
+.env
+.env.*
+!.env.example
+data/
+data/lab_p01/
+training_data/
+data/lab_p01/checkpoints/*.pt
+training_data/
+data/lab_p01/logs/
+*.log
+*.tmp
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Reproducible review exports from the strategic power benchmark
+reports/p03_2a/*/duelos.jsonl
+reports/p03_2a/Arcane-Poker-P03.2A.zip
+
+# Goal 06 raw third-party audio download cache (provenance & license evidence stay tracked in docs/)
+audio_sources/
+
+# Goal 07 raw captured gameplay video files (generated reproducibly via capture_goal07_audit.mjs)
+reports/goal07/*/videos/

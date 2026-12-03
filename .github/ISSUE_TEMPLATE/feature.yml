@@ -1,0 +1,17 @@
+name: Feature request / Sugestão
+description: Suggest a change to the game, accessibility or documentation.
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Player or reader need
+      description: Describe the situation and how it affects the way you play or use the project.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested change
+      description: Explain what you would like to happen and where it would fit.
+    validations:
+      required: true

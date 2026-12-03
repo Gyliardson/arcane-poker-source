@@ -1,0 +1,2763 @@
+{
+  "scope": "Audio retained in this snapshot. Linked notices describe the source packs and earlier grants.",
+  "source_pack_reference": "../docs/THIRD_PARTY_AUDIO_LICENSES.md",
+  "legacy_notice": "Arcane-Poker-MIT-Historical.txt",
+  "assets": {
+    "assets/audio_goal06_1_review/candidates/act_transition__v062_alt.ogg": {
+      "sha256": "deb3c6239079de09e5fd54abec7ad6cdbd5f5df9555357af2d274abc991d15a9",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "act_transition_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/act_transition__v062_primary.ogg": {
+      "sha256": "db4bfdbc8c9903cba8afa644b89e18299fd8902355b20cf7b109896e20958a9a",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_75_breaking"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/arcana_gain__v062.ogg": {
+      "sha256": "4d86d9d79525e3d021c82a33eb286513d978278d83ad1c0856f7a2093547e245",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/arcana_spend__v062.ogg": {
+      "sha256": "993abc3ccd6c8316b54b882b16c08fe33499f689a78a49f9f181b531312af9a5",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/artifact_equip__v062_alt.ogg": {
+      "sha256": "82f4db9b53eeecad750e1ed80085376a67fa699cf7c1ee7f7ebd86c8863588d4",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "artifact_equip_v062_alt_v062",
+      "source_paths": [
+        "vehicle_fantasy_accessory/sfx/keyhole-lockbox-unlock-01.wav"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/artifact_equip__v062_primary.ogg": {
+      "sha256": "355e54b52d96988a7f2f7554fc60015d370220245899973aab4cb232785e4ecc",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/card_deal_3__v062.ogg": {
+      "sha256": "3fdfc59edf3ce4d51d19c9dbd27e183bc158e49900169ed39b57d1d67dddc55e",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/card_deal_4__v062.ogg": {
+      "sha256": "34d66ace4b50a57533c4e3681f13bfdd27004feb393ae55e56b6bf20b7b9b490",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/card_move__v062.ogg": {
+      "sha256": "053124136d0c5de0e9528a5eb8d7c9f7ae337a15b4b1fed4e5838ae77d99d0f3",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/card_shuffle__v062.ogg": {
+      "sha256": "9893e6e5fc5704da8fe00cd12f4fa5fc70123716902a5d5f6bbaf1c160760393",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "bmaczero_playing_cards",
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/concentrate_cast__v062_alt.ogg": {
+      "sha256": "b7c09261bf7cb354446fcf9da54941574b055bc6f959bbcf819a3bd0d4ef4449",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/event_choose__v062_alt.ogg": {
+      "sha256": "31d2ea0d26816a27369e5b957d1c1e902be69e98edf71636281a3525dacf0737",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "event_choose_v062_alt_v062",
+      "source_paths": [
+        "kenney_rpg_audio/OGG/bookPlace1.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/event_choose__v062_primary.ogg": {
+      "sha256": "ea19d581af693736ea92269810c9d7e89abfb2fa0b42d79ac3dec98ba0fa0804",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/event_enter__v062_alt.ogg": {
+      "sha256": "a241c20f5c1ee24aefd4bde902773bfa63474a7495e890d54952d59b6bbf75e1",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "event_enter_v062_alt_v062",
+      "source_paths": [
+        "kenney_rpg_audio/OGG/doorOpen_1.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/event_enter__v062_primary.ogg": {
+      "sha256": "06a9bfc92664b952baf188dc50d14b36542a245673b85c8a00bd457150599c91",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/focus_gain__v062_crystalline.ogg": {
+      "sha256": "ce757606ac3708ab1301ea7eba633caef9dd9af28dedfd5637c88e7c7c273843",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/focus_gain__v062_ritual.ogg": {
+      "sha256": "32bef1782a6df8c15405e4b3669f9c113e68c30e4241de6c56f0ee76a2d31a13",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "focus_gain_v062_ritual_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/fragments_gain__v062_alt.ogg": {
+      "sha256": "aa55dafcf1a125587d14d114d5a818f37be61c42d80ef0b21547a3d6c100cfa8",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/grimoire_open__v062.ogg": {
+      "sha256": "efa91012c799a8ae0eb6acaebe76ed1ffd2c1f7d76e954ea668ff667390c9de4",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/grimoire_swap__v062.ogg": {
+      "sha256": "1d1ea7a3bcdb8da616fa454fe473a27342f97f8b63d8cda1bffea9b655647699",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/guardian_ampulheta__v062_alt.ogg": {
+      "sha256": "a278a359f29d4df740a324feca17ad76339248d83a6de4661f6debb9031a450f",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "guardian_ampulheta_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/guardian_ampulheta__v062_primary.ogg": {
+      "sha256": "ec07c125c83bbd6f9bbf6d78bd94652f0bb2070b6ea4442b502137839bc17035",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "bart_ticking_clock",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/guardian_bastiao__v062_alt.ogg": {
+      "sha256": "57b85016368d27f70d935d415af8035537549367781d3ca4cff313a282a2f023",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "guardian_bastiao_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/guardian_bastiao__v062_primary.ogg": {
+      "sha256": "3354b8a147508148045140d8c342159a06676fb5f64f704e1e81e89a09cb6437",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_75_breaking"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/guardian_fenda__v062_alt.ogg": {
+      "sha256": "51106c2717a9c0d5f920eb715f445705059bfe8094ef652fe444c534a44d0d32",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "guardian_fenda_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/guardian_fenda__v062_primary.ogg": {
+      "sha256": "82e03a709f30d27c8a0ca241090878116be7fcad6180513bf76783626363b37a",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/guardian_intro__v062_alt.ogg": {
+      "sha256": "72a59e034c1a54e39fb061207c043fadc2a27f1b06aba30ac1811bc9675533f2",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "guardian_intro_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/guardian_intro__v062_primary.ogg": {
+      "sha256": "2a5558d1702b2e42fbe5fcf8f9913014625f3832a39b57d3469a062cf4721056",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/guardian_lente__v062_alt.ogg": {
+      "sha256": "e345599e349c2205d893d64c8211f08afbe38e6817e9263493c8e3bfa74f13d1",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "guardian_lente_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/guardian_lente__v062_primary.ogg": {
+      "sha256": "1ebc9caa50a1d94c0794cd146ffd9f2b5f50463efd7f73598e363fe91b5de209",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/guardian_sacrificio__v061.ogg": {
+      "sha256": "62740bbd47f86d23663653d8c6ba857c2a9dbb85db18ec4c34ed0f391caa912f",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/guardian_tear__v062_alt.ogg": {
+      "sha256": "a2d3b7b41cb21b42db9acf9b7f1d4fd7ea1ebe5d8062690d540bca5128a42d76",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "guardian_tear_v062_alt_v062",
+      "source_paths": [
+        "kenney_rpg_audio/OGG/cloth1.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/guardian_tear__v062_primary.ogg": {
+      "sha256": "420b056d9a52ad0f587c63014dc9e9d4ad0ffadd1c7e6077dba952ffea83693d",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/journey_defeat__v062_alt.ogg": {
+      "sha256": "d40c0385f7a9f69a796940bd92a460d197e73ddbaf3c04148f9acc862a121818",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "journey_defeat_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/journey_defeat__v062_primary.ogg": {
+      "sha256": "fb9b9302f029093a2974ebeb68446154210f849b5f994b5b7efc82bf21cf65d0",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/journey_victory__v062_alt.ogg": {
+      "sha256": "8034781f93d7a27936b9057636acc1ce5978c72e090453db435875d7bccadc2b",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "journey_victory_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/journey_victory__v062_primary.ogg": {
+      "sha256": "7d58cf659d9d4682a06f1777b5ecb23c4e04652ec956e5407f448777a9bef73d",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/journey_voluntary_end__v062_alt.ogg": {
+      "sha256": "630bc6af2e4acdf42f197df8cd657a34bace8790ca04596769e3fc4bfac8cd18",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "journey_voluntary_end_v062_alt_v062",
+      "source_paths": [
+        "kenney_rpg_audio/OGG/bookClose.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/journey_voluntary_end__v062_primary.ogg": {
+      "sha256": "d2a8f0e8c8d45510af401463f48760fc0fba4fcd4eebda50ed011c771bb43c81",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/map_node_select_2__v062_candidate.ogg": {
+      "sha256": "3958234b4b2bb3f32ea8e323645b6a860f6dc5bf2783bea6c298570d6dcacc6c",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/map_node_select__v062_candidate.ogg": {
+      "sha256": "0d4cb1ae9ee740d4e98012dde3335c3de90a83835ec11ef5b0dfbf6884523a6a",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/map_travel__v062.ogg": {
+      "sha256": "aebc52c46ad9953fa7d7828d4a4a2213541800b256e16d4c4168fc6987dc5610",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/merchant_buy__v062.ogg": {
+      "sha256": "c8d7c328a609cb8f9337df02696e5507460318bf117815c92373fd0edf45a986",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "artisticdude_rpg_pack",
+        "lrsf_fantasy_sfx"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/merchant_enter__v062_alt.ogg": {
+      "sha256": "f070e5328b4eeb4480530b689f8bfa3f0defd1815130855b8d76c36e9f539986",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "merchant_enter_v062_alt_v062",
+      "source_paths": [
+        "kenney_rpg_audio/OGG/handleCoins2.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/merchant_enter__v062_primary.ogg": {
+      "sha256": "0a0875e34dbb5a5786562317adb5dbaece8cdfdd8a5bbd490fe157dda8b21c7d",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/merchant_sell__v062.ogg": {
+      "sha256": "1682db608d281994fe358a1277313c95248ff8b5a189499a1e927ca9486df19a",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "artisticdude_rpg_pack",
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/pact_recovery__atmospheric.ogg": {
+      "sha256": "d9240e337fae93b5ed5403146d965b73d4ff04e74821e1025c963973c2d84bfe",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "pact_recovery_atmospheric_v1",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/pact_recovery__crystalline.ogg": {
+      "sha256": "aef14491785c56455e0aadc7b2acbee51681fb23b6dc8fca9fd65558490900b5",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/pact_recovery__ritualistic.ogg": {
+      "sha256": "0671a2ca67fb5e2120545f7215b36d93ea3065aa1e4c2d9bd5d2c70afd07c9ad",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "pact_recovery_ritualistic_v1",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/pass_check_2__v062.ogg": {
+      "sha256": "f7d123e49e400c749ac29ca7a7038fa32b58c80be256306fa358a2889d53050b",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/pass_check__v062.ogg": {
+      "sha256": "cc42402b47cb870eb9983828e421e10d0e4ded6ec737206b00d744560256c95b",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/phase_ascensao__atmospheric.ogg": {
+      "sha256": "7a4fbb0a6a067f981080ae8111599e9b11a4d89c361cf097dfc5db9089a9e94e",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "phase_ascensao_atmospheric_v1",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/phase_ascensao__crystalline.ogg": {
+      "sha256": "85278e9e8e448b6bf03826589c4c8b5e943f3db8afabe8f2006aadf858295ff7",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "phase_ascensao_crystalline_v1",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/phase_ascensao__ritualistic.ogg": {
+      "sha256": "3527eea2a9273daa584ca7a07511e69fcfac8099520ece4ea7442c7ff87def0e",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/phase_convergencia__atmospheric.ogg": {
+      "sha256": "658669d1c26cbfa36771ed019846707c6cf73c559269c2a41700d0819e98a946",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "phase_convergencia_atmospheric_v1",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/phase_convergencia__crystalline.ogg": {
+      "sha256": "f078c58680be532805edc1ca4bb256a1bc81f875eacfd6b66fc065d1e07b3ae6",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/phase_convergencia__ritualistic.ogg": {
+      "sha256": "56341b8c9d9cdd5ecbd406a5299ba903e22d4d1d879c15160e4a4b0f2e388732",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "phase_convergencia_ritualistic_v1",
+      "source_paths": [
+        "kenney_casino_audio/Audio/card-place-3.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/phase_revelacao__atmospheric.ogg": {
+      "sha256": "9311705d5415589790c5045bacaba180c736a81e1ef96e043e86f5964ff2863d",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "phase_revelacao_atmospheric_v1",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/phase_revelacao__crystalline.ogg": {
+      "sha256": "03e5e7aa4fd3dc797af245467c783d8ebcf5af6bee6fbcddfaf546194087e14e",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "phase_revelacao_crystalline_v1",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/phase_revelacao__ritualistic.ogg": {
+      "sha256": "8ac4fe625081ccdb26ddcb8d1227de3217da394591d283211dafcc7b4917d807",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/phase_river__atmospheric.ogg": {
+      "sha256": "271a168805dce77404e815cbc7a5881019297625d743124b022addb1d8fbff8b",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "phase_river_atmospheric_v1",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/phase_river__crystalline.ogg": {
+      "sha256": "bb3dacc39d11b12b3b1f4e2b44006ffa078a2916e3e6cfea498b0357e3254954",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/phase_river__ritualistic.ogg": {
+      "sha256": "8adaed04d0a4461734cbed7ee286b7025db118080ec3583809ec7ef019f79c59",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "phase_river_ritualistic_v1",
+      "source_paths": [
+        "kenney_casino_audio/Audio/card-place-1.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/phase_turn__v061.ogg": {
+      "sha256": "3fc8ca959279f5cf1415c5bc50bf956bd6812a62b54bb1bbf1f06aed39d369f5",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/power_ancora__v062_alt.ogg": {
+      "sha256": "029ab763c7df09bd76f77463bc66207dc5bec266f0327946a898ef9fff54d650",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "power_ancora_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/power_ancora__v062_primary.ogg": {
+      "sha256": "4c7d3cc0cff08602d4bd97ac0009e43924255653ee907a8209eba91485d2cba8",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/power_catalisador__v062_alt.ogg": {
+      "sha256": "c3d89638be02ce2cb601dcd0dbe7947c4732cf9cee64ecdb5489d7470bd058fe",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/power_desorientar__v062_alt.ogg": {
+      "sha256": "2b6f331073043420f68cf823cbc49fcaf3c705958d3bbd2ffab16612c8a32149",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "power_desorientar_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/power_desorientar__v062_primary.ogg": {
+      "sha256": "0d93717184216c346f541d22b063476f4ee393fb659c4595a2162b9e8ac6de15",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/power_dissipacao__v062_alt.ogg": {
+      "sha256": "75fc784433b4f988c24ae061c377d748278e229c7e609b558b9f458387b4f2e5",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "power_dissipacao_v062_alt_v062",
+      "source_paths": [
+        "rubberduck_75_breaking/bfh1_glass_breaking_02.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/power_dissipacao__v062_primary.ogg": {
+      "sha256": "1ee254e5d2248b77ff75c98948dffef24315be31fdb048b81e845a2b68c5d6a8",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/power_eco_do_passado__v062_alt.ogg": {
+      "sha256": "b38d38bea23f21d0b554f4855aacde44f8e27370fe1791c43d6a36a4ed6662ac",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "power_eco_do_passado_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/power_eco_do_passado__v062_primary.ogg": {
+      "sha256": "7fb7a465ac93709da0123e56a82e25d1cbc4932dbead26f22b4cc3b33c91c402",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/power_escolha_arcana__v062.ogg": {
+      "sha256": "08e816bf634fae169ea536762a728e1f42feb05519de5440b40db7b1cc1f9895",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/power_escudo_arcano__v062_alt.ogg": {
+      "sha256": "745f5fdeac7a52475aee906fcb5ad4676f314374191871f559749d6c30ffee07",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/power_espelho__v062_alt.ogg": {
+      "sha256": "451db1d17c32e78b7d2858fdc8bd998cfd9e3f1a2a6566f1f8d171a41c7906bc",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "power_espelho_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/power_espelho__v062_primary.ogg": {
+      "sha256": "7c481334734f3b7fcf6c3c07b6b6536ba7051899489fe9edeba0e5321da30b5c",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/power_investida_arcana__v062.ogg": {
+      "sha256": "9954c7e71a32989f8de2adcac1ab887e420ca75697a79fa6f6a9da1aa8cc882a",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/power_marca_do_destino__v062.ogg": {
+      "sha256": "d583e3ac2078dedef97043b39870b7fa5c96f10d8b1a6a826dcb6b12604aeabc",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/power_olho_arcano__v062_alt.ogg": {
+      "sha256": "878021e894c3547c6f4ebf906b54e608cd591f82bad826249336ba0cd347a99c",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "power_olho_arcano_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/power_olho_arcano__v062_primary.ogg": {
+      "sha256": "2853d76284572cba60c06d52205080ce388f7f795d03a7deab57d96566eb6cc1",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "haeldb_card_sounds"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/power_oraculo__v062_alt.ogg": {
+      "sha256": "9bf11ae6d857c4c48c14d372e82a383ca236eaf435ec1ff74ebaef3b1c7c6fef",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "power_oraculo_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/power_oraculo__v062_primary.ogg": {
+      "sha256": "bea4d736383e004cc52c66898e54dd438d59cec33ff46c93da592c39a1188eec",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/power_pacto_arcano__atmospheric.ogg": {
+      "sha256": "afea7b4efcc26b85ed44203887484bc5be0c15279f0a13ea590047b4efd09100",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "power_pacto_arcano_atmospheric_v1",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/power_pacto_arcano__crystalline.ogg": {
+      "sha256": "420567a6e5de48056f16a9daf7240797bbb0ae957722238cd797af1c7f116eb0",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/power_pacto_arcano__ritualistic.ogg": {
+      "sha256": "95c6d4bed1c861e2f34bf15503f5c51ae510492295c06048e82c9c01cea3af7c",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "power_pacto_arcano_ritualistic_v1",
+      "source_paths": [
+        "kenney_rpg_audio/OGG/bookClose.ogg",
+        "rubberduck_100_sfx_1/paper_02.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/power_pressagio__v062.ogg": {
+      "sha256": "c4c476760d47193cdcea67ca20164f65b0b3ddc1048ff51bc3e308284255af05",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/power_reescrever_destino__v062_alt.ogg": {
+      "sha256": "26d825ed95221c51438e05fa1c6119def5850ed81af21f71dba8c57bd0c3facb",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "power_reescrever_destino_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/power_reescrever_destino__v062_primary.ogg": {
+      "sha256": "bbd562b44e847b94ac54288518999fd30708d326a550c18ebcded466efd6d028",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/power_silencio__v062_alt.ogg": {
+      "sha256": "6661987194f27a5137928e5459eff7e5a64283c7b0d0d7442324df6a2bb4459c",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "power_silencio_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/power_silencio__v062_primary.ogg": {
+      "sha256": "1004b969a46cb8d66c86e43639648d9bfe151039df693518d50a27ccc297c03e",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/power_silencio_expire__v062.ogg": {
+      "sha256": "d808c2a7755eb8f9ac23ee29203123f929054905cac969bbba1a69541159a909",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/power_transmutacao__v062_alt.ogg": {
+      "sha256": "168cdd3be39f8eb4c70cc7f60d92371d1e56b486622f65cc57db8fdc68a23f5e",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "power_transmutacao_v062_alt_v062",
+      "source_paths": [
+        "kenney_casino_audio/Audio/card-place-1.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/power_transmutacao__v062_primary.ogg": {
+      "sha256": "fb8a74c8bf56a273dcfd6db1adae3930fd0f0a846776443c0bf99c39afa40d57",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/power_transposicao_arcana__v062_alt.ogg": {
+      "sha256": "7a2a06df98813ae75f00b19708ff6b58597a5e791e49ff6d1d89775f30ab2c9d",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "power_transposicao_arcana_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/power_transposicao_arcana__v062_primary.ogg": {
+      "sha256": "7c10b19da3f38ebb3861fe15aa017314f0ec022d595ffb8cff0a2d85c73249bf",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/private_choice_open__v062_candidate.ogg": {
+      "sha256": "158d039be1f4843cab66dfb31aed54c6b72350b3258ea1358a9362c34b11fce9",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/reaction_alert__v062.ogg": {
+      "sha256": "5f9ca133dc2d143dfb068892c0c2966c82a40132315f25d10bd8f076e8b951c4",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/reaction_block_anchor__v062.ogg": {
+      "sha256": "ccce63728d8aedbb92170303b15fc5aa7c571565e538df06d9aa43b42d2228ff",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/reaction_block_shield__v062.ogg": {
+      "sha256": "dd0be56b4b4b3fe88625fac4fb89a868b3729a35dc48535f662e3c891f7bcb68",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/reward_claim__v062_alt.ogg": {
+      "sha256": "d63e203388bfbe86f92c96944a0187280d3f72d7885a1bb676d0f499b0d101cd",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "reward_claim_v062_alt_v062",
+      "source_paths": [
+        "kenney_rpg_audio/OGG/bookPlace3.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/reward_claim__v062_primary.ogg": {
+      "sha256": "97518d14763341fdf6c6542b5f47efedd2786e3a4d560b7ee9b43681ca94afd0",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/sanctuary_heal__v062_alt.ogg": {
+      "sha256": "1211404a03a6d7c4474d38457b366f0414c84339d577c1cf238ddf180c1682a5",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "sanctuary_heal_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/sanctuary_heal__v062_primary.ogg": {
+      "sha256": "dfb9e222521ddc77bc47a50563420524e6231e0db37176025f959bf8de7a948a",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/sealed_unseal__v062_alt.ogg": {
+      "sha256": "83da62ca11407f1657b8433eae2ffacfdc95afef232a358000733354d7e68fc0",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "sealed_unseal_v062_alt_v062",
+      "source_paths": [
+        "kenney_casino_audio/Audio/card-shove-4.ogg",
+        "rubberduck_75_breaking/bfh1_rock_hit_01.ogg",
+        "rubberduck_75_breaking/bfh1_wood_breaking_01.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/sealed_unseal__v062_primary.ogg": {
+      "sha256": "3abbffa4e8474489b0117db3adc1e5511e4d328bd8bdd418bdc8721cdab00223",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio",
+        "rubberduck_75_breaking"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/showdown_lose__v062_csound_alt.ogg": {
+      "sha256": "6e2825dfdd889e03d8bfb5dca9aa57ef94c28bd6889c2ae5e8608d358afb3875",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "showdown_lose_v062_csound_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/showdown_lose__v062_fix_tail.ogg": {
+      "sha256": "10dc4fb8631462f32178086aeb163b8beea0f76a93956441db9c4d53ca4bd605",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "lrsf_fantasy_sfx",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/showdown_reveal__v062_alt.ogg": {
+      "sha256": "ff367aa3ec43f915522da477d0594f87003ce221f51dbcad9909d94f0471bd39",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "showdown_reveal_v062_alt_v062",
+      "source_paths": [
+        "kenney_casino_audio/Audio/card-fan-1.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/showdown_reveal__v062_primary.ogg": {
+      "sha256": "b0b87120fc14a90efbe3b7ea1eb5b1b40bd66089b51124059f6736dcf30eb209",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/showdown_tie__v062_alt.ogg": {
+      "sha256": "55f610db236c5113f01a9c7193fad69de22e18a43b7cef8e190bda553a848d61",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "showdown_tie_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/showdown_tie__v062_primary.ogg": {
+      "sha256": "939b5582c5fce4a4fe0a8bd32d97266cbd99a6599509a871d6bf563a3918a811",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/showdown_win__v062_alt.ogg": {
+      "sha256": "b726c5e51abef47bc22dde3f4e7718eaf7ed680623ed9eaf0002bef00c5d238c",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/turn_opponent__v061.ogg": {
+      "sha256": "c9d4ce723bbb7d9c90f05e91305310a110d823141ea95746f56efab47cc687e6",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/turn_yours__v061.ogg": {
+      "sha256": "fc9d069c9676f03435b17e9905f4f49047e78eb5bfb0caae3b35c34e18393ad6",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "Original-Synthesis",
+      "sources": []
+    },
+    "assets/audio_goal06_1_review/candidates/ui_cancel__v062_alt.ogg": {
+      "sha256": "36a59a893afb87abc6e85860b8358c1dea5e5b60f5a89c05650fe0ab453bfe17",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "ui_cancel_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/ui_cancel__v062_primary.ogg": {
+      "sha256": "2c8a325b7d1a063e02b897cfa92eed985f45b28aa4db762d4881f77fe14c4ed4",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/ui_click_2__v062.ogg": {
+      "sha256": "b57c1123d908c7f341948a6d8d4a6e44b35b009f8fe1a44a3977e7913f4ce2c1",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/ui_click__v062_alt.ogg": {
+      "sha256": "a455ae78ae5b8f369fbd40801320dab18fd2109670fd2b707e594163ec78f7dc",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "ui_click_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/ui_click__v062_primary.ogg": {
+      "sha256": "1028c47c0fa96486c0d7bac54f88f392633dc24dcc1934fed7959ed5e40400c7",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/ui_hover__v062.ogg": {
+      "sha256": "a232a7b87a38b44ca5ebedae0784bf9e17dce20708c714fc58bb8f96a3eb076f",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/ui_select__v062_alt.ogg": {
+      "sha256": "c37ce3cf3b693fb7020340822032c8df225e71f54dc59880a4c0a1baabe38fe2",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "ui_select_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/ui_select__v062_primary.ogg": {
+      "sha256": "1fcd689ae136fda2e5a0ce0dafc5957f00549e1c961d15736d3c88d28b5bc588",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/upgrade_forge__v062_alt.ogg": {
+      "sha256": "71607646637ef8e4e9a68148a7b49fce59587bc57256af714c87466806af5011",
+      "method": "candidate_catalog_original_synthesis",
+      "recipe": "upgrade_forge_v062_alt_v062",
+      "creation": "original synthesis"
+    },
+    "assets/audio_goal06_1_review/candidates/upgrade_forge__v062_primary.ogg": {
+      "sha256": "0394ecdb101a4bae098ffc42bc41467104d5b96fb141401b3404c2013413a4f0",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_75_breaking"
+      ]
+    },
+    "assets/audio_goal06_1_review/candidates/wager_seal__v062_alt.ogg": {
+      "sha256": "3f873c6d83c4fc3f93aa7455ef1dfc89cc35325e97ae9a9bbebbacdeb21d9b5f",
+      "method": "candidate_hybrid_recipe",
+      "recipe": "wager_seal_v062_alt_v062",
+      "source_paths": [
+        "kenney_rpg_audio/OGG/bookClose.ogg"
+      ],
+      "input_license": "CC0-1.0"
+    },
+    "assets/audio_goal06_1_review/candidates/wager_seal__v062_primary.ogg": {
+      "sha256": "6b103b019ce832124021ae4b5bddcb1a0b805511c395165126030f8e347f1de1",
+      "method": "manifest_sha_match_candidate",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_75_breaking"
+      ]
+    },
+    "assets/audio_goal06_1_review/dynamic_menu/menu_detail_candle_draft.ogg": {
+      "sha256": "73feea7c6c039cddc53f90ffcf6c8b3d6c2a7dcec9606991c5714672c471fa77",
+      "method": "dynamic_menu_recipe",
+      "declared_creation_type": "original_synthesis"
+    },
+    "assets/audio_goal06_1_review/dynamic_menu/menu_detail_distant_chime.ogg": {
+      "sha256": "b5ef229376eb1dfc8854cd400a5e7547e4f276e1b72819a07d1a60fdba3b05d6",
+      "method": "dynamic_menu_recipe",
+      "declared_creation_type": "original_synthesis"
+    },
+    "assets/audio_goal06_1_review/dynamic_menu/menu_detail_hearth_pop.ogg": {
+      "sha256": "07cb334d2d2d61ca66fd5770b8f810466a093b3bd34eac127070fd8fa7d0e4a9",
+      "method": "dynamic_menu_recipe"
+    },
+    "assets/audio_goal06_1_review/dynamic_menu/menu_detail_parchment_shift.ogg": {
+      "sha256": "2471a0eca768bb90f6c57ecd8000520a6589101b9a074d49adf81780a38f06eb",
+      "method": "dynamic_menu_recipe"
+    },
+    "assets/audio_goal06_1_review/dynamic_menu/menu_detail_wood_creak_1.ogg": {
+      "sha256": "a131f4da197d70db3bacf0efbe7c8872d7f3030cac70d0145d6703543aea5e32",
+      "method": "dynamic_menu_recipe"
+    },
+    "assets/audio_goal06_1_review/dynamic_menu/menu_detail_wood_creak_2.ogg": {
+      "sha256": "dc5f2335b1b54b2c99b0480a9156edb21dc09ef61b847636ed252ed48ef3c771",
+      "method": "dynamic_menu_recipe"
+    },
+    "assets/audio_goal06_1_review/previous/act_transition.ogg": {
+      "sha256": "28c3b0f4698baff5ae36a8fe2686e8072229fbe67903f17316edd69ab8fe8022",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "lrsf_fantasy_sfx",
+        "rubberduck_100_sfx_1",
+        "rubberduck_75_breaking"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/arcana_gain.ogg": {
+      "sha256": "fa016df57709341a110ae604ae243833e3a7fc3440fd97e41ba7e1b4227ab208",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1",
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/arcana_spend.ogg": {
+      "sha256": "03def79cf4dd7b50f13aa37579acd1bd1379539bfd6928812093b91a25f40c69",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_80_rpg",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/artifact_equip.ogg": {
+      "sha256": "958d4f8dc7ff0abbb7fe8e31b8395a173459b949e6915d9cb280bce2e7bda8bc",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "artisticdude_rpg_pack",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/card_deal_3.ogg": {
+      "sha256": "5a7ee3f081ab1d5df9449c21b348157890207efa48074b60c8a4347d418ba30b",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/card_deal_4.ogg": {
+      "sha256": "0c41905bd5f04cb124c87f7a5b53c9e18f48085fda611667f188ebe3010cb23a",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/card_move.ogg": {
+      "sha256": "1ae39ea059b8baba5488404975e5de8bcce3451a6ba09f8922140e009ccc1829",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/card_shuffle.ogg": {
+      "sha256": "6c651ed06e566def576269a7c90be29dc204a6d679a92864dbcf71bda38b85ea",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "bmaczero_playing_cards",
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/concentrate_cast.ogg": {
+      "sha256": "e78263d65af2f53d65475f4084b4a42444f3819bb47c9bd8be1c7e8f71abdf07",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "artisticdude_rpg_pack",
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/event_choose.ogg": {
+      "sha256": "a997d1dfb46d29713ab4130f331390b97968d64e0586b6e22cc387b606c56a8a",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1",
+        "rubberduck_75_breaking"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/event_enter.ogg": {
+      "sha256": "f34587eeb28115d251eee2622792984d077f99ae6237aeea28e272247f572fbe",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "ogrebane_dark_ambiences"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/focus_gain.ogg": {
+      "sha256": "55237c2340a8f5ad6654478e2e2cca2b3b9ddcfb1a3571829f1fedb48fd7b3d7",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1",
+        "springspring_pleasing_bell"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/fragments_gain.ogg": {
+      "sha256": "067151deaeedca13a494ddd6666817b5a8cd43ad59e9136938bd3d435cf7a770",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "lrsf_fantasy_sfx",
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/grimoire_open.ogg": {
+      "sha256": "1733808355bf484975c2608e065a969f0510bbe8e45985658e6b766407d8e641",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/grimoire_swap.ogg": {
+      "sha256": "3164c49b706786ba889abb0b1eef36a2c57f45765e74cc502acdc568b9a2983b",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/guardian_ampulheta.ogg": {
+      "sha256": "1e92b97a3e0db129cdf4c9d863aa0a61e50e837906641d26bff254f45f3ef8a9",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "bart_ticking_clock",
+        "bmaczero_clock_wind",
+        "springspring_pleasing_bell",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/guardian_bastiao.ogg": {
+      "sha256": "1500675a1f0365cbf6811a570fafa877f6cd356052fc49797404850daa20e7c9",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_75_breaking"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/guardian_fenda.ogg": {
+      "sha256": "b7dcf7a0358004e81e6e48245d9d1b9f0debb9adad035d1c66ddd36036361e6f",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "jaggedstone_magic_spells",
+        "ogrebane_dark_ambiences",
+        "rubberduck_75_breaking"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/guardian_intro.ogg": {
+      "sha256": "530a617075cf80e0b30d3f15cdd20df44a43af63850e2abe5749fda8f80d65c9",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/guardian_lente.ogg": {
+      "sha256": "a407ea110c5a9a4430a811d86e5ba582f8c864aa5a94e33acad9601f8cbdb75a",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1",
+        "springspring_pleasing_bell"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/guardian_sacrificio.ogg": {
+      "sha256": "0e6da0dd133b2282e11226e4ee3ad75d4e576e6e2048085b17a05ebab079c361",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1",
+        "rubberduck_80_rpg",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/guardian_tear.ogg": {
+      "sha256": "1d8ea0494caa69cbfeb72a2406634cb0f24e7a0e49fcc628252051d27b7cd189",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1",
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/journey_defeat.ogg": {
+      "sha256": "8f920a018843ec799e77f2a8466aafd6884124c68aaeb845398b2ab65e3acda2",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "lrsf_fantasy_sfx",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/journey_victory.ogg": {
+      "sha256": "14e161a91c89dc1c1c0d645369858e75d403d262c3df4c0b05c30f2a2f7be1c4",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "lrsf_fantasy_sfx",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/journey_voluntary_end.ogg": {
+      "sha256": "f3c9fd2bd95421097ccb65268058f61022c8cb8d1ee485f0a254e823a72b1f59",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "lrsf_fantasy_sfx"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/map_node_select.ogg": {
+      "sha256": "89f3fdc61da627c7a5af423d7c5dd86ab6bf6af12e122b7bb26dc28121db43ba",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/map_node_select_2.ogg": {
+      "sha256": "dd3fc1f2ac3b9981399dec20912792289815dbfeeec23490bf48a6f34b6f537f",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/map_travel.ogg": {
+      "sha256": "fb68f4b115516140de4e951d20f93a4d78fab9373924c16e6e8a9104ddea8873",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/merchant_buy.ogg": {
+      "sha256": "47b4b452365d53b46012833decf2e0fb4ae70ba08cc92a5bdd81c812ac7959a6",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "artisticdude_rpg_pack",
+        "lrsf_fantasy_sfx"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/merchant_enter.ogg": {
+      "sha256": "b2e07a4ec3eae24cda24f23a29940fc610775eaff3eada4be8f4a5719c2bd0dd",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/merchant_sell.ogg": {
+      "sha256": "3531c2ab48c5a836b365e7b475f2be29a0b068f8b9db302ea4fe209c3255fcae",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "artisticdude_rpg_pack",
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/pact_recovery.ogg": {
+      "sha256": "299c89fc2073d49eb7407a692133e33956c3bb66b83c314bf2726d500de6b453",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/pass_check.ogg": {
+      "sha256": "93b4b82c028078074615395c014031581c9a082375741796e29bb8951b058a7a",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/pass_check_2.ogg": {
+      "sha256": "a2c61964604a588a3c79a916039f1f1af6786b3844ad7eca698901c581f0843e",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/phase_ascensao.ogg": {
+      "sha256": "ff35c3084e8d9900f6e694b2607a03b7b4caccf13430f9ba591e00a0aa21ce27",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "lrsf_fantasy_sfx",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/phase_convergencia.ogg": {
+      "sha256": "da09aeced40cc322ae3a5e0ba6ed2e265e10ad8b3bf308b34231fdc448c50fe2",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "cynicmusic_bell_arpeggio",
+        "kenney_casino_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/phase_revelacao.ogg": {
+      "sha256": "7b731952491dce32fc5e5240ab025de9f338380ca5d397339463efefc7be0de4",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/phase_river.ogg": {
+      "sha256": "f38896e41045bb707a48e7b27f0c2a8c606cd5a9d707e25b18e989378176f97c",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "rubberduck_100_sfx_1",
+        "rubberduck_100_sfx_2"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/phase_turn.ogg": {
+      "sha256": "78da06fd913c96c3fc8b07dfcf2ddc2b4476af7065d3f5286b8de8c0300a4374",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "springspring_pleasing_bell"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_ancora.ogg": {
+      "sha256": "5393ce8735b423fadc0a726a537be5de5a73fbddca4ca76b96861350baaa9fe0",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1",
+        "rubberduck_75_breaking",
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_catalisador.ogg": {
+      "sha256": "cd5bc42ff44c393ace92393c3866d868e04839b4f3c577c01621ffbf61a41d60",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_80_rpg",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_desorientar.ogg": {
+      "sha256": "6bd87b404b52e8f94bc3453124d54f99752b64a9f1a23ecaaa7b48170dd78a2c",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "lrsf_fantasy_sfx",
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_dissipacao.ogg": {
+      "sha256": "6a1fff6307956bdf0901894631a8f889f1658e134278888008bb98c9ce427d3f",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_2",
+        "rubberduck_75_breaking",
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_eco_do_passado.ogg": {
+      "sha256": "51feb760e5ffa60ab525ed8719bc704018d0f01bc869685f513877ecb093837b",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1",
+        "springspring_pleasing_bell"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_escolha_arcana.ogg": {
+      "sha256": "35443b6b18a54f551de4e643bf892143d42b3007e7864a050838563ff67bf07f",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "cynicmusic_bell_arpeggio",
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_escudo_arcano.ogg": {
+      "sha256": "391eea6357f4b245365c6167c55c7dc3f98ebf967dd3f4588b6c1217558dcc1b",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "lrsf_fantasy_sfx",
+        "rubberduck_100_sfx_1",
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_espelho.ogg": {
+      "sha256": "30736ecdb8206268c52e515606ff6c3b74de1d837b6d53c4b20186045d479be2",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "jaggedstone_magic_spells",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_investida_arcana.ogg": {
+      "sha256": "b9852728f7c90df1b05dacdd7fc2f2ac5a189b776f14686994ab5a2689f45b36",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "rubberduck_80_rpg",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_marca_do_destino.ogg": {
+      "sha256": "71ad93340d87105d3df8cc6ae9c70e4fe12cc78577af618de8221a2e4fd8920c",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "artisticdude_rpg_pack",
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_olho_arcano.ogg": {
+      "sha256": "21abe9e9997aaefa7bead9f3858859c3bac44c60c6bf324c71b22118b870b2fc",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "haeldb_card_sounds",
+        "rubberduck_100_sfx_1",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_oraculo.ogg": {
+      "sha256": "bde93670970788881d2bc1b24415488f262afc20f0517356f5ffff9c6b8f6651",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "bmaczero_playing_cards",
+        "lrsf_fantasy_sfx",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_pacto_arcano.ogg": {
+      "sha256": "96e2800d40da5044403de04031b82498b122d7f9449a4d4e57ddd859c5062054",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "artisticdude_rpg_pack",
+        "kenney_casino_audio",
+        "kenney_rpg_audio",
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_pressagio.ogg": {
+      "sha256": "ea0dacdd29d853b8465ba8f153c57d7ad8703cf9ba601f368caa2c2a99a1b78a",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1",
+        "springspring_pleasing_bell"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_reescrever_destino.ogg": {
+      "sha256": "4a8b42ef074975e4c2da17763ac1d3da6bf974974b09bdb402d22bd24031ba90",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "artisticdude_rpg_pack",
+        "kenney_casino_audio",
+        "rubberduck_100_sfx_1",
+        "rubberduck_100_sfx_2",
+        "rubberduck_75_breaking"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_silencio.ogg": {
+      "sha256": "ecd340ff5cdd841fc3692483921412d4ceb49eb0d840d320f328f4dabdb30115",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "artisticdude_rpg_pack",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_silencio_expire.ogg": {
+      "sha256": "b5fdb0b40939fe39effcfc2d0ddd357e9b86f74909b5f41b747ca98c8ce9a024",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "springspring_pleasing_bell",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_transmutacao.ogg": {
+      "sha256": "be749b137c7bb67427b66428c3a0fe7d59b33369ee900111aea3ed0b6c721cc2",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "jaggedstone_magic_spells",
+        "kenney_casino_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/power_transposicao_arcana.ogg": {
+      "sha256": "50df5742b792d221be989edbc2acf6c721d5958f869f222b1fd0ff92406f739c",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "jaggedstone_magic_spells",
+        "kenney_casino_audio",
+        "kenney_rpg_audio"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/private_choice_open.ogg": {
+      "sha256": "bad296d20c5f757843196838ac2fe55166e8425a321971bdc0306e53974b6f1c",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/reaction_alert.ogg": {
+      "sha256": "cf4eef566b6897aa08417cdde06e6036980146a905b65f163c45bc673b7f0e1d",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1",
+        "springspring_pleasing_bell"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/reaction_block_anchor.ogg": {
+      "sha256": "e345deccd2e055e0484c1c9a476fa3be5ce564a86e39eadaad01e8ce1f37dcbf",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "artisticdude_rpg_pack",
+        "rubberduck_100_sfx_1",
+        "rubberduck_75_breaking",
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/reaction_block_shield.ogg": {
+      "sha256": "f8f11d010bae8293dc7cd1a7e8b243d4763dc3524f46597bec78d7ac40bfd709",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "lrsf_fantasy_sfx",
+        "rubberduck_75_breaking"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/reward_claim.ogg": {
+      "sha256": "dfd668efb50aba0358c3217ab69159456f3f50f474d9bfffef88db076440a745",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "cynicmusic_bell_arpeggio",
+        "kenney_rpg_audio",
+        "lrsf_fantasy_sfx"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/sanctuary_heal.ogg": {
+      "sha256": "b002cce0c24ab641d6080ec482cd72665d886b2bddfc85f48e21a76f7fe37dd4",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "lrsf_fantasy_sfx",
+        "springspring_pleasing_bell"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/sealed_unseal.ogg": {
+      "sha256": "98fd7b97f68eae108016aea0827ecf70cf87dd1572f3d910a0a4b7ea423cac88",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "kenney_rpg_audio",
+        "rubberduck_75_breaking",
+        "springspring_pleasing_bell"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/showdown_lose.ogg": {
+      "sha256": "3abea6de53fdb5539c1cb439df954f90e84a8a4a29ce078465a005d69b706b1a",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "lrsf_fantasy_sfx",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/showdown_reveal.ogg": {
+      "sha256": "930ba59016af0f4ae5c8df36a46879dd2b5086ce4fe39d3671c920b7859ecf32",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/showdown_tie.ogg": {
+      "sha256": "67bfbbecdfe3faa0cde29026619e109ce0852b42745d812dd8f0f7e8fc97b86a",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/showdown_win.ogg": {
+      "sha256": "ae09286b4b6f9e48a99d23d779fe8a2b19038ef0d2c3b138e26cd9ea28b10883",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0",
+      "sources": [
+        "lrsf_fantasy_sfx"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/turn_opponent.ogg": {
+      "sha256": "af84ce52f0e78227c48da190233cdc4f67e5577a8e32554e4764728f76115f4a",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/turn_yours.ogg": {
+      "sha256": "18e2f9d3433f7aaac800c4f3a2d16108c41f855724c2fcabee93ae743d659f6a",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "springspring_pleasing_bell"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/ui_cancel.ogg": {
+      "sha256": "d94e820d2997f9eb2335c5906d972e8f2669c7e9fff00106fb3a7a9d19b611af",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/ui_click.ogg": {
+      "sha256": "b9c2a8f7347dd5016c73a10fd79f0a54d9c824a51a26ff3a4874fcba674735f1",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/ui_click_2.ogg": {
+      "sha256": "a656e16ce21bf55154761c8cab4dbf6a47420e9df0818edb7751b3a7b51ca8c9",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1",
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/ui_hover.ogg": {
+      "sha256": "1b1d242ee3e08588eb7ad4731ae8791bf00a54199cbe90ac6ba721e18151012e",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/ui_select.ogg": {
+      "sha256": "5c80cba03d2632a60ee18cba65cc8e8305e23590bcf1073e9a53c89e843e0405",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "lrsf_fantasy_sfx"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/upgrade_forge.ogg": {
+      "sha256": "5b13ff004716b23569adf782576344453565e37f29b3dbc4684c644c25d1de3a",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "rubberduck_100_sfx_1",
+        "rubberduck_75_breaking",
+        "rubberduck_80_rpg"
+      ]
+    },
+    "assets/audio_goal06_1_review/previous/wager_seal.ogg": {
+      "sha256": "885e61ec6fd9626172309513522b7c025b52ab1f0145d7696e0a1beb2c380504",
+      "method": "manifest_sha_match_previous",
+      "additional_licenses_observed": [],
+      "license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1",
+        "rubberduck_75_breaking"
+      ]
+    },
+    "assets/audio_legacy_v050/ambient_arcane_table.ogg": {
+      "sha256": "39bfa88f9e74da0b0732c08ef38fac2bf5f9eaeb1e0d779919c960c91237dbf8",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/arcana_gain.ogg": {
+      "sha256": "e8a86d017d4f4ddbefbfcdab59a7ad36f69d9dac47f7575a793e86902b1850bc",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/arcana_spend.ogg": {
+      "sha256": "9bdb12bb44b36290baddfee43daa7d4d9dedbfed990f7762f1f06a8c364fb75f",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/card_deal_1.ogg": {
+      "sha256": "6f03b6e2fdc41f73fb0623369504a255f0453b64a11bd3a916d04f078469c3c2",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/card_deal_2.ogg": {
+      "sha256": "64d1f0eee376d4fe6a160996c9350a8e7609aa159d263f9e83c7eddd7a75cd79",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/card_deal_3.ogg": {
+      "sha256": "6ff316c5644bdfe7cd74d0647cbe3cc4a6ac65b3480d3ac115b531b8a1105285",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/card_flip.ogg": {
+      "sha256": "460acce59a48afc9378dbc843bd8e8c5ab52603052c58ddef48a5123f9b162fa",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/card_reveal_major.ogg": {
+      "sha256": "b85c61dd73c8f9f1c470b33d47fe3bf678480cf24f896114fe2e112c09c732de",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/card_shuffle.ogg": {
+      "sha256": "d6444bcfabdef6be831280ee117d5daeab4daa38bf1f2a4031aac99f819c9485",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/focus_gain.ogg": {
+      "sha256": "3dc523442c0e651da14ddc335f1998c8e1205edad535fb8b74220e77f3729a54",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/pass_check.ogg": {
+      "sha256": "b4ad0258c47c397dcae1c9b56ee3ae46d9597e33bb66004a466d242f4c05a4f0",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/phase_river.ogg": {
+      "sha256": "939cfe4851feb6fbfe263aca5892b02aca0dd0a06a6afaee9877e90beb6b9906",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/phase_turn.ogg": {
+      "sha256": "d06b152ec0dcdda2182d5400a7240093dc4cb3b4c240e0ecacb5cfc66a0769d1",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/power_ancora.ogg": {
+      "sha256": "9c03807bf5ffdb7c98d8ca11d814eaaffa3afba54b172d6472a5a78711dae03c",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/power_desorientar.ogg": {
+      "sha256": "5c7d7b253ff542adaf253979fbf11954c8f2fc4b0e2e10185d9db1c7ccbbcb57",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/power_eco_do_passado.ogg": {
+      "sha256": "053f76487eec6bedac1d226d906f6f9a8256e2a0d6cb7136286da826a27f93f7",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/power_escolha_arcana.ogg": {
+      "sha256": "f99956adb180988be67c53ec7a38c66cb0142c1a0a6a0ad2d1d19f2cb83eb6c7",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/power_escudo_arcano.ogg": {
+      "sha256": "8c120834a05841b6e2bd13134791b082c948252ca45c4e7d0e075874d1a3cf7c",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/power_espelho.ogg": {
+      "sha256": "442469fca044e12619a9c211bc3f94fcebcfe6dc581ce44ca630e9bd784ed3db",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/power_olho_arcano.ogg": {
+      "sha256": "b3357506ccd20cedc4904cfb4af26ff8fd59d6760d946e23904ac895c5e9024d",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/power_oraculo.ogg": {
+      "sha256": "0f2a6f57e8d65d663bd71a40abbb46691bb1d2047f4e278029fdd79c3d8cd8ea",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/power_pressagio.ogg": {
+      "sha256": "b6d68911495970391b76e6e213d64d378ab0a427c94334adc1533313b7e578fb",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/power_reescrever_destino.ogg": {
+      "sha256": "04e4cab6c1842542ffafe6f88a706621523a223c601c3f5a44165afda0364780",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/power_silencio.ogg": {
+      "sha256": "10136c1d6958cb1eed6032f722db5d9138a69ef7fabcc8bb3b40c7dde7837d02",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/power_silencio_expire.ogg": {
+      "sha256": "41494f1a17aa7a1cbc98fea2baa5620d1a0092ec2e1561b3998f022ab2027d1d",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/power_transmutacao.ogg": {
+      "sha256": "b014d48fc6bb890335ed5890d554c44803238dc4fe14eed731615d48cf1a454f",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/reaction_alert.ogg": {
+      "sha256": "2821e36c2d5b0a17368f07678c4a4767aee24c66eeee185a60ea0fae531ae5a3",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/reaction_block_anchor.ogg": {
+      "sha256": "85eb81485ac39d9bcaf722fa4880a2b69c35d0b3ae64a2b7b2472fbd136b16c4",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/reaction_block_shield.ogg": {
+      "sha256": "f1719ff76f9a20ebe20058666842164661f0680ff2d364924abd3c76dc80c0e0",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/reward_claim.ogg": {
+      "sha256": "9dc87056333ea1007be2567e57e7c9fe2b415dfb2659754f7aab8b7eb4748372",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/showdown_lose.ogg": {
+      "sha256": "44cbbfe5537b381e22f714a26bd6f41ec482f39c1e094c33b6f99281a375e560",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/showdown_tie.ogg": {
+      "sha256": "b7f0cb2da9f8a8b243a3729029f90b7ddb94597a30402c8b55880f45b9c790a4",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/showdown_win.ogg": {
+      "sha256": "a66b72f688104df1e293252d8a3fe69c344c405f4999e785ef34d941b6cbee94",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/turn_opponent.ogg": {
+      "sha256": "411e5f702fcfc686f56e7605063e1ecf68024776870d7defac5a71386a85c1d4",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/turn_yours.ogg": {
+      "sha256": "145c533aedbf60294fd0b868a2f1a7da6aa608a9c371a647c41709afe30be551",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/ui_cancel.ogg": {
+      "sha256": "0a764b054641f315c318de52bd0cd369cfb5a0cb608cc7ae6cb7554fbb7b4cb4",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/ui_click.ogg": {
+      "sha256": "e3cd190e138c83b8ed0509a9c457d01c4b8d96255b18f7cb4c3ab9a572dc4d14",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/ui_hover.ogg": {
+      "sha256": "06c64e5f052a89a5218b56e03a216ec98d6ba7d5061f12b19643f5636eb98548",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "assets/audio_legacy_v050/ui_select.ogg": {
+      "sha256": "96c1383c95831c4f695b1ab8c8d005fad0ce7d6f42fce946e12e7c790912a3ad",
+      "method": "legacy_baseline_and_manifest",
+      "declared_license": "MIT (authored natively for Arcane Poker)",
+      "legacy_notice": "Arcane-Poker-MIT-Historical.txt"
+    },
+    "frontend/public/audio/act_transition.ogg": {
+      "sha256": "db4bfdbc8c9903cba8afa644b89e18299fd8902355b20cf7b109896e20958a9a",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_75_breaking"
+      ]
+    },
+    "frontend/public/audio/ambient_amber.ogg": {
+      "sha256": "db6b238abd5628ce7af5b5f946fabaf2a029870bb3577ee391fe219a570993bf",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "bart_ticking_clock",
+        "rubberduck_100_sfx_2"
+      ]
+    },
+    "frontend/public/audio/ambient_amethyst.ogg": {
+      "sha256": "6dec07b155272f1fb2b316caad75f0c893499497ce24108294e53c98d5edcd26",
+      "method": "active_manifest",
+      "declared_license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "lrsf_fantasy_sfx",
+        "ogrebane_dark_ambiences"
+      ]
+    },
+    "frontend/public/audio/ambient_arcane_table.ogg": {
+      "sha256": "98347165f5075f29d4ef1709b2d1a7bee323b270694b6954f7802fdfa3d9b31b",
+      "method": "active_manifest",
+      "declared_license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "lrsf_fantasy_sfx",
+        "pagdev_fireplace"
+      ]
+    },
+    "frontend/public/audio/ambient_emerald.ogg": {
+      "sha256": "3a256cc78c5629252b1f1dfd5f81a970643e391bc5e9eb4ba651bd0e1572b88c",
+      "method": "active_manifest",
+      "declared_license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "lrsf_fantasy_sfx",
+        "pagdev_fireplace"
+      ]
+    },
+    "frontend/public/audio/ambient_menu.ogg": {
+      "sha256": "19b231732d8eb4c6126ce29ea483856faaadb981f5dd479563b337556c31033c",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "pagdev_fireplace",
+        "rubberduck_100_sfx_2"
+      ]
+    },
+    "frontend/public/audio/arcana_gain.ogg": {
+      "sha256": "4d86d9d79525e3d021c82a33eb286513d978278d83ad1c0856f7a2093547e245",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/arcana_spend.ogg": {
+      "sha256": "993abc3ccd6c8316b54b882b16c08fe33499f689a78a49f9f181b531312af9a5",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/artifact_equip.ogg": {
+      "sha256": "355e54b52d96988a7f2f7554fc60015d370220245899973aab4cb232785e4ecc",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "frontend/public/audio/card_deal_1.ogg": {
+      "sha256": "29b3b55b52af4e22fa52f2aa3ec44e5e5cb84e0cb566d2ad3eb924581c2ab5b0",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/card_deal_2.ogg": {
+      "sha256": "c422f5645b179d080bc992e4dd29c0a1cdb4206478dc6eb6a96407cee08dac36",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/card_deal_3.ogg": {
+      "sha256": "3fdfc59edf3ce4d51d19c9dbd27e183bc158e49900169ed39b57d1d67dddc55e",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/card_deal_4.ogg": {
+      "sha256": "34d66ace4b50a57533c4e3681f13bfdd27004feb393ae55e56b6bf20b7b9b490",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/card_flip.ogg": {
+      "sha256": "8f54a470bfa6c212410e9c55fc18c347e6f6617c21ae0e63a234c86b8917c11f",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "haeldb_card_sounds",
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/card_flip_2.ogg": {
+      "sha256": "6e28876cddb13d45c929ddafac207571e10d7e3786cd16744591727d8617a061",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/card_move.ogg": {
+      "sha256": "053124136d0c5de0e9528a5eb8d7c9f7ae337a15b4b1fed4e5838ae77d99d0f3",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/card_reveal_major.ogg": {
+      "sha256": "a7d0ccc52493170f3e76e22cc56b9fc92dbcefe82db78ac104fc23f1bd4ba30c",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/card_shuffle.ogg": {
+      "sha256": "9893e6e5fc5704da8fe00cd12f4fa5fc70123716902a5d5f6bbaf1c160760393",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "bmaczero_playing_cards",
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/concentrate_cast.ogg": {
+      "sha256": "b7c09261bf7cb354446fcf9da54941574b055bc6f959bbcf819a3bd0d4ef4449",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/event_choose.ogg": {
+      "sha256": "ea19d581af693736ea92269810c9d7e89abfb2fa0b42d79ac3dec98ba0fa0804",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/event_enter.ogg": {
+      "sha256": "06a9bfc92664b952baf188dc50d14b36542a245673b85c8a00bd457150599c91",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/focus_gain.ogg": {
+      "sha256": "ce757606ac3708ab1301ea7eba633caef9dd9af28dedfd5637c88e7c7c273843",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/fragments_gain.ogg": {
+      "sha256": "aa55dafcf1a125587d14d114d5a818f37be61c42d80ef0b21547a3d6c100cfa8",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/grimoire_open.ogg": {
+      "sha256": "efa91012c799a8ae0eb6acaebe76ed1ffd2c1f7d76e954ea668ff667390c9de4",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/grimoire_swap.ogg": {
+      "sha256": "1d1ea7a3bcdb8da616fa454fe473a27342f97f8b63d8cda1bffea9b655647699",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "frontend/public/audio/guardian_ampulheta.ogg": {
+      "sha256": "ec07c125c83bbd6f9bbf6d78bd94652f0bb2070b6ea4442b502137839bc17035",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "bart_ticking_clock",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "frontend/public/audio/guardian_bastiao.ogg": {
+      "sha256": "3354b8a147508148045140d8c342159a06676fb5f64f704e1e81e89a09cb6437",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_75_breaking"
+      ]
+    },
+    "frontend/public/audio/guardian_fenda.ogg": {
+      "sha256": "82e03a709f30d27c8a0ca241090878116be7fcad6180513bf76783626363b37a",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/guardian_intro.ogg": {
+      "sha256": "2a5558d1702b2e42fbe5fcf8f9913014625f3832a39b57d3469a062cf4721056",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/guardian_lente.ogg": {
+      "sha256": "1ebc9caa50a1d94c0794cd146ffd9f2b5f50463efd7f73598e363fe91b5de209",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/guardian_sacrificio.ogg": {
+      "sha256": "62740bbd47f86d23663653d8c6ba857c2a9dbb85db18ec4c34ed0f391caa912f",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/guardian_tear.ogg": {
+      "sha256": "420b056d9a52ad0f587c63014dc9e9d4ad0ffadd1c7e6077dba952ffea83693d",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/journey_defeat.ogg": {
+      "sha256": "fb9b9302f029093a2974ebeb68446154210f849b5f994b5b7efc82bf21cf65d0",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/journey_victory.ogg": {
+      "sha256": "7d58cf659d9d4682a06f1777b5ecb23c4e04652ec956e5407f448777a9bef73d",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/journey_voluntary_end.ogg": {
+      "sha256": "d2a8f0e8c8d45510af401463f48760fc0fba4fcd4eebda50ed011c771bb43c81",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/map_node_select.ogg": {
+      "sha256": "0d4cb1ae9ee740d4e98012dde3335c3de90a83835ec11ef5b0dfbf6884523a6a",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/map_node_select_2.ogg": {
+      "sha256": "3958234b4b2bb3f32ea8e323645b6a860f6dc5bf2783bea6c298570d6dcacc6c",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/map_travel.ogg": {
+      "sha256": "aebc52c46ad9953fa7d7828d4a4a2213541800b256e16d4c4168fc6987dc5610",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "frontend/public/audio/merchant_buy.ogg": {
+      "sha256": "c8d7c328a609cb8f9337df02696e5507460318bf117815c92373fd0edf45a986",
+      "method": "active_manifest",
+      "declared_license": "CC-BY-3.0 + CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "artisticdude_rpg_pack",
+        "lrsf_fantasy_sfx"
+      ]
+    },
+    "frontend/public/audio/merchant_enter.ogg": {
+      "sha256": "0a0875e34dbb5a5786562317adb5dbaece8cdfdd8a5bbd490fe157dda8b21c7d",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/merchant_sell.ogg": {
+      "sha256": "1682db608d281994fe358a1277313c95248ff8b5a189499a1e927ca9486df19a",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "artisticdude_rpg_pack",
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "frontend/public/audio/music_duel.ogg": {
+      "sha256": "abc4a343649d05e6e16bb30148c1410ccfead1da76f718768d15ecea3b52de27",
+      "method": "active_manifest",
+      "declared_license": "CC-BY-3.0",
+      "sources": [
+        "cynicmusic_mysterious_ambience"
+      ]
+    },
+    "frontend/public/audio/music_exploration.ogg": {
+      "sha256": "57e9a6c34f0ecabf2e9d27d685676d522f1ea7713cf4206d49311800e1caee9b",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "isaiah658_echoes_past"
+      ]
+    },
+    "frontend/public/audio/pact_recovery.ogg": {
+      "sha256": "aef14491785c56455e0aadc7b2acbee51681fb23b6dc8fca9fd65558490900b5",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/pass_check.ogg": {
+      "sha256": "cc42402b47cb870eb9983828e421e10d0e4ded6ec737206b00d744560256c95b",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio",
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "frontend/public/audio/pass_check_2.ogg": {
+      "sha256": "f7d123e49e400c749ac29ca7a7038fa32b58c80be256306fa358a2889d53050b",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "vehicle_fantasy_accessory"
+      ]
+    },
+    "frontend/public/audio/phase_ascensao.ogg": {
+      "sha256": "3527eea2a9273daa584ca7a07511e69fcfac8099520ece4ea7442c7ff87def0e",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/phase_convergencia.ogg": {
+      "sha256": "f078c58680be532805edc1ca4bb256a1bc81f875eacfd6b66fc065d1e07b3ae6",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/phase_revelacao.ogg": {
+      "sha256": "8ac4fe625081ccdb26ddcb8d1227de3217da394591d283211dafcc7b4917d807",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/phase_river.ogg": {
+      "sha256": "bb3dacc39d11b12b3b1f4e2b44006ffa078a2916e3e6cfea498b0357e3254954",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/phase_turn.ogg": {
+      "sha256": "3fc8ca959279f5cf1415c5bc50bf956bd6812a62b54bb1bbf1f06aed39d369f5",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/power_ancora.ogg": {
+      "sha256": "4c7d3cc0cff08602d4bd97ac0009e43924255653ee907a8209eba91485d2cba8",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_80_rpg"
+      ]
+    },
+    "frontend/public/audio/power_catalisador.ogg": {
+      "sha256": "c3d89638be02ce2cb601dcd0dbe7947c4732cf9cee64ecdb5489d7470bd058fe",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/power_desorientar.ogg": {
+      "sha256": "0d93717184216c346f541d22b063476f4ee393fb659c4595a2162b9e8ac6de15",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/power_dissipacao.ogg": {
+      "sha256": "1ee254e5d2248b77ff75c98948dffef24315be31fdb048b81e845a2b68c5d6a8",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/power_eco_do_passado.ogg": {
+      "sha256": "7fb7a465ac93709da0123e56a82e25d1cbc4932dbead26f22b4cc3b33c91c402",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "frontend/public/audio/power_escolha_arcana.ogg": {
+      "sha256": "08e816bf634fae169ea536762a728e1f42feb05519de5440b40db7b1cc1f9895",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/power_escudo_arcano.ogg": {
+      "sha256": "745f5fdeac7a52475aee906fcb5ad4676f314374191871f559749d6c30ffee07",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/power_espelho.ogg": {
+      "sha256": "7c481334734f3b7fcf6c3c07b6b6536ba7051899489fe9edeba0e5321da30b5c",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/power_investida_arcana.ogg": {
+      "sha256": "9954c7e71a32989f8de2adcac1ab887e420ca75697a79fa6f6a9da1aa8cc882a",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/power_marca_do_destino.ogg": {
+      "sha256": "d583e3ac2078dedef97043b39870b7fa5c96f10d8b1a6a826dcb6b12604aeabc",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/power_olho_arcano.ogg": {
+      "sha256": "2853d76284572cba60c06d52205080ce388f7f795d03a7deab57d96566eb6cc1",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "haeldb_card_sounds"
+      ]
+    },
+    "frontend/public/audio/power_oraculo.ogg": {
+      "sha256": "bea4d736383e004cc52c66898e54dd438d59cec33ff46c93da592c39a1188eec",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/power_pacto_arcano.ogg": {
+      "sha256": "420567a6e5de48056f16a9daf7240797bbb0ae957722238cd797af1c7f116eb0",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "frontend/public/audio/power_pressagio.ogg": {
+      "sha256": "c4c476760d47193cdcea67ca20164f65b0b3ddc1048ff51bc3e308284255af05",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "frontend/public/audio/power_reescrever_destino.ogg": {
+      "sha256": "bbd562b44e847b94ac54288518999fd30708d326a550c18ebcded466efd6d028",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/power_silencio.ogg": {
+      "sha256": "1004b969a46cb8d66c86e43639648d9bfe151039df693518d50a27ccc297c03e",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/power_silencio_expire.ogg": {
+      "sha256": "d808c2a7755eb8f9ac23ee29203123f929054905cac969bbba1a69541159a909",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/power_transmutacao.ogg": {
+      "sha256": "fb8a74c8bf56a273dcfd6db1adae3930fd0f0a846776443c0bf99c39afa40d57",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/power_transposicao_arcana.ogg": {
+      "sha256": "7c10b19da3f38ebb3861fe15aa017314f0ec022d595ffb8cff0a2d85c73249bf",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/private_choice_confirm.ogg": {
+      "sha256": "3b052b48f1a89f49e6f6f072b5217a8e6a5aebcfc3ec037887afe82cdf207737",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0",
+      "sources": [
+        "kenney_casino_audio",
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/private_choice_open.ogg": {
+      "sha256": "158d039be1f4843cab66dfb31aed54c6b72350b3258ea1358a9362c34b11fce9",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/reaction_alert.ogg": {
+      "sha256": "5f9ca133dc2d143dfb068892c0c2966c82a40132315f25d10bd8f076e8b951c4",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/reaction_block_anchor.ogg": {
+      "sha256": "ccce63728d8aedbb92170303b15fc5aa7c571565e538df06d9aa43b42d2228ff",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_80_rpg"
+      ]
+    },
+    "frontend/public/audio/reaction_block_shield.ogg": {
+      "sha256": "dd0be56b4b4b3fe88625fac4fb89a868b3729a35dc48535f662e3c891f7bcb68",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/reward_claim.ogg": {
+      "sha256": "97518d14763341fdf6c6542b5f47efedd2786e3a4d560b7ee9b43681ca94afd0",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/sanctuary_heal.ogg": {
+      "sha256": "dfb9e222521ddc77bc47a50563420524e6231e0db37176025f959bf8de7a948a",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/sealed_unseal.ogg": {
+      "sha256": "3abbffa4e8474489b0117db3adc1e5511e4d328bd8bdd418bdc8721cdab00223",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio",
+        "rubberduck_75_breaking"
+      ]
+    },
+    "frontend/public/audio/showdown_lose.ogg": {
+      "sha256": "10dc4fb8631462f32178086aeb163b8beea0f76a93956441db9c4d53ca4bd605",
+      "method": "active_manifest",
+      "declared_license": "CC-BY-3.0 + CC0-1.0",
+      "sources": [
+        "lrsf_fantasy_sfx",
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "frontend/public/audio/showdown_reveal.ogg": {
+      "sha256": "b0b87120fc14a90efbe3b7ea1eb5b1b40bd66089b51124059f6736dcf30eb209",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_casino_audio"
+      ]
+    },
+    "frontend/public/audio/showdown_tie.ogg": {
+      "sha256": "939b5582c5fce4a4fe0a8bd32d97266cbd99a6599509a871d6bf563a3918a811",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/showdown_win.ogg": {
+      "sha256": "b726c5e51abef47bc22dde3f4e7718eaf7ed680623ed9eaf0002bef00c5d238c",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/turn_opponent.ogg": {
+      "sha256": "c9d4ce723bbb7d9c90f05e91305310a110d823141ea95746f56efab47cc687e6",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/turn_yours.ogg": {
+      "sha256": "fc9d069c9676f03435b17e9905f4f49047e78eb5bfb0caae3b35c34e18393ad6",
+      "method": "active_manifest",
+      "declared_license": "Original-Synthesis",
+      "sources": []
+    },
+    "frontend/public/audio/ui_cancel.ogg": {
+      "sha256": "2c8a325b7d1a063e02b897cfa92eed985f45b28aa4db762d4881f77fe14c4ed4",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/ui_click.ogg": {
+      "sha256": "1028c47c0fa96486c0d7bac54f88f392633dc24dcc1934fed7959ed5e40400c7",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/ui_click_2.ogg": {
+      "sha256": "b57c1123d908c7f341948a6d8d4a6e44b35b009f8fe1a44a3977e7913f4ce2c1",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "frontend/public/audio/ui_hover.ogg": {
+      "sha256": "a232a7b87a38b44ca5ebedae0784bf9e17dce20708c714fc58bb8f96a3eb076f",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_100_sfx_1"
+      ]
+    },
+    "frontend/public/audio/ui_select.ogg": {
+      "sha256": "1fcd689ae136fda2e5a0ce0dafc5957f00549e1c961d15736d3c88d28b5bc588",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio"
+      ]
+    },
+    "frontend/public/audio/upgrade_forge.ogg": {
+      "sha256": "0394ecdb101a4bae098ffc42bc41467104d5b96fb141401b3404c2013413a4f0",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "rubberduck_75_breaking"
+      ]
+    },
+    "frontend/public/audio/wager_seal.ogg": {
+      "sha256": "6b103b019ce832124021ae4b5bddcb1a0b805511c395165126030f8e347f1de1",
+      "method": "active_manifest",
+      "declared_license": "CC0-1.0 + Original-Synthesis",
+      "sources": [
+        "kenney_rpg_audio",
+        "rubberduck_75_breaking"
+      ]
+    }
+  }
+}

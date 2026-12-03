@@ -1,0 +1,99 @@
+import { readFile } from 'node:fs/promises';
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+
+const apiPort = process.env.ARCANE_API_PORT ?? '8000';
+
+const fontPackages = [
+  'alfa-slab-one', 'cinzel', 'crimson-pro', 'im-fell-english', 'im-fell-english-sc', 'inter', 'jetbrains-mono',
+];
+
+export default defineConfig(({ mode }) => {
+  const web = mode === 'web';
+  const env = loadEnv(mode, process.cwd());
+  const webOrigin = env.VITE_WEB_ORIGIN;
+  const authOrigin = env.VITE_SUPABASE_URL;
+  const feedback = env.VITE_WEB_FEEDBACK_EMAIL;
+  const turnstileOrigin = env.VITE_TURNSTILE_SITE_KEY ? ' https://challenges.cloudflare.com' : '';
+  if (web && (!/^https:\/\/(?:[a-z0-9-]+\.)+pages\.dev$/.test(webOrigin ?? '')
+    || !/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(authOrigin ?? '')
+    || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '')
+    || (feedback && !/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(feedback)))) {
+    throw new Error('Web build requires a Pages origin, Supabase project URL and publishable key. Check the feedback email if set.');
+  }
+
+  return {
+  build: web ? {
+    // The public CSP serves fonts only from this origin, including small font subsets.
+    assetsInlineLimit: (file) => /\.woff2?$/i.test(file) ? false : undefined,
+    rollupOptions: { input: ['index.html', 'about.html'] },
+  } : undefined,
+  plugins: [react(), {
+    name: 'arcane-attribution',
+    transformIndexHtml(html) {
+      if (!web) return html;
+      const metadata = [
+        ['og:url', `${webOrigin}/`],
+        ['og:image', `${webOrigin}/arcane-poker-share.png`],
+        ['og:image:alt', 'Portal do Véu de Arcane Poker'],
+      ].map(([key, value]) => `<meta property="${key}" content="${value}" />`).join('\n    ');
+      return html
+        .replace('<!-- ARCANE_WEB_META -->', metadata)
+        .replace('<!-- ARCANE_FEEDBACK -->', feedback
+          ? `<h2>Feedback</h2><p><a href="mailto:${feedback}">Enviar feedback por e-mail</a></p>` : '');
+    },
+    async generateBundle() {
+      const notices = [
+        ['PolyForm-Noncommercial-1.0.0.txt', '../LICENSE'],
+        ['MIT.txt', '../LICENSES/Arcane-Poker-MIT-Historical.txt'],
+        ['NOTICE.txt', '../NOTICE'],
+        ['THIRD_PARTY_NOTICES.txt', '../THIRD_PARTY_NOTICES.txt'],
+        ['third-party-audio.md', '../docs/THIRD_PARTY_AUDIO_LICENSES.md'],
+        ...fontPackages.map(font => [font + '-OFL.txt', './node_modules/@fontsource/' + font + '/LICENSE']),
+      ];
+      await Promise.all(notices.map(async ([name, path]) => {
+        const source = await readFile(new URL(path, import.meta.url), 'utf8');
+        this.emitFile({ type: 'asset', fileName: 'licenses/' + name, source });
+      }));
+      if (web) {
+        const share = await readFile(new URL('../reports/goal07_2b/captures/menu_1366x820.png', import.meta.url));
+        this.emitFile({ type: 'asset', fileName: 'arcane-poker-share.png', source: share });
+        const csp = [
+          "default-src 'self'", `script-src 'self'${turnstileOrigin}`, "style-src 'self' 'unsafe-inline'",
+          `connect-src 'self' ${authOrigin}`, `frame-src ${turnstileOrigin.trim() || "'none'"}`,
+          "img-src 'self' data:", "font-src 'self'", "media-src 'self'", "object-src 'none'",
+          "frame-ancestors 'none'", "base-uri 'none'", "form-action 'self'", 'upgrade-insecure-requests',
+        ].join('; ');
+        this.emitFile({ type: 'asset', fileName: '_headers', source: `/*
+  Content-Security-Policy: ${csp}
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000
+/
+  Cache-Control: no-cache
+/release.json
+  Cache-Control: no-store
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+` });
+      }
+    },
+  }],
+  server: {
+    port: 5173,
+    proxy: {
+      '/api': {
+        target: `http://127.0.0.1:${apiPort}`,
+        changeOrigin: true,
+      },
+      '/audio-review': {
+        target: `http://127.0.0.1:${apiPort}`,
+        changeOrigin: true,
+      },
+    },
+  },
+  };
+});
+

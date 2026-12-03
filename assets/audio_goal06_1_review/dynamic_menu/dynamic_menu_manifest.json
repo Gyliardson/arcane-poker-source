@@ -1,0 +1,123 @@
+{
+  "version": "0.6.2-experimental",
+  "promoted_to_production": false,
+  "base_bed_preserved": "/audio/ambient_menu.ogg",
+  "notes": "Camada experimental de micro-detalhes fisicos esporadicos sobre o loop aprovado ambient_menu.ogg. Disponivel exclusivamente para teste A/B no Arcane Audio Lab ate aprovacao humana.",
+  "default_min_interval_ms": 6500,
+  "default_max_interval_ms": 14500,
+  "audition_min_interval_ms": 3500,
+  "audition_max_interval_ms": 7500,
+  "max_concurrent_details": 1,
+  "details": [
+    {
+      "id": "menu_detail_wood_creak_1",
+      "label": "Madeira Assentando (Distante 1)",
+      "description": "Estalo discreto e quente de viga de madeira antiga no salao da lareira.",
+      "file_url": "/audio-review/dynamic_menu/menu_detail_wood_creak_1.ogg",
+      "weight": 1.0,
+      "gain": 0.62,
+      "creation_type": "external_recording",
+      "duration_sec": 1.236,
+      "true_peak_dbtp": -13.4,
+      "active_rms_dbfs": -26.44,
+      "max_30ms_cliff_db": 6.72,
+      "sha256": "a131f4da197d70db3bacf0efbe7c8872d7f3030cac70d0145d6703543aea5e32",
+      "source": {
+        "pack_id": "kenney_rpg_audio",
+        "source_rel_path": "kenney_rpg_audio/OGG/creak1.ogg",
+        "source_sha256": "8a346186fd297254248cab8e8117060a52a5cf2a84f603153a762108550ea95e",
+        "modifications": "post_resample_full(rate=0.920x), sos_bp(100-2200Hz)"
+      }
+    },
+    {
+      "id": "menu_detail_wood_creak_2",
+      "label": "Madeira Assentando (Distante 2)",
+      "description": "Variacao organica sutil de movel/madeira em segundo plano.",
+      "file_url": "/audio-review/dynamic_menu/menu_detail_wood_creak_2.ogg",
+      "weight": 0.9,
+      "gain": 0.58,
+      "creation_type": "external_recording",
+      "duration_sec": 1.4,
+      "true_peak_dbtp": -13.5,
+      "active_rms_dbfs": -26.53,
+      "max_30ms_cliff_db": 9.22,
+      "sha256": "dc5f2335b1b54b2c99b0480a9156edb21dc09ef61b847636ed252ed48ef3c771",
+      "source": {
+        "pack_id": "kenney_rpg_audio",
+        "source_rel_path": "kenney_rpg_audio/OGG/creak2.ogg",
+        "source_sha256": "8a990afdc03aebb91d528f5385e2f95582dbfa8e2c12c71098ab01be9142294a",
+        "modifications": "post_resample_full(rate=0.960x), sos_bp(110-2300Hz)"
+      }
+    },
+    {
+      "id": "menu_detail_parchment_shift",
+      "label": "Pergaminho na Mesa",
+      "description": "Farfalhar leve de pagina ou carta acomodando-se sobre a mesa de estudo.",
+      "file_url": "/audio-review/dynamic_menu/menu_detail_parchment_shift.ogg",
+      "weight": 1.0,
+      "gain": 0.56,
+      "creation_type": "external_recording",
+      "duration_sec": 1.371,
+      "true_peak_dbtp": -13.4,
+      "active_rms_dbfs": -30.54,
+      "max_30ms_cliff_db": 4.64,
+      "sha256": "2471a0eca768bb90f6c57ecd8000520a6589101b9a074d49adf81780a38f06eb",
+      "source": {
+        "pack_id": "kenney_rpg_audio",
+        "source_rel_path": "kenney_rpg_audio/OGG/bookFlip1.ogg",
+        "source_sha256": "fa81ac2fedc8c641661b87e349630a36c9800e795e0c800e029214efdbe26a7d",
+        "modifications": "post_resample_full(rate=0.880x), sos_bp(200-3200Hz)"
+      }
+    },
+    {
+      "id": "menu_detail_hearth_pop",
+      "label": "Estalo de Brasa na Lareira",
+      "description": "Crepitar pontual e acolhedor de brasa complementando a base da lareira.",
+      "file_url": "/audio-review/dynamic_menu/menu_detail_hearth_pop.ogg",
+      "weight": 1.3,
+      "gain": 0.72,
+      "creation_type": "external_recording",
+      "duration_sec": 1.415,
+      "true_peak_dbtp": -12.4,
+      "active_rms_dbfs": -24.27,
+      "max_30ms_cliff_db": 4.67,
+      "sha256": "07cb334d2d2d61ca66fd5770b8f810466a093b3bd34eac127070fd8fa7d0e4a9",
+      "source": {
+        "pack_id": "pagdev_fireplace",
+        "source_rel_path": "pagdev_fireplace/fire.wav",
+        "source_sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330",
+        "modifications": "post_resample_full(rate=1.020x), sos_bp(320-4400Hz)"
+      }
+    },
+    {
+      "id": "menu_detail_candle_draft",
+      "label": "Brisa Sutil no Salao",
+      "description": "Corrente de ar muito suave nas cortinas e velas do claustro (sintese Csound).",
+      "file_url": "/audio-review/dynamic_menu/menu_detail_candle_draft.ogg",
+      "weight": 0.85,
+      "gain": 0.58,
+      "creation_type": "original_synthesis",
+      "duration_sec": 2.7,
+      "true_peak_dbtp": -20.1,
+      "active_rms_dbfs": -28.47,
+      "max_30ms_cliff_db": 9.07,
+      "sha256": "73feea7c6c039cddc53f90ffcf6c8b3d6c2a7dcec9606991c5714672c471fa77",
+      "source": null
+    },
+    {
+      "id": "menu_detail_distant_chime",
+      "label": "Eco Distante do Santuario (Raro)",
+      "description": "Ressonancia quase eterea de bronze/cristal em Re Dorico evocando o ambiente arcano.",
+      "file_url": "/audio-review/dynamic_menu/menu_detail_distant_chime.ogg",
+      "weight": 0.45,
+      "gain": 0.5,
+      "creation_type": "original_synthesis",
+      "duration_sec": 1.851,
+      "true_peak_dbtp": -16.4,
+      "active_rms_dbfs": -31.08,
+      "max_30ms_cliff_db": 3.42,
+      "sha256": "b5ef229376eb1dfc8854cd400a5e7547e4f276e1b72819a07d1a60fdba3b05d6",
+      "source": null
+    }
+  ]
+}

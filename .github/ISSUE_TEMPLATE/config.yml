@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private security report / Relato privado de segurança
+    url: https://arcanepoker.pages.dev/about
+    about: Use the maintainer's feedback email if GitHub private vulnerability reporting is unavailable.

@@ -1,0 +1,535 @@
+{
+  "tool": "Arcane Audio Lab (Goal 06.1)",
+  "exported_at": "2026-11-28T16:22:54.445Z",
+  "catalog_version": "0.6.1-audio-lab",
+  "evaluations": {
+    "card_deal_3": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco.",
+      "updatedAt": "2026-11-28T15:59:05.658Z"
+    },
+    "card_deal_2": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "",
+      "updatedAt": "2026-11-28T15:59:13.078Z"
+    },
+    "card_deal_1": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "",
+      "updatedAt": "2026-11-28T15:59:14.560Z"
+    },
+    "card_deal_4": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco.",
+      "updatedAt": "2026-11-28T15:59:24.465Z"
+    },
+    "card_flip": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "",
+      "updatedAt": "2026-11-28T15:59:33.088Z"
+    },
+    "card_flip_2": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "",
+      "updatedAt": "2026-11-28T15:59:36.896Z"
+    },
+    "card_move": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco.",
+      "updatedAt": "2026-11-28T15:59:40.274Z"
+    },
+    "card_reveal_major": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "",
+      "updatedAt": "2026-11-28T15:59:44.438Z"
+    },
+    "card_shuffle": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco.",
+      "updatedAt": "2026-11-28T15:59:48.802Z"
+    },
+    "sealed_unseal": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que o som não combina com o estilo dos novos.",
+      "updatedAt": "2026-11-28T16:00:20.017Z"
+    },
+    "pass_check": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que o som não combina com o estilo dos novos.",
+      "updatedAt": "2026-11-28T16:00:43.255Z"
+    },
+    "pass_check_2": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que o som não combina com o estilo dos novos.",
+      "updatedAt": "2026-11-28T16:00:46.339Z"
+    },
+    "ui_click": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que pode melhorar. Esse som tá muito simples, não ruim, mas acho que não combina muito.",
+      "updatedAt": "2026-11-28T16:01:09.209Z"
+    },
+    "ui_click_2": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que pode melhorar. Esse som tá muito simples, não ruim, mas acho que não combina muito.",
+      "updatedAt": "2026-11-28T16:01:18.823Z"
+    },
+    "ui_hover": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco. E não combina com os audios novos criados.",
+      "updatedAt": "2026-11-28T16:01:42.562Z"
+    },
+    "ui_select": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que pode melhorar. Esse som tá muito simples, não ruim, mas acho que não combina muito.",
+      "updatedAt": "2026-11-28T16:01:56.997Z"
+    },
+    "ui_cancel": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco. E não combina com os audios novos criados.",
+      "updatedAt": "2026-11-28T16:02:09.101Z"
+    },
+    "grimoire_open": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco.",
+      "updatedAt": "2026-11-28T16:02:18.097Z"
+    },
+    "grimoire_swap": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco.",
+      "updatedAt": "2026-11-28T16:02:29.744Z"
+    },
+    "private_choice_confirm": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "",
+      "updatedAt": "2026-11-28T16:02:43.817Z"
+    },
+    "turn_yours": {
+      "rating": "approved",
+      "preferredVariant": "v061",
+      "note": "",
+      "updatedAt": "2026-11-28T16:03:04.046Z"
+    },
+    "turn_opponent": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "",
+      "updatedAt": "2026-11-28T16:03:11.455Z"
+    },
+    "phase_revelacao": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "",
+      "updatedAt": "2026-11-28T16:03:31.869Z"
+    },
+    "phase_convergencia": {
+      "rating": "approved",
+      "preferredVariant": "crystalline",
+      "note": "",
+      "updatedAt": "2026-11-28T16:03:52.832Z"
+    },
+    "phase_ascensao": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "",
+      "updatedAt": "2026-11-28T16:04:11.146Z"
+    },
+    "phase_turn": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "",
+      "updatedAt": "2026-11-28T16:04:19.256Z"
+    },
+    "phase_river": {
+      "rating": "approved",
+      "preferredVariant": "crystalline",
+      "note": "",
+      "updatedAt": "2026-11-28T16:04:44.360Z"
+    },
+    "concentrate_cast": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "Está bom, mas teria que ver se combina com a ação mais tarde.",
+      "updatedAt": "2026-11-28T16:05:12.238Z"
+    },
+    "arcana_gain": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que não está no mesmo estilo que os outros.",
+      "updatedAt": "2026-11-28T16:05:29.119Z"
+    },
+    "arcana_spend": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco. E não combina com os audios novos criados.",
+      "updatedAt": "2026-11-28T16:05:49.252Z"
+    },
+    "focus_gain": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco. E não combina com os audios novos criados.",
+      "updatedAt": "2026-11-28T16:05:54.999Z"
+    },
+    "pact_recovery": {
+      "rating": "approved",
+      "preferredVariant": "crystalline",
+      "note": "",
+      "updatedAt": "2026-11-28T16:06:08.285Z"
+    },
+    "power_transmutacao": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco. E não combina com os audios novos criados.",
+      "updatedAt": "2026-11-28T16:06:18.569Z"
+    },
+    "power_escolha_arcana": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco. Mas o som está legal, só precisamos ajustar ou melhorar.",
+      "updatedAt": "2026-11-28T16:06:41.818Z"
+    },
+    "power_reescrever_destino": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Não combina muito com os os novos eu acho.",
+      "updatedAt": "2026-11-28T16:07:06.481Z"
+    },
+    "power_eco_do_passado": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Não combina muito com os os novos eu acho.",
+      "updatedAt": "2026-11-28T16:07:15.276Z"
+    },
+    "power_investida_arcana": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco. E não combina com os audios novos criados.",
+      "updatedAt": "2026-11-28T16:07:23.921Z"
+    },
+    "power_pacto_arcano": {
+      "rating": "approved",
+      "preferredVariant": "crystalline",
+      "note": "",
+      "updatedAt": "2026-11-28T16:07:39.388Z"
+    },
+    "power_transposicao_arcana": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco. E não combina com os audios novos criados.",
+      "updatedAt": "2026-11-28T16:07:48.419Z"
+    },
+    "power_olho_arcano": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Não combina muito com os os novos eu acho.",
+      "updatedAt": "2026-11-28T16:07:59.035Z"
+    },
+    "power_pressagio": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco. E não combina com os audios novos criados.",
+      "updatedAt": "2026-11-28T16:08:08.090Z"
+    },
+    "power_oraculo": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Não combina muito com os os novos eu acho.",
+      "updatedAt": "2026-11-28T16:08:16.866Z"
+    },
+    "power_catalisador": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que dá para melhorar, mas está bom.",
+      "updatedAt": "2026-11-28T16:08:37.259Z"
+    },
+    "power_marca_do_destino": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que dá para alinha mais ao poder e com os audios novos, mas não está ruim.",
+      "updatedAt": "2026-11-28T16:08:59.037Z"
+    },
+    "power_escudo_arcano": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "Usando o poder faz um pouco de sentido. Mas acho que dá para melhorar ainda e ficar mais a ver com os audios novos e o poder.",
+      "updatedAt": "2026-11-28T16:09:31.822Z"
+    },
+    "power_ancora": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco. E não combina com os audios novos criados.",
+      "updatedAt": "2026-11-28T16:09:38.671Z"
+    },
+    "power_desorientar": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que não parece muito a ver com os audios novos e com o poder em si. ",
+      "updatedAt": "2026-11-28T16:09:58.277Z"
+    },
+    "power_silencio": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Não faz muito sentido com o poder e também está ruim o audio.",
+      "updatedAt": "2026-11-28T16:10:21.959Z"
+    },
+    "power_silencio_expire": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Não faz muito sentido com o poder e também está ruim o audio.",
+      "updatedAt": "2026-11-28T16:10:34.171Z"
+    },
+    "power_espelho": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que não está de todo ruim, mas dá para melhorar, e ficar um pouco mais condizente com a qualidade que buscamos.",
+      "updatedAt": "2026-11-28T16:10:57.057Z"
+    },
+    "power_dissipacao": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que não tem nada a ver com o poder.",
+      "updatedAt": "2026-11-28T16:11:10.644Z"
+    },
+    "reaction_alert": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que dá para melhorar e ficar um pouco mais parecido com os audios novos e com a qualidade que buscamos.",
+      "updatedAt": "2026-11-28T16:11:42.101Z"
+    },
+    "reaction_block_shield": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Mesma coisa do escudo anterior.",
+      "updatedAt": "2026-11-28T16:11:56.244Z"
+    },
+    "reaction_block_anchor": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que pode melhorar. Esse som tá muito simples, não ruim, mas acho que não combina muito.",
+      "updatedAt": "2026-11-28T16:12:18.548Z"
+    },
+    "showdown_reveal": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Não combina muito com os os novos eu acho.",
+      "updatedAt": "2026-11-28T16:12:26.733Z"
+    },
+    "showdown_win": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "Bom, mas acho que talvez dê para melhorar e ficar mais parecido e num estilo dos novos.",
+      "updatedAt": "2026-11-28T16:12:51.881Z"
+    },
+    "showdown_lose": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "Bom, mas acho que talvez dê para melhorar e ficar mais parecido e num estilo dos novos. E também está cortando um pouco no final.",
+      "updatedAt": "2026-11-28T16:13:10.250Z"
+    },
+    "showdown_tie": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Não combina muito com os os novos eu acho. Mas está bom.",
+      "updatedAt": "2026-11-28T16:13:37.149Z"
+    },
+    "guardian_intro": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Não faz muito sentido e também está ruim o audio.",
+      "updatedAt": "2026-11-28T16:14:06.245Z"
+    },
+    "guardian_bastiao": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Não faz muito sentido e também está ruim o audio.",
+      "updatedAt": "2026-11-28T16:14:11.518Z"
+    },
+    "guardian_lente": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Bom, mas acho que talvez dê para melhorar e ficar mais parecido e num estilo dos novos.",
+      "updatedAt": "2026-11-28T16:14:24.334Z"
+    },
+    "guardian_sacrificio": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "",
+      "updatedAt": "2026-11-28T16:14:34.958Z"
+    },
+    "guardian_ampulheta": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Não faz muito sentido e também está ruim o audio.",
+      "updatedAt": "2026-11-28T16:14:44.421Z"
+    },
+    "guardian_fenda": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco.",
+      "updatedAt": "2026-11-28T16:15:01.868Z"
+    },
+    "guardian_tear": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "",
+      "updatedAt": "2026-11-28T16:15:12.175Z"
+    },
+    "map_travel": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco.",
+      "updatedAt": "2026-11-28T16:15:30.574Z"
+    },
+    "event_enter": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco.",
+      "updatedAt": "2026-11-28T16:15:38.245Z"
+    },
+    "event_choose": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que talvez dê para melhorar e ficar mais parecido e num estilo dos novos.",
+      "updatedAt": "2026-11-28T16:16:00.816Z"
+    },
+    "merchant_enter": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que talvez dê para melhorar e ficar mais parecido e num estilo dos novos.",
+      "updatedAt": "2026-11-28T16:16:13.936Z"
+    },
+    "merchant_buy": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco.",
+      "updatedAt": "2026-11-28T16:16:26.644Z"
+    },
+    "merchant_sell": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Bom, mas acho que talvez dê para melhorar e ficar mais parecido e num estilo dos novos.",
+      "updatedAt": "2026-11-28T16:16:42.533Z"
+    },
+    "sanctuary_heal": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Não faz muito sentido e também está ruim o audio.",
+      "updatedAt": "2026-11-28T16:16:48.775Z"
+    },
+    "reward_claim": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Ele está com mesmos problemas dos outros, o final vem meio cortado e seco.",
+      "updatedAt": "2026-11-28T16:17:03.793Z"
+    },
+    "fragments_gain": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "Mas acho que dá para melhorar.",
+      "updatedAt": "2026-11-28T16:17:15.655Z"
+    },
+    "artifact_equip": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Não faz muito sentido e também está ruim o audio. Acho que tem que ficar mais no estilo novo.",
+      "updatedAt": "2026-11-28T16:17:42.299Z"
+    },
+    "upgrade_forge": {
+      "rating": "adjust",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que dá para melhorar e ficar mais no estilo novo.",
+      "updatedAt": "2026-11-28T16:17:57.604Z"
+    },
+    "wager_seal": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "",
+      "updatedAt": "2026-11-28T16:18:03.853Z"
+    },
+    "act_transition": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Acho que dá para melhorar, além disso, esse não é o mesmo de vitoria?",
+      "updatedAt": "2026-11-28T16:18:26.443Z"
+    },
+    "journey_victory": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Veio cortado no final... Mas é legalzinho, mas talvez dê para melhorar.",
+      "updatedAt": "2026-11-28T16:18:53.548Z"
+    },
+    "journey_voluntary_end": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Veio cortado no final... Mas é legalzinho, mas talvez dê para melhorar.",
+      "updatedAt": "2026-11-28T16:19:08.641Z"
+    },
+    "journey_defeat": {
+      "rating": "rejected",
+      "preferredVariant": "ritualistic",
+      "note": "Veio cortado no final... Mas é legalzinho, mas talvez dê para melhorar.",
+      "updatedAt": "2026-11-28T16:19:13.931Z"
+    },
+    "ambient_menu": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "Talvez colocar só alguns sons ambientes a mais e que faça sentido, para não ficar tão monotomo talvez? O que acha? Mas esse audio em si está bom, só acho que adicionaria alguns a mais por cima junto com ele para dar um pouco mais de vida, sei la, mas teria que tentar pensar no que faça sentido nesse contexto e que combine com o audio atual.",
+      "updatedAt": "2026-11-28T16:20:29.771Z"
+    },
+    "ambient_emerald": {
+      "rating": "unrated",
+      "preferredVariant": "ritualistic",
+      "note": "Não sei onde ele toca, então não tem como eu opinar ao certo ainda.",
+      "updatedAt": "2026-11-28T16:20:57.875Z"
+    },
+    "ambient_arcane_table": {
+      "rating": "unrated",
+      "preferredVariant": "ritualistic",
+      "note": "Não sei onde ele toca, então não tem como eu opinar ao certo ainda.",
+      "updatedAt": "2026-11-28T16:21:04.447Z"
+    },
+    "ambient_amber": {
+      "rating": "unrated",
+      "preferredVariant": "ritualistic",
+      "note": "Não sei onde ele toca, então não tem como eu opinar ao certo ainda.",
+      "updatedAt": "2026-11-28T16:21:17.400Z"
+    },
+    "ambient_amethyst": {
+      "rating": "unrated",
+      "preferredVariant": "ritualistic",
+      "note": "Não sei onde ele toca, então não tem como eu opinar ao certo ainda.",
+      "updatedAt": "2026-11-28T16:21:20.599Z"
+    },
+    "music_duel": {
+      "rating": "approved",
+      "preferredVariant": "ritualistic",
+      "note": "Gostei bastante! Parece um pouco até a musica de cult of the lamb. Talvez adicionar variantes dela, para outros momentos, como luta contra chefes e etc. Mas no geral, aprovadissimo.",
+      "updatedAt": "2026-11-28T16:22:11.164Z"
+    },
+    "music_exploration": {
+      "rating": "unrated",
+      "preferredVariant": "ritualistic",
+      "note": "Não sei onde ele toca, então não tem como eu opinar ao certo ainda.",
+      "updatedAt": "2026-11-28T16:22:50.708Z"
+    }
+  }
+}

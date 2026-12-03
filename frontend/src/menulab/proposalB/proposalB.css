@@ -1,0 +1,672 @@
+/* ============================================================================
+ * Proposal B - "Portal do Véu"
+ * First-person architectural sanctuary in deep perspective: three Gothic stone
+ * archways with living scenes behind parting veils, wet obsidian reflections,
+ * pointer-driven depth parallax, and camera-flight transition into the chosen
+ * domain. Full-viewport fluid layout with zero left-anchoring or dashboard chrome.
+ * ============================================================================ */
+
+.pb-root {
+  --px: 0;
+  --py: 0;
+  --pb-gold: #f0cf7b;
+  --pb-emerald: #4be3a0;
+  --pb-violet: #c77dff;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: clamp(11px, min(1.02vw, 1.72vh), 20px);
+  color: #f4eee1;
+  background: #050711;
+  isolation: isolate;
+}
+
+/* ---- Background Vault, Pillars & Reflective Sanctuary Floor ---- */
+.pb-sky {
+  position: absolute;
+  inset: -4%;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 24%, rgba(28, 72, 74, 0.42) 0%, rgba(12, 22, 38, 0.48) 46%, rgba(4, 6, 14, 0.96) 86%),
+    linear-gradient(180deg, #060915 0%, #0a1222 52%, #05070e 100%);
+  transform: translate3d(calc(var(--px) * -10px), calc(var(--py) * -6px), 0);
+  transition: filter 420ms ease;
+}
+
+.pb-vault-arch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.9;
+  transform: translate3d(calc(var(--px) * -14px), calc(var(--py) * -8px), 0);
+}
+
+.pb-aura {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 52% at 50% 48%, rgba(240, 196, 102, 0.14) 0%, transparent 72%),
+    radial-gradient(ellipse 30% 44% at 22% 52%, rgba(75, 227, 160, 0.1) 0%, transparent 70%),
+    radial-gradient(ellipse 30% 44% at 78% 52%, rgba(199, 125, 255, 0.11) 0%, transparent 70%);
+  transition: opacity 420ms ease, background 420ms ease;
+}
+
+.pb-root[data-focus='expedition'] .pb-aura {
+  background:
+    radial-gradient(ellipse 56% 58% at 50% 46%, rgba(248, 202, 104, 0.28) 0%, rgba(75, 227, 160, 0.08) 46%, transparent 76%);
+}
+
+.pb-root[data-focus='chronicle'] .pb-aura {
+  background:
+    radial-gradient(ellipse 48% 58% at 24% 50%, rgba(75, 227, 160, 0.26) 0%, rgba(91, 214, 255, 0.08) 48%, transparent 74%);
+}
+
+.pb-root[data-focus='duel'] .pb-aura {
+  background:
+    radial-gradient(ellipse 48% 58% at 76% 50%, rgba(199, 125, 255, 0.28) 0%, rgba(132, 72, 220, 0.1) 48%, transparent 74%);
+}
+
+.pb-pillars {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform: translate3d(calc(var(--px) * -22px), calc(var(--py) * -8px), 0);
+}
+
+.pb-pillar {
+  position: absolute;
+  top: -4%;
+  bottom: 0;
+  width: clamp(48px, 6.5vw, 130px);
+  background: linear-gradient(90deg, #04050b 0%, #101628 48%, #070a14 100%);
+  box-shadow: inset -1px 0 0 rgba(164, 186, 232, 0.08), inset 1px 0 0 rgba(164, 186, 232, 0.08);
+  opacity: 0.92;
+}
+.pb-pillar-l {
+  left: -1.2vw;
+  box-shadow: 24px 0 60px rgba(0, 0, 0, 0.85), inset -1px 0 0 rgba(180, 204, 240, 0.12);
+}
+.pb-pillar-r {
+  right: -1.2vw;
+  box-shadow: -24px 0 60px rgba(0, 0, 0, 0.85), inset 1px 0 0 rgba(180, 204, 240, 0.12);
+}
+
+/* Perspective wet obsidian floor */
+.pb-floor {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -2%;
+  height: 36%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, #060914 0%, #080d1a 22%, #050710 100%);
+  border-top: 1px solid rgba(201, 159, 73, 0.16);
+  overflow: hidden;
+  transform: translate3d(calc(var(--px) * 14px), calc(var(--py) * 8px), 0);
+}
+
+.pb-floor-grid {
+  position: absolute;
+  inset: -40% -20% 0 -20%;
+  background-image:
+    linear-gradient(90deg, rgba(168, 198, 228, 0.06) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(168, 198, 228, 0.07) 1px, transparent 1px);
+  background-size: 96px 56px;
+  transform: perspective(520px) rotateX(68deg);
+  transform-origin: 50% 0;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.25) 68%, transparent 100%);
+}
+
+.pb-floor-spill {
+  position: absolute;
+  top: -12%;
+  height: 92%;
+  filter: blur(22px);
+  opacity: 0.44;
+  transition: opacity 380ms ease, transform 380ms ease;
+}
+.pb-spill-chronicle {
+  left: 16%;
+  width: 22%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(75, 227, 160, 0.48), transparent 72%);
+}
+.pb-spill-expedition {
+  left: 36%;
+  width: 28%;
+  opacity: 0.62;
+  background: radial-gradient(ellipse at 50% 0%, rgba(248, 206, 114, 0.54), transparent 74%);
+}
+.pb-spill-duel {
+  left: 62%;
+  width: 22%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(199, 125, 255, 0.48), transparent 72%);
+}
+
+.pb-root[data-focus='chronicle'] .pb-spill-chronicle,
+.pb-root[data-focus='expedition'] .pb-spill-expedition,
+.pb-root[data-focus='duel'] .pb-spill-duel {
+  opacity: 0.92;
+  transform: scaleY(1.16);
+}
+
+.pb-motes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.pb-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(ellipse 84% 78% at 50% 46%, transparent 46%, rgba(2, 3, 8, 0.72) 100%);
+}
+
+/* ---- Main Chamber Grid ---- */
+.pb-chamber {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(16px, 2.4vh, 30px) clamp(24px, 4.4vw, 72px) clamp(46px, 5.4vh, 62px);
+  box-sizing: border-box;
+}
+
+/* ---- Header: Floating Carved Title + Quiet Architectural Utilities ---- */
+.pb-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 16px;
+}
+
+.pb-brand {
+  grid-column: 2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pb-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(232, 206, 148, 0.78);
+}
+
+.pb-title {
+  margin: 0.08em 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 3.3em, 4.1rem);
+  line-height: 1.04;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: transparent;
+  background: linear-gradient(180deg, #fff6d6 0%, #ebd08c 44%, #a8833c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.85));
+  white-space: nowrap;
+}
+
+.pb-rule {
+  margin-top: 0.45em;
+  width: min(20em, 56vw);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240, 207, 123, 0.65), transparent);
+}
+
+.pb-utils {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35em 1.25em;
+  padding-top: 0.3em;
+}
+
+.pb-util {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.35em 0.15em;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: rgba(226, 232, 245, 0.8);
+  font-family: var(--font-ui);
+  font-size: 0.76em;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.pb-util-icon {
+  opacity: 0.78;
+  color: var(--pb-gold);
+}
+
+.pb-util:hover,
+.pb-util:focus-visible {
+  color: #fff6dc;
+  border-bottom-color: rgba(240, 207, 123, 0.65);
+}
+
+.pb-util:focus-visible {
+  outline: 2px solid #7ee3ff;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* ---- Portals Perspective Stage ---- */
+.pb-portals {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3.6vw, 60px);
+  min-height: 0;
+  padding: 0.4em 0 0.2em;
+  perspective: 1400px;
+  transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 5px), 0);
+}
+
+.pb-portal-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 520ms cubic-bezier(0.2, 0.85, 0.2, 1), opacity 420ms ease, filter 380ms ease;
+}
+
+.pb-slot-left {
+  width: clamp(186px, 21vw, 330px);
+  transform: translateY(0.8em);
+}
+
+.pb-slot-center {
+  width: clamp(224px, 25.5vw, 396px);
+  z-index: 2;
+  transform: translateY(-0.3em);
+}
+
+.pb-slot-right {
+  width: clamp(186px, 21vw, 330px);
+  transform: translateY(0.8em);
+}
+
+.pb-slot-left .pb-gate-frame {
+  transform: rotateY(8deg);
+  transform-origin: right center;
+}
+.pb-slot-right .pb-gate-frame {
+  transform: rotateY(-8deg);
+  transform-origin: left center;
+}
+
+/* Dim non-hovered portals gently so focus is immediately legible */
+.pb-root[data-focus='expedition'] .pb-slot-left,
+.pb-root[data-focus='expedition'] .pb-slot-right,
+.pb-root[data-focus='chronicle'] .pb-slot-center,
+.pb-root[data-focus='chronicle'] .pb-slot-right,
+.pb-root[data-focus='duel'] .pb-slot-left,
+.pb-root[data-focus='duel'] .pb-slot-center {
+  filter: brightness(0.74) saturate(0.84);
+}
+
+.pb-gate {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: center;
+  color: inherit;
+  --gate-glow: 0.34;
+}
+
+.pb-gate-expedition {
+  --gate-tone: #f0cf7b;
+  --gate-glow: 0.56;
+}
+.pb-gate-chronicle {
+  --gate-tone: #4be3a0;
+}
+.pb-gate-duel {
+  --gate-tone: #c77dff;
+}
+
+.pb-gate:focus {
+  outline: none;
+}
+.pb-gate:focus-visible .pb-gate-frame {
+  outline: 2px solid var(--gate-tone);
+  outline-offset: 6px;
+  border-radius: 140px 140px 8px 8px;
+}
+
+.pb-gate-numeral {
+  font-family: var(--font-display);
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--gate-tone);
+  opacity: 0.75;
+  margin-bottom: 0.15em;
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+
+.pb-gate-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-height: clamp(250px, 52vh, 520px);
+  aspect-ratio: 348 / 476;
+  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.82));
+  transition: transform 420ms cubic-bezier(0.2, 0.85, 0.2, 1), filter 320ms ease;
+}
+
+.pb-gate-hero .pb-gate-frame {
+  max-height: clamp(290px, 58vh, 590px);
+}
+
+.pb-gate-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Interior world and parting veils inside GateArt */
+.pb-interior {
+  transform-box: fill-box;
+  transform-origin: center 55%;
+  transition: transform 520ms cubic-bezier(0.2, 0.85, 0.2, 1), filter 340ms ease;
+}
+.pb-veil {
+  transition: transform 560ms cubic-bezier(0.2, 0.85, 0.2, 1), opacity 420ms ease;
+}
+.pb-fold {
+  transition: transform 560ms cubic-bezier(0.2, 0.85, 0.2, 1), opacity 420ms ease;
+}
+
+.pb-gate:hover,
+.pb-gate:focus-visible {
+  --gate-glow: 0.96;
+}
+.ml-host:not(.ml-reduced) .pb-gate:hover .pb-gate-frame,
+.ml-host:not(.ml-reduced) .pb-gate:focus-visible .pb-gate-frame {
+  transform: translateY(-0.45em) scale(1.03);
+}
+.pb-gate:active .pb-gate-frame {
+  transform: translateY(-0.1em) scale(0.99);
+}
+.ml-host:not(.ml-reduced) .pb-gate:hover .pb-interior,
+.ml-host:not(.ml-reduced) .pb-gate:focus-visible .pb-interior {
+  transform: scale(1.07);
+  filter: brightness(1.16);
+}
+.pb-gate:hover .pb-veil-l,
+.pb-gate:focus-visible .pb-veil-l,
+.pb-gate:hover .pb-fold-l,
+.pb-gate:focus-visible .pb-fold-l {
+  transform: translateX(-62px);
+  opacity: 0.16;
+}
+.pb-gate:hover .pb-veil-r,
+.pb-gate:focus-visible .pb-veil-r,
+.pb-gate:hover .pb-fold-r,
+.pb-gate:focus-visible .pb-fold-r {
+  transform: translateX(62px);
+  opacity: 0.16;
+}
+.pb-gate:hover .pb-gate-numeral,
+.pb-gate:focus-visible .pb-gate-numeral {
+  opacity: 1;
+  transform: translateY(-0.15em);
+}
+
+/* Threshold inscription directly below each arch (carved stone, no box/card chrome) */
+.pb-threshold {
+  margin-top: 0.55em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.14em;
+  max-width: 100%;
+}
+
+.pb-threshold-kicker {
+  font-family: var(--font-ui);
+  font-size: 0.66em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gate-tone);
+  opacity: 0.92;
+}
+
+.pb-threshold-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15em;
+  letter-spacing: 0.05em;
+  color: #f7f1e3;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+  transition: color 220ms ease;
+}
+
+.pb-gate-hero .pb-threshold-title {
+  font-size: 1.38em;
+  color: #fff4d2;
+}
+
+.pb-threshold-arrow {
+  color: var(--pb-gold);
+  animation: pb-nudge 1.9s ease-in-out infinite;
+}
+
+.pb-threshold-blurb {
+  font-family: var(--font-serif);
+  font-size: 0.82em;
+  line-height: 1.25;
+  color: rgba(212, 222, 238, 0.72);
+  max-width: 24ch;
+  opacity: 0.76;
+  transition: opacity 240ms ease, color 240ms ease;
+}
+
+.pb-gate:hover .pb-threshold-blurb,
+.pb-gate:focus-visible .pb-threshold-blurb {
+  opacity: 1;
+  color: #eef3fb;
+}
+
+.pb-new-exp {
+  margin-top: 0.45em;
+  padding: 0.25em 0.85em;
+  border: 1px solid rgba(240, 207, 123, 0.36);
+  border-radius: 999px;
+  background: rgba(12, 16, 28, 0.74);
+  color: #f0cf7b;
+  font-family: var(--font-ui);
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.pb-new-exp:hover,
+.pb-new-exp:focus-visible {
+  background: rgba(240, 207, 123, 0.16);
+  border-color: rgba(240, 207, 123, 0.85);
+  color: #fff5d6;
+}
+.pb-new-exp:focus-visible {
+  outline: 2px solid #7ee3ff;
+  outline-offset: 3px;
+}
+
+/* ---- Footer: whisper & quiet records ---- */
+.pb-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 0.4em;
+  border-top: 1px solid rgba(240, 207, 123, 0.14);
+}
+
+.pb-whisper {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.92em;
+  color: rgba(226, 218, 198, 0.78);
+}
+
+.pb-records {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85em;
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(206, 214, 232, 0.72);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pb-records i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(240, 207, 123, 0.55);
+}
+
+/* ---- Portal Flight Launch Transition ---- */
+.pb-portal-slot[data-state='entering'] {
+  transform: scale(1.24) translateY(-1.2em) rotateY(0deg);
+  z-index: 6;
+  transition-duration: 740ms;
+}
+.pb-portal-slot[data-state='receding'] {
+  opacity: 0.08;
+  transform: scale(0.92) translateY(0.8em);
+  transition-duration: 540ms;
+}
+.pb-flight-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 240, 198, 0.38) 0%, #050711 70%);
+  transition: opacity 720ms ease-in;
+}
+.pb-root[data-launching] .pb-flight-veil {
+  opacity: 1;
+}
+
+/* ---- Living Interior Animations ---- */
+.pb-road-line {
+  animation: pb-road 9s linear infinite;
+}
+.pb-lantern-halo {
+  animation: pb-pulse 3.2s ease-in-out infinite;
+}
+.pb-ring {
+  transform-box: fill-box;
+  transform-origin: center 75%;
+  animation: pb-ring-breathe 4.4s ease-in-out infinite;
+}
+.pb-ring.r2 {
+  animation-delay: -1.4s;
+}
+.pb-ring.r3 {
+  animation-delay: -2.8s;
+}
+.pb-cone {
+  animation: pb-pulse 4.8s ease-in-out infinite;
+}
+.pb-seal-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pb-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes pb-road {
+  to { stroke-dashoffset: -76; }
+}
+@keyframes pb-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@keyframes pb-ring-breathe {
+  0%, 100% { opacity: 0.58; }
+  50% { opacity: 1; }
+}
+@keyframes pb-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(0.24em); }
+}
+
+/* ---- Responsive Adaptation (1024x768, High Zoom, Narrower Windows) ---- */
+@media (max-width: 1120px) {
+  .pb-header {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .pb-brand {
+    grid-column: 1;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .pb-utils {
+    grid-column: 2;
+  }
+  .pb-threshold-blurb {
+    display: none;
+  }
+  .pb-slot-left,
+  .pb-slot-right {
+    transform: none;
+  }
+}
+
+@media (max-height: 700px) {
+  .pb-chamber {
+    padding-top: 12px;
+    padding-bottom: 44px;
+  }
+  .pb-threshold-blurb {
+    display: none;
+  }
+}

@@ -1,0 +1,12 @@
+pack_id: lrsf_fantasy_sfx
+title: Fantasy Sound Effects Library
+author: Little Robot Sound Factory
+page_url: https://opengameart.org/content/fantasy-sound-effects-library
+verified_license: CC-BY-3.0
+verified_date: 2026-11-28
+commercial_use_allowed: true
+modification_allowed: true
+redistribution_allowed: true
+attribution_required: true
+attribution_text: Little Robot Sound Factory (CC-BY 3.0) - www.littlerobotsoundfactory.com / OpenGameArt
+page_license_excerpt: License(s):&nbsp; CC-BY 3.0

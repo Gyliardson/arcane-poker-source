@@ -1,0 +1,114 @@
+name: Source snapshot CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.13.15"
+  NODE_VERSION: "24.19.0"
+  TORCH_VERSION: "2.15.0"
+  VITE_WEB_ORIGIN: https://arcane-source-ci.pages.dev
+  VITE_SUPABASE_URL: https://arcanetest.supabase.co
+  VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_fixture
+  VITE_TURNSTILE_SITE_KEY: test-site-key
+  VITE_WEB_GOOGLE_ENABLED: "1"
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  python:
+    name: Python and disposable PostgreSQL
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:16.15
+        env:
+          POSTGRES_PASSWORD: disposable-ci-password
+          POSTGRES_DB: arcane_goal09_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d arcane_goal09_test"
+          --health-interval 5s --health-timeout 5s --health-retries 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: "requirements*.txt"
+      - run: |
+          python -m pip install --only-binary=:all: -r requirements-ci.txt
+          python -m pip install --only-binary=:all: --no-deps --index-url https://download.pytorch.org/whl/cpu "torch==$TORCH_VERSION+cpu"
+          python -m pip check
+      - env:
+          ARCANE_TEST_PG_ADMIN: postgresql://postgres:disposable-ci-password@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/arcane_goal09_test
+        run: |
+          export ARCANE_DATA_DIR="$(mktemp -d)"
+          ruff check --select E9,F63,F7,F82 backend tests scripts
+          python -m pytest tests/ -r s
+
+  browser:
+    name: Builds, Pages Function and browser tests
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-runtime.txt
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: |
+          python -m pip install --only-binary=:all: -r requirements-runtime.txt
+      - working-directory: frontend
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          node --test tests/*.test.mjs
+          npm run build
+          npm run build:web -- --outDir "$RUNNER_TEMP/arcane-web"
+          npm exec -- wrangler pages functions build functions --project-directory . --compatibility-date 2026-11-29 --minify --outdir "$RUNNER_TEMP/worker" --output-routes-path "$RUNNER_TEMP/_routes.json"
+          node --check "$RUNNER_TEMP/worker/index.js"
+          jq -e '.include == ["/api/*"] and .exclude == []' "$RUNNER_TEMP/_routes.json" >/dev/null
+          npm exec -- playwright install --with-deps chromium
+      - env:
+          ARCANE_E2E_WEB_DIST: ${{ runner.temp }}/arcane-web
+          ARCANE_E2E_BASE_URL: http://127.0.0.1:8015
+          ARCANE_E2E_ISOLATED_URL: http://127.0.0.1:8039
+        run: |
+          export PYTHONPATH=backend
+          export ARCANE_DATA_DIR="$(mktemp -d)"
+          export ARCANE_CHECKPOINT_DIR="$ARCANE_DATA_DIR/checkpoints"
+          python -m uvicorn arcane_poker.api.app:app --host 127.0.0.1 --port 8015 --no-access-log &
+          local_api=$!
+          ARCANE_MODE=isolated ARCANE_COOKIE_SECURE=0 ARCANE_SESSION_KEY="$(openssl rand -hex 32)" ARCANE_DATA_DIR="$(mktemp -d)" python -m uvicorn arcane_poker.api.app:app --host 127.0.0.1 --port 8039 --no-access-log &
+          isolated_api=$!
+          trap 'kill "$local_api" "$isolated_api" 2>/dev/null || true' EXIT
+          for origin in "$ARCANE_E2E_BASE_URL" "$ARCANE_E2E_ISOLATED_URL"; do
+            curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 "$origin/api/health" >/dev/null
+          done
+          cd frontend
+          npm exec -- playwright test --reporter=list
+          npm exec -- playwright test -c playwright.isolated.config.ts --reporter=list
+          npm exec -- playwright test -c playwright.web.config.ts --reporter=list

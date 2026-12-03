@@ -1,0 +1,8 @@
+-r requirements-runtime.txt
+cffi==2.1.1
+cryptography==50.0.2
+psycopg[binary]==3.3.9
+psycopg-pool==3.3.3
+pycparser==3.12
+PyJWT==2.15.1
+tzdata==2026.6; sys_platform == "win32"
