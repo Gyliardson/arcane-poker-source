@@ -14,13 +14,19 @@ import type {
   UserSettingsDTO,
 } from '../types/game';
 import { accessToken, renewRejectedSession, webBuild } from './webAuth';
+import type { MessageParams } from '../i18n';
+import { PlayerMessageError } from '../i18n/playerError';
 
-export class ApiConnectionError extends Error {}
+export class ApiConnectionError extends PlayerMessageError {}
 
 const CONNECTION_TIMEOUT_MS = 10_000;
 const WEB_BOOTSTRAP_REQUEST_MS = 75_000;
 const WEB_BOOTSTRAP_TOTAL_MS = 95_000;
-const CONNECTION_ERROR = 'Não foi possível comunicar com o servidor.';
+const connectionErrorKey = 'app.connectionError';
+const connectionLegacyMessage = 'Não foi possível comunicar com o servidor.';
+function connectionFailure(cause?: unknown) {
+  return new ApiConnectionError(connectionErrorKey, undefined, { cause, legacyMessage: connectionLegacyMessage });
+}
 let bootstrapPending: Promise<BootstrapDTO> | undefined;
 let isolated = false;
 const journeyRevisions = new Map<JourneyMode, string>();
@@ -39,7 +45,7 @@ async function request<T>(
         headers: { 'Content-Type': 'application/json', ...options?.headers, ...(bearer && { Authorization: `Bearer ${bearer}` }) },
       });
     } catch (error) {
-      if (bounded) throw new ApiConnectionError(CONNECTION_ERROR, { cause: error });
+      if (bounded) throw connectionFailure(error);
       throw error;
     }
   };
@@ -52,22 +58,24 @@ async function request<T>(
     }
   }
   if (!res.ok) {
-    if (bounded && res.status >= 500) throw new ApiConnectionError(CONNECTION_ERROR);
-    let detail = `Erro ${res.status}`;
-    try {
-      const body = await res.json();
-      if (body?.detail) detail = String(body.detail);
-    } catch {
-      // ignore non-json error
-    }
-    if (bounded && (res.status === 401 || res.status === 412)) throw new ApiConnectionError(detail);
-    throw new Error(detail);
+    if (bounded && res.status >= 500) throw connectionFailure();
+    const body = await res.json().catch(() => null) as {
+      message_key?: unknown;
+      message_params?: MessageParams;
+      detail?: unknown;
+    } | null;
+    const key = typeof body?.message_key === 'string' && body.message_key.startsWith('errors.')
+      ? body.message_key : res.status === 401 ? 'errors.sessionExpired' : 'app.requestFailed';
+    const Failure = bounded && (res.status === 401 || res.status === 412) ? ApiConnectionError : PlayerMessageError;
+    throw new Failure(key, body?.message_params, {
+      legacyMessage: typeof body?.detail === 'string' ? body.detail : `Erro ${res.status}`,
+    });
   }
   if (res.status === 204) return undefined as T;
   try {
     return await res.json() as T;
   } catch (error) {
-    if (bounded) throw new ApiConnectionError(CONNECTION_ERROR, { cause: error });
+    if (bounded) throw connectionFailure(error);
     throw error;
   }
 }
@@ -86,7 +94,7 @@ function bootstrap() {
   const load = () => {
     if (!deadline) return request<BootstrapDTO>('/api/bootstrap', undefined, true);
     return new Promise<BootstrapDTO>((resolve, reject) => {
-      const onTimeout = () => reject(new ApiConnectionError(CONNECTION_ERROR));
+      const onTimeout = () => reject(connectionFailure());
       if (deadline.aborted) return onTimeout();
       deadline.addEventListener('abort', onTimeout, { once: true });
       void request<BootstrapDTO>('/api/bootstrap', undefined, true, WEB_BOOTSTRAP_REQUEST_MS, deadline)
@@ -101,7 +109,7 @@ function bootstrap() {
       return payload;
     })
     .catch((error) => {
-      if (deadline?.aborted) throw new ApiConnectionError(CONNECTION_ERROR, { cause: error });
+      if (deadline?.aborted) throw connectionFailure(error);
       throw error;
     })
     .finally(() => { bootstrapPending = undefined; });

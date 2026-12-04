@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiConnectionError } from '../api/client';
 import { arcaneAudio, type AudioSceneId } from '../audio/AudioEngine';
+import { useI18n } from '../i18n';
+import { translatePlayerError } from '../i18n/playerError';
 import type {
   ActionDTO,
   JourneyArtifactSpec,
@@ -58,11 +60,12 @@ export const JourneyScreen: React.FC<Props> = ({
   onSwitchToExpedition,
   onBackToMenu,
 }) => {
+  const { t } = useI18n();
   const [session, setSession] = useState<JourneySessionPayloadDTO | null>(null);
   const [sessionSeq, setSessionSeq] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [error, setError] = useState<{ cause: unknown; key: string } | null>(null);
+  const [connectionError, setConnectionError] = useState<ApiConnectionError | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const inFlight = useRef(false);
 
@@ -79,12 +82,12 @@ export const JourneyScreen: React.FC<Props> = ({
         setSession(next);
         setSessionSeq((s) => s + 1);
         setConnectionError(null);
-      } catch (e: any) {
+      } catch (e) {
         if (!cancelled) {
           if (e instanceof ApiConnectionError) {
-            setConnectionError(e.message);
+            setConnectionError(e);
           } else {
-            setError(String(e?.message || e || 'Falha ao iniciar jornada.'));
+            setError({ cause: e, key: 'journey.errorStart' });
           }
         }
       } finally {
@@ -180,11 +183,11 @@ export const JourneyScreen: React.FC<Props> = ({
       const next = await fn();
       setSession(next);
       setSessionSeq((s) => s + 1);
-    } catch (e: any) {
+    } catch (e) {
       if (e instanceof ApiConnectionError) {
-        setConnectionError(e.message);
+        setConnectionError(e);
       } else {
-        setError(String(e?.message || e || 'Operação indisponível na jornada.'));
+        setError({ cause: e, key: 'journey.errorAction' });
       }
     } finally {
       inFlight.current = false;
@@ -202,6 +205,7 @@ export const JourneyScreen: React.FC<Props> = ({
         if (!m[p.id]) {
           m[p.id] = {
             id: p.id,
+            text_id: p.text_id,
             name: p.name,
             category: p.category,
             base_cost: p.base_cost,
@@ -289,11 +293,11 @@ export const JourneyScreen: React.FC<Props> = ({
         <div className="run-topbar">
           <button type="button" className="topbar-btn" onClick={onBackToMenu}>
             <MenuIcon size={15} />
-            <span>Menu Principal</span>
+            <span>{t('journey.menu')}</span>
           </button>
         </div>
         <ConnectionErrorPanel
-          message={connectionError}
+          message={translatePlayerError(t, connectionError, 'journey.errorConnection')}
           isolated={isolated}
           onRetry={() => {
             setSession(null);
@@ -312,8 +316,9 @@ export const JourneyScreen: React.FC<Props> = ({
       <div className="loading-shell" data-testid="journey-loading">
         <div className="pixel-panel" style={{ padding: 24, textAlign: 'center' }}>
           <h2 style={{ marginTop: 0 }}>
-            {mode === 'chronicle' ? 'Abrindo Crônica I...' : 'Cartografando Nova Expedição...'}
+            {t(error ? 'journey.errorTitle' : mode === 'chronicle' ? 'journey.loadingChronicle' : 'journey.loadingExpedition')}
           </h2>
+          {error && <p role="alert">{translatePlayerError(t, error.cause, error.key)}</p>}
           <button
             type="button"
             className="btn btn-primary"
@@ -321,7 +326,7 @@ export const JourneyScreen: React.FC<Props> = ({
             onClick={() => void runCall(() => api.startNewJourney(initialSeed, mode))}
           >
             <PlayIcon size={14} />
-            <span>Iniciar Travessia</span>
+            <span>{t(error ? 'app.retry' : 'journey.start')}</span>
           </button>
         </div>
       </div>
@@ -457,7 +462,7 @@ export const JourneyScreen: React.FC<Props> = ({
             )
           }
           onContinueAfterMatch={() => void runCall(() => api.finishJourneyMatch(mode))}
-          continueMatchLabel="Concluir Duelo e Avançar"
+          continueMatchLabel={t('journey.finishDuel')}
         />
       )}
 
@@ -558,8 +563,8 @@ export const JourneyScreen: React.FC<Props> = ({
 
       {error && (
         <div className="toast-error" role="alert" data-testid="journey-error-toast">
-          <span>{error}</span>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setError(null)}>
+          <span>{translatePlayerError(t, error.cause, error.key)}</span>
+          <button type="button" className="btn btn-ghost btn-sm" aria-label={t('journey.close')} onClick={() => setError(null)}>
             <CloseIcon size={13} />
           </button>
         </div>

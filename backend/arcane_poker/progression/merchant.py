@@ -7,6 +7,7 @@ import random
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence
 
+from arcane_poker.player_text import PlayerText
 from arcane_poker.config.balance import PowerId
 from arcane_poker.lab.power_catalog import GRIMOIRE_CONDITION, power_ids, power_spec
 from arcane_poker.progression.artifacts import ARTIFACT_CATALOG, ORDERED_ARTIFACT_IDS
@@ -351,11 +352,11 @@ def buy_merchant_offer(
     """Atomically purchase a single item/service from the Merchant; zero partial mutation on failure."""
     offer = next((o for o in stock.offers if o.offer_id == offer_id), None)
     if offer is None:
-        raise ValueError(f"Oferta inexistente nesta loja: {offer_id}")
+        raise ValueError(PlayerText("errors.merchantOfferUnavailable", f"Oferta inexistente nesta loja: {offer_id}"))
     if offer.purchased:
-        raise ValueError("Esta oferta já foi adquirida nesta visita.")
+        raise ValueError(PlayerText("errors.merchantOfferBought", "Esta oferta já foi adquirida nesta visita."))
     if build.fragments < offer.price:
-        raise ValueError(f"Fragmentos insuficientes (custa {offer.price}, saldo {build.fragments}).")
+        raise ValueError(PlayerText("errors.shardsBalance", f"Fragmentos insuficientes (custa {offer.price}, saldo {build.fragments}).", cost=offer.price, balance=build.fragments))
 
     new_lives = lives
     new_scout = extra_scout_count
@@ -375,7 +376,7 @@ def buy_merchant_offer(
         amt = int(offer.payload.get("amount", 1))
         if srv == "heal_life":
             if lives >= max_lives:
-                raise ValueError("Sua vitalidade já está no máximo.")
+                raise ValueError(PlayerText("errors.healthFull", "Sua vitalidade já está no máximo."))
             new_lives = min(max_lives, lives + amt)
         elif srv == "scout_dossier":
             new_scout += amt
@@ -430,12 +431,12 @@ def reroll_merchant_stock(
 ) -> MerchantStockState:
     """Reroll unpurchased items in Merchant stock with bounded cap and atomic cost deduction."""
     if stock.rerolls_used >= stock.max_rerolls:
-        raise ValueError("Limite máximo de renovações de estoque atingido nesta loja.")
+        raise ValueError(PlayerText("errors.stockRefreshLimit", "Limite máximo de renovações de estoque atingido nesta loja."))
     cost = stock.next_reroll_cost(build)
     if cost is None:
-        raise ValueError("Limite máximo de renovações de estoque atingido nesta loja.")
+        raise ValueError(PlayerText("errors.stockRefreshLimit", "Limite máximo de renovações de estoque atingido nesta loja."))
     if cost > 0 and build.fragments < cost:
-        raise ValueError(f"Fragmentos insuficientes para renovar a loja (custa {cost}).")
+        raise ValueError(PlayerText("errors.shardsRequired", f"Fragmentos insuficientes para renovar a loja (custa {cost}).", cost=cost))
 
     preview_rng = random.Random()
     preview_rng.setstate(rng.getstate())
@@ -443,7 +444,7 @@ def reroll_merchant_stock(
         build, stock, rng=preview_rng, act=act, lives=lives, max_lives=max_lives,
     )
     if preview is None:
-        raise ValueError(NO_DIFFERENT_OFFERS)
+        raise ValueError(PlayerText("errors.noDifferentStock", NO_DIFFERENT_OFFERS))
     new_offers, seen_before = preview
 
     if cost == 0:

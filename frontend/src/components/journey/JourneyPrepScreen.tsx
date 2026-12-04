@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n';
 import React, { useState } from 'react';
 import { arcaneAudio } from '../../audio/AudioEngine';
 import type {
@@ -16,6 +17,7 @@ import {
 } from '../ArcaneIcons';
 import { ArtifactSigil } from '../ArtifactSigil';
 import { PowerSigil } from '../PowerSigil';
+import { nodeText, pendingBountyText } from './journeyContent';
 import JourneyRivalSpecialty from './JourneyRivalSpecialty';
 
 interface Props {
@@ -41,6 +43,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
   onStartDuel,
   onDeclineChallenge,
 }) => {
+  const { t, formatNumber } = useI18n();
   const build = session.build!;
   const prep = session.prep!;
   const enemy = prep.enemy;
@@ -55,9 +58,9 @@ export const JourneyPrepScreen: React.FC<Props> = ({
   const canSellPowers = collection.length > 6;
 
   const slotLabel = (idx: number) => {
-    if (idx < 3) return `Fixo ${idx + 1}`;
-    if (idx === 3) return 'Adaptável';
-    return `Reserva ${idx - 3}`;
+    if (idx < 3) return t('journey.slot.fixed', { slot: idx + 1 });
+    if (idx === 3) return t('journey.slot.flex');
+    return t('journey.slot.reserve', { slot: idx - 3 });
   };
 
   const handleGrimoireClick = (idx: number) => {
@@ -101,15 +104,15 @@ export const JourneyPrepScreen: React.FC<Props> = ({
 
   const activeAvgCost = (() => {
     const activeSpecs = grimoire.slice(0, 4).map((pid) => powersMap[pid]).filter(Boolean);
-    if (!activeSpecs.length) return '0.0';
-    return (activeSpecs.reduce((acc, s) => acc + (s?.base_cost ?? 0), 0) / activeSpecs.length).toFixed(1);
+    if (!activeSpecs.length) return 0;
+    return activeSpecs.reduce((acc, s) => acc + (s?.base_cost ?? 0), 0) / activeSpecs.length;
   })();
 
   const renderSlotButton = (pid: string, idx: number, showSummary = false) => {
     const spec = powersMap[pid];
     const isSel = selectedSlot === idx;
     const isSwapCandidate = selectedSlot !== null && selectedSlot !== idx;
-    const upgName = spec?.upgrade_name;
+    const upgName = spec?.upgrade_name && t(`content.upgrade.${spec.upgrade_id}.name`, {}, spec.upgrade_name);
     return (
       <button
         key={`${pid}-${idx}`}
@@ -119,12 +122,12 @@ export const JourneyPrepScreen: React.FC<Props> = ({
           isSwapCandidate ? 'swap-candidate' : ''
         } ${idx === 3 ? 'slot-adapt' : idx >= 4 ? 'slot-reserve' : 'slot-fixed'}`}
         onClick={() => handleGrimoireClick(idx)}
-        title={spec?.rules_detail}
+        title={spec && t(`content.power.${spec.text_id ?? spec.id}.rules_detail`, {}, spec.rules_detail)}
         data-testid={`grimoire-slot-${idx}`}
       >
         <div className="jsc-top">
           <span className="jsc-role">{slotLabel(idx)}</span>
-          <span className="jsc-cost-chip tabular-nums" title="Custo de Arcana">
+          <span className="jsc-cost-chip tabular-nums" title={t('journey.prep.arcanaCost')}>
             <CrystalIcon size={11} filled />
             <span>{spec?.base_cost ?? 0}</span>
           </span>
@@ -133,15 +136,15 @@ export const JourneyPrepScreen: React.FC<Props> = ({
           <PowerSigil powerId={pid} size={32} />
           <div className="jsc-meta">
             <strong>
-              {spec?.name || pid}
+              {t(`content.power.${pid}.name`, {}, spec?.name || pid)}
               {upgName && (
-                <span className="power-upgrade-seal" title={`${upgName}: ${spec?.upgrade_summary}`}>
+                <span className="power-upgrade-seal" title={t('journey.slotPower', { slot: upgName, power: t(`content.upgrade.${spec?.upgrade_text_id ?? spec?.upgrade_id}.summary`, {}, spec?.upgrade_summary ?? '') })}>
                   <UpgradeStarIcon size={10} />
                 </span>
               )}
             </strong>
             <span className="jsc-sub">
-              {showSummary && spec?.summary ? spec.summary : idx === 3 ? 'Troca entre mãos' : 'Fixo no duelo'}
+              {showSummary && spec?.summary ? t(`content.power.${spec.text_id ?? spec.id}.summary`, {}, spec.summary) : t(idx === 3 ? 'journey.slot.flexHelp' : 'journey.slot.fixedHelp')}
             </span>
           </div>
         </div>
@@ -167,47 +170,47 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                   />
                 </div>
                 <div>
-                  <span className={`badge-pill ${enemy.is_boss ? 'purple' : 'gold'}`}>{prep.title}</span>
-                  <h1 className="journey-title" style={{ fontSize: '1.32rem', marginTop: 4 }}>{enemy.name}</h1>
-                  <div className="journey-subtitle" style={{ margin: 0 }}>{enemy.title}</div>
+                  <span className={`badge-pill ${enemy.is_boss ? 'purple' : 'gold'}`}>{session.current_node ? nodeText(t, session.current_node, 'title') : prep.title}</span>
+                  <h1 className="journey-title" style={{ fontSize: '1.32rem', marginTop: 4 }}>{t(`journey.enemy.${enemy.enemy_id}.name`, {}, enemy.name)}</h1>
+                  <div className="journey-subtitle" style={{ margin: 0 }}>{t(`journey.enemy.${enemy.enemy_id}.title`, {}, enemy.title)}</div>
                 </div>
               </div>
 
-              <p className="jcc-desc">{enemy.flavor}</p>
-              {prep.briefing && <p className="jcc-desc">{prep.briefing}</p>}
+              <p className="jcc-desc">{t(`journey.enemy.${enemy.enemy_id}.flavor`, {}, enemy.flavor)}</p>
+              {prep.briefing && <p className="jcc-desc">{session.current_node ? nodeText(t, session.current_node, 'lore_note') : prep.briefing}</p>}
               <JourneyRivalSpecialty enemy={enemy} />
               {prep.encounter_condition && (
                 <div className="journey-rival-specialty">
-                  <p><strong>{prep.encounter_condition.name}</strong> · {prep.encounter_condition.summary}</p>
+                  <p><strong>{t(`journey.condition.${prep.encounter_condition.id}.name`, {}, prep.encounter_condition.name)}</strong> · {t(`journey.condition.${prep.encounter_condition.id}.summary`, {}, prep.encounter_condition.summary)}</p>
                 </div>
               )}
             </div>
 
             <div className="prep-inset-ledger">
               <div className="j-block-label">
-                Reconhecimento do Rival ({enemy.scouted_powers.length}/{enemy.grimoire_size} poderes visíveis)
+                {t('journey.prep.scouted', { current: enemy.scouted_powers.length, total: enemy.grimoire_size })}
               </div>
               <div className="jos-pills" style={{ marginTop: 6 }}>
                 {enemy.scouted_powers.map((pid) => (
                   <span key={pid} className="enemy-power-tag">
                     <PowerSigil powerId={pid} size={16} />
-                    <span>{powersMap[pid]?.name || pid}</span>
+                    <span>{t(`content.power.${pid}.name`, {}, powersMap[pid]?.name || pid)}</span>
                   </span>
                 ))}
                 {Array.from({ length: Math.max(0, enemy.grimoire_size - enemy.scouted_powers.length) }).map((_, i) => (
-                  <span key={`unk-${i}`} className="enemy-power-unknown" title="Poder desconhecido">?</span>
+                  <span key={`unk-${i}`} className="enemy-power-unknown" title={t('journey.prep.unknown')}>?</span>
                 ))}
               </div>
               {enemy.artifacts.length > 0 && (
                 <div style={{ marginTop: 8 }}>
-                  <div className="j-block-label">Artefatos do Rival</div>
+                  <div className="j-block-label">{t('journey.prep.rivalArtifacts')}</div>
                   <div className="jos-pills" style={{ marginTop: 4 }}>
                     {enemy.artifacts.map((aid) => {
                       const art = artifactsMap[aid];
                       return (
-                        <span key={aid} className="journey-relic-pill" title={art?.summary}>
+                        <span key={aid} className="journey-relic-pill" title={art && t(`content.artifact.${aid}.summary`, {}, art.summary)}>
                           <ArtifactSigil artifactId={aid} size={16} />
-                          <span>{art?.name || aid}</span>
+                          <span>{t(`content.artifact.${aid}.name`, {}, art?.name || aid)}</span>
                         </span>
                       );
                     })}
@@ -219,7 +222,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
             <div className="prep-inset-ledger prep-wagers-ledger">
               <div className="j-block-label">
                 <WagerSealIcon size={14} />
-                <span>Contratos de Risco Opcionais</span>
+                <span>{t('journey.prep.wagers')}</span>
               </div>
               <div className="journey-wager-list">
                 {prep.available_wagers.map((w) => {
@@ -237,14 +240,14 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                       data-testid={`btn-wager-${w.wager_id}`}
                     >
                       <div className="jwb-top">
-                        <strong>{w.name}</strong>
+                        <strong>{t(`content.wager.${w.wager_id}.name`, {}, w.name)}</strong>
                         <span className="wager-payout-pill tabular-nums">
                           {w.stake} <FragmentShardIcon size={11} /> &rarr; +{w.payout_fragments}
                         </span>
                       </div>
-                      <div className="jwb-desc">{w.description}</div>
+                      <div className="jwb-desc">{t(`content.wager.${w.wager_id}.description`, {}, w.description)}</div>
                       {!w.affordable && !active && (
-                        <div className="jwb-warn">Saldo insuficiente (precisa de {w.stake} Fragmentos)</div>
+                        <div className="jwb-warn">{t('journey.prep.needFunds', { cost: t('journey.shards', { count: w.stake }) })}</div>
                       )}
                     </button>
                   );
@@ -256,18 +259,17 @@ export const JourneyPrepScreen: React.FC<Props> = ({
               <div className="prep-inset-ledger" style={{ display: 'grid', gap: 4 }}>
                 {prep.is_optional_challenge && (
                   <div className="j-block-label">
-                    Desafio Opcional: vencer concede +20 Fragmentos bônus; você pode contornar sem perder vida.
+                    {t('journey.prep.optional')}
                   </div>
                 )}
                 {(prep.pending_rival_focus ?? 0) > 0 && (
                   <div className="jwb-warn">
-                    Pressão ativa: rival inicia a Mão 1 com +{prep.pending_rival_focus} Foco Arcano.
+                    {t('journey.nextRivalFocus', { focus: prep.pending_rival_focus ?? 0 })}
                   </div>
                 )}
                 {prep.pending_bounty && (
                   <div className="mip-bounty-note">
-                    Contrato de Evento ({prep.pending_bounty.source_event}): vitória rende +{prep.pending_bounty.win_fragments} Frag.
-                    {prep.pending_bounty.loss_penalty > 0 ? ` · Derrota custa ${prep.pending_bounty.loss_penalty} Frag.` : ''}
+                    {pendingBountyText(t, prep.pending_bounty)}
                   </div>
                 )}
               </div>
@@ -282,7 +284,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                 data-testid="btn-journey-start-duel"
               >
                 <SwordCrossIcon size={16} />
-                <span>{selectedWagerId ? 'Firmar Contrato e Iniciar Duelo' : 'Iniciar Duelo (MD5)'}</span>
+                <span>{selectedWagerId ? t('journey.prep.startContract') : t('journey.prep.startDuel')}</span>
               </button>
 
               {prep.is_optional_challenge && onDeclineChallenge && (
@@ -293,7 +295,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                   onClick={onDeclineChallenge}
                   data-testid="btn-decline-challenge"
                 >
-                  <span>Contornar com Cautela (+1 Reconhecimento)</span>
+                  <span>{t('journey.prep.decline')}</span>
                 </button>
               )}
             </div>
@@ -305,28 +307,28 @@ export const JourneyPrepScreen: React.FC<Props> = ({
               <div>
                 <div className="journey-eyebrow">
                   <SparkIcon size={13} />
-                  <span>Altar de Formação</span>
+                  <span>{t('journey.prep.setup')}</span>
                 </div>
-                <h2 className="jcc-title" style={{ margin: '2px 0 0', fontSize: '1.18rem' }}>Grimório de Duelo (3+1+2)</h2>
+                <h2 className="jcc-title" style={{ margin: '2px 0 0', fontSize: '1.18rem' }}>{t('journey.grimoireFormation')}</h2>
               </div>
-              <div className="prep-curve-pill tabular-nums" title="Custo médio de Arcana dos 4 poderes ativos na mesa">
+              <div className="prep-curve-pill tabular-nums" title={t('journey.prep.avgHelp')}>
                 <CrystalIcon size={12} filled />
-                <span>Custo médio ativo: <strong>{activeAvgCost}</strong></span>
+                <span>{t('journey.prep.avg', { cost: formatNumber(activeAvgCost, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</span>
               </div>
             </div>
 
             <div className={`prep-swap-guide ${selectedSlot !== null ? 'active' : ''}`}>
               {selectedSlot === null
-                ? 'Clique em qualquer placa para trocar posições entre Fixos, Adaptável e Reservas.'
-                : `Placa "${slotLabel(selectedSlot)}" selecionada — clique no destino para concluir a troca.`}
+                ? t('journey.slot.choose')
+                : t('journey.slot.swap', { slot: slotLabel(selectedSlot) })}
             </div>
 
             {/* Illuminated Split Altar: Active Combat 4 vs Reserve 2 */}
             <div className="grimoire-altar-split" data-testid="journey-grimoire-slots">
               <div className="grimoire-zone-active">
                 <div className="grimoire-zone-label">
-                  <span>Na Mesa de Combate (3 Fixos + 1 Adaptável)</span>
-                  <span className="grimoire-zone-hint">4 placas equipadas no início da mão</span>
+                  <span>{t('journey.slot.activeGroup')}</span>
+                  <span className="grimoire-zone-hint">{t('journey.slot.activeHelp')}</span>
                 </div>
                 <div className="journey-grimoire-grid two-by-two-prep">
                   {grimoire.slice(0, 4).map((pid, idx) => renderSlotButton(pid, idx, false))}
@@ -335,8 +337,8 @@ export const JourneyPrepScreen: React.FC<Props> = ({
 
               <div className="grimoire-zone-reserve">
                 <div className="grimoire-zone-label">
-                  <span>Banco de Reservas (2)</span>
-                  <span className="grimoire-zone-hint">Troca gratuita com o espaço Adaptável entre mãos</span>
+                  <span>{t('journey.slot.reserveGroup')}</span>
+                  <span className="grimoire-zone-hint">{t('journey.slot.reserveHelp')}</span>
                 </div>
                 <div className="journey-grimoire-grid two-cols">
                   {grimoire.slice(4, 6).map((pid, offset) => renderSlotButton(pid, offset + 4, true))}
@@ -349,11 +351,11 @@ export const JourneyPrepScreen: React.FC<Props> = ({
               <div className="prep-inset-ledger">
                 <div className="j-col-head" style={{ marginBottom: 6 }}>
                   <span className="j-block-label">
-                    Coleção ({collection.length}/{build.collection_max_size} · {vault.length} em reserva)
+                    {t('journey.prep.collection', { current: collection.length, total: build.collection_max_size, reserve: vault.length })}
                   </span>
                 </div>
                 {vault.length === 0 ? (
-                  <div className="jwb-desc">Todos os 6 poderes da coleção estão alocados no altar acima.</div>
+                  <div className="jwb-desc">{t('journey.prep.collectionEmpty')}</div>
                 ) : (
                   <div className="journey-vault-list" data-testid="journey-vault-list">
                     {vault.map((pid) => {
@@ -365,11 +367,11 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                             className="btn btn-secondary btn-sm"
                             disabled={busy}
                             onClick={() => handleVaultSwap(pid)}
-                            title={`Colocar no espaço ${selectedSlot !== null ? slotLabel(selectedSlot) : 'Reserva 1'}`}
+                            title={t('journey.prep.move', { slot: slotLabel(selectedSlot ?? 4) })}
                             data-testid={`btn-equip-vault-${pid}`}
                           >
                             <PowerSigil powerId={pid} size={16} />
-                            <span>{spec?.name || pid}</span>
+                            <span>{t(`content.power.${pid}.name`, {}, spec?.name || pid)}</span>
                           </button>
                           {canSellPowers && (
                             <button
@@ -379,7 +381,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                               onClick={() => onSellPower(pid)}
                               data-testid={`btn-sell-power-${pid}`}
                             >
-                              Vender (+{build.power_upgrades[pid] ? 30 : 20})
+                              {t('journey.sellRefund', { refund: build.power_upgrades[pid] ? 30 : 20 })}
                             </button>
                           )}
                         </div>
@@ -392,7 +394,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
               <div className="prep-inset-ledger">
                 <div className="j-col-head" style={{ marginBottom: 6 }}>
                   <span className="j-block-label">
-                    Relíquias Passivas ({equippedArtifacts.length}/{build.max_equipped_artifacts})
+                    {t('journey.relicCount', { current: equippedArtifacts.length, total: build.max_equipped_artifacts })}
                   </span>
                 </div>
                 {ownedArtifacts.length === 0 ? (
@@ -402,7 +404,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                         <span key={i} className="relic-empty-socket" />
                       ))}
                     </div>
-                    <span className="jwb-desc">Conquiste relíquias em Relicários, Eventos ou no Empório.</span>
+                    <span className="jwb-desc">{t('journey.prep.relicLocations')}</span>
                   </div>
                 ) : (
                   <div className="journey-artifact-list" data-testid="journey-artifact-inventory">
@@ -414,8 +416,8 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                         <div key={aid} className={`journey-artifact-row ${isEq ? 'equipped' : ''}`} data-testid={`owned-artifact-${aid}`}>
                           <ArtifactSigil artifactId={aid} size={22} />
                           <div className="jar-info">
-                            <strong>{art?.name || aid}</strong>
-                            <span>{art?.summary}</span>
+                            <strong>{t(`content.artifact.${aid}.name`, {}, art?.name || aid)}</strong>
+                            <span>{art && t(`content.artifact.${aid}.summary`, {}, art.summary)}</span>
                           </div>
                           <div className="jar-actions">
                             <button
@@ -425,7 +427,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                               onClick={() => handleToggleArtifact(aid)}
                               data-testid={`btn-toggle-artifact-${aid}`}
                             >
-                              {isEq ? 'Equipado' : 'Equipar'}
+                              {isEq ? t('journey.equipped') : t('journey.equip')}
                             </button>
                             <button
                               type="button"
@@ -447,12 +449,12 @@ export const JourneyPrepScreen: React.FC<Props> = ({
 
             {build.build_upgrades.length > 0 && (
               <div className="journey-build-upgs-strip">
-                <span className="j-block-label">Capacidades Permanentes:</span>
+                <span className="j-block-label">{t('journey.prep.buildUpgrades')}</span>
                 <div className="jos-pills">
                   {build.build_upgrades.map((bid) => (
                     <span key={bid} className="badge-pill gold">
                       <UpgradeStarIcon size={11} />
-                      <span>{session.catalogs?.build_upgrades.find((b) => b.upgrade_id === bid)?.name || bid}</span>
+                      <span>{t(`content.upgrade.${bid}.name`, {}, session.catalogs?.build_upgrades.find((b) => b.upgrade_id === bid)?.name || bid)}</span>
                     </span>
                   ))}
                 </div>

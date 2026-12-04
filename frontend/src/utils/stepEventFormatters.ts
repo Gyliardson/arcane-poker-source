@@ -1,3 +1,5 @@
+import type { Translate } from '../i18n';
+import { formatChronicleMessage, handName, phaseName } from '../i18n/gameText';
 import {
   computeReadingBudget,
   resolveActiveReadingProfile,
@@ -20,13 +22,6 @@ export interface EventPillState {
   isTrivial?: boolean;
   exiting?: boolean;
   key: number;
-}
-
-export interface CausalSummaryItem {
-  seq: number;
-  text: string;
-  category: string;
-  powerId?: string | null;
 }
 
 export const PHASE_LIST = ['flop', 'turn', 'river'] as const;
@@ -60,31 +55,32 @@ const RANK_SHORT: Record<number, string> = {
   14: 'A',
 };
 
-export function formatHandEvalDisplay(ev: HandEvalDTO): string {
+export function formatHandEvalDisplay(ev: HandEvalDTO, t: Translate): string {
+  const name = handName(t, ev);
   const tb = ev.tiebreakers || [];
   const top = tb[0] ? RANK_SHORT[tb[0]] : '';
   const second = tb[1] ? RANK_SHORT[tb[1]] : '';
-  if (ev.category === 0 && top) return `${ev.name} (${top})`;
-  if (ev.category === 1 && top) return `${ev.name} (${top})`;
-  if (ev.category === 2 && top && second) return `${ev.name} (${top}, ${second})`;
-  if (ev.category === 3 && top) return `${ev.name} (${top})`;
-  if (ev.category === 4 && tb[0]) return tb[0] === 5 ? `${ev.name} (A-5)` : `${ev.name} (até ${top})`;
-  if (ev.category === 5 && top) return `${ev.name} (${top})`;
-  if (ev.category === 6 && top && second) return `${ev.name} (${top}/${second})`;
-  if (ev.category === 7 && top) return `${ev.name} (${top})`;
-  if (ev.category === 8 && tb[0]) return tb[0] === 5 ? `${ev.name} (A-5)` : `${ev.name} (até ${top})`;
-  return ev.name;
+  if (ev.category === 0 && top) return `${name} (${top})`;
+  if (ev.category === 1 && top) return `${name} (${top})`;
+  if (ev.category === 2 && top && second) return `${name} (${top}, ${second})`;
+  if (ev.category === 3 && top) return `${name} (${top})`;
+  if (ev.category === 4 && tb[0]) return tb[0] === 5 ? `${name} (A-5)` : t('game.handHigh', { name, top });
+  if (ev.category === 5 && top) return `${name} (${top})`;
+  if (ev.category === 6 && top && second) return `${name} (${top}/${second})`;
+  if (ev.category === 7 && top) return `${name} (${top})`;
+  if (ev.category === 8 && tb[0]) return tb[0] === 5 ? `${name} (A-5)` : t('game.handHigh', { name, top });
+  return name;
 }
 
-export function describeTargetLocation(ev: StepEventDTO, enemyName: string): string {
+export function describeTargetLocation(ev: StepEventDTO, enemyName: string, t: Translate): string {
   const idx = ev.target_slot != null ? `#${ev.target_slot + 1}` : '';
-  if (ev.target_zone === 'my_hand') return `sua carta ${idx}`.trim();
-  if (ev.target_zone === 'opp_hand') return `carta ${idx} de ${enemyName}`.trim();
-  if (ev.target_zone === 'board') return `carta ${idx} da mesa`.trim();
-  if (ev.target_zone === 'deck') return 'o baralho';
+  if (ev.target_zone === 'my_hand') return t('game.targetMine', { idx });
+  if (ev.target_zone === 'opp_hand') return t('game.targetRival', { idx, enemy: enemyName });
+  if (ev.target_zone === 'board') return t('game.targetBoard', { idx });
+  if (ev.target_zone === 'deck') return t('game.targetDeck');
   if (ev.target_zone === 'opp_hero') return enemyName;
-  if (ev.target_zone === 'my_hero') return 'você';
-  return 'a mesa';
+  if (ev.target_zone === 'my_hero') return t('game.targetYou');
+  return t('game.targetTable');
 }
 
 export interface FormattedStepEvent {
@@ -110,20 +106,24 @@ export function formatStepEvent(
   ev: StepEventDTO,
   powersMap: Record<string, PowerCatalogItem>,
   enemyName: string,
+  t: Translate,
+  viewerId: number,
 ): FormattedStepEvent {
   const actorSide: 'player' | 'opponent' | 'table' =
     ev.actor_is_me === true ? 'player' : ev.actor_is_me === false ? 'opponent' : 'table';
-  const actorName = ev.actor_is_me === true ? 'Você' : ev.actor_is_me === false ? enemyName : '';
+  const actorName = ev.actor_is_me === true ? t('game.you') : ev.actor_is_me === false ? enemyName : '';
+  const mine = ev.actor_is_me ? 'yes' : 'no';
+  const displayPower = (id: string) => t('content.power.' + id + '.name', {}, powersMap[id]?.name ?? id);
   const effPid = ev.effective_power_id || ev.power_id;
-  const srcName = ev.power_id ? powersMap[ev.power_id]?.name || ev.power_id : '';
-  const effName = effPid ? powersMap[effPid]?.name || effPid : srcName;
+  const srcName = ev.power_id ? displayPower(ev.power_id) : '';
+  const effName = effPid ? displayPower(effPid) : srcName;
   const isMirrorCopy = ev.power_id === 'espelho' && Boolean(effPid && effPid !== 'espelho');
   const spellCat = effPid && powersMap[effPid] ? powersMap[effPid].category : 'phase';
 
   if (ev.kind === 'hand_start') {
-    const opener = ev.first_actor_is_me ? 'Você começa' : `${enemyName} começa`;
+    const opener = ev.first_actor_is_me ? t('game.myOpener') : t('game.rivalOpener', { enemy: enemyName });
     return {
-      title: `Mão #${ev.hand_number + 1} · ${PHASE_NAMES[ev.phase] || ev.phase}`,
+      title: t('game.handOpening', { number: ev.hand_number + 1, phase: phaseName(t, ev.phase) }),
       detail: opener,
       actorSide: 'table',
       category: 'phase',
@@ -133,8 +133,8 @@ export function formatStepEvent(
 
   if (ev.kind === 'pass') {
     return {
-      title: `${actorName} passou a vez.`,
-      detail: ev.expired_silence ? 'Silêncio encerrado' : undefined,
+      title: t('game.pass', { actor: actorName, mine }),
+      detail: ev.expired_silence ? t('game.silenceEnded') : undefined,
       actorSide,
       category: 'phase',
       cognitiveCategory: 'trivial_action',
@@ -142,9 +142,10 @@ export function formatStepEvent(
   }
 
   if (ev.kind === 'concentrate') {
-    const extra = ev.expired_silence ? '+1 Arcana · Silêncio encerrado' : '+1 Arcana';
+    const gain = (ev.arcana_after ?? 0) - (ev.arcana_before ?? 0);
+    const extra = [gain > 0 ? t('game.arcanaGain', { gain }) : '', ev.expired_silence ? t('game.silenceEnded') : ''].filter(Boolean).join(' · ');
     return {
-      title: `${actorName} concentrou.`,
+      title: t('game.concentrate', { actor: actorName, mine }),
       detail: extra,
       actorSide,
       category: 'information',
@@ -155,28 +156,28 @@ export function formatStepEvent(
   if (ev.kind === 'pact_recovery') {
     const gained = (ev.arcana_after ?? 0) - (ev.arcana_before ?? 0);
     return {
-      title: `${actorName} recuperou ${gained} Arcana com Pacto Arcano.`, actorSide,
+      title: t('game.pactRecovery', { actor: actorName, gain: gained, mine }), actorSide,
       category: 'manipulation', cognitiveCategory: 'spell_cast', powerId: 'pacto_arcano',
     };
   }
 
   if (ev.kind === 'guardian_ability' && ev.log_message) {
-    return { title: ev.log_message, actorSide, category: 'information', cognitiveCategory: 'spell_cast' };
+    return { title: formatChronicleMessage(t, ev, powersMap, enemyName, viewerId), actorSide, category: 'information', cognitiveCategory: 'spell_cast' };
   }
 
   if (ev.kind === 'transmutation_scry_resolved') {
     const title = ev.actor_is_me
-      ? ev.scry_kept_top ? 'Você manteve a carta no topo.' : 'Você enviou a carta ao fundo.'
-      : `${actorName} concluiu sua previsão.`;
+      ? ev.scry_kept_top ? t('game.keptTop') : t('game.sentBottom')
+      : t('game.rivalScry', { actor: actorName });
     return { title, actorSide, category: 'information', cognitiveCategory: 'strategic_detail' };
   }
 
   if (ev.kind === 'power_announced') {
-    const spellPhrase = isMirrorCopy ? `${effName} via Espelho` : srcName;
+    const spellPhrase = isMirrorCopy ? t('game.powerViaMirror', { power: effName }) : srcName;
     return {
-      title: `${actorName} mira ${spellPhrase}.`,
-      detail: ev.requested_suit ? `${describeTargetLocation(ev, enemyName)} · ${SUIT_NAMES[ev.requested_suit]}` :
-        `Alvo: ${describeTargetLocation(ev, enemyName)}`,
+      title: t('game.aim', { actor: actorName, power: spellPhrase, mine }),
+      detail: ev.requested_suit ? t('game.suitTarget', { target: describeTargetLocation(ev, enemyName, t), suit: t('game.suit.' + ev.requested_suit) }) :
+        t('game.target', { target: describeTargetLocation(ev, enemyName, t) }),
       actorSide,
       category: spellCat,
       cognitiveCategory: 'strategic_detail',
@@ -187,8 +188,8 @@ export function formatStepEvent(
 
   if (ev.kind === 'power_started') {
     return {
-      title: `${actorName} ativou ${srcName}.`,
-      detail: ev.actor_is_me ? 'Escolha uma opção abaixo' : 'Escolhendo no baralho',
+      title: t('game.started', { actor: actorName, power: srcName, mine }),
+      detail: ev.actor_is_me ? t('game.chooseBelow') : t('game.rivalChoosing'),
       actorSide,
       category: spellCat,
       cognitiveCategory: 'spell_cast',
@@ -199,8 +200,8 @@ export function formatStepEvent(
 
   if (ev.kind === 'reaction_passed') {
     return {
-      title: `${actorName} não reagiu.`,
-      detail: `${effName} continua`,
+      title: t('game.reactionPassed', { actor: actorName, mine }),
+      detail: t('game.reactionResumes', { power: effName }),
       actorSide,
       category: 'protection',
       cognitiveCategory: 'trivial_action',
@@ -211,10 +212,10 @@ export function formatStepEvent(
 
   if (ev.kind === 'reaction_blocked') {
     const blockedName = ev.blocked_effective_power_id
-      ? powersMap[ev.blocked_effective_power_id]?.name || ev.blocked_effective_power_id
-      : 'a magia';
+      ? displayPower(ev.blocked_effective_power_id)
+      : t('game.unknownPower');
     return {
-      title: `${actorName} bloqueou ${blockedName} com ${srcName}.`,
+      title: t('game.reactionBlocked', { actor: actorName, blocked: blockedName, power: srcName, mine }),
       actorSide,
       category: 'protection',
       cognitiveCategory: 'strategic_detail',
@@ -225,11 +226,11 @@ export function formatStepEvent(
   }
 
   if (ev.kind === 'power_resolved') {
-    const title = effPid === 'transposicao_arcana' && !ev.new_card ? 'A troca de Transposição Arcana não se completou.' : ev.removed_power_id
-      ? `${actorName} dissipou ${powersMap[ev.removed_power_id]?.name}.`
+    const title = effPid === 'transposicao_arcana' && !ev.new_card ? t('game.transposeFailed') : ev.removed_power_id
+      ? t('game.dispelled', { actor: actorName, power: displayPower(ev.removed_power_id), mine })
       : effPid === 'investida_arcana'
-      ? ev.target_slot == null ? `${actorName} conservou a carta.` : `${actorName} substituiu uma privada.`
-      : isMirrorCopy ? `${actorName} copiou ${effName} com Espelho.` : `${actorName} usou ${srcName}.`;
+      ? ev.target_slot == null ? t('game.rushKeep', { actor: actorName, mine }) : t('game.rushSwap', { actor: actorName, mine })
+      : isMirrorCopy ? t('game.mirrorCopy', { actor: actorName, power: effName, mine }) : t('game.cast', { actor: actorName, power: srcName, mine });
 
     const details: string[] = [];
     let cognitiveCategory: MessageCategory = 'spell_cast';
@@ -244,27 +245,27 @@ export function formatStepEvent(
       cognitiveCategory = 'strategic_detail';
       const seenCard = ev.revealed_card || ev.new_card;
       if (ev.actor_is_me && seenCard) {
-        details.push(`Revelou ${seenCard.label}`);
+        details.push(t('game.cardSeen', { card: seenCard.label }));
       } else if (ev.actor_is_me === false && ev.target_slot != null) {
-        details.push(`Viu sua carta #${ev.target_slot + 1}`);
+        details.push(t('game.yourCardSeen', { slot: ev.target_slot + 1 }));
       }
     } else if (effPid === 'silencio') {
       cognitiveCategory = 'strategic_detail';
-      details.push(ev.actor_is_me ? `${enemyName}: próxima magia bloqueada` : 'Sua próxima magia foi bloqueada');
+      details.push(ev.actor_is_me ? t('game.rivalSilenced', { enemy: enemyName }) : t('game.youSilenced'));
     } else if (effPid === 'oraculo') {
       if (ev.invalidated_prediction) {
         cognitiveCategory = 'strategic_detail';
-        details.push('Sua previsão do baralho foi anulada');
+        details.push(t('game.deckPredictionLost'));
       } else if (ev.actor_is_me && ev.oracle_order_kept !== null) {
-        details.push(ev.oracle_order_kept ? 'Ordem do topo mantida' : 'Ordem do topo invertida');
+        details.push(ev.oracle_order_kept ? t('game.topSame') : t('game.topChanged'));
       }
     } else if (effPid === 'eco_do_passado' && ev.actor_is_me === false) {
-      details.push('Recuperou uma carta do descarte');
+      details.push(t('game.discardRecovered'));
     }
 
     if (ev.invalidated_prediction && effPid !== 'oraculo') {
       cognitiveCategory = 'strategic_detail';
-      details.push('Previsão anterior anulada');
+      details.push(t('game.predictionLost'));
     }
 
     return {
@@ -279,12 +280,12 @@ export function formatStepEvent(
   }
 
   if (ev.kind === 'phase_advance') {
-    const toLabel = PHASE_NAMES[ev.to_phase || ''] || ev.to_phase || '';
+    const toLabel = ev.to_phase ? phaseName(t, ev.to_phase) : '';
     const multi = ev.revealed_cards && ev.revealed_cards.length > 1
       ? ev.revealed_cards.map((c) => c.label).join(' · ')
       : ev.revealed_card?.label;
     const title = multi ? `${toLabel}: ${multi}` : toLabel;
-    const detail = ev.was_predicted ? 'Carta prevista confirmada' : undefined;
+    const detail = ev.was_predicted ? t('game.predictedCard') : undefined;
     return {
       title,
       detail,
@@ -297,8 +298,8 @@ export function formatStepEvent(
   if (ev.kind === 'sealed_reveal') {
     const label = ev.revealed_card?.label;
     return {
-      title: label ? `Carta Selada revelada: ${label}` : 'Cartas Seladas abertas.',
-      detail: label ? 'Integrada à sua mão e combinação 2+3' : 'Abertura privada na Convergência',
+      title: label ? t('game.sealedCardRevealed', { card: label }) : t('game.sealedCardsOpened'),
+      detail: label ? t('game.sealedAvailable') : t('game.sealedPrivate'),
       actorSide: label ? 'player' : 'table',
       category: 'phase',
       cognitiveCategory: 'card_reveal',
@@ -308,7 +309,7 @@ export function formatStepEvent(
   if (ev.kind === 'showdown') {
     return {
       title: 'Showdown',
-      detail: 'Revelação das cartas',
+      detail: t('game.cardsRevealed'),
       actorSide: 'table',
       category: 'phase',
       cognitiveCategory: 'phase_ceremony',
@@ -316,7 +317,7 @@ export function formatStepEvent(
   }
 
   return {
-    title: ev.log_message || 'Acontecimento na mesa',
+    title: formatChronicleMessage(t, ev, powersMap, enemyName, viewerId),
     actorSide,
     category: 'phase',
     cognitiveCategory: 'spell_cast',
@@ -389,6 +390,8 @@ export function buildCognitiveSpecForEvent(
  * using the centralized cognitive reading-time engine.
  */
 export function getStepDwellMs(
+  t: Translate,
+  viewerId: number,
   ev: StepEventDTO,
   _nextEv: StepEventDTO | undefined,
   speed: AnimationSpeed,
@@ -397,7 +400,7 @@ export function getStepDwellMs(
   profile: CognitiveReadingProfile = resolveActiveReadingProfile(),
 ): number {
   if (speed === 'reduced') return 0;
-  const formatted = formatStepEvent(ev, powersMap, enemyName);
+  const formatted = formatStepEvent(ev, powersMap, enemyName, t, viewerId);
   const spec = buildCognitiveSpecForEvent(ev, formatted);
   return computeReadingBudget(spec, profile, speed).nominalBeatMs;
 }

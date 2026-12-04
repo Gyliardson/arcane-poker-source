@@ -14,11 +14,12 @@ from pathlib import Path
 from threading import RLock
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from arcane_poker.player_text import PlayerText
 from arcane_poker.config.balance import ARCHETYPE_CONFIGS, RULES_VERSION, PowerId
 from arcane_poker.engine.actions import Action, ActionType, DecisionType, IllegalActionError
 from arcane_poker.lab.engine import LabAuthorizedView, LabMatchEngine, LabMatchState
 from arcane_poker.lab.policies import choose_grimoire_reserve
-from arcane_poker.lab.power_catalog import GRIMOIRE_CONDITION, power_ids, power_spec
+from arcane_poker.lab.power_catalog import GRIMOIRE_CONDITION, power_ids, power_spec, power_text_id
 from arcane_poker.lab.variants import (
     get_power_valid_phase_indices,
     get_power_valid_phase_labels,
@@ -36,6 +37,7 @@ from arcane_poker.progression.events import (
     generate_catalog_event,
     generate_preparation_event,
     generate_sanctuary_event,
+    public_event_state,
 )
 from arcane_poker.progression.inventory import (
     sell_artifact,
@@ -560,6 +562,7 @@ class JourneySessionManager:
             sp = power_spec(pid, GRIMOIRE_CONDITION)
             powers.append({
                 "id": sp.id.value,
+                "text_id": power_text_id(pid, GRIMOIRE_CONDITION),
                 "name": sp.name,
                 "category": sp.category.value,
                 "base_cost": sp.base_cost,
@@ -568,7 +571,8 @@ class JourneySessionManager:
                 "grants_focus": sp.grants_focus,
                 "is_reactive": sp.is_reactive,
                 "upgrades": [
-                    {**u.to_dict(), "summary": PRECISE_TRANSMUTATION_JOURNEY_SUMMARY}
+                    {**u.to_dict(), "text_id": "transmutacao_precisa_journey",
+                     "summary": PRECISE_TRANSMUTATION_JOURNEY_SUMMARY}
                     if precise_transmutation and u.upgrade_id == "transmutacao_precisa" else u.to_dict()
                     for u in POWER_UPGRADE_CATALOG.get(pid.value, ())
                 ],
@@ -673,9 +677,9 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         run = self._slots[m].run
         if run is None or run.stage != JourneyStage.INITIAL_CORE:
-            raise ValueError("Nenhuma seleção de núcleo inicial ativa.")
+            raise ValueError(PlayerText("errors.noCoreChoice", "Nenhuma seleção de núcleo inicial ativa."))
         if core_id not in {c.core_id for c in run.core_offers}:
-            raise ValueError("O núcleo selecionado não faz parte das ofertas desta jornada.")
+            raise ValueError(PlayerText("errors.invalidCoreChoice", "O núcleo selecionado não faz parte das ofertas desta jornada."))
         apply_starter_core(run.build, core_id)
         run.chosen_core_id = core_id
         run.stage = JourneyStage.INITIAL_DRAFT
@@ -691,7 +695,7 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         run = self._slots[m].run
         if run is None or run.stage != JourneyStage.INITIAL_DRAFT:
-            raise ValueError("Nenhuma construção inicial de grimório ativa.")
+            raise ValueError(PlayerText("errors.noDraft", "Nenhuma construção inicial de grimório ativa."))
         offered = [PowerId(o["power_id"]) for o in run.draft_offers]
         complete = apply_starter_draft_pick(run.build, offered, PowerId(power_id))
         if complete:
@@ -752,9 +756,9 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         run = self._slots[m].run
         if run is None or run.stage != JourneyStage.MAP:
-            raise ValueError("Navegação pelo mapa disponível apenas na tela de exploração.")
+            raise ValueError(PlayerText("errors.mapNotActive", "Navegação pelo mapa disponível apenas na tela de exploração."))
         if not run.act_map.can_travel_to(node_id):
-            raise ValueError(f"Caminho inválido ou inacessível no mapa: {node_id}")
+            raise ValueError(PlayerText("errors.routeUnavailable", f"Caminho inválido ou inacessível no mapa: {node_id}"))
 
         node = run.act_map.get_node(node_id)
         run.last_event_outcome = None
@@ -844,10 +848,10 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         run = self._slots[m].run
         if run is None or run.stage != JourneyStage.PREP:
-            raise ValueError("Nenhum desafio opcional ativo para contornar.")
+            raise ValueError(PlayerText("errors.noOptionalChallenge", "Nenhum desafio opcional ativo para contornar."))
         node = run.current_node()
         if node is None or not (node.is_optional_challenge or node.effective_kind == NodeKind.CHALLENGE):
-            raise ValueError("Apenas desafios opcionais podem ser contornados sem combate.")
+            raise ValueError(PlayerText("errors.requiredEncounter", "Apenas desafios opcionais podem ser contornados sem combate."))
         run.extra_scout_count += 1
         if node.node_id not in run.act_map.completed_node_ids:
             run.act_map.completed_node_ids.append(node.node_id)
@@ -866,7 +870,7 @@ class JourneySessionManager:
     def _require_out_of_duel_stage(self, mode: str) -> JourneyRunState:
         run = self._slots[_validate_mode(mode)].run
         if run is None:
-            raise ValueError("Nenhuma jornada ativa.")
+            raise ValueError(PlayerText("errors.noJourney", "Nenhuma jornada ativa."))
         if run.stage not in (
             JourneyStage.MAP,
             JourneyStage.PREP,
@@ -874,7 +878,7 @@ class JourneySessionManager:
             JourneyStage.REWARD,
             JourneyStage.ACT_COMPLETE,
         ):
-            raise ValueError("Reorganização ou venda disponível apenas fora dos duelos.")
+            raise ValueError(PlayerText("errors.loadoutDuringDuel", "Reorganização ou venda disponível apenas fora dos duelos."))
         return run
 
     def update_loadout(
@@ -917,10 +921,10 @@ class JourneySessionManager:
         slot = self._slots[m]
         run = slot.run
         if run is None or run.stage != JourneyStage.PREP:
-            raise ValueError("A jornada não está na etapa de preparação para duelo.")
+            raise ValueError(PlayerText("errors.noDuelPreparation", "A jornada não está na etapa de preparação para duelo."))
         node = run.current_node()
         if node is None or not node.is_combat or node.enemy is None:
-            raise ValueError("O nó atual não é um encontro de combate.")
+            raise ValueError(PlayerText("errors.noDuelPreparation", "O nó atual não é um encontro de combate."))
 
         wager: Optional[ActiveWager] = None
         if wager_id:
@@ -1047,7 +1051,7 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         slot = self._slots[m]
         if slot.run is None or slot.run.stage != JourneyStage.MATCH or slot.active_match is None:
-            raise ValueError("Nenhum duelo de jornada ativo no momento.")
+            raise ValueError(PlayerText("errors.noDuel", "Nenhum duelo de jornada ativo no momento."))
         if decision_token is not None and decision_token != self._decision_token(m):
             raise IllegalActionError("A mesa avançou. Atualize o duelo para continuar.")
         if slot.active_match.is_finished or slot.active_match.awaiting_next_hand:
@@ -1110,9 +1114,9 @@ class JourneySessionManager:
         slot = self._slots[m]
         run = slot.run
         if run is None or run.stage != JourneyStage.MATCH or slot.active_match is None:
-            raise ValueError("Nenhum duelo de jornada ativo.")
+            raise ValueError(PlayerText("errors.noDuel", "Nenhum duelo de jornada ativo."))
         if not slot.active_match.is_finished:
-            raise ValueError("O duelo ainda não foi concluído.")
+            raise ValueError(PlayerText("errors.duelInProgress", "O duelo ainda não foi concluído."))
 
         node = run.current_node()
         assert node is not None
@@ -1146,6 +1150,7 @@ class JourneySessionManager:
         if run.pending_conditional_bounty and run.lives > 0:
             b = run.pending_conditional_bounty
             bounty_res["source"] = b.get("source_event")
+            bounty_res["source_id"] = b.get("source_event_id")
             if won:
                 wf = int(b.get("win_fragments", 0))
                 wr = int(b.get("win_rerolls", 0))
@@ -1169,6 +1174,7 @@ class JourneySessionManager:
         run.last_duel_summary = {
             "node_id": node.node_id,
             "node_title": node.title,
+            "enemy_id": node.enemy.enemy_id if node.enemy else None,
             "enemy_name": node.enemy.name if node.enemy else "",
             "won": won,
             "scores": final_scores,
@@ -1255,7 +1261,7 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         run = self._slots[m].run
         if run is None or run.stage != JourneyStage.REWARD or run.reward_state is None:
-            raise ValueError("Nenhuma recompensa pendente para reivindicar.")
+            raise ValueError(PlayerText("errors.noReward", "Nenhuma recompensa pendente para reivindicar."))
         res = claim_reward_offer(
             run.build,
             run.reward_state,
@@ -1280,7 +1286,7 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         run = self._slots[m].run
         if run is None or run.stage != JourneyStage.REWARD or run.reward_state is None:
-            raise ValueError("Nenhuma recompensa ativa para renovar.")
+            raise ValueError(PlayerText("errors.noReward", "Nenhuma recompensa ativa para renovar."))
         node = run.current_node()
         before_frag = run.build.fragments
         reroll_reward_offers(
@@ -1302,7 +1308,7 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         run = self._slots[m].run
         if run is None or run.stage != JourneyStage.REWARD or run.reward_state is None:
-            raise ValueError("Nenhuma recompensa ativa para pular.")
+            raise ValueError(PlayerText("errors.noReward", "Nenhuma recompensa ativa para pular."))
         bonus = skip_reward_offers(run.build, run.reward_state)
         run.fragments_earned_total += bonus
         node = run.current_node()
@@ -1317,7 +1323,7 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         run = self._slots[m].run
         if run is None or run.stage != JourneyStage.MERCHANT or run.merchant_state is None:
-            raise ValueError("Nenhum Mercador ativo no momento.")
+            raise ValueError(PlayerText("errors.noMerchant", "Nenhum Mercador ativo no momento."))
         res = buy_merchant_offer(
             run.build,
             run.merchant_state,
@@ -1339,7 +1345,7 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         run = self._slots[m].run
         if run is None or run.stage != JourneyStage.MERCHANT or run.merchant_state is None:
-            raise ValueError("Nenhum Mercador ativo no momento.")
+            raise ValueError(PlayerText("errors.noMerchant", "Nenhum Mercador ativo no momento."))
         node = run.current_node()
         before_frag = run.build.fragments
         reroll_merchant_stock(
@@ -1361,7 +1367,7 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         run = self._slots[m].run
         if run is None or run.stage != JourneyStage.MERCHANT:
-            raise ValueError("Nenhum Mercador ativo para encerrar visita.")
+            raise ValueError(PlayerText("errors.noMerchant", "Nenhum Mercador ativo para encerrar visita."))
         run.merchant_state = None
         self._finish_current_node_to_map(run, advance=True)
         run.state_revision += 1
@@ -1386,7 +1392,7 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         run = self._slots[m].run
         if run is None or run.stage != JourneyStage.EVENT or run.event_state is None:
-            raise ValueError("Nenhum evento ativo no momento.")
+            raise ValueError(PlayerText("errors.noEvent", "Nenhum evento ativo no momento."))
         before_frag = run.build.fragments
         res = apply_catalog_event_choice(
             run.build,
@@ -1407,9 +1413,12 @@ class JourneySessionManager:
         elif frag_diff < 0:
             run.fragments_spent_total += abs(frag_diff)
         run.last_event_outcome = {
+            "event_id": run.event_state["event_id"],
+            "choice_id": res["choice_id"],
             "event_title": res["event_title"],
             "title": res["title"],
             "outcome_detail": res["outcome_detail"],
+            "result": res["result"],
             "lives": run.lives,
         }
         node = run.current_node()
@@ -1430,10 +1439,10 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         run = self._slots[m].run
         if run is None or run.stage != JourneyStage.ACT_COMPLETE:
-            raise ValueError("Nenhum Ato concluído disponível para avançar.")
+            raise ValueError(PlayerText("errors.actInProgress", "Nenhum Ato concluído disponível para avançar."))
         is_chronicle = run.mode == "chronicle"
         if is_chronicle and run.act_number >= run.chronicle_stages:
-            raise ValueError("A última passagem de Crônicas já foi concluída.")
+            raise ValueError(PlayerText("errors.chronicleComplete", "A última passagem de Crônicas já foi concluída."))
 
         run.act_number += 1
         run.build.fragments += ACT_TRAVERSAL_BONUS_FRAGMENTS
@@ -1469,9 +1478,9 @@ class JourneySessionManager:
         m = _validate_mode(mode)
         run = self._slots[m].run
         if run is None or run.stage != JourneyStage.ACT_COMPLETE:
-            raise ValueError("Encerramento voluntário disponível após derrotar o Guardião de um Ato.")
+            raise ValueError(PlayerText("errors.endAfterGuardian", "Encerramento voluntário disponível após derrotar o Guardião de um Ato."))
         if run.mode != "expedition":
-            raise ValueError("Encerramento voluntário exclusivo de Expedições.")
+            raise ValueError(PlayerText("errors.endExpeditionOnly", "Encerramento voluntário exclusivo de Expedições."))
         run.stage = JourneyStage.VOLUNTARY_END
         run.history.append({
             "type": "voluntary_end",
@@ -1506,6 +1515,7 @@ class JourneySessionManager:
                 rules_detail = f"{rules_detail} [Aprimoramento — {upg_spec.name}: {upg_spec.summary}]"
             out.append({
                 "id": sp.id.value,
+                "text_id": power_text_id(pid, cfg.power_condition),
                 "name": sp.name,
                 "category": sp.category.value,
                 "base_cost": base_cost,
@@ -1520,6 +1530,8 @@ class JourneySessionManager:
                 "unlocked": True,
                 **({"upgrade_id": upg_spec.upgrade_id, "upgrade_name": upg_spec.name, "upgrade_summary": upg_spec.summary}
                    if upg_spec is not None else {}),
+                **({"upgrade_text_id": "transmutacao_precisa_journey"}
+                   if upg_id == "transmutacao_precisa" and precise_transmutation else {}),
             })
         return out
 
@@ -1617,7 +1629,7 @@ class JourneySessionManager:
         return {
             "active": True,
             "chronicle_stages": run.chronicle_stages if run.mode == "chronicle" else None,
-            "chronicle_passage": {"domain": passage[0], "text": passage[1]} if passage else None,
+            "chronicle_passage": {"id": run.act_number, "domain": passage[0], "text": passage[1]} if passage else None,
             "is_experimental": False,
             "mode": run.mode,
             "journey_id": run.journey_id,
@@ -1661,7 +1673,7 @@ class JourneySessionManager:
             "reward": (run.reward_state.to_public_dict(run.build, precise_transmutation=run.precise_transmutation)
                        if run.reward_state else None),
             "merchant": self._merchant_payload(run),
-            "event": run.event_state,
+            "event": public_event_state(run.event_state, run.build),
             "last_duel_summary": run.last_duel_summary,
             "initial_build_snapshot": run.initial_build_snapshot,
             "visited_acts_summary": list(run.visited_acts_summary),

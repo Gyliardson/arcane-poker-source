@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "build:web": "tsc -b && vite build --mode web",
     "preview": "vite preview",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -18,7 +19,9 @@
     "@fontsource/im-fell-english-sc": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
+    "@formatjs/icu-messageformat-parser": "^3.5.23",
     "@supabase/auth-js": "2.119.2",
+    "intl-messageformat": "^12.2.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

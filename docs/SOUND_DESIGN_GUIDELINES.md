@@ -101,3 +101,7 @@ O build inclui a atribuição dos sons em `dist/licenses/`. O perfil isolado ser
 Pages entrega os OGGs locais do build web e suas atribuições. A preferência de áudio pertence ao perfil autenticado, incluindo visitantes. A espera pela primeira conexão e a opção de tentar novamente usam texto como fonte de informação, inclusive com áudio mudo. Eventos causais confirmados continuam sendo a fonte dos sons de jogo. Distribuição e operação.
 
 O mixer cria ou retoma seu `AudioContext` durante um gesto legítimo. Até esse ponto, a cena desejada é armazenada sem iniciar o contexto. Depois da liberação, a cena atual pode começar e a captura de QA usa o mesmo gesto. Verificação do Goal 09.1.
+
+## 10. Localização (Goal 09.2)
+
+A reprodução usa os IDs de eventos e poderes do motor. O texto localizado e a preferência de idioma ficam no frontend. Verifique o mesmo evento com as três localidades, a leitura com som mudo e os canais de Configurações com números na localidade selecionada. [Manutenção dos catálogos](INTERNATIONALIZATION.md).

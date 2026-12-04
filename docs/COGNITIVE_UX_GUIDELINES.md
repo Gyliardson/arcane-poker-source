@@ -261,3 +261,7 @@ Jornadas e Duelo Independente apresentam a falha no painel existente, com uma es
 ## 21. Goal 09 — Entrada web e conta
 
 A conexão inicial ocupa a superfície de entrada até carregar ou apresentar uma nova tentativa. O texto identifica a espera sem percentual estimado. O prazo da tentativa inclui a espera por outra aba e a recuperação de sessão. Quando a tentativa termina sem carregar, o botão `Tentar novamente` permanece disponível. A página Sobre recomenda jogar em computador antes de apresentar os detalhes de privacidade. Conta concentra a identidade, a confirmação de saída e exclusão e o acesso a privacidade e créditos. O primeiro portal pode pedir uma verificação de visitante. Essas decisões permanecem disponíveis até a ação do jogador, com o mesmo texto em Normal, Rápida, Movimento Reduzido e com áudio mudo. Depois de falha de um comando de jogo, a recuperação mantém a leitura do estado confirmado. Inventário de informação.
+
+## 22. Goal 09.2 — Texto em diferentes idiomas
+
+Uma mesma região mantém a responsabilidade por estado, ação ou evento em todos os idiomas. O cálculo de leitura recebe o texto localizado para o evento autorizado. O histórico reapresenta as mensagens a partir das chaves públicas na sequência existente. Decisões aguardam o jogador. O seletor de idioma fica em Configurações e a mesa continua aberta ao trocar. Verifique o texto em uso nos três ritmos, com áudio mudo e nos tamanhos suportados. [Guia editorial](EDITORIAL_GUIDE.md), [manutenção dos catálogos](INTERNATIONALIZATION.md).

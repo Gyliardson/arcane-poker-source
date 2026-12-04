@@ -2,6 +2,8 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useStat
 import { api } from './api/client';
 import { consumeOAuthError, startVisitor, turnstileSiteKey, webBuild } from './api/webAuth';
 import { arcaneAudio } from './audio/AudioEngine';
+import { useI18n } from './i18n';
+import { translatePlayerError } from './i18n/playerError';
 import { CloseIcon } from './components/ArcaneIcons';
 import { CodexModal } from './components/CodexModal';
 import { ConnectionErrorPanel } from './components/ConnectionErrorPanel';
@@ -31,12 +33,6 @@ const JourneyScreen = lazy(() => import('./components/JourneyScreen').then(m => 
 const MenuLabScreen = import.meta.env.MODE === 'web' ? null : lazy(() => import('./menulab/MenuLabScreen'));
 const StrategicLabScreen = lazy(() => import('./components/StrategicLabScreen').then(m => ({ default: m.StrategicLabScreen })));
 const WebAccountModal = lazy(() => import('./components/WebAccountModal').then(m => ({ default: m.WebAccountModal })));
-
-const LOADING_MENU = (
-  <div className="menu-screen">
-    <div className="pixel-panel">Carregando Grimório de Arcane Poker...</div>
-  </div>
-);
 
 type ViewMode =
   | 'menu'
@@ -83,6 +79,10 @@ function resolveInitialViewMode(): { view: ViewMode; openDev: boolean } {
 }
 
 export function App() {
+  const { t } = useI18n();
+  const loadingMenu = (
+    <div className="menu-screen"><div className="pixel-panel" role="status">{t('app.loading')}</div></div>
+  );
   const initialRoute = useMemo(() => resolveInitialViewMode(), []);
   const [bootstrap, setBootstrap] = useState<BootstrapDTO | null>(null);
   const settingsSync = useRef({
@@ -99,7 +99,7 @@ export function App() {
   const [forceNewExpedition, setForceNewExpedition] = useState(false);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ failure: unknown } | null>(null);
   const [codexOpen, setCodexOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [devHubOpen, setDevHubOpen] = useState(initialRoute.openDev);
@@ -144,7 +144,7 @@ export function App() {
 
   const loadBootstrap = useCallback(() => {
     setError(null);
-    refreshBootstrap().catch((e) => setError(String(e.message || e)));
+    refreshBootstrap().catch((failure) => setError({ failure }));
   }, [refreshBootstrap]);
 
   useEffect(loadBootstrap, [loadBootstrap]);
@@ -199,8 +199,8 @@ export function App() {
       if (refreshBootAfter) {
         await refreshBootstrap();
       }
-    } catch (e: any) {
-      setError(String(e?.message || e || 'Erro inesperado.'));
+    } catch (failure) {
+      setError({ failure });
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -281,7 +281,7 @@ export function App() {
         if (revision === sync.revision) display(updated);
         return true;
       } catch (error) {
-        setError(error instanceof Error ? error.message : String(error));
+        setError({ failure: error });
         if (revision === sync.revision && sync.confirmed) display(sync.confirmed);
         return false;
       } finally {
@@ -360,7 +360,7 @@ export function App() {
     busyRef.current = true;
     setBusy(true);
     setError(null);
-    void enterAsVisitor(enter).catch((failure) => setError(String(failure.message || failure))).finally(() => {
+    void enterAsVisitor(enter).catch((failure) => setError({ failure })).finally(() => {
       busyRef.current = false;
       setBusy(false);
     });
@@ -413,12 +413,12 @@ export function App() {
   });
 
   if (!bootstrap) {
-    if (error) return <ConnectionErrorPanel message={error} onRetry={loadBootstrap} isolated={webBuild} />;
+    if (error) return <ConnectionErrorPanel message={translatePlayerError(t, error.failure, 'app.connectionError')} onRetry={loadBootstrap} isolated={webBuild} />;
     if (webBuild) return <div className="menu-screen"><div className="pixel-panel">
       <h1>Arcane Poker</h1>
-      <p role="status">Conectando ao servidor. A primeira conexão pode levar cerca de um minuto.</p>
+      <p role="status">{t('app.connecting')}</p>
     </div></div>;
-    return LOADING_MENU;
+    return loadingMenu;
   }
 
   const run = session?.run || null;
@@ -428,7 +428,7 @@ export function App() {
 
   return (
     <div className={speedClass}>
-      <Suspense fallback={LOADING_MENU}>
+      <Suspense fallback={loadingMenu}>
       {viewMode === 'menu' && <MainMenu {...buildMenuProps(false)} animationSpeed={animationSpeed} />}
       {webBuild && (accountOpen || visitorEntry) && <WebAccountModal
         account={bootstrap.account}
@@ -634,12 +634,12 @@ export function App() {
 
       {error && (
         <div className="toast-error" role="alert" data-testid="error-toast">
-          <span>{error}</span>
+          <span>{translatePlayerError(t, error.failure)}</span>
           <button
             type="button"
             className="btn btn-ghost btn-sm"
             onClick={() => setError(null)}
-            aria-label="Fechar aviso"
+            aria-label={t('app.closeNotice')}
           >
             <CloseIcon size={13} />
           </button>

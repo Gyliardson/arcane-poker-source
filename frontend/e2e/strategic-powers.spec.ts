@@ -53,7 +53,7 @@ test('P03.2A playtest setup, private choice by keyboard, reload and closed seed'
   await page.keyboard.press('Enter');
   await expect(choice).toBeHidden();
   await waitForAction(page, false);
-  await expect(page.getByTestId('match-log')).toContainText('conservou');
+  await expect(page.getByTestId('match-log')).toContainText('Você manteve a própria carta ao concluir Investida Arcana.');
   await expect(page.getByTestId('opp-card-0')).toHaveAttribute('aria-label', 'Carta oculta');
   const session = await (await request.get('/api/powers/session')).json();
   expect(session.match.me.powers_used).toBe(1);

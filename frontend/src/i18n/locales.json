@@ -1,0 +1,17 @@
+{
+  "pt-BR": {
+    "language": "pt",
+    "name": "Português (Brasil)",
+    "missingText": "Texto indisponível"
+  },
+  "en": {
+    "language": "en",
+    "name": "English",
+    "missingText": "Text unavailable"
+  },
+  "es-419": {
+    "language": "es",
+    "name": "Español (Latinoamérica)",
+    "missingText": "Texto no disponible"
+  }
+}

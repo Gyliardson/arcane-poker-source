@@ -1,3 +1,6 @@
+import { useI18n } from '../i18n';
+import { PlayerMessageError, translatePlayerError } from '../i18n/playerError';
+import { phaseName, powerName, powerCopy } from '../i18n/gameText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiConnectionError } from '../api/client';
 import { arcaneAudio } from '../audio/AudioEngine';
@@ -48,11 +51,7 @@ interface Props {
 }
 
 const CANONICAL_MAIN_VARIANT_ID = 'hybrid_5p_6c';
-const CONCENTRATE_LABELS: Record<ConcentrateMode, string> = {
-  once: 'Uma vez por mão',
-  capacity: 'Reutilizável até a capacidade',
-  spend_focus: 'Reutilizável, consome o Foco ativo',
-};
+const concentrateModes = ['once', 'capacity', 'spend_focus'] as const;
 
 export const StrategicLabScreen: React.FC<Props> = ({
   mode = 'lab',
@@ -65,6 +64,8 @@ export const StrategicLabScreen: React.FC<Props> = ({
   isolated = false,
   onBackToMenu,
 }) => {
+  const { t, locale, formatNumber } = useI18n();
+  const rate = (value: number, digits: number) => formatNumber(value, { style: 'percent', minimumFractionDigits: digits, maximumFractionDigits: digits });
   const isGrimoireLab = mode === 'grimoire-lab';
   const isGrimoireMode = mode === 'grimoire' || isGrimoireLab;
   const isMainMode = mode === 'main' || isGrimoireMode;
@@ -78,8 +79,10 @@ export const StrategicLabScreen: React.FC<Props> = ({
   const [sessionSeq, setSessionSeq] = useState(0);
   const [telemetry, setTelemetry] = useState<LabTelemetrySummaryDTO | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ cause: unknown } | null>(null);
+  const error = failure ? translatePlayerError(t, failure.cause) : null;
+  const [connectionFailure, setConnectionFailure] = useState<{ cause: unknown } | null>(null);
+  const connectionError = connectionFailure ? translatePlayerError(t, connectionFailure.cause, 'app.connectionError') : null;
   const inFlight = useRef(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
 
@@ -147,11 +150,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
         if (cancelled) return;
         if ((!usesOwnCatalog && !Array.isArray(cat?.variants)) || (isPowerMode && !powers?.conditions.length) ||
             (isGrimoireMode && !grimoire?.rivals.length) || typeof cur.active !== 'boolean') {
-          throw new ApiConnectionError(
-            isMainMode
-              ? 'O servidor não respondeu com os dados do Duelo Arcano.'
-              : 'O servidor não respondeu com os dados do Laboratório Estratégico.',
-          );
+          throw new ApiConnectionError('duel.sessionUnavailable');
         }
         setCatalog(cat);
         setPowerConditions(powers?.conditions ?? null);
@@ -170,14 +169,14 @@ export const StrategicLabScreen: React.FC<Props> = ({
             : await api.startLabSession({ variant_id: CANONICAL_MAIN_VARIANT_ID });
           if (cancelled) return;
           if (!started.active || !started.match || !started.variant) {
-            throw new ApiConnectionError('Não foi possível iniciar o confronto.');
+            throw new ApiConnectionError('duel.startFailed');
           }
           setSession(started);
           setSessionSeq((s) => s + 1);
           syncFormFromSession(started);
         }
       } catch (e: any) {
-        if (!cancelled) setConnectionError(String(e?.message || e));
+        if (!cancelled) setConnectionFailure({ cause: e });
       }
     })();
     return () => {
@@ -186,7 +185,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
   }, [loadAttempt, isMainMode, isPowerMode, isGrimoireMode, surface, syncFormFromSession, usesOwnCatalog]);
 
   const retryConnection = () => {
-    setConnectionError(null);
+    setConnectionFailure(null);
     setSession(null);
     setLoadAttempt((attempt) => attempt + 1);
   };
@@ -209,15 +208,15 @@ export const StrategicLabScreen: React.FC<Props> = ({
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
-    setError(null);
+    setFailure(null);
     try {
       const next = await fn();
       setSession(next);
       setSessionSeq((s) => s + 1);
       syncFormFromSession(next);
     } catch (e: any) {
-      if (e instanceof ApiConnectionError) setConnectionError(e.message);
-      else setError(String(e?.message || e || 'Erro inesperado na partida.'));
+      if (e instanceof ApiConnectionError) setConnectionFailure({ cause: e });
+      else setFailure({ cause: e });
     } finally {
       inFlight.current = false;
       setBusy(false);
@@ -231,7 +230,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
       setTelemetry(sum);
       setTelemetryOpen(true);
     } catch (e: any) {
-      setError(String(e?.message || e));
+      setFailure({ cause: e });
     }
   };
 
@@ -259,7 +258,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
 
   const handleStartConfigured = () => {
     if (formPowers.length !== 3) {
-      setError('Selecione exatamente 3 poderes para o seu grimório.');
+      setFailure({ cause: new PlayerMessageError('duel.chooseThree') });
       return;
     }
     const parsedSeed = /^\d+$/.test(formSeed.trim()) ? parseInt(formSeed.trim(), 10) : undefined;
@@ -348,7 +347,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
       current_act: 1,
       current_encounter: {
         enemy_id: em.enemy_id,
-        name: em.name,
+        name: t('lab.rivalName', { archetype: t('content.archetype.' + em.archetype.id + '.name', {}, em.archetype.name) }),
         title: em.title,
         act: 1,
         encounter_index: 0,
@@ -382,7 +381,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
         reward_durations_sec: [],
       },
     };
-  }, [session, isMainMode, isGrimoireMode]);
+  }, [session, isMainMode, isGrimoireMode, t]);
 
   const primaryVariants = useMemo(
     () => (catalog?.variants || []).filter((v) => v.category !== 'controlled_comparison'),
@@ -436,7 +435,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
     return (
       <div className="menu-screen" data-testid={isMainMode ? 'main-duel-loading' : 'strategic-lab-loading'}>
         <div className="pixel-panel" role="status">
-          {isMainMode ? 'Preparando Mesa de Duelo Arcano...' : 'Inicializando Laboratório Estratégico...'}
+          {isMainMode ? t('duel.loading') : t('duel.labLoading')}
         </div>
       </div>
     );
@@ -464,18 +463,18 @@ export const StrategicLabScreen: React.FC<Props> = ({
               </div>
             </div>
 
-            <div className="topbar-act-plaque duel-format-plaque" title={grimoireProfile?.name ?? '5 fases, Carta Selada na Convergência e composição 2+3'}>
-              <span className="topbar-act-main">{isGrimoireMode ? 'Duelo Estratégico' : 'Duelo Arcano'}</span>
+            <div className="topbar-act-plaque duel-format-plaque" title={grimoireProfile ? t('lab.profile.' + grimoireProfile.id, {}, grimoireProfile.name) : t('duel.plaqueHint')}>
+              <span className="topbar-act-main">{isGrimoireMode ? t('duel.strategic') : t('duel.arcane')}</span>
               <span className="topbar-act-sub">{isGrimoireLab
-                ? `${session.powers_catalog.length} poderes · ${currentMatch.investida_v2 ? 'V2' : 'V1'}`
+                ? t('lab.profilePowerCount', { count: session.powers_catalog.length, version: currentMatch.investida_v2 ? 'V2' : 'V1' })
                 : isGrimoireMode
-                ? 'MD5 · 5 Fases · 2+3'
-                : '5 Fases · 2+3'}</span>
+                ? t('duel.plaqueGrimoire')
+                : t('duel.plaque')}</span>
             </div>
 
             {session.config?.seed !== undefined && (!isGrimoireMode || isGrimoireLab) && (
               <span className="topbar-meta-chip seed tabular-nums" data-testid="duel-seed-chip">
-                {isGrimoireLab ? 'Seed pública' : 'Seed'} #{session.config.seed}
+                {isGrimoireLab ? t('duel.publicSeed') : t('duel.seed')} #{session.config.seed}
               </span>
             )}
           </div>
@@ -491,7 +490,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
               data-testid="btn-duel-grimoire"
             >
               <SwordCrossIcon size={15} />
-              <span>Grimório</span>
+              <span>{t('duel.grimoire')}</span>
             </button>
 
             <button
@@ -504,7 +503,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
               data-testid="btn-duel-rules"
             >
               <CodexIcon size={15} />
-              <span>Regras</span>
+              <span>{t('duel.rules')}</span>
             </button>
 
             <button
@@ -512,18 +511,18 @@ export const StrategicLabScreen: React.FC<Props> = ({
               className="topbar-btn"
               disabled={busy}
               onClick={isGrimoireMode ? () => setSetupOpen(true) : handleQuickNewDuel}
-              title="Inicia um novo duelo com nova distribuição"
+              title={t('duel.newHint')}
               data-testid="btn-duel-new"
             >
               <RerollIcon size={15} />
-              <span>Novo Duelo</span>
+              <span>{t('duel.new')}</span>
             </button>
 
             <button
               type="button"
               className={`topbar-btn topbar-btn-icon ${muted ? 'muted' : ''}`}
               onClick={onToggleMute}
-              aria-label={muted ? 'Reativar áudio' : 'Silenciar áudio'}
+              aria-label={muted ? t('duel.unmute') : t('duel.mute')}
               aria-pressed={muted}
               data-testid="btn-toggle-mute"
             >
@@ -532,15 +531,15 @@ export const StrategicLabScreen: React.FC<Props> = ({
 
             <button type="button" className="topbar-btn" onClick={onOpenSettings}>
               <SettingsIcon size={15} />
-              <span>Opções</span>
+              <span>{t('duel.options')}</span>
             </button>
 
             <button
               type="button"
               className="topbar-btn topbar-btn-icon"
               onClick={onBackToMenu}
-              title="Voltar ao Menu Principal"
-              aria-label="Menu Principal"
+              title={t('duel.menuHint')}
+              aria-label={t('duel.menu')}
               data-testid="btn-duel-menu"
             >
               <MenuIcon size={15} />
@@ -558,21 +557,21 @@ export const StrategicLabScreen: React.FC<Props> = ({
               </div>
             </div>
 
-            <span className="lab-badge-chip" title="Área Experimental Separada — Comparação de Variantes">
+            <span className="lab-badge-chip" title={t('lab.experiment')}>
               <SparkIcon size={12} />
-              <span data-testid="lab-rules-generation">{isPowerMode ? 'P03.2A' : legacyRules ? 'Regras P01' : 'Regras P02'}</span>
+              <span data-testid="lab-rules-generation">{isPowerMode ? 'P03.2A' : legacyRules ? t('lab.rulesP01') : t('lab.rulesP02')}</span>
             </span>
 
             {session.config?.seed !== undefined && (
               <span className="topbar-meta-chip seed tabular-nums" data-testid="lab-seed-chip">
-                {isPowerMode ? 'Seed pública' : 'Seed'} #{session.config.seed}
+                {isPowerMode ? t('duel.publicSeed') : t('duel.seed')} #{session.config.seed}
               </span>
             )}
           </div>
 
           {isPowerMode ? (
-            <span className="topbar-meta-chip">{session.variant.name}</span>
-          ) : <div className="lab-variant-pills" role="group" aria-label="Alternar variante experimental">
+            <span className="topbar-meta-chip">{t('lab.variant.' + session.variant.variant_id + '.name', {}, session.variant.name)}</span>
+          ) : <div className="lab-variant-pills" role="group" aria-label={t('lab.switchVariant')}>
             {primaryVariants.map((v) => (
               <button
                 key={v.variant_id}
@@ -586,7 +585,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
                 title={v.rules_summary}
                 data-testid={`lab-quick-variant-${v.variant_id}`}
               >
-                {v.short_label}
+                {t('lab.variant.' + v.variant_id + '.short_label', {}, v.short_label)}
               </button>
             ))}
           </div>}
@@ -602,7 +601,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
               data-testid="btn-lab-setup"
             >
               <SparkIcon size={14} />
-              <span>Configurar</span>
+              <span>{t('lab.configure')}</span>
             </button>
 
             <button
@@ -615,7 +614,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
               data-testid="btn-lab-rules"
             >
               <CodexIcon size={14} />
-              <span>{isPowerMode ? 'Códice' : 'Regras'}</span>
+              <span>{isPowerMode ? t('lab.codex') : t('duel.rules')}</span>
             </button>
 
             {!isPowerMode && <button
@@ -625,7 +624,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
               data-testid="btn-lab-telemetry"
             >
               <LabChartIcon size={14} />
-              <span>Telemetria</span>
+              <span>{t('lab.telemetry')}</span>
             </button>}
 
             {!isPowerMode && <button
@@ -636,18 +635,18 @@ export const StrategicLabScreen: React.FC<Props> = ({
                 arcaneAudio.play('card_shuffle', { volume: 0.8 });
                 void runLabCall(() => api.restartLabSession());
               }}
-              title="Reinicia o confronto com a mesma seed, cenário e variante"
+              title={t('lab.resetHint')}
               data-testid="btn-lab-restart"
             >
               <RerollIcon size={14} />
-              <span>Reiniciar</span>
+              <span>{t('lab.reset')}</span>
             </button>}
 
             <button
               type="button"
               className={`topbar-btn topbar-btn-icon ${muted ? 'muted' : ''}`}
               onClick={onToggleMute}
-              aria-label={muted ? 'Reativar áudio' : 'Silenciar áudio'}
+              aria-label={muted ? t('duel.unmute') : t('duel.mute')}
               aria-pressed={muted}
               data-testid="btn-toggle-mute"
             >
@@ -656,15 +655,15 @@ export const StrategicLabScreen: React.FC<Props> = ({
 
             <button type="button" className="topbar-btn" onClick={onOpenSettings}>
               <SettingsIcon size={14} />
-              <span>Opções</span>
+              <span>{t('duel.options')}</span>
             </button>
 
             <button
               type="button"
               className="topbar-btn topbar-btn-icon"
               onClick={onBackToMenu}
-              title="Voltar ao Menu Principal"
-              aria-label="Menu Principal"
+              title={t('duel.menuHint')}
+              aria-label={t('duel.menu')}
               data-testid="btn-lab-menu"
             >
               <MenuIcon size={15} />
@@ -698,7 +697,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
             setSetupOpen(true);
           }
         }}
-        continueMatchLabel={isGrimoireMode ? 'Preparar outro duelo' : isMainMode ? 'Novo Duelo Arcano' : 'Configurar Novo Ensaio / Comparar'}
+        continueMatchLabel={isGrimoireMode ? t('duel.next') : isMainMode ? t('duel.nextArcane') : t('duel.nextLab')}
       />
 
       {/* === MODAL: GRIMÓRIO & RIVAL (Main Mode) OR CONFIGURAR ENSAIO (Lab Mode) === */}
@@ -714,12 +713,12 @@ export const StrategicLabScreen: React.FC<Props> = ({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <div>
                 <h2 style={{ margin: 0 }}>
-                  {isMainMode ? 'Preparar Grimório e Adversário' : 'Configurar Ensaio — Laboratório Estratégico'}
+                  {isMainMode ? t('lab.prepare') : t('lab.configureTrial')}
                 </h2>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                   {isMainMode
-                    ? 'Escolha os 3 poderes do seu grimório e o arquétipo rival para o Duelo Arcano (5 Fases · Carta Selada · 2+3).'
-                    : 'Área experimental isolada. Nenhuma alteração afeta saves ou regras da v0.5.3 estável.'}
+                    ? t('lab.mainHelp')
+                    : t('lab.trialHelp')}
                 </div>
               </div>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSetupOpen(false)}>
@@ -731,7 +730,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
               {!isMainMode && (
                 <div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--gold-bright)', fontWeight: 700, marginBottom: 6 }}>
-                    1. Variante de Regras
+                    {t('lab.variantStep')}
                   </div>
                   <div className="lab-variants-grid">
                     {primaryVariants.map((v) => (
@@ -742,9 +741,9 @@ export const StrategicLabScreen: React.FC<Props> = ({
                         onClick={() => setFormVariantId(v.variant_id)}
                         data-testid={`lab-select-variant-${v.variant_id}`}
                       >
-                        <strong style={{ color: 'var(--gold-spec)', fontSize: '0.88rem' }}>{v.name}</strong>
+                        <strong style={{ color: 'var(--gold-spec)', fontSize: '0.88rem' }}>{t('lab.variant.' + v.variant_id + '.name', {}, v.name)}</strong>
                         <span style={{ fontSize: '0.74rem', color: 'var(--text-soft)', lineHeight: 1.35 }}>
-                          {v.description}
+                          {t('lab.variant.' + v.variant_id + '.description', {}, v.description)}
                         </span>
                       </button>
                     ))}
@@ -758,8 +757,8 @@ export const StrategicLabScreen: React.FC<Props> = ({
                       data-testid="btn-toggle-advanced-variants"
                     >
                       {showAdvancedVariants
-                        ? 'Ocultar Controles Avançados (4F / 6C)'
-                        : 'Mostrar Controles Avançados (4 Fases com 6 Comunitárias)'}
+                        ? t('lab.hideAdvanced')
+                        : t('lab.showAdvanced')}
                     </button>
                     {showAdvancedVariants && (
                       <div className="lab-variants-grid" style={{ marginTop: 8, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
@@ -771,9 +770,9 @@ export const StrategicLabScreen: React.FC<Props> = ({
                             onClick={() => setFormVariantId(v.variant_id)}
                             data-testid={`lab-select-variant-${v.variant_id}`}
                           >
-                            <strong style={{ color: 'var(--cyan-bright)', fontSize: '0.84rem' }}>{v.name}</strong>
+                            <strong style={{ color: 'var(--cyan-bright)', fontSize: '0.84rem' }}>{t('lab.variant.' + v.variant_id + '.name', {}, v.name)}</strong>
                             <span style={{ fontSize: '0.73rem', color: 'var(--text-soft)', lineHeight: 1.35 }}>
-                              {v.description}
+                              {t('lab.variant.' + v.variant_id + '.description', {}, v.description)}
                             </span>
                           </button>
                         ))}
@@ -787,7 +786,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
                 {!isMainMode && (
                   <div>
                     <label style={{ display: 'block', fontSize: '0.76rem', color: 'var(--gold-bright)', marginBottom: 4 }}>
-                      2. Cenário Reproduzível
+                      {t('lab.scenario')}
                     </label>
                     <select
                       className="arcane-select"
@@ -798,19 +797,19 @@ export const StrategicLabScreen: React.FC<Props> = ({
                     >
                       {catalog.scenarios.map((s) => (
                         <option key={s.scenario_id} value={s.scenario_id}>
-                          [{s.category}] {s.name}
+                          {t('lab.scenario.' + s.scenario_id + '.name', {}, s.name)}
                         </option>
                       ))}
                     </select>
                     <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                      {catalog.scenarios.find((s) => s.scenario_id === formScenarioId)?.description}
+                      {t('lab.scenario.' + formScenarioId + '.description', {}, catalog.scenarios.find((s) => s.scenario_id === formScenarioId)?.description ?? '')}
                     </div>
                   </div>
                 )}
 
                 <div>
                   <label style={{ display: 'block', fontSize: '0.76rem', color: 'var(--gold-bright)', marginBottom: 4 }}>
-                    {isMainMode ? 'Seed do duelo' : '3. Seed pareada e formato'}
+                    {isMainMode ? t('lab.duelSeed') : t('lab.seedFormat')}
                   </label>
                   <div style={{ display: 'flex', gap: 6 }}>
                     <input
@@ -826,9 +825,9 @@ export const StrategicLabScreen: React.FC<Props> = ({
                       type="button"
                       className="btn btn-secondary btn-sm"
                       onClick={() => setFormSeed(String(Math.floor(100000 + Math.random() * 8999999)))}
-                      title="Gerar nova seed aleatória"
+                      title={t('lab.randomHint')}
                     >
-                      Aleatória
+                      {t('lab.random')}
                     </button>
                   </div>
                   {!isMainMode && (
@@ -841,7 +840,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
                           className={`btn btn-sm ${formMatchFormat === wins ? 'btn-primary' : 'btn-secondary'}`}
                           onClick={() => setFormMatchFormat(wins)}
                         >
-                          {wins === 1 ? 'Mão Única' : `Melhor de ${wins * 2 - 1}`}
+                          {wins === 1 ? t('lab.single') : t('lab.bestOf', { count: wins * 2 - 1 })}
                         </button>
                       ))}
                     </div>
@@ -850,7 +849,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
 
                 <div>
                   <label style={{ display: 'block', fontSize: '0.76rem', color: 'var(--gold-bright)', marginBottom: 4 }}>
-                    {isMainMode ? 'Adversário' : '4. Adversário & Política'}
+                    {isMainMode ? t('lab.rival') : t('lab.rivalPolicy')}
                   </label>
                   <select
                     className="arcane-select"
@@ -861,7 +860,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
                   >
                     {catalog.archetypes.map((a) => (
                       <option key={a.id} value={a.id}>
-                        {a.name} — {a.title}
+                        {t('lab.archetypeLine', { name: t('content.archetype.' + a.id + '.name', {}, a.name), title: t('content.archetype.' + a.id + '.title', {}, a.title) })}
                       </option>
                     ))}
                   </select>
@@ -875,7 +874,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
                     >
                       {catalog.policies.map((p) => (
                         <option key={p.id} value={p.id}>
-                          {p.name}
+                          {t('lab.policy.' + p.id, {}, p.name)}
                         </option>
                       ))}
                     </select>
@@ -885,7 +884,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
 
               <div>
                 <div style={{ fontSize: '0.76rem', color: 'var(--gold-bright)', fontWeight: 700, marginBottom: 6 }}>
-                  {isMainMode ? `Seu Grimório de Combate (${formPowers.length}/3)` : `5. Seus 3 Poderes Equipados (${formPowers.length}/3)`}
+                  {t(isMainMode ? 'lab.combatGrimoire' : 'lab.equipped', { count: formPowers.length })}
                 </div>
                 <div className="lab-powers-picker">
                   {catalog.powers.map((pw) => {
@@ -896,12 +895,12 @@ export const StrategicLabScreen: React.FC<Props> = ({
                         type="button"
                         className={`lab-power-chip ${active ? 'selected' : ''}`}
                         onClick={() => handleTogglePower(pw.id)}
-                        title={`${pw.name} (custo ${pw.base_cost}): ${pw.summary}`}
+                        title={t('lab.spellHint', { spell: powerName(t, pw), cost: pw.base_cost, summary: powerCopy(t, pw, 'summary') })}
                         data-testid={`lab-power-pick-${pw.id}`}
                       >
                         <PowerSigil powerId={pw.id} size={16} />
                         <span>
-                          {pw.name} ({pw.base_cost})
+                          {t('grimoire.powerCost', { power: powerName(t, pw), cost: pw.base_cost })}
                         </span>
                       </button>
                     );
@@ -913,36 +912,36 @@ export const StrategicLabScreen: React.FC<Props> = ({
                 <>
                 <div className="pixel-panel-inset lab-economy-fields">
                   <label>
-                    Recuperação entre mãos
+                    {t('lab.recovery')}
                     <select className="arcane-select" value={formRecovery ?? 'reset'}
                       onChange={(e) => setFormRecovery(e.target.value === 'reset' ? null : Number(e.target.value))}>
-                      <option value="reset">Reinicia em 4</option>
-                      {[0, 1, 2, 3, 4, 5].map((gain) => <option key={gain} value={gain}>Preserva e recupera +{gain}</option>)}
+                      <option value="reset">{t('lab.resetBalance')}</option>
+                      {[0, 1, 2, 3, 4, 5].map((gain) => <option key={gain} value={gain}>{t('lab.recover', { gain })}</option>)}
                     </select>
                   </label>
                   <label>
-                    Capacidade de Arcana
+                    {t('lab.capacity')}
                     <select className="arcane-select" value={formArcanaCapacity}
                       onChange={(e) => setFormArcanaCapacity(Number(e.target.value))}>
                       {[4, 5, 6].map((capacity) => <option key={capacity} value={capacity}>{capacity}</option>)}
                     </select>
                   </label>
                   <label>
-                    Regra de Concentrar
+                    {t('lab.concentrate')}
                     <select className="arcane-select" value={formConcentrate}
                       onChange={(e) => setFormConcentrate(e.target.value as ConcentrateMode)}>
-                      {Object.entries(CONCENTRATE_LABELS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                      {concentrateModes.map(id => <option key={id} value={id}>{t('lab.concentrateMode.' + id)}</option>)}
                     </select>
                   </label>
                 </div>
                 <div className="pixel-panel-inset" style={{ padding: '10px 12px' }}>
                   <div style={{ fontSize: '0.76rem', color: 'var(--cyan-bright)', fontWeight: 700, marginBottom: 8 }}>
-                    Carta Selada e Limites de Conjuração
+                    {t('lab.sealedAndLimits')}
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
                     <div>
                       <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-soft)', marginBottom: 4 }}>
-                        Abertura da Carta Selada:
+                        {t('lab.sealOpening')}
                       </label>
                       <select
                         className="arcane-select"
@@ -951,19 +950,19 @@ export const StrategicLabScreen: React.FC<Props> = ({
                         onChange={(e) => setFormRevealIdx(e.target.value)}
                         data-testid="lab-select-reveal-phase"
                       >
-                        <option value="default">Padrão (Convergência)</option>
+                        <option value="default">{t('lab.sealDefault')}</option>
                         {selectedFormVariant.phases.map((ph, idx) => (
                           <option key={ph.id} value={String(idx)}>
-                            {idx === 0 ? `${ph.label} (Aberta no início)` : `Fase ${idx + 1}: ${ph.label}`}
+                            {idx === 0 ? t('lab.openAtStart', { phase: phaseName(t, ph.id, ph.label) }) : t('lab.openAtPhase', { number: idx + 1, phase: phaseName(t, ph.id, ph.label) })}
                           </option>
                         ))}
-                        <option value="none">Sem selo (3 abertas desde o início)</option>
+                        <option value="none">{t('lab.noSeal')}</option>
                       </select>
                     </div>
 
                     <div>
                       <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-soft)', marginBottom: 4 }}>
-                        <span id="lab-power-cap-label">Limite global por mão</span>
+                        <span id="lab-power-cap-label">{t('lab.cap')}</span>
                       </label>
                       <select
                         className="arcane-select"
@@ -973,9 +972,9 @@ export const StrategicLabScreen: React.FC<Props> = ({
                         data-testid="lab-select-power-cap"
                         aria-labelledby="lab-power-cap-label"
                       >
-                        <option value="default">Padrão da Variante (Sem teto)</option>
-                        <option value="none">Sem teto global</option>
-                        <option value="2">Teto 2 poderes por mão (controle)</option>
+                        <option value="default">{t('lab.capDefault')}</option>
+                        <option value="none">{t('lab.capUnlimited')}</option>
+                        <option value="2">{t('lab.capTwo')}</option>
                       </select>
                     </div>
 
@@ -987,7 +986,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
                         onChange={(e) => setFormSealedExc(e.target.checked)}
                       />
                       <label htmlFor="lab-sealed-exc" style={{ fontSize: '0.74rem', color: 'var(--text-soft)' }}>
-                        Permitir mirar Carta Selada fechada (exceção experimental)
+                        {t('lab.attackSeal')}
                       </label>
                     </div>
                   </div>
@@ -998,7 +997,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
                       onChange={(e) => setFormSingleUse(e.target.checked)}
                       data-testid="lab-single-use-powers"
                     />
-                    Limitar cada poder a um uso por mão
+                    {t('lab.oncePerSpell')}
                   </label>
                 </div>
                 </>
@@ -1016,17 +1015,17 @@ export const StrategicLabScreen: React.FC<Props> = ({
                     data-testid="btn-switch-to-lab"
                   >
                     <LabChartIcon size={13} />
-                    <span>Abrir Área Experimental (Variantes)</span>
+                    <span>{t('lab.openVariants')}</span>
                   </button>
                 ) : (
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => onSwitchMode?.('powers')}>
-                    Laboratório de Poderes P03.2A
+                    {t('lab.openPowerLab')}
                   </button>
                 )}
 
                 <div style={{ display: 'flex', gap: 10 }}>
                   <button type="button" className="btn btn-secondary" onClick={() => setSetupOpen(false)}>
-                    Cancelar
+                    {t('lab.cancel')}
                   </button>
                   <button
                     type="button"
@@ -1036,7 +1035,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
                     data-testid="btn-lab-start-match"
                   >
                     <PlayIcon size={14} />
-                    <span>{isMainMode ? 'Iniciar Duelo Arcano' : 'Iniciar Confronto no Laboratório'}</span>
+                    <span>{isMainMode ? t('lab.startMain') : t('lab.startTrial')}</span>
                   </button>
                 </div>
               </div>
@@ -1055,61 +1054,57 @@ export const StrategicLabScreen: React.FC<Props> = ({
           <div className="modal-card anim-modal-enter" style={{ maxWidth: 720 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
               <h2 style={{ margin: 0 }}>
-                {isPowerMode ? 'Códice de Poderes' : isMainMode ? 'Regras do Duelo Arcano (5 Fases)' : session.variant.name}
+                {isPowerMode ? t('duel.rulesPowers') : isMainMode ? t('duel.rulesTitle') : t('lab.variant.' + session.variant.variant_id + '.name', {}, session.variant.name)}
               </h2>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setRulesOpen(false)}>
+              <button type="button" className="btn btn-ghost btn-sm" aria-label={t('settings.close')} onClick={() => setRulesOpen(false)}>
                 <CloseIcon size={14} />
               </button>
             </div>
             <p style={{ color: 'var(--text-soft)', marginTop: 0, fontSize: '0.88rem' }}>
               {isMainMode
-                ? 'Estrutura principal de duelo tático: cinco fases crescentes, Carta Selada revelada na Convergência, composição obrigatória 2+3 e poderes reutilizáveis regulados pela sua Arcana.'
-                : session.variant.description}
+                ? t('duel.rulesIntro')
+                : t('lab.variant.' + session.variant.variant_id + '.description', {}, session.variant.description)}
             </p>
             <div className="pixel-panel-inset" style={{ padding: '10px 12px', fontSize: '0.8rem', marginBottom: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <div><strong>Cartas privadas</strong> · {activeRules.private_cards_count} cartas {
-                activeRules.sealed_reveal_phase_index === null || activeRules.sealed_reveal_phase_index === 0
-                  ? 'abertas desde o início'
-                  : `com uma Carta Selada que abre privadamente em ${activeRules.phases[activeRules.sealed_reveal_phase_index]?.label}`
+              <div>{t('duel.privateCards', {
+                count: activeRules.private_cards_count,
+                phase: activeRules.sealed_reveal_phase_index === null ? '' : phaseName(t, activeRules.phases[activeRules.sealed_reveal_phase_index]?.id ?? ''),
+                sealed: activeRules.sealed_reveal_phase_index === null || activeRules.sealed_reveal_phase_index === 0 ? 'no' : 'yes',
+              })}</div>
+              <div>{t('duel.phases', { phases: activeRules.phases.map(phase => t('duel.phaseAndCount', {
+                phase: phaseName(t, phase.id, phase.label), count: phase.target_community_count,
+                sealed: phase.reveals_sealed ? 'yes' : 'no',
+              })).join(' → ') })}</div>
+              <div>{t(activeRules.composition_mode === 'exact_2_plus_3' ? 'duel.exactHand' : 'duel.freeHand')}</div>
+              <div>{activeRules.max_powers_per_hand === null ? t('duel.unlimited') : t('duel.castingLimit', { count: activeRules.max_powers_per_hand })} {t(activeRules.single_use_powers_per_hand ? 'duel.singleCast' : 'duel.recast')}</div>
+              {isGrimoireMode && <div>{t('codex.grimoire')}</div>}
+              <div>{t(isGrimoireMode ? 'duel.actionsStrategic' : 'duel.actions')}</div>
+              <div>{activeRules.hands_to_win_match === 1 ? t('duel.oneHand') : t('duel.bestOf', { hands: activeRules.hands_to_win_match * 2 - 1, wins: activeRules.hands_to_win_match })} {
+                t(activeRules.draw_at_hand_limit ? 'duel.matchTie' : 'duel.legacyMatchTie', { limit: activeRules.hand_limit })
               }</div>
-              <div><strong>Fases:</strong> {session.variant.phases.map((p) => `${p.label} (${p.target_community_count}C${p.reveals_sealed ? ' · abre Selada' : ''})`).join(' -> ')}</div>
-              <div><strong>Avaliação:</strong> {session.variant.composition_mode === 'exact_2_plus_3' ? 'Obrigatória: exatamente 2 privadas + 3 comunitárias' : 'Livre: melhores 5 cartas dentre privadas e mesa'}</div>
-              <div><strong>Conjuração:</strong> {session.variant.max_powers_per_hand === null ? 'Sem teto global' : `Até ${session.variant.max_powers_per_hand} conjurações por mão`} &middot; {session.variant.single_use_powers_per_hand ? '1 uso por poder na mão' : 'Poderes podem ser reutilizados'}</div>
-              {isGrimoireMode && (
-                <div><strong>Grimório (3+1+2):</strong> 3 poderes fixos, 1 adaptável e 2 reservas. Após qualquer mão concluída (inclusive empatada), você pode substituir o Adaptável por uma reserva gratuitamente antes de distribuir a próxima mão.</div>
-              )}
-              <div><strong>Por fase:</strong> 1 ação normal e até 1 preparo instantâneo. Uma reação defensiva ocupa a ação normal.</div>
-              <div><strong>Confronto</strong> · {activeRules.hands_to_win_match === 1 ? 'Mão única decisiva' : `Melhor de ${activeRules.hands_to_win_match * 2 - 1}, até ${activeRules.hands_to_win_match} vitórias`}. Empates valem zero vitórias. {
-                activeRules.draw_at_hand_limit
-                  ? `Após ${activeRules.hand_limit} mãos, sem atingir o alvo, o confronto termina empatado.`
-                  : `No limite histórico de ${activeRules.hand_limit} mãos vence quem lidera. Com placar igual, você vence.`
+              <div>{t('duel.arcana', { start: activeRules.starting_arcana, capacity: activeRules.max_arcana })} {
+                activeRules.arcana_recovery === null ? t('duel.arcanaReset') : t('duel.arcanaRecovery', { gain: activeRules.arcana_recovery })
               }</div>
-              <div><strong>Arcana</strong> · {activeRules.starting_arcana} inicial, capacidade {activeRules.max_arcana}. {
-                activeRules.arcana_recovery === null
-                  ? 'O saldo reinicia a cada mão.'
-                  : `Entre mãos você guarda o saldo e recupera até +${activeRules.arcana_recovery}. O Foco e os efeitos da mão reiniciam.`
-              }</div>
-              <div><strong>Concentrar +{activeRules.concentrate_gain}</strong> · {CONCENTRATE_LABELS[activeRules.concentrate_mode]}. Usa a ação normal e requer espaço na reserva.</div>
+              <div>{t('duel.concentrate', { gain: activeRules.concentrate_gain, mode: activeRules.concentrate_mode })}</div>
             </div>
             {!isMainMode && legacyRules && onSwitchMode && (
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => onSwitchMode('main')}>
-                Jogar Duelo Arcano com as regras atuais
+                {t('duel.playNow')}
               </button>
             )}
             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              <strong>Janelas de Poderes:</strong>
+              <strong>{t('duel.spellWindows')}</strong>
               <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
                 {session.powers_catalog.map((p) => (
                   <li key={p.id}>
-                    <strong>{p.name}</strong> ({p.base_cost} Arcana): {(p.valid_phase_labels || p.valid_phases).join(', ')}
-                    {isPowerMode && <details><summary>Ver regra</summary><p>{p.rules_detail}</p></details>}
+                    {t('duel.spellWindow', { name: powerName(t, p), cost: p.base_cost, phases: new Intl.ListFormat(locale, { type: 'unit' }).format(p.valid_phases.map(phase => phaseName(t, phase))) })}
+                    {isPowerMode && <details><summary>{t('duel.spellRules')}</summary><p>{powerCopy(t, p, 'rules_detail')}</p></details>}
                   </li>
                 ))}
               </ul>
             </div>
             {isMainMode && (
               <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid rgba(201, 159, 73, 0.22)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <span>A integração completa desta estrutura à campanha roguelike de 3 Atos será construída em etapa dedicada.</span>
                 {onOpenCodex && (
                   <button
                     type="button"
@@ -1120,7 +1115,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
                     }}
                   >
                     <CodexIcon size={13} />
-                    <span>Abrir Códice</span>
+                    <span>{t('duel.openCodex')}</span>
                   </button>
                 )}
               </div>
@@ -1135,9 +1130,9 @@ export const StrategicLabScreen: React.FC<Props> = ({
           <div className="modal-card lab-setup-modal anim-modal-enter" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <div>
-                <h2 style={{ margin: 0 }}>Telemetria Experimental por Variante</h2>
+                <h2 style={{ margin: 0 }}>{t('lab.telemetryTitle')}</h2>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                  Dados isolados em data/lab_p01/telemetry.jsonl ({telemetry?.total_hand_records ?? 0} mãos concluídas).
+                  {t('lab.localRecord', { hands: telemetry?.total_hand_records ?? 0 })}
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -1149,7 +1144,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
                     setTelemetry(await api.getLabTelemetry());
                   }}
                 >
-                  Limpar Dados
+                  {t('lab.clear')}
                 </button>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTelemetryOpen(false)}>
                   <CloseIcon size={14} />
@@ -1159,43 +1154,47 @@ export const StrategicLabScreen: React.FC<Props> = ({
 
             {!telemetry || telemetry.by_variant.length === 0 ? (
               <div className="pixel-panel-inset" style={{ padding: 14, fontSize: '0.86rem', color: 'var(--text-soft)' }}>
-                Conclua ao menos uma mão no Laboratório para registrar telemetria comparativa.
+                {t('lab.empty')}
               </div>
             ) : (
               <div style={{ overflowX: 'auto' }}>
                 <table className="data-table tabular-nums" data-testid="lab-telemetry-table">
                   <thead>
                     <tr>
-                      <th>Variante</th>
-                      <th>Mãos</th>
-                      <th>Empates</th>
-                      <th>Poderes/Mão</th>
-                      <th>Mãos com Reuso</th>
-                      <th>Sem Magia</th>
-                      <th>Concentrar</th>
-                      <th>Arcana Rest.</th>
-                      <th>3ª Usada (2+3)</th>
+                      <th>{t('lab.columnVariant')}</th>
+                      <th>{t('lab.columnHands')}</th>
+                      <th>{t('lab.columnTies')}</th>
+                      <th>{t('lab.columnSpells')}</th>
+                      <th>{t('lab.columnRecasts')}</th>
+                      <th>{t('lab.columnNoSpell')}</th>
+                      <th>{t('lab.columnConcentrated')}</th>
+                      <th>{t('lab.columnRecovered')}</th>
+                      <th>{t('lab.columnSeal')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {telemetry.by_variant.map((row) => (
                       <tr key={`${row.variant_id}:${row.max_powers_per_hand}:${row.single_use_powers_per_hand}:${row.hands_to_win_match}:${row.arcana_recovery}:${row.max_arcana}:${row.concentrate_mode}`}>
                         <td>
-                          <strong>{row.variant_name}</strong><br />
-                          {row.max_powers_per_hand === null ? 'Sem teto' : `Teto ${row.max_powers_per_hand}`} &middot; {row.single_use_powers_per_hand ? 'Uso único' : 'Reutilização'}
+                          <strong>{t('lab.variant.' + row.variant_id + '.short_label', {}, row.variant_name)}</strong><br />
+                          {row.max_powers_per_hand === null ? t('lab.noLimit') : t('lab.limit', { count: row.max_powers_per_hand })} &middot; {row.single_use_powers_per_hand ? t('lab.onePer') : t('lab.repeatable')}
                           <br />
-                          MD{row.hands_to_win_match * 2 - 1} &middot; {row.arcana_recovery === null ? 'Reinicia Arcana' : `Recupera +${row.arcana_recovery}`} &middot; Cap. {row.max_arcana}
+                          {t('lab.format', {
+                            count: row.hands_to_win_match * 2 - 1,
+                            recovery: row.arcana_recovery === null ? t('lab.arcanaReset') : t('lab.recovers', { gain: row.arcana_recovery }),
+                            capacity: row.max_arcana,
+                          })}
                           <br />
-                          {CONCENTRATE_LABELS[row.concentrate_mode]}
+                          {t('lab.concentrateMode.' + row.concentrate_mode)}
                         </td>
-                        <td>{row.hands_played}</td>
-                        <td>{(row.tie_rate * 100).toFixed(1)}%</td>
-                        <td>{row.avg_powers_per_hand.toFixed(2)}</td>
-                        <td>{(row.hands_with_repeat_cast_rate * 100).toFixed(0)}%</td>
-                        <td>{(row.no_magic_step_rate * 100).toFixed(1)}%</td>
-                        <td>{(row.concentrate_rate * 100).toFixed(0)}%</td>
-                        <td>{row.avg_arcana_remaining.toFixed(2)}</td>
-                        <td>{row.third_used_rate !== null ? `${(row.third_used_rate * 100).toFixed(0)}%` : '—'}</td>
+                        <td>{formatNumber(row.hands_played)}</td>
+                        <td>{rate(row.tie_rate, 1)}</td>
+                        <td>{formatNumber(row.avg_powers_per_hand, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td>{rate(row.hands_with_repeat_cast_rate, 0)}</td>
+                        <td>{rate(row.no_magic_step_rate, 1)}</td>
+                        <td>{rate(row.concentrate_rate, 0)}</td>
+                        <td>{formatNumber(row.avg_arcana_remaining, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td>{row.third_used_rate !== null ? rate(row.third_used_rate, 0) : '—'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1205,7 +1204,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
               <button type="button" className="btn btn-primary btn-sm" onClick={() => setTelemetryOpen(false)}>
-                <span>Fechar</span>
+                <span>{t('lab.close')}</span>
                 <ChevronsRightIcon size={14} />
               </button>
             </div>
@@ -1216,7 +1215,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
       {error && (
         <div className="toast-error" role="alert" data-testid="lab-error-toast">
           <span>{error}</span>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setError(null)}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setFailure(null)}>
             <CloseIcon size={13} />
           </button>
         </div>

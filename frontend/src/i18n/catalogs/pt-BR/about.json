@@ -1,0 +1,23 @@
+{
+  "about.title": "Privacidade e créditos | Arcane Poker",
+  "about.back": "Voltar ao Portal do Véu",
+  "about.heading": "Arcane Poker · Beta web",
+  "about.game": "Arcane Poker é um jogo tático de cartas sem apostas nem dinheiro real.",
+  "about.desktopRecommendation": "Recomendamos jogar em um computador. Ainda estamos avaliando partidas completas em celulares.",
+  "about.privacyHeading": "Privacidade e progresso",
+  "about.visitorPrivacy": "Quando você joga como visitante, o Supabase cria um identificador aleatório. O navegador guarda sua sessão para que você possa retomar o jogo. Ao vincular sua conta do Google, você pode acessar o mesmo progresso em outros dispositivos. O Supabase recebe os dados de identidade que o Google compartilha durante a entrada, como o endereço de e-mail.",
+  "about.servicePrivacy": "Guardamos suas preferências, jornadas, duelos e recordes no seu perfil. A Cloudflare entrega a página e protege a entrada. A Render executa o jogo. O Supabase guarda os dados de identidade e progresso. Esses serviços podem tratar informações de conexão para operar o jogo e manter a segurança.",
+  "about.retentionHeading": "Retenção e exclusão",
+  "about.retention": "Durante a beta, você pode acessar seu progresso enquanto sua conta existir. Se você joga como visitante, sair da sessão ou apagar os dados do navegador pode fazer você perder o acesso ao progresso. Para remover a conta e os dados do jogo, abra Conta e selecione Excluir conta e dados. Cópias de recuperação protegidas podem guardar dados por até 30 dias.",
+  "about.creditsHeading": "Créditos e licenças",
+  "about.credits": "Arcane Poker foi criado por Gyliardson. O jogo usa arte e sons sintetizados originais, fontes de licença aberta e gravações de terceiros.",
+  "about.codeLicense": "Licença do código desta versão",
+  "about.rightsNotice": "Aviso de direitos",
+  "about.historicalMit": "Aviso histórico da licença MIT",
+  "about.javascriptLicenses": "Licenças das bibliotecas JavaScript",
+  "about.audioCredits": "Créditos de áudio",
+  "about.fontLicenses": "Licenças das fontes",
+  "about.feedbackHeading": "Feedback",
+  "about.feedbackLink": "Enviar feedback por e-mail",
+  "about.runtimeLicenses": "Licenças de internacionalização"
+}

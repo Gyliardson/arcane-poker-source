@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from arcane_poker.player_text import PlayerText
 from arcane_poker.config.balance import (
     ALL_POWER_IDS,
     ARCHETYPE_CONFIGS,
@@ -351,7 +352,7 @@ class GameSessionManager:
         """Non-destructively backup legacy 1.0.0 active_run.json and reset only the in-flight encounter to EquipScreen."""
         saved = self.store.load_active_run()
         if not saved:
-            raise ValueError("Nenhuma run legada encontrada para migração.")
+            raise ValueError(PlayerText("errors.noLegacyCampaign", "Nenhuma run legada encontrada para migração."))
         saved_ver = saved.get("rules_version") or (saved.get("run") or {}).get("rules_version") or "1.0.0"
         self.store.backup_legacy_active_run(str(saved_ver))
         run = RunState.from_storage_dict(saved["run"])
@@ -398,14 +399,14 @@ class GameSessionManager:
 
     def pick_draft(self, power_id_str: str) -> dict:
         if self.active_run is None:
-            raise ValueError("No active run.")
+            raise ValueError(PlayerText("errors.noCampaign", "No active run."))
         RunManager.pick_draft_power(self.active_run, PowerId(power_id_str))
         self._persist_active_run()
         return self.build_session_payload()
 
     def equip_and_start_match(self, power_ids: List[str]) -> dict:
         if self.active_run is None:
-            raise ValueError("No active run.")
+            raise ValueError(PlayerText("errors.noCampaign", "No active run."))
         powers = [PowerId(p) for p in power_ids]
         RunManager.set_equipped_and_start_match(self.active_run, powers)
 
@@ -474,7 +475,7 @@ class GameSessionManager:
 
     def submit_match_action(self, action_dict: dict) -> dict:
         if self.active_run is None or self.active_match is None:
-            raise ValueError("No active match.")
+            raise ValueError(PlayerText("errors.noDuel", "No active match."))
         if self.active_match.is_finished or self.active_match.awaiting_next_hand:
             raise IllegalActionError("Current hand/match is awaiting continuation.")
 
@@ -500,7 +501,7 @@ class GameSessionManager:
 
     def start_next_hand(self) -> dict:
         if self.active_run is None or self.active_match is None:
-            raise ValueError("No active match.")
+            raise ValueError(PlayerText("errors.noDuel", "No active match."))
         sink: List[dict] = []
         self._last_step_events = sink
         MatchEngine.start_next_hand(
@@ -515,9 +516,9 @@ class GameSessionManager:
 
     def continue_after_match(self) -> dict:
         if self.active_run is None or self.active_match is None:
-            raise ValueError("No active match.")
+            raise ValueError(PlayerText("errors.noDuel", "No active match."))
         if not self.active_match.is_finished:
-            raise ValueError("Match is not finished yet.")
+            raise ValueError(PlayerText("errors.duelInProgress", "Match is not finished yet."))
 
         player_won = self.active_match.winner == 0
         scores = (self.active_match.scores[0], self.active_match.scores[1])
@@ -596,14 +597,14 @@ class GameSessionManager:
 
     def reroll_reward(self) -> dict:
         if self.active_run is None:
-            raise ValueError("No active run.")
+            raise ValueError(PlayerText("errors.noCampaign", "No active run."))
         RunManager.reroll_reward(self.active_run)
         self._persist_active_run()
         return self.build_session_payload()
 
     def claim_reward(self, power_id_str: Optional[str], replace_power_id_str: Optional[str]) -> dict:
         if self.active_run is None:
-            raise ValueError("No active run.")
+            raise ValueError(PlayerText("errors.noCampaign", "No active run."))
         pid = PowerId(power_id_str) if power_id_str else None
         rep = PowerId(replace_power_id_str) if replace_power_id_str else None
         RunManager.claim_reward(self.active_run, pid, replace_power_id=rep)
@@ -625,7 +626,7 @@ class GameSessionManager:
 
     def resolve_event(self, choice_id: str, replace_power_id_str: Optional[str]) -> dict:
         if self.active_run is None:
-            raise ValueError("No active run.")
+            raise ValueError(PlayerText("errors.noCampaign", "No active run."))
         rep = PowerId(replace_power_id_str) if replace_power_id_str else None
         RunManager.resolve_event(self.active_run, choice_id, replace_power_id=rep)
         self._persist_active_run()

@@ -85,6 +85,7 @@ jobs:
         run: |
           npm ci
           npm audit --audit-level=high
+          npm run check:i18n
           node --test tests/*.test.mjs
           npm run build
           npm run build:web -- --outDir "$RUNNER_TEMP/arcane-web"

@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useI18n } from '../i18n';
+import { phaseName, powerCopy, powerName } from '../i18n/gameText';
 import type { PowerCatalogItem, RunDTO } from '../types/game';
 import { CrystalIcon, InfoIcon, SparkIcon } from './ArcaneIcons';
 import { PowerSigil } from './PowerSigil';
@@ -10,40 +12,12 @@ interface Props {
   onPick: (powerId: string) => void;
 }
 
-const DRAFT_TITLES = [
-  {
-    step: 'Escola I · Manipulação',
-    title: '1ª Oferta — Manipulação de Cartas',
-    desc: 'Escolha um poder para alterar sua mão privada ou reescrever o destino da mesa.',
-  },
-  {
-    step: 'Escola II · Informação ou Proteção',
-    title: '2ª Oferta — Visão ou Selo Protetor',
-    desc: 'Escolha um poder para ler cartas ocultas, ganhar Foco ou defender suas cartas em reação.',
-  },
-  {
-    step: 'Escola III · Interferência',
-    title: '3ª Oferta — Interferência Tática',
-    desc: 'Escolha um poder para silenciar, espelhar ou desestabilizar o plano do rival.',
-  },
-];
-
-const CATEGORY_LABELS: Record<string, string> = {
-  manipulation: 'Manipulação',
-  information: 'Informação',
-  protection: 'Proteção',
-  interference: 'Interferência',
-};
-
-const PHASE_LABELS: Record<string, string> = {
-  flop: 'Flop',
-  turn: 'Turn',
-  river: 'River',
-};
+const draftSchools = ['manipulation', 'informationOrProtection', 'interference'];
 
 export const DraftScreen: React.FC<Props> = ({ run, powersMap, busy, onPick }) => {
+  const { t, formatNumber } = useI18n();
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const meta = DRAFT_TITLES[run.draft_stage] || DRAFT_TITLES[0];
+  const school = draftSchools[run.draft_stage] ?? draftSchools[0];
 
   return (
     <div className="stage-container anim-stage-enter" data-testid="draft-screen">
@@ -51,11 +25,11 @@ export const DraftScreen: React.FC<Props> = ({ run, powersMap, busy, onPick }) =
         <span className="badge-pill">
           <SparkIcon size={12} />
           <span className="tabular-nums">
-            Formação do Grimório &middot; Etapa {run.draft_stage + 1} de 3 &middot; {meta.step}
+            {t('classic.draftStep', { step: run.draft_stage + 1 })}
           </span>
         </span>
-        <h1>{meta.title}</h1>
-        <p>{meta.desc}</p>
+        <h1>{t(`classic.draft.${school}.title`)}</h1>
+        <p>{t(`classic.draft.${school}.help`)}</p>
       </div>
 
       <div className="draft-tome-grid">
@@ -73,10 +47,10 @@ export const DraftScreen: React.FC<Props> = ({ run, powersMap, busy, onPick }) =
               data-testid={`draft-option-${opt.power_id}`}
             >
               <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="phase-chip cat-chip">{CATEGORY_LABELS[spec.category] || spec.category}</span>
-                <span className="cost-crystal" title="Custo de Arcana">
+                <span className="phase-chip cat-chip">{t(`game.school.${spec.category}`)}</span>
+                <span className="cost-crystal" title={t('game.arcanaCost')}>
                   <CrystalIcon size={14} filled />
-                  <span className="tabular-nums">{spec.base_cost}</span>
+                  <span className="tabular-nums">{formatNumber(spec.base_cost)}</span>
                 </span>
               </div>
 
@@ -85,30 +59,30 @@ export const DraftScreen: React.FC<Props> = ({ run, powersMap, busy, onPick }) =
               </div>
 
               <div className="power-name" style={{ fontSize: '1.2rem' }}>
-                {spec.name}
+                {powerName(t, spec)}
               </div>
 
               <div className="power-meta-row" style={{ justifyContent: 'center' }}>
                 {spec.valid_phases.map((ph) => (
                   <span key={ph} className="phase-chip">
-                    {PHASE_LABELS[ph] || ph}
+                    {phaseName(t, ph)}
                   </span>
                 ))}
-                {spec.grants_focus && <span className="focus-chip">+1 Foco</span>}
-                {spec.is_reactive && <span className="focus-chip reactive">Reação</span>}
+                {spec.grants_focus && <span className="focus-chip">{t('classic.focusGain')}</span>}
+                {spec.is_reactive && <span className="focus-chip reactive">{t('game.reaction')}</span>}
               </div>
 
               <p className="power-summary" style={{ fontSize: '0.84rem', textAlign: 'center', maxWidth: 290 }}>
-                {spec.summary}
+                {powerCopy(t, spec, 'summary')}
               </p>
 
               {isExpanded && (
                 <div className="power-rules-detail" style={{ textAlign: 'left', width: '100%' }}>
-                  {spec.rules_detail}
+                  {powerCopy(t, spec, 'rules_detail')}
                 </div>
               )}
 
-              <div className="draft-tome-footer">
+              <div className="draft-tome-footer" style={{ flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"
@@ -120,7 +94,7 @@ export const DraftScreen: React.FC<Props> = ({ run, powersMap, busy, onPick }) =
                   }}
                 >
                   <InfoIcon size={12} />
-                  <span>{isExpanded ? 'Ocultar Regra' : 'Regra Completa'}</span>
+                  <span>{isExpanded ? t('classic.hideRules') : t('classic.fullRules')}</span>
                 </button>
                 <button
                   type="button"
@@ -140,7 +114,7 @@ export const DraftScreen: React.FC<Props> = ({ run, powersMap, busy, onPick }) =
                   }}
                   data-testid={`draft-pick-${opt.power_id}`}
                 >
-                  Inscrever &rarr;
+                  {t('classic.choosePower')} <span aria-hidden="true">&rarr;</span>
                 </button>
               </div>
             </article>
@@ -167,10 +141,10 @@ export const DraftScreen: React.FC<Props> = ({ run, powersMap, busy, onPick }) =
               letterSpacing: '0.05em',
             }}
           >
-            Grimório Inicial em Formação ({run.grimoire.length}/3)
+            {t('classic.startingGrimoire', { count: run.grimoire.length })}
           </span>
           <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            Selecione 1 lâmina arcana em cada etapa para compor seus 3 poderes iniciais.
+            {t('classic.draftGoal')}
           </span>
         </div>
 
@@ -185,16 +159,16 @@ export const DraftScreen: React.FC<Props> = ({ run, powersMap, busy, onPick }) =
                     <PowerSigil powerId={spec.id} size={32} />
                     <div>
                       <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 700, fontSize: '0.96rem', color: 'var(--gold-spec)' }}>
-                        {spec.name}
+                        {powerName(t, spec)}
                       </div>
                       <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
-                        {CATEGORY_LABELS[spec.category]} &middot; Custo {spec.base_cost}
+                        {t('classic.schoolAndCost', { school: t(`game.school.${spec.category}`), cost: spec.base_cost })}
                       </div>
                     </div>
                   </>
                 ) : (
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                    Espaço Rúnico #{slotIdx + 1} (Aguardando escolha)
+                    {t('classic.draftSlotPending', { slot: slotIdx + 1 })}
                   </span>
                 )}
               </div>

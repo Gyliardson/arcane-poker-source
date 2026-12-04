@@ -1,4 +1,6 @@
 import React from 'react';
+import { useI18n } from '../../i18n';
+import { eventChoiceText, eventSceneText } from './journeyContent';
 import type { JourneySessionPayloadDTO } from '../../types/game';
 import { SparkIcon } from '../ArcaneIcons';
 import { EventMotifSigil } from './MapNodeSigil';
@@ -23,14 +25,8 @@ const RISK_PILL_CLASS: Record<string, string> = {
   mystery: 'purple',
 };
 
-const RISK_CTA_LABEL: Record<string, string> = {
-  danger: 'Firmar Pacto',
-  cost: 'Aceitar Contrapartida',
-  mystery: 'Tocar o Véu',
-  safe: 'Consagrar Escolha',
-};
-
 export const JourneyEventScreen: React.FC<Props> = ({ session, busy, onChoose }) => {
+  const { t } = useI18n();
   const ev = session.event!;
   return (
     <div className="journey-stage-screen" data-testid="journey-event-screen">
@@ -45,10 +41,10 @@ export const JourneyEventScreen: React.FC<Props> = ({ session, busy, onChoose })
           <div className="event-altar-copy">
             <div className="journey-eyebrow">
               <SparkIcon size={14} />
-              <span>{ev.subtitle || 'Câmara do Véu'}</span>
+              <span>{eventSceneText(t, ev.event_id, 'subtitle', ev.subtitle || t('journey.event.defaultTitle'))}</span>
             </div>
-            <h1 className="journey-title">{ev.title}</h1>
-            <p className="event-narrative-prose">{ev.description}</p>
+            <h1 className="journey-title">{eventSceneText(t, ev.event_id, 'title', ev.title)}</h1>
+            <p className="event-narrative-prose">{eventSceneText(t, ev.event_id, 'description', ev.description)}</p>
           </div>
         </header>
 
@@ -56,7 +52,8 @@ export const JourneyEventScreen: React.FC<Props> = ({ session, busy, onChoose })
           {ev.choices.map((c, idx) => {
             const riskCls = RISK_BADGE_CLASS[c.risk_level || 'seguro'] || 'safe';
             const pillCls = RISK_PILL_CLASS[riskCls] || 'gold';
-            const ctaLabel = RISK_CTA_LABEL[riskCls] || 'Consagrar Escolha';
+            const ctaLabel = t(`journey.event.confirm.${riskCls}`);
+            const copy = eventChoiceText(t, c, session.lives < session.max_lives, session.catalogs);
             return (
               <div
                 key={c.choice_id}
@@ -64,34 +61,35 @@ export const JourneyEventScreen: React.FC<Props> = ({ session, busy, onChoose })
                 data-testid={`event-choice-${c.choice_id}`}
               >
                 <div className="etc-top">
-                  <span className={`badge-pill ${pillCls}`}>{c.subtitle}</span>
-                  <h2 className="etc-title">{c.title}</h2>
-                  <p className="etc-desc">{c.detail}</p>
+                  <span className={`badge-pill ${pillCls}`}>{copy.subtitle}</span>
+                  <h2 className="etc-title">{copy.title}</h2>
+                  {copy.detail && <p className="etc-desc">{copy.detail}</p>}
                 </div>
 
                 {(c.gain_summary || c.risk_summary) && (
                   <div className="event-tradeoff-ledger">
                     {c.gain_summary && (
                       <div className="etb-row gain">
-                        <span className="etb-key">Benefício</span>
-                        <strong>{c.gain_summary}</strong>
+                        <span className="etb-key">{t('journey.event.benefit')}</span>
+                        <strong>{copy.gain_summary}</strong>
                       </div>
                     )}
                     {c.risk_summary && (
                       <div className={`etb-row risk-${riskCls}`}>
-                        <span className="etb-key">Contrapartida</span>
-                        <strong>{c.risk_summary}</strong>
+                        <span className="etb-key">{t('journey.event.tradeoff')}</span>
+                        <strong>{copy.risk_summary}</strong>
                       </div>
                     )}
                   </div>
                 )}
 
                 <div className="etc-foot">
-                  {c.disabled_reason && <div className="jwb-warn">{c.disabled_reason}</div>}
+                  {c.disabled_reason && <div className="jwb-warn">{copy.disabled_reason}</div>}
                   <button
                     type="button"
                     className={`btn ${riskCls === 'danger' ? 'btn-primary' : riskCls === 'mystery' ? 'btn-arcane' : 'btn-primary'} etc-cta`}
                     disabled={busy || !c.enabled}
+                    aria-label={t('journey.namedAction', { action: ctaLabel, item: copy.title })}
                     onClick={() => onChoose(c.choice_id)}
                     data-testid={`btn-choose-event-${c.choice_id}`}
                   >

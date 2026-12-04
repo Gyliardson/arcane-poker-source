@@ -1,9 +1,9 @@
+import { useI18n } from '../i18n';
+import { powerCopy, powerName } from '../i18n/gameText';
 import React, { useEffect, useRef, useState } from 'react';
 import type { GrimoireCatalog, GrimoireStart, LabSessionConfigDTO, PowerCatalogItem } from '../types/game';
 import { ArchetypeEmblem, CrystalIcon, SparkIcon, SwordCrossIcon } from './ArcaneIcons';
 import { PowerSigil } from './PowerSigil';
-
-const SLOT_NAMES = ['Fixo 1', 'Fixo 2', 'Fixo 3', 'Adaptável', 'Reserva 1', 'Reserva 2'];
 
 function getSlotRoleClass(index: number): string {
   if (index === 3) return 'slot-adapt';
@@ -16,6 +16,7 @@ export function PowerSlotPicker({ slots, powers, onChange }: {
   powers: PowerCatalogItem[];
   onChange: (slots: string[]) => void;
 }) {
+  const { t } = useI18n();
   const powersById = Object.fromEntries(powers.map((p) => [p.id, p]));
 
   const renderSlot = (id: string, index: number) => {
@@ -34,15 +35,15 @@ export function PowerSlotPicker({ slots, powers, onChange }: {
             <PowerSigil powerId={id} size={32} />
             <div className="grimoire-slot-role-wrap">
               <label htmlFor={selectId} className="grimoire-slot-role">
-                {SLOT_NAMES[index]}
+                {index < 3 ? t('grimoire.fixedSlot', { slot: index + 1 }) : index === 3 ? t('grimoire.adaptable') : t('grimoire.reserveSlot', { slot: index - 3 })}
               </label>
               <span className="grimoire-slot-tag">
-                {index === 3 ? 'Troca livre entre mãos' : index >= 4 ? 'Banco de reserva' : 'Fixo na mesa'}
+                {index === 3 ? t('grimoire.adaptHint') : index >= 4 ? t('grimoire.reserveHint') : t('grimoire.fixedHint')}
               </span>
             </div>
           </div>
           {spec && (
-            <span className="cost-crystal" title="Custo de Arcana">
+            <span className="cost-crystal" title={t('grimoire.cost')}>
               <CrystalIcon size={11} filled />
               <span className="tabular-nums">{costLabel}</span>
             </span>
@@ -63,13 +64,13 @@ export function PowerSlotPicker({ slots, powers, onChange }: {
         >
           {powers.map((power) => (
             <option key={power.id} value={power.id}>
-              {power.name} ({power.phase_costs ? Object.values(power.phase_costs).join('/') : power.base_cost})
+              {t('grimoire.powerCost', { power: powerName(t, power), cost: power.phase_costs ? Object.values(power.phase_costs).join('/') : power.base_cost })}
             </option>
           ))}
         </select>
         {spec?.summary && (
-          <div className="grimoire-slot-summary-clean" title={spec.rules_detail || spec.summary}>
-            {spec.summary}
+          <div className="grimoire-slot-summary-clean" title={powerCopy(t, spec, 'rules_detail') || powerCopy(t, spec, 'summary')}>
+            {powerCopy(t, spec, 'summary')}
           </div>
         )}
       </div>
@@ -80,8 +81,8 @@ export function PowerSlotPicker({ slots, powers, onChange }: {
     <div className="grimoire-altar-split setup-altar-split">
       <div className="grimoire-zone-active">
         <div className="grimoire-zone-label">
-          <span>Altar Ativo na Mesa (3 Fixos + 1 Adaptável)</span>
-          <span className="grimoire-zone-hint">4 poderes disponíveis em combate</span>
+          <span>{t('grimoire.active')}</span>
+          <span className="grimoire-zone-hint">{t('grimoire.activeCount')}</span>
         </div>
         <div className="grimoire-slots setup-active-grid">
           {slots.slice(0, 4).map((id, idx) => renderSlot(id, idx))}
@@ -90,8 +91,8 @@ export function PowerSlotPicker({ slots, powers, onChange }: {
 
       <div className="grimoire-zone-reserve">
         <div className="grimoire-zone-label">
-          <span>Banco de Reservas (2)</span>
-          <span className="grimoire-zone-hint">Disponíveis no Showdown para substituir o Adaptável</span>
+          <span>{t('grimoire.reserves')}</span>
+          <span className="grimoire-zone-hint">{t('grimoire.reserveRule')}</span>
         </div>
         <div className="grimoire-slots setup-reserve-grid">
           {slots.slice(4, 6).map((id, offset) => renderSlot(id, offset + 4))}
@@ -111,6 +112,7 @@ export function GrimoireSetup({ catalog, config, busy, error, labMode = false, o
   onControl: () => void;
   onStart: (options: GrimoireStart) => void;
 }) {
+  const { t, formatNumber } = useI18n();
   const [slots, setSlots] = useState(config?.p0_powers ?? catalog.example);
   const [profileId, setProfileId] = useState(config?.power_condition ?? catalog.profiles[0].id);
   const [rivalId, setRivalId] = useState(config?.opponent_archetype ?? 'calculista');
@@ -133,9 +135,7 @@ export function GrimoireSetup({ catalog, config, busy, error, labMode = false, o
 
   const powersById = Object.fromEntries(profile.powers.map((p) => [p.id, p]));
   const activeSpecs = slots.slice(0, 4).map((id) => powersById[id]).filter(Boolean);
-  const avgCost = activeSpecs.length
-    ? (activeSpecs.reduce((acc, p) => acc + (p?.base_cost ?? 0), 0) / activeSpecs.length).toFixed(1)
-    : '0.0';
+  const avgCost = formatNumber(activeSpecs.reduce((sum, power) => sum + power.base_cost, 0) / Math.max(1, activeSpecs.length), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   return (
     <dialog ref={dialog} className="modal-card lab-setup-modal power-lab-setup grimoire-setup-v2" aria-labelledby="grimoire-title"
@@ -159,26 +159,26 @@ export function GrimoireSetup({ catalog, config, busy, error, labMode = false, o
           <div>
             <div className="journey-eyebrow">
               <SparkIcon size={14} />
-              <span>{labMode ? 'Laboratório do Grimório' : 'Duelo Independente · Grimório 3+1+2'}</span>
+              <span>{labMode ? t('grimoire.lab') : t('grimoire.strategic')}</span>
             </div>
-            <h2 id="grimoire-title">Preparar Grimório</h2>
+            <h2 id="grimoire-title">{t('grimoire.title')}</h2>
           </div>
           <div className="grimoire-meta-pills">
-            <span className="badge-pill gold">Melhor de 5</span>
-            <span className="badge-pill cyan">5 Fases</span>
-            <span className="badge-pill purple">Carta Selada</span>
-            <span className="badge-pill emerald">Arcana entre mãos</span>
+            <span className="badge-pill gold">{t('grimoire.bestOfFive')}</span>
+            <span className="badge-pill cyan">{t('grimoire.fivePhases')}</span>
+            <span className="badge-pill purple">{t('grimoire.sealed')}</span>
+            <span className="badge-pill emerald">{t('grimoire.betweenHands')}</span>
           </div>
         </header>
 
-        <section className="pixel-panel-inset grimoire-dossier" aria-label="Dossiê do rival">
+        <section className="pixel-panel-inset grimoire-dossier" aria-label={t('grimoire.dossier')}>
           <div className="grimoire-dossier-top">
             <div className="prep-emblem-socket sm">
               <ArchetypeEmblem archetypeId={rival.id} isBoss={false} size={44} />
             </div>
             <div className="grimoire-dossier-info">
               <div className="grimoire-rival-row">
-                <label htmlFor="grimoire-rival-select" className="grimoire-field-label">Rival</label>
+                <label htmlFor="grimoire-rival-select" className="grimoire-field-label">{t('grimoire.rival')}</label>
                 <select
                   id="grimoire-rival-select"
                   className="grimoire-select"
@@ -186,21 +186,21 @@ export function GrimoireSetup({ catalog, config, busy, error, labMode = false, o
                   value={rival.id}
                   onChange={(event) => setRivalId(event.target.value)}
                 >
-                  {catalog.rivals.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                  {catalog.rivals.map(({ id, name }) => <option key={id} value={id}>{t('content.archetype.' + id + '.name', {}, name)}</option>)}
                 </select>
-                <strong className="grimoire-rival-title">{rival.title}</strong>
+                <strong className="grimoire-rival-title">{t('content.archetype.' + rival.id + '.title', {}, rival.title)}</strong>
               </div>
-              <p className="grimoire-dossier-desc">{rival.description}</p>
+              <p className="grimoire-dossier-desc">{t('content.archetype.' + rival.id + '.description', {}, rival.description)}</p>
             </div>
             <div className="grimoire-recon-inline">
-              <span className="grimoire-field-label">Reconhecimento</span>
+              <span className="grimoire-field-label">{t('grimoire.scouting')}</span>
               <div className="jos-pills">
                 {rival.known_powers.map((id) => {
                   const power = catalog.powers.find((item) => item.id === id);
                   return (
                     <span key={id} className="enemy-power-tag">
                       <PowerSigil powerId={id} size={16} />
-                      <span>{power?.name ?? id}</span>
+                      <span>{power ? powerName(t, power) : id}</span>
                     </span>
                   );
                 })}
@@ -213,14 +213,14 @@ export function GrimoireSetup({ catalog, config, busy, error, labMode = false, o
           <div className="grimoire-formation-head">
             <div>
               <div id="grimoire-formation-heading" className="grimoire-section-kicker">
-                Formação do Grimório (3 Fixos &middot; 1 Adaptável &middot; 2 Reservas)
+                {t('grimoire.formation')}
               </div>
               <p className="grimoire-formation-sub">
-                Custo médio na mesa: <strong className="tabular-nums" style={{ color: 'var(--cyan-bright)' }}>{avgCost} Arcana</strong> &middot; Troca gratuita do Adaptável após qualquer mão.
+                {t('grimoire.averageCost', { cost: avgCost })}
               </p>
             </div>
             <label className="grimoire-build-choice">
-              <span className="grimoire-field-label">Formação sugerida</span>
+              <span className="grimoire-field-label">{t('grimoire.suggested')}</span>
               <select
                 className="grimoire-select"
                 value=""
@@ -229,8 +229,8 @@ export function GrimoireSetup({ catalog, config, busy, error, labMode = false, o
                   if (build) setSlots(build.formation);
                 }}
               >
-                <option value="">Escolher uma formação</option>
-                {catalog.builds.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                <option value="">{t('grimoire.pickFormation')}</option>
+                {catalog.builds.map(({ id, name }) => <option key={id} value={id}>{t('grimoire.build.' + id , {}, name)}</option>)}
               </select>
             </label>
           </div>
@@ -241,39 +241,39 @@ export function GrimoireSetup({ catalog, config, busy, error, labMode = false, o
           <div className="pixel-panel-inset" style={{ padding: '10px 12px' }}>
             <div className="power-lab-fields" style={{ marginBlock: 0 }}>
               <label>
-                <span className="grimoire-field-label">Perfil do duelo</span>
+                <span className="grimoire-field-label">{t('grimoire.duelProfile')}</span>
                 <select className="grimoire-select" value={profile.id} onChange={(event) => setProfileId(event.target.value)}>
-                  {catalog.profiles.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                  {catalog.profiles.map(({ id, name }) => <option key={id} value={id}>{t('lab.profile.' + id, {}, name)}</option>)}
                 </select>
               </label>
               <label>
-                <span className="grimoire-field-label">Política do rival</span>
+                <span className="grimoire-field-label">{t('grimoire.rivalPolicy')}</span>
                 <select className="grimoire-select" value={policy} onChange={(event) => setPolicy(event.target.value)}>
-                  <option value="strategic">Estratégica</option>
-                  <option value="heuristic">Heurística P02</option>
-                  <option value="passive">Passiva</option>
-                  <option value="random">Aleatória legal</option>
+                  <option value="strategic">{t('grimoire.policyStrategic')}</option>
+                  <option value="heuristic">{t('grimoire.policyHeuristics')}</option>
+                  <option value="passive">{t('grimoire.policyPassive')}</option>
+                  <option value="random">{t('grimoire.policyRandom')}</option>
                 </select>
               </label>
-              <label className="power-lab-open"><input type="checkbox" checked={open} onChange={(event) => setOpen(event.target.checked)} /> Reprodução aberta</label>
+              <label className="power-lab-open"><input type="checkbox" checked={open} onChange={(event) => setOpen(event.target.checked)} /> {t('grimoire.openReplay')}</label>
             </div>
-            {open && <label className="power-lab-seed">Seed pública
+            {open && <label className="power-lab-seed">{t('grimoire.publicSeed')}
               <input value={seed} inputMode="numeric" onChange={(event) => setSeed(event.target.value)} />
-              <small>A seed permite reconstruir a distribuição.</small>
+              <small>{t('grimoire.seedExplanation')}</small>
             </label>}
           </div>
         )}
         {error && <p role="alert">{error}</p>}
         <div className="power-lab-actions">
           {labMode ? (
-            <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={onControl}>Laboratório de Poderes</button>
+            <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={onControl}>{t('grimoire.powersLab')}</button>
           ) : (
             <span />
           )}
-          <button type="button" className="btn btn-secondary" disabled={busy} onClick={onClose}>{config ? 'Voltar à mesa' : 'Menu Principal'}</button>
+          <button type="button" className="btn btn-secondary" disabled={busy} onClick={onClose}>{config ? t('grimoire.backToTable') : t('grimoire.mainMenu')}</button>
           <button type="submit" className="btn btn-primary" disabled={busy || !validSeed}>
             <SwordCrossIcon size={15} />
-            <span>Iniciar duelo</span>
+            <span>{t('grimoire.start')}</span>
           </button>
         </div>
       </form>

@@ -1,0 +1,23 @@
+{
+  "about.title": "Privacy and credits | Arcane Poker",
+  "about.back": "Back to the Veil Portal",
+  "about.heading": "Arcane Poker · Web beta",
+  "about.game": "Arcane Poker is a tactical card game without betting or real money.",
+  "about.desktopRecommendation": "We recommend playing on a computer. We’re still testing full matches on phones.",
+  "about.privacyHeading": "Privacy and progress",
+  "about.visitorPrivacy": "When you play as a guest, Supabase creates a random ID. Your browser stores your session so you can pick up where you left off. If you link your Google Account, you can access the same progress on other devices. Supabase receives the identity data Google shares at sign-in, such as your email address.",
+  "about.servicePrivacy": "We store your preferences, journeys, duels, and records in your profile. Cloudflare serves the page and protects entry to the game. Render runs the game. Supabase stores identity and progress data. These services may process connection information to operate and protect the game.",
+  "about.retentionHeading": "Data retention and deletion",
+  "about.retention": "During the beta, you can access your progress as long as your account exists. If you play as a guest, signing out or clearing your browser data can make that progress inaccessible. To remove your account and game data, open Account and select Delete account and data. Protected recovery copies may retain data for up to 30 days.",
+  "about.creditsHeading": "Credits and licenses",
+  "about.credits": "Arcane Poker was created by Gyliardson. The game uses original artwork and synthesized sounds, openly licensed fonts, and third-party recordings.",
+  "about.codeLicense": "Code license for this release",
+  "about.rightsNotice": "Copyright notice",
+  "about.historicalMit": "Historical MIT license notice",
+  "about.javascriptLicenses": "JavaScript library licenses",
+  "about.audioCredits": "Audio credits",
+  "about.fontLicenses": "Font licenses",
+  "about.feedbackHeading": "Feedback",
+  "about.feedbackLink": "Send feedback by email",
+  "about.runtimeLicenses": "Internationalization licenses"
+}

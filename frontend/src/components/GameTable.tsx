@@ -1,3 +1,6 @@
+import { useI18n, type Translate } from '../i18n';
+import { classicEnemyName } from '../i18n/classicText';
+import { formatChronicleMessage, phaseName, powerCopy } from '../i18n/gameText';
 import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CARD_ASSETS, HUD_SPRITES, SCENE_SPRITES } from '../assets/pixelAssets';
 import { arcaneAudio } from '../audio/AudioEngine';
@@ -39,7 +42,6 @@ import {
   PHASE_LIST,
   PHASE_NAMES,
   SUIT_NAMES,
-  type CausalSummaryItem,
   type EventPillState,
 } from '../utils/stepEventFormatters';
 import {
@@ -188,6 +190,9 @@ export const GameTable: React.FC<Props> = ({
   onContinueAfterMatch,
   continueMatchLabel,
 }) => {
+  const { t } = useI18n();
+  const displayPower = (id?: string | null) => id ? t('content.power.' + id + '.name', {}, powersMap[id]?.name ?? id) : '';
+  const suitName = (suit: string) => t('game.suit.' + suit);
   const [targetMode, setTargetMode] = useState<TargetMode>(null);
   const [ecoModalOpen, setEcoModalOpen] = useState<{ powerId: string; actions: ActionDTO[] } | null>(null);
   const [ecoSelectedDisc, setEcoSelectedDisc] = useState<number>(0);
@@ -203,8 +208,14 @@ export const GameTable: React.FC<Props> = ({
   const [readingProfileId, setReadingProfileId] = useState<ReadingProfileId>(() =>
     resolveActiveReadingProfileId(),
   );
-  const [eventPill, setEventPill] = useState<EventPillState | null>(null);
-  const [causalSummary, setCausalSummary] = useState<CausalSummaryItem[]>([]);
+  const [callout, setEventPill] = useState<{
+    event: StepEventDTO;
+    key: number;
+    exiting?: boolean;
+    headlineOnly?: boolean;
+    isTrivial?: boolean;
+  } | null>(null);
+  const [causalSummary, setCausalSummary] = useState<StepEventDTO[]>([]);
   const [justCastOppPower, setJustCastOppPower] = useState<string | null>(null);
   const [rivalDisclosure, setRivalDisclosure] = useState<'guardian' | 'powers' | null>(null);
   const rivalDisclosureId = useId();
@@ -244,6 +255,8 @@ export const GameTable: React.FC<Props> = ({
   const playbackTimerRef = useRef<number | null>(null);
   const idleClearTimersRef = useRef<number[]>([]);
   const beatsRef = useRef<PlaybackBeat[]>([]);
+  const queueCompilerRef = useRef<((translate: Translate, rival: string) => PlaybackBeat[]) | null>(null);
+  const queueLanguageRef = useRef(t);
   const eventsRef = useRef<StepEventDTO[]>([]);
   const beatIdxRef = useRef<number | null>(null);
   const beatStartedAtRef = useRef<number>(0);
@@ -274,7 +287,14 @@ export const GameTable: React.FC<Props> = ({
     return () => window.removeEventListener(READING_PROFILE_EVENT, onProfileChange);
   }, []);
 
-  const enemy = run.current_encounter;
+  const encounter = run.current_encounter;
+  const enemy = { ...encounter, name: t('journey.enemy.' + encounter.enemy_id + '.name', {}, classicEnemyName(t, encounter.enemy_id, encounter.name)) };
+  const formatEvent = (event: StepEventDTO) => formatStepEvent(event, powersMap, enemy.name, t, match.viewer_id);
+  const formattedCallout = callout && formatEvent(callout.event);
+  const eventPill: EventPillState | null = callout && formattedCallout ? {
+    ...formattedCallout, key: callout.key, exiting: callout.exiting,
+    detail: callout.headlineOnly ? undefined : formattedCallout.detail, isTrivial: callout.isTrivial,
+  } : null;
   const readingProfile: CognitiveReadingProfile = READING_PROFILES[readingProfileId];
   const transitionDir: TransitionDirectionProfile = resolveActiveTransitionDirection();
   const pacingPreset: PacingPreset = resolveActivePacingPreset();
@@ -370,7 +390,7 @@ export const GameTable: React.FC<Props> = ({
       const sSlot = ev.sealed_slot ?? ev.target_slot ?? 2;
       setHoleRecentTag((prev) => {
         const next = [...prev];
-        next[sSlot] = 'Deslacrada';
+        next[sSlot] = 'card.recent.unsealed';
         return next;
       });
       if (speed !== 'reduced') {
@@ -503,24 +523,11 @@ export const GameTable: React.FC<Props> = ({
     beamMode: 'cast' | 'aim' = 'cast',
     showCallout = true,
   ) => {
-    const formatted = formatStepEvent(ev, powersMap, enemy.name);
     seqRef.current += 1;
     const fxKey = seqRef.current;
 
     const isTrivial = ev.kind === 'pass' || ev.kind === 'concentrate';
-    if (showCallout) setEventPill({
-      title: formatted.title,
-      detail: formatted.detail,
-      actorSide: formatted.actorSide,
-      category: formatted.category,
-      cognitiveCategory: formatted.cognitiveCategory,
-      powerId: formatted.powerId,
-      sourcePowerId: formatted.sourcePowerId,
-      isBlocked: formatted.isBlocked,
-      isTrivial,
-      exiting: false,
-      key: fxKey,
-    });
+    if (showCallout) setEventPill({ event: ev, key: fxKey, isTrivial });
 
     if (playAudio) {
       playStepEventAudio(ev, speed, pacingPreset);
@@ -578,7 +585,7 @@ export const GameTable: React.FC<Props> = ({
       seqRef.current += 1;
       setPriorityBanner({
         kind: 'opp',
-        title: `Vez de ${enemy.name}`,
+        title: t('game.rivalTurn', { enemy: enemy.name }),
         subtitle: beat.transitionSubtitle,
         key: seqRef.current,
       });
@@ -600,7 +607,7 @@ export const GameTable: React.FC<Props> = ({
       setOppChainPulseKey(fxKey);
       setPriorityBanner({
         kind: 'opp_chain',
-        title: `Vez de ${enemy.name}`,
+        title: t('game.rivalTurn', { enemy: enemy.name }),
         key: fxKey,
       });
       return;
@@ -633,7 +640,7 @@ export const GameTable: React.FC<Props> = ({
       setAnticipatingSlot(firstRevealSlot);
       setPhaseCeremony({
         phase: targetPhase,
-        title: (PHASE_NAMES[targetPhase] || targetPhase).toUpperCase(),
+        title: phaseName(t, targetPhase).toUpperCase(),
         subtitle: beat.transitionSubtitle,
         key: fxKey,
       });
@@ -685,8 +692,8 @@ export const GameTable: React.FC<Props> = ({
       }
       setPhaseCeremony({
         phase: 'showdown',
-        title: 'SHOWDOWN',
-        subtitle: beat.transitionSubtitle || 'Revelação das cartas',
+        title: phaseName(t, 'showdown').toUpperCase(),
+        subtitle: beat.transitionSubtitle || t('game.cardsRevealed'),
         key: fxKey,
       });
       return;
@@ -713,7 +720,7 @@ export const GameTable: React.FC<Props> = ({
       seqRef.current += 1;
       setPriorityBanner({
         kind: 'reaction',
-        title: 'Reação Defensiva',
+        title: t('game.defend'),
         key: seqRef.current,
       });
       return;
@@ -734,7 +741,7 @@ export const GameTable: React.FC<Props> = ({
       }
       setPriorityBanner({
         kind: 'me',
-        title: 'Sua Vez',
+        title: t('game.yourTurn'),
         subtitle: beat.transitionSubtitle,
         key: fxKey,
       });
@@ -769,23 +776,10 @@ export const GameTable: React.FC<Props> = ({
       setIsExhaling(false);
       setPriorityBanner(null);
       setPhaseCeremony(null);
-      const formatted = formatStepEvent(ev, powersMap, enemy.name);
       seqRef.current += 1;
       const fxKey = seqRef.current;
       // Show the clean natural headline immediately without flashing transient location jargon
-      setEventPill({
-        title: formatted.title,
-        detail: undefined,
-        actorSide: formatted.actorSide,
-        category: formatted.category,
-        cognitiveCategory: formatted.cognitiveCategory,
-        powerId: formatted.powerId,
-        sourcePowerId: formatted.sourcePowerId,
-        isBlocked: formatted.isBlocked,
-        isTrivial: false,
-        exiting: false,
-        key: fxKey,
-      });
+      setEventPill({ event: ev, key: fxKey, headlineOnly: true });
       if (beat.playAudio) {
         playStepEventAudio(ev, speed, pacingPreset);
       }
@@ -800,22 +794,9 @@ export const GameTable: React.FC<Props> = ({
 
     if (beat.phase === 'spell_impact') {
       setIsExhaling(false);
-      const formatted = formatStepEvent(ev, powersMap, enemy.name);
       seqRef.current += 1;
       const fxKey = seqRef.current;
-      setEventPill((prev) => ({
-        title: formatted.title,
-        detail: formatted.detail,
-        actorSide: formatted.actorSide,
-        category: formatted.category,
-        cognitiveCategory: formatted.cognitiveCategory,
-        powerId: formatted.powerId,
-        sourcePowerId: formatted.sourcePowerId,
-        isBlocked: formatted.isBlocked,
-        isTrivial: false,
-        exiting: false,
-        key: prev?.key ?? fxKey,
-      }));
+      setEventPill((prev) => ({ event: ev, key: prev?.key ?? fxKey }));
       applyCardEffectsAndResources(ev, speed, beat.cumulativeMode, fxKey);
       return;
     }
@@ -825,11 +806,11 @@ export const GameTable: React.FC<Props> = ({
     setAnticipatingSlot(null);
     if (ev.kind === 'hand_start' && transitionDir.useTransitionPipeline && speed !== 'reduced') {
       seqRef.current += 1;
-      const opener = ev.first_actor_is_me ? 'Você começa' : `${enemy.name} começa`;
-      const startPhaseLabel = (PHASE_NAMES[ev.phase] || ev.phase).toUpperCase();
+      const opener = ev.first_actor_is_me ? t('game.myOpener') : t('game.rivalOpener', { enemy: enemy.name });
+      const startPhaseLabel = phaseName(t, ev.phase).toUpperCase();
       setPhaseCeremony({
         phase: ev.phase,
-        title: `MÃO #${ev.hand_number + 1} · ${startPhaseLabel}`,
+        title: t('game.handOpening', { number: ev.hand_number + 1, phase: startPhaseLabel }).toUpperCase(),
         subtitle: opener,
         key: seqRef.current,
       });
@@ -874,6 +855,7 @@ export const GameTable: React.FC<Props> = ({
   };
 
   const finishPlaybackSequence = () => {
+    queueCompilerRef.current = null;
     clearPlaybackTimer();
     cognitiveTelemetry.finishActive(false);
     beatIdxRef.current = null;
@@ -896,6 +878,26 @@ export const GameTable: React.FC<Props> = ({
     }
   };
 
+  const recordReadingExposure = (beat: PlaybackBeat, resumedMs?: number) => {
+    const meta = beat.cognitiveMeta;
+    if (!meta) return;
+    const counts = measureDomRedundancyCounts();
+    cognitiveTelemetry.startExposure({
+      profileId: readingProfileId,
+      animationSpeed: speedRef.current,
+      beatPhase: beat.phase,
+      eventKind: beat.event.kind,
+      category: meta.category,
+      headline: meta.headline,
+      detail: meta.detail,
+      plannedNominalMs: resumedMs ?? beat.durationMs,
+      plannedLegibleMs: meta.plannedLegibleMs,
+      enterOverheadMs: resumedMs === undefined ? meta.enterOverheadMs : 0,
+      concurrentPriorityCount: counts.priorityCount,
+      concurrentCalloutCount: Math.max(1, counts.calloutCount),
+    });
+  };
+
   const startBeatAt = (idx: number) => {
     clearPlaybackTimer();
     const list = beatsRef.current;
@@ -910,21 +912,7 @@ export const GameTable: React.FC<Props> = ({
     applyBeatVisuals(beat, speedRef.current);
 
     if (beat.cognitiveMeta) {
-      const counts = measureDomRedundancyCounts();
-      cognitiveTelemetry.startExposure({
-        profileId: readingProfileId,
-        animationSpeed: speedRef.current,
-        beatPhase: beat.phase,
-        eventKind: beat.event.kind,
-        category: beat.cognitiveMeta.category,
-        headline: beat.cognitiveMeta.headline,
-        detail: beat.cognitiveMeta.detail,
-        plannedNominalMs: beat.durationMs,
-        plannedLegibleMs: beat.cognitiveMeta.plannedLegibleMs,
-        enterOverheadMs: beat.cognitiveMeta.enterOverheadMs,
-        concurrentPriorityCount: counts.priorityCount,
-        concurrentCalloutCount: Math.max(1, counts.calloutCount),
-      });
+      recordReadingExposure(beat);
     } else if (beat.phase === 'action_close' || beat.phase === 'neutral_rest' || beat.phase === 'opp_chain_step') {
       cognitiveTelemetry.finishActive(false);
     }
@@ -1035,16 +1023,7 @@ export const GameTable: React.FC<Props> = ({
       setBoardAnim([null, null, null, null, null, null]);
     }
 
-    const summaryItems: CausalSummaryItem[] = stepEvents.map((ev) => {
-      const f = formatStepEvent(ev, powersMap, enemy.name);
-      return {
-        seq: ev.seq,
-        text: f.detail ? `${f.title} (${f.detail})` : f.title,
-        category: f.category,
-        powerId: f.powerId,
-      };
-    });
-    setCausalSummary(summaryItems);
+    setCausalSummary(stepEvents);
 
     // Reduced Motion: 0 CSS animations AND persistent readable summary (never auto-expires or speeds up reading!)
     if (animationSpeed === 'reduced') {
@@ -1072,7 +1051,7 @@ export const GameTable: React.FC<Props> = ({
       setQueuedBeats([]);
       setQueuedEvents([]);
       const ev0 = stepEvents[0];
-      const formatted0 = formatStepEvent(ev0, powersMap, enemy.name);
+      const formatted0 = formatStepEvent(ev0, powersMap, enemy.name, t, match.viewer_id);
       const budget0 = computeReadingBudget(
         buildCognitiveSpecForEvent(ev0, formatted0, {
           enterUnreadableMs: ev0.kind === 'hand_start' ? 260 : 160,
@@ -1100,11 +1079,11 @@ export const GameTable: React.FC<Props> = ({
       if (ev0.kind === 'hand_start') {
         if (transitionDir.useTransitionPipeline) {
           seqRef.current += 1;
-          const opener = ev0.first_actor_is_me ? 'Você começa' : `${enemy.name} começa`;
-          const startPhaseLabel = (PHASE_NAMES[ev0.phase] || ev0.phase).toUpperCase();
+          const opener = ev0.first_actor_is_me ? t('game.myOpener') : t('game.rivalOpener', { enemy: enemy.name });
+          const startPhaseLabel = phaseName(t, ev0.phase).toUpperCase();
           setPhaseCeremony({
             phase: ev0.phase,
-            title: `MÃO #${ev0.hand_number + 1} · ${startPhaseLabel}`,
+            title: t('game.handOpening', { number: ev0.hand_number + 1, phase: startPhaseLabel }).toUpperCase(),
             subtitle: opener,
             key: seqRef.current,
           });
@@ -1133,7 +1112,9 @@ export const GameTable: React.FC<Props> = ({
       match.decision_type === 'reaction' &&
       Boolean(match.pending_reaction);
 
-    const compiled = compilePlaybackSequence(
+    const compile = (translate: Translate, rival: string) => compilePlaybackSequence(
+      translate,
+      match.viewer_id,
       stepEvents,
       isNewHand ? null : initialPreSnapshot,
       animationSpeed,
@@ -1143,9 +1124,10 @@ export const GameTable: React.FC<Props> = ({
       willOpenReactionWindow,
       transitionDir,
       powersMap,
-      enemy.name,
+      rival,
       readingProfile,
     );
+    const compiled = compile(t, enemy.name);
 
     if (compiled.length === 0) {
       beatIdxRef.current = null;
@@ -1158,12 +1140,48 @@ export const GameTable: React.FC<Props> = ({
     }
 
     // Pauseable, single-beat cognitive choreography runner
+    queueCompilerRef.current = compile;
+    queueLanguageRef.current = t;
     eventsRef.current = stepEvents;
     beatsRef.current = compiled;
     setQueuedEvents(stepEvents);
     setQueuedBeats(compiled);
     startBeatAt(0);
-  }, [match, stepEvents, sessionSeq, animationSpeed, powersMap, enemy.name]);
+  }, [match, stepEvents, sessionSeq, animationSpeed, powersMap, enemy.name, t]);
+
+  useLayoutEffect(() => {
+    if (queueLanguageRef.current === t) return;
+    queueLanguageRef.current = t;
+    const index = beatIdxRef.current;
+    const compile = queueCompilerRef.current;
+    if (index === null || !compile) return;
+
+    const revised = compile(t, enemy.name);
+    const current = revised[index];
+    if (!current || revised.length !== beatsRef.current.length) return;
+    beatsRef.current = revised;
+    setQueuedBeats(revised);
+    const meta = current.cognitiveMeta;
+    if (!meta) return;
+
+    if (current.phase === 'phase_intro' || current.phase === 'showdown_intro') {
+      setPhaseCeremony(previous => previous && { ...previous, title: meta.headline, subtitle: meta.detail });
+    }
+    if (current.phase === 'turn_to_me' || current.phase === 'turn_to_opp' || current.phase === 'reaction_cue') {
+      setPriorityBanner(previous => previous && { ...previous, title: meta.headline, subtitle: meta.detail });
+    }
+
+    // The player gets a full reading window for the new copy. Keep the authorized beat and its effects in place.
+    const elapsed = isPausedRef.current ? 0 : performance.now() - beatStartedAtRef.current;
+    const remaining = Math.max(beatRemainingMsRef.current - elapsed, meta.plannedLegibleMs);
+    clearPlaybackTimer();
+    beatRemainingMsRef.current = remaining;
+    beatStartedAtRef.current = performance.now();
+    cognitiveTelemetry.finishActive(false);
+    recordReadingExposure(current, remaining);
+    if (isPausedRef.current) cognitiveTelemetry.markPaused(true);
+    else playbackTimerRef.current = window.setTimeout(() => startBeatAt(index + 1), remaining);
+  }, [t, enemy.name]);
 
   useEffect(
     () => () => {
@@ -1517,7 +1535,13 @@ export const GameTable: React.FC<Props> = ({
       : 'tier-base'
     : 'tier-pending';
 
-  const guardianAbility = enemy.guardian_ability;
+  const guardian = enemy.guardian_ability;
+  const guardianAbility = guardian && {
+    ...guardian,
+    name: t('content.guardian.' + guardian.id + '.name', {}, guardian.name),
+    summary: t('content.guardian.' + guardian.id + '.summary', {}, guardian.summary),
+    counterplay: t('content.guardian.' + guardian.id + '.counterplay', {}, guardian.counterplay),
+  };
   const observedPowers = v.opponent.power_history ?? [];
   const opposingGrimoireSize = Math.max(6, observedPowers.length);
   const unknownOpposingPowers = opposingGrimoireSize - observedPowers.length;
@@ -1529,7 +1553,7 @@ export const GameTable: React.FC<Props> = ({
   const isMainClean = presentationMode === 'main';
   const formatPowerUsageCount = (used: number, maxCap: number | null) => {
     if (maxCap !== null) return `${used}/${maxCap}`;
-    return isMainClean ? `${used}` : `${used} (sem teto)`;
+    return isMainClean ? `${used}` : t('table.uncappedUsage', { used });
   };
 
   // Engine-truth turn & pass labels driven by current displayed snapshot `v`
@@ -1540,24 +1564,24 @@ export const GameTable: React.FC<Props> = ({
   const concentrateGain = match.concentrate_gain ?? 1;
   const focusCost = (match.concentrate_mode === 'spend_focus' && !v.me.concentrate_preserves_focus) ? v.me.focus : 0;
   const concentrateLabel = concentrationSpent
-    ? 'Concentrado'
+    ? t('table.concentrated')
     : canNormalPass && v.me.arcana >= v.me.max_arcana
-      ? 'Arcana no máximo'
-      : `Concentrar (+${concentrateGain}${focusCost ? ` · −${focusCost} Foco` : ''})`;
+      ? t('table.fullArcana')
+      : t('table.concentrateAction', { gain: concentrateGain, focus: focusCost });
   const refill = v.arcana_refill;
   const opponentRefill = refill?.opponent;
   const myRefill = refill?.me;
   const oppMustStillAct = !v.opponent.acted_this_phase;
   const passButtonLabel = oppMustStillAct
-    ? 'Passar Vez'
+    ? t('table.pass')
     : nextPhaseObj
-    ? `Passar → ${nextPhaseObj.label}`
-    : 'Ir ao Showdown';
+    ? t('table.passAdvance', { phase: phaseName(t, nextPhaseObj.id, nextPhaseObj.label) })
+    : t('table.goShowdown');
   const passButtonTooltip = oppMustStillAct
-    ? `Passa sua oportunidade nesta fase; ${enemy.name} ainda age antes da mesa avançar.`
+    ? t('table.passTooltip', { enemy: enemy.name })
     : nextPhaseObj
-    ? `Encerra a fase atual e avança para ${nextPhaseObj.label}.`
-    : `Encerra ${PHASE_NAMES[v.phase] || v.phase} e inicia o Showdown.`;
+    ? t('table.passAdvanceHint', { phase: phaseName(t, nextPhaseObj.id, nextPhaseObj.label) })
+    : t('table.showdownAdvanceHint', { phase: phaseName(t, v.phase) });
 
   // Visual actor & lighting tracking: cleanly separates action closures, neutral rests, phase ceremonies, and priority transfers
   const displayPhase: Phase = activeBeat?.transitionPhaseTarget ?? v.phase;
@@ -1643,8 +1667,8 @@ export const GameTable: React.FC<Props> = ({
       !targetMode,
   );
 
-  const firstName = v.first_actor_of_phase_is_me ? 'Você' : enemy.name;
-  const secondName = v.first_actor_of_phase_is_me ? enemy.name : 'Você';
+  const firstName = v.first_actor_of_phase_is_me ? t('game.you') : enemy.name;
+  const secondName = v.first_actor_of_phase_is_me ? enemy.name : t('game.you');
   const firstDone = v.first_actor_of_phase_is_me ? v.me.acted_this_phase : v.opponent.acted_this_phase;
   const secondDone = v.first_actor_of_phase_is_me ? v.opponent.acted_this_phase : v.me.acted_this_phase;
 
@@ -1687,22 +1711,22 @@ export const GameTable: React.FC<Props> = ({
   ): { text: string; tone: 'instant' | 'advance' | 'turn' | 'react' } | null => {
     if (!avail || !avail.available) return null;
     const effPid = pid === 'espelho' && avail.copied_power_id ? avail.copied_power_id : pid;
-    if (isReactionTurn && match.grimoire) return { text: 'Usa a ação da fase', tone: 'react' };
+    if (isReactionTurn && match.grimoire) return { text: t('table.usePhase'), tone: 'react' };
     if (avail.consumes_phase_action === false || spec.consumes_phase_action === false) {
-      return { text: 'Instantâneo · Mantém vez', tone: 'instant' };
+      return { text: t('table.keepsTurn'), tone: 'instant' };
     }
     if (!oppMustStillAct) {
-      const nextPhaseLabel = nextPhaseObj ? nextPhaseObj.label : 'Showdown';
-      return { text: `Fecha -> ${nextPhaseLabel}`, tone: 'advance' };
+      const nextPhaseLabel = nextPhaseObj ? phaseName(t, nextPhaseObj.id, nextPhaseObj.label) : phaseName(t, 'showdown');
+      return { text: t('table.advancePhase', { phase: nextPhaseLabel }), tone: 'advance' };
     }
     if (
       ['olho_arcano', 'desorientar', 'reescrever_destino', 'marca_do_destino', 'transposicao_arcana'].includes(effPid) &&
       !v.opponent.silenced &&
       (v.max_powers_per_hand === null || v.opponent.powers_used < v.max_powers_per_hand)
     ) {
-      return { text: 'Cede vez · Pode sofrer reação', tone: 'react' };
+      return { text: t('table.rivalCanReact'), tone: 'react' };
     }
-    return { text: 'Usa ação · Cede vez', tone: 'turn' };
+    return { text: t('table.endsTurn'), tone: 'turn' };
   };
 
   return (
@@ -1794,7 +1818,7 @@ export const GameTable: React.FC<Props> = ({
                   type="button"
                   className="guardian-insignia"
                   data-testid="guardian-insignia"
-                  aria-label={`${guardianAbility.name} · ${v.opponent.guardian_ready ? 'Disponível nesta mão' : 'Usado nesta mão'}`}
+                  aria-label={`${guardianAbility.name} · ${v.opponent.guardian_ready ? t('table.guardianReady') : t('table.guardianSpent')}`}
                   aria-expanded={rivalDisclosure === 'guardian'}
                   aria-controls={rivalDisclosure === 'guardian' ? rivalDisclosureId : undefined}
                   onClick={(event) => toggleRivalDisclosure('guardian', event.currentTarget)}
@@ -1812,7 +1836,7 @@ export const GameTable: React.FC<Props> = ({
                     color: enemy.archetype.accent_color,
                   }}
                 >
-                  {enemy.archetype.name}
+                  {t('content.archetype.' + enemy.archetype.id + '.name', {}, enemy.archetype.name)}
                 </span>
               </div>
 
@@ -1820,10 +1844,10 @@ export const GameTable: React.FC<Props> = ({
                 <span
                   className="enemy-arcana-wrap"
                   data-vfx-anchor="opp-arcana"
-                  title={`Arcana de ${enemy.name}: ${v.opponent.arcana}/${v.opponent.max_arcana ?? v.me.max_arcana}`}
+                  title={t('table.rivalArcana', { enemy: enemy.name, amount: v.opponent.arcana, max: v.opponent.max_arcana ?? v.me.max_arcana })}
                 >
                   <span>
-                    Arcana: <strong style={{ color: 'var(--cyan-bright)' }}>{v.opponent.arcana}/{v.opponent.max_arcana ?? v.me.max_arcana}</strong>
+                    {t('table.arcana')} <strong style={{ color: 'var(--cyan-bright)' }}>{v.opponent.arcana}/{v.opponent.max_arcana ?? v.me.max_arcana}</strong>
                   </span>
                   <span className="enemy-arcana-pips" aria-hidden="true">
                     {Array.from({ length: v.opponent.max_arcana ?? v.me.max_arcana }).map((_, i) => (
@@ -1832,8 +1856,8 @@ export const GameTable: React.FC<Props> = ({
                   </span>
                   {opponentRefill && (
                     <span className="arcana-refill" data-testid="opp-arcana-refill"
-                      title={`Início da mão com ${opponentRefill.carried} guardadas e ${opponentRefill.recovered} recuperadas`}
-                      aria-label={`Início da mão com ${opponentRefill.carried} guardadas e ${opponentRefill.recovered} recuperadas`}>
+                      title={t('table.refill', { carried: opponentRefill.carried, recovered: opponentRefill.recovered })}
+                      aria-label={t('table.refill', { carried: opponentRefill.carried, recovered: opponentRefill.recovered })}>
                       <strong>+{opponentRefill.recovered}</strong>
                     </span>
                   )}
@@ -1848,23 +1872,23 @@ export const GameTable: React.FC<Props> = ({
                   )}
                 </span>
                 <span className="enemy-power-count">
-                  {isMainClean ? 'Conjurações:' : 'Poderes:'}{' '}
+                  {isMainClean ? t('table.casts') : t('table.powers')}{' '}
                   <strong>
                     {v.max_powers_per_hand === null ? v.opponent.powers_used : formatPowerUsageCount(v.opponent.powers_used, v.max_powers_per_hand)}
                   </strong>
                 </span>
                 <CatalystCharges charges={v.opponent.catalyst_charges} side="opponent" />
-                {!!v.pact_credits?.opponent && <span className="pact-credit">Pacto +{v.pact_credits.opponent} na Revelação</span>}
+                {!!v.pact_credits?.opponent && <span className="pact-credit">{t('table.pact', { gain: v.pact_credits.opponent })}</span>}
                 {v.opponent.focus > 0 && (
                   <span className="badge-pill cyan">
                     <SparkIcon size={10} />
-                    <span>Foco</span>
+                    <span>{t('table.focus')}</span>
                   </span>
                 )}
                 {v.opponent.silenced && (
                   <span className="badge-pill crimson">
                     <SilenceIcon size={10} />
-                    <span>Silenciado</span>
+                    <span>{t('table.silenced')}</span>
                   </span>
                 )}
                 {(v.opponent.active_artifacts?.length ?? 0) > 0 && (
@@ -1872,7 +1896,10 @@ export const GameTable: React.FC<Props> = ({
                     {v.opponent.active_artifacts!.map((aid) => {
                       const art = artifactsMap?.[aid];
                       return (
-                        <span key={aid} className="hud-relic-pip" title={art ? `${art.name}: ${art.summary}` : aid}>
+                        <span key={aid} className="hud-relic-pip" title={art ? t('table.relicDetails', {
+                          name: t(`content.artifact.${aid}.name`, {}, art.name),
+                          summary: t(`content.artifact.${aid}.summary`, {}, art.summary),
+                        }) : undefined}>
                           <ArtifactSigil artifactId={aid} size={15} />
                         </span>
                       );
@@ -1892,7 +1919,7 @@ export const GameTable: React.FC<Props> = ({
                     onClick={(event) => toggleRivalDisclosure('powers', event.currentTarget)}
                   >
                     <span className="obs-chevron" aria-hidden="true" />
-                    <span>Poderes observados</span>
+                    <span>{t('table.observed')}</span>
                     <span className="obs-count-pill tabular-nums">{observedPowers.length}/{opposingGrimoireSize}</span>
                   </button>
                 ) : v.opponent.known_powers.map((pid) => {
@@ -1902,10 +1929,10 @@ export const GameTable: React.FC<Props> = ({
                     <span
                       key={pid}
                       className={`enemy-power-tag ${used ? 'used' : ''} ${justCast ? 'just-cast' : ''}`}
-                      title={powersMap[pid]?.summary}
+                      title={powersMap[pid] ? powerCopy(t, powersMap[pid], 'summary') : undefined}
                     >
                       <PowerSigil powerId={pid} size={16} />
-                      <span>{powersMap[pid]?.name || pid}</span>
+                      <span>{displayPower(pid)}</span>
                       {used && <CheckIcon size={10} />}
                     </span>
                   );
@@ -1916,7 +1943,7 @@ export const GameTable: React.FC<Props> = ({
                   <span
                     key={`unk-${idx}`}
                     className="enemy-power-unknown"
-                    title="Poder ainda não revelado pelo adversário"
+                    title={t('table.unknown')}
                   >
                     ?
                   </span>
@@ -1951,7 +1978,7 @@ export const GameTable: React.FC<Props> = ({
                   winningHighlight={card !== null && winningCardIds.has(card.id)}
                   selectable={Boolean(act)}
                   subdued={Boolean(targetMode && !act)}
-                  targetHint={act ? `Alvo #${slot + 1}` : undefined}
+                  targetHint={act ? t('table.oppTarget', { slot: slot + 1 }) : undefined}
                   animState={anim}
                   animDelayMs={
                     anim === 'deal-opp'
@@ -1978,9 +2005,9 @@ export const GameTable: React.FC<Props> = ({
               draggable={false}
             />
             <div className="scoreboard-core">
-              <span className="scoreboard-label">{winsToFinish === 1 ? 'MÃO ÚNICA' : `DUELO (MD${winsToFinish * 2 - 1})`}</span>
+              <span className="scoreboard-label">{winsToFinish === 1 ? t('table.singleHand') : t('table.bestOf', { hands: winsToFinish * 2 - 1 })}</span>
               <div className="scoreboard-scores tabular-nums">
-                <span className="scoreboard-side">Você</span>
+                <span className="scoreboard-side">{t('game.you')}</span>
                 <span className="scoreboard-pips" aria-hidden="true">
                   {Array.from({ length: winsToFinish }, (_, pip) => (
                     <span key={pip} className={`score-pip me ${v.scores.me > pip ? 'lit' : ''}`} />
@@ -1998,9 +2025,9 @@ export const GameTable: React.FC<Props> = ({
                     <span key={pip} className={`score-pip opp ${v.scores.opponent > pip ? 'lit' : ''}`} />
                   ))}
                 </span>
-                <span className="scoreboard-side">Rival</span>
+                <span className="scoreboard-side">{t('table.rival')}</span>
               </div>
-              <span className="scoreboard-hand tabular-nums">Mão #{v.hand_number + 1}</span>
+              <span className="scoreboard-hand tabular-nums">{t('table.hand', { hand: v.hand_number + 1 })}</span>
             </div>
             <img
               src={HUD_SPRITES.laurelRight}
@@ -2026,8 +2053,8 @@ export const GameTable: React.FC<Props> = ({
             secondName={secondName}
             firstDone={firstDone}
             secondDone={secondDone}
-            modifierName={enemy.modifier.id !== 'none' ? enemy.modifier.name : undefined}
-            modifierDesc={enemy.modifier.id !== 'none' ? enemy.modifier.description : undefined}
+            modifierName={enemy.modifier.id !== 'none' ? t('content.modifier.' + enemy.modifier.id + '.name', {}, enemy.modifier.name) : undefined}
+            modifierDesc={enemy.modifier.id !== 'none' ? t('content.modifier.' + enemy.modifier.id + '.description', {}, enemy.modifier.description) : undefined}
             isPlayingBack={isPlayingBack}
             activeBeatIdx={activeBeatIdx}
             isPlaybackPaused={isPlaybackPaused}
@@ -2069,11 +2096,14 @@ export const GameTable: React.FC<Props> = ({
             !isReactionTurn &&
             !targetMode && (
               <div className="causal-summary-strip reduced-only" data-testid="causal-event-strip">
-                {causalSummary.map((item, idx) => (
-                  <span key={item.seq} className="causal-summary-item">
-                    <span>{idx + 1}. {item.text}</span>
-                  </span>
-                ))}
+                {causalSummary.map((event, index) => {
+                  const { title, detail } = formatEvent(event);
+                  return (
+                    <span key={event.seq} className="causal-summary-item">
+                      {t('table.summaryItem', { number: index + 1, title, detail: detail ?? '', hasDetail: detail ? 'yes' : 'no' })}
+                    </span>
+                  );
+                })}
               </div>
             )}
 
@@ -2082,19 +2112,21 @@ export const GameTable: React.FC<Props> = ({
               <div className="reaction-banner-info">
                 <PowerSigil powerId={v.pending_reaction.power_id} size={16} />
                 <span>
-                  {!powerLab && <><strong>Reação Defensiva</strong> &mdash; </>}{enemy.name}:{' '}
+                  {!(transitionDir.useTransitionPipeline && transitionDir.useSpotlightStaging) && (
+                    <><strong>{t('game.defend')}</strong>{' · '}</>
+                  )}{enemy.name}:{' '}
                   <strong>
                     {v.pending_reaction.source_power_id === 'espelho'
-                      ? `Espelho (${powersMap[v.pending_reaction.power_id]?.name})`
-                      : powersMap[v.pending_reaction.power_id]?.name}
+                      ? t('game.powerViaMirror', { power: displayPower(v.pending_reaction.power_id) })
+                      : displayPower(v.pending_reaction.power_id)}
                   </strong>{' '}
                   &rarr;{' '}
                   <strong>
                     {boardThreat
-                      ? `Mesa #${v.pending_reaction.target_slot + 1}`
-                      : `Sua carta #${v.pending_reaction.target_slot + 1}`}
+                      ? t('table.threatBoard', { slot: v.pending_reaction.target_slot + 1 })
+                      : t('table.threatPlayer', { slot: v.pending_reaction.target_slot + 1 })}
                   </strong>
-                  {v.pending_reaction.requested_suit && ` · ${SUIT_NAMES[v.pending_reaction.requested_suit]}`}
+                  {v.pending_reaction.requested_suit && ` · ${suitName(v.pending_reaction.requested_suit)}`}
                 </span>
               </div>
               <div className="reaction-banner-actions">
@@ -2108,10 +2140,10 @@ export const GameTable: React.FC<Props> = ({
                       onAction(reaction);
                     }}
                     data-testid={index === 0 ? 'btn-react-power' : `btn-react-${reaction.power_id}`}
-                    title="Anula a magia e aplica proteção na carta; consome sua ação normal da fase se ainda estiver livre."
+                    title={t('table.reactionHint')}
                   >
                     <ShieldIcon size={13} />
-                    <span>Bloquear ({powersMap[reaction.power_id || '']?.name})</span>
+                    <span>{t('table.block', { power: displayPower(reaction.power_id) })}</span>
                   </button>
                 ))}
                 <button
@@ -2122,9 +2154,9 @@ export const GameTable: React.FC<Props> = ({
                     onAction({ type: 'react_pass' });
                   }}
                   data-testid="btn-react-pass"
-                  title="Permite que a magia adversária resolva e preserva sua ação normal nesta fase."
+                  title={t('table.noReactionHint')}
                 >
-                  Não Reagir
+                  {t('table.noReaction')}
                 </button>
               </div>
             </div>
@@ -2136,8 +2168,8 @@ export const GameTable: React.FC<Props> = ({
                 <FocusReticleIcon size={16} />
                 <span>
                   {powerLab && targetMode.effectivePowerId === 'investida_arcana'
-                    ? 'Escolha a privada aberta que poderá substituir.'
-                    : <>Selecionando alvo para <strong>{powersMap[targetMode.powerId]?.name}</strong> &mdash; clique em uma carta destacada na mesa.</>}
+                    ? t('table.rushTarget')
+                    : t('table.pickTarget', { power: displayPower(targetMode.powerId) })}
                 </span>
               </span>
               <button
@@ -2149,7 +2181,7 @@ export const GameTable: React.FC<Props> = ({
                 }}
                 data-testid="btn-cancel-target"
               >
-                Cancelar
+                {t('table.cancel')}
               </button>
             </div>
           )}
@@ -2166,7 +2198,7 @@ export const GameTable: React.FC<Props> = ({
               <strong>{guardianAbility.name}</strong>
               <p>{guardianAbility.summary}</p>
               <p>{guardianAbility.counterplay}</p>
-              <p>{v.opponent.guardian_ready ? 'Disponível nesta mão' : 'Usado nesta mão'}</p>
+              <p>{v.opponent.guardian_ready ? t('table.guardianReady') : t('table.guardianSpent')}</p>
             </div>
           )}
           {rivalDisclosure === 'powers' && (
@@ -2175,7 +2207,7 @@ export const GameTable: React.FC<Props> = ({
               id={rivalDisclosureId}
               tabIndex={0}
               role="region"
-              aria-label="Dossiê de poderes observados"
+              aria-label={t('table.observedAria')}
               className="rival-disclosure-panel observed-powers-popover"
               onKeyDown={(event) => {
                 if (event.key !== 'Home' && event.key !== 'End') return;
@@ -2187,11 +2219,11 @@ export const GameTable: React.FC<Props> = ({
               }}
             >
               <div className="obs-pop-header">
-                <span className="obs-pop-title">Dossiê Observado</span>
-                <span className="obs-pop-meta tabular-nums">{observedPowers.length} de {opposingGrimoireSize} revelados</span>
+                <span className="obs-pop-title">{t('table.observedTitle')}</span>
+                <span className="obs-pop-meta tabular-nums">{t('table.observedCount', { seen: observedPowers.length, total: opposingGrimoireSize })}</span>
               </div>
               {observedPowers.length === 0 ? (
-                <div className="obs-pop-empty">Nenhum poder rival observado até o momento.</div>
+                <div className="obs-pop-empty">{t('table.observedEmpty')}</div>
               ) : (
                 <ul className="obs-pop-list">
                   {observedPowers.map(({ power_id: id, last_seen_hand: hand }) => {
@@ -2205,9 +2237,9 @@ export const GameTable: React.FC<Props> = ({
                         <span className="obs-sigil-wrap">
                           <PowerSigil powerId={id} size={16} />
                         </span>
-                        <strong className="obs-power-name">{spec?.name || id}</strong>
+                        <strong className="obs-power-name">{displayPower(id)}</strong>
                         <span className={`obs-time-badge ${isRecon ? 'recon' : 'used'} tabular-nums`}>
-                          {isRecon ? 'Reconhecimento' : `Usado na mão ${hand + 1}`}
+                          {isRecon ? t('table.recon') : t('table.observedWhen', { hand: hand + 1 })}
                         </span>
                       </li>
                     );
@@ -2216,7 +2248,7 @@ export const GameTable: React.FC<Props> = ({
               )}
               {unknownOpposingPowers > 0 && (
                 <div className="obs-pop-footer tabular-nums">
-                  +{unknownOpposingPowers} {unknownOpposingPowers === 1 ? 'poder desconhecido' : 'poderes desconhecidos'} no grimório rival
+                  {t('table.observedUnknown', { count: unknownOpposingPowers })}
                 </div>
               )}
             </div>
@@ -2228,7 +2260,7 @@ export const GameTable: React.FC<Props> = ({
           <div
             className={`deck-stack-widget ${deckScryKey > 0 ? 'has-scry' : ''}`}
             data-vfx-anchor="deck"
-            title="Baralho restante nesta mão"
+            title={t('table.deckRemaining')}
           >
             <div
               key={`deck-${deckScryKey}`}
@@ -2245,7 +2277,7 @@ export const GameTable: React.FC<Props> = ({
                 />
               </picture>
             </div>
-            <span className="deck-count-label tabular-nums">{v.board.deck_remaining_count} cartas</span>
+            <span className="deck-count-label tabular-nums">{t('table.deckCount', { count: v.board.deck_remaining_count })}</span>
 
             {/* Spectral Miniature Card Preview for Pressagio / Oraculo (strictly viewer-private strategic info!) */}
             {v.private_intel.deck_predictions.length > 0 && (
@@ -2253,7 +2285,7 @@ export const GameTable: React.FC<Props> = ({
                 <div className="deck-scry-panel anim-stage-enter" data-testid="deck-predictions">
                   <span className="deck-prediction-head">
                     <EyeIcon size={11} />
-                    <span>Privado</span>
+                    <span>{t('table.privatePreview')}</span>
                   </span>
                   <div className="deck-scry-cards-row">
                     {v.private_intel.deck_predictions.map((p) => {
@@ -2264,12 +2296,12 @@ export const GameTable: React.FC<Props> = ({
                           className={`deck-scry-mini-card ${isRed ? 'red' : ''}`}
                           title={
                             p.offset_from_top === 0
-                              ? `Próxima carta do baralho: ${p.card.label}`
-                              : `Carta +${p.offset_from_top} do topo: ${p.card.label}`
+                              ? t('table.nextCardPreview', { card: p.card.label })
+                              : t('table.secondCardPreview', { offset: p.offset_from_top, card: p.card.label })
                           }
                         >
                           <span className="scry-pos">
-                            {p.offset_from_top === 0 ? 'Topo' : `+${p.offset_from_top}`}
+                            {p.offset_from_top === 0 ? t('table.deckTop') : `+${p.offset_from_top}`}
                           </span>
                           <span className="scry-face">
                             <strong>{p.card.rank_label}</strong>
@@ -2310,8 +2342,8 @@ export const GameTable: React.FC<Props> = ({
                     title={
                       slotOwnerPhase
                         ? isSealSlot
-                          ? `Carta revelada em ${slotOwnerPhase.label} (junto à abertura da Carta Selada)`
-                          : `Carta revelada em ${slotOwnerPhase.label}`
+                          ? t('table.alcoveSealed', { phase: phaseName(t, slotPhaseId, slotOwnerPhase.label) })
+                          : t('table.alcove', { phase: phaseName(t, slotPhaseId, slotOwnerPhase.label) })
                         : undefined
                     }
                   >
@@ -2325,7 +2357,7 @@ export const GameTable: React.FC<Props> = ({
                       </span>
                     )}
                     <span className="alcove-label">
-                      {slotOwnerPhase ? slotOwnerPhase.label : slot === 3 ? 'Turn' : slot === 4 ? 'River' : `#${slot + 1}`}
+                      {slotPhaseId ? phaseName(t, slotPhaseId, slotOwnerPhase?.label) : `#${slot + 1}`}
                     </span>
                   </div>
                 );
@@ -2349,7 +2381,7 @@ export const GameTable: React.FC<Props> = ({
                   winningHighlight={winningCardIds.has(card.id)}
                   selectable={Boolean(act)}
                   subdued={Boolean(targetMode && !act)}
-                  targetHint={act ? `Mesa #${slot + 1}` : undefined}
+                  targetHint={act ? t('table.threatBoard', { slot: slot + 1 }) : undefined}
                   animState={anim}
                   animDelayMs={flipDelay}
                   dealOffsetPx={slideFromDeckPx}
@@ -2373,7 +2405,7 @@ export const GameTable: React.FC<Props> = ({
                 v.me.discarded_private.length > 0 ? 'has-private-echo' : ''
               } ${showDiscardsPopover ? 'open' : ''}`}
               aria-expanded={showDiscardsPopover}
-              aria-label="Inspecionar cartas descartadas nesta mão"
+              aria-label={t('table.discardsInspect')}
               onClick={() => {
                 arcaneAudio.play('ui_click', { volume: 0.7 });
                 setShowDiscardsPopover((prev) => !prev);
@@ -2387,31 +2419,31 @@ export const GameTable: React.FC<Props> = ({
                   <polygon points="11.5,5.2 13.6,7.5 11.5,9.8 9.4,7.5" fill="currentColor" opacity="0.85" />
                 </svg>
               </span>
-              <span className="discard-well-title">Descartes</span>
+              <span className="discard-well-title">{t('table.discards')}</span>
               <div className="discard-well-nums tabular-nums">
                 <span>
-                  Mesa: <strong>{v.board.public_discard.length}</strong>
+                  {t('table.boardShort')} <strong>{v.board.public_discard.length}</strong>
                 </span>
                 <span style={{ color: 'var(--gold-bright)' }}>
-                  Priv.: <strong>{v.me.discarded_private.length}</strong>
+                  {t('table.privateShort')} <strong>{v.me.discarded_private.length}</strong>
                 </span>
               </div>
             </button>
 
             {showDiscardsPopover && (
-              <div className="tooltip-bubble" role="region" aria-label="Detalhes de descarte" data-testid="discards-popover">
+              <div className="tooltip-bubble" role="region" aria-label={t('table.discardDetails')} data-testid="discards-popover">
                 {totalDiscards === 0 ? (
-                  <div>Nenhuma carta descartada nesta mão ainda.</div>
+                  <div>{t('table.discardEmpty')}</div>
                 ) : (
                   <>
                     {v.board.public_discard.length > 0 && (
                       <div>
-                        <strong>Descarte da Mesa:</strong> {v.board.public_discard.map((c) => c.label).join(', ')}
+                        <strong>{t('table.boardDiscard')}</strong> {v.board.public_discard.map((c) => c.label).join(', ')}
                       </div>
                     )}
                     {v.me.discarded_private.length > 0 && (
                       <div style={{ marginTop: v.board.public_discard.length > 0 ? 4 : 0 }}>
-                        <strong>Seu Descarte:</strong> {v.me.discarded_private.map((c) => c.label).join(', ')}
+                        <strong>{t('table.myDiscard')}</strong> {v.me.discarded_private.map((c) => c.label).join(', ')}
                       </div>
                     )}
                   </>
@@ -2479,7 +2511,7 @@ export const GameTable: React.FC<Props> = ({
                       winningHighlight={card !== null && winningCardIds.has(card.id)}
                       selectable={Boolean(act)}
                       subdued={Boolean(targetMode && !act)}
-                      targetHint={act ? `Carta #${slot + 1}` : undefined}
+                      targetHint={act ? t('table.ownTarget', { slot: slot + 1 }) : undefined}
                       animState={anim}
                       animDelayMs={
                         anim === 'deal'
@@ -2497,13 +2529,13 @@ export const GameTable: React.FC<Props> = ({
                 <div
                   className={`hand-rank-chip ${handStrengthTier}`}
                   data-testid="my-hand-eval"
-                  title={`Melhores 5 cartas: ${v.me.current_eval.best_five.map((c) => c.label).join(' ')}`}
+                  title={t('table.bestFive', { cards: v.me.current_eval.best_five.map((card) => card.label).join(', ') })}
                 >
                   <div className="rk-header-line">
                     <span className="rk-title">
                       {v.me.current_eval.composition_rule === 'exact_2_plus_3'
-                        ? 'Sua melhor mão (2+3)'
-                        : 'Sua melhor mão atual'}
+                        ? t('table.bestExact')
+                        : t('table.best')}
                     </span>
                     {v.me.current_eval.composition_rule === 'exact_2_plus_3' && (
                       <span className="rk-formula-pips" aria-hidden="true">
@@ -2516,17 +2548,17 @@ export const GameTable: React.FC<Props> = ({
                       </span>
                     )}
                   </div>
-                  <div className="rk-name">{formatHandEvalDisplay(v.me.current_eval)}</div>
+                  <div className="rk-name">{formatHandEvalDisplay(v.me.current_eval, t)}</div>
                 </div>
               ) : (
                 v.me.eval_unavailable_reason && (
                   <div
                     className="hand-rank-chip hand-rank-pending tier-pending"
                     data-testid="my-hand-eval"
-                    title={v.me.eval_unavailable_reason}
+                    title={t(match.composition_mode === 'exact_2_plus_3' ? 'table.evalWaitExact' : 'table.evalWaitFree')}
                   >
                     <div className="rk-header-line">
-                      <span className="rk-title">Combinação (2+3)</span>
+                      <span className="rk-title">{t('table.recipe')}</span>
                       <span className="rk-formula-pips muted" aria-hidden="true">
                         <span className="fp priv" />
                         <span className="fp priv" />
@@ -2537,7 +2569,7 @@ export const GameTable: React.FC<Props> = ({
                       </span>
                     </div>
                     <div className="rk-name" style={{ fontSize: '0.82rem' }}>
-                      A partir da 3ª comunitária
+                      {t(match.composition_mode === 'exact_2_plus_3' ? 'table.evalWait' : 'table.evalWaitCards')}
                     </div>
                   </div>
                 )
@@ -2553,7 +2585,7 @@ export const GameTable: React.FC<Props> = ({
                 data-vfx-anchor="my-arcana"
               >
                 <span className="arcana-label tabular-nums">
-                  Arcana <strong>{v.me.arcana}</strong>/{v.me.max_arcana}
+                  {t('table.arcana')} <strong>{v.me.arcana}</strong>/{v.me.max_arcana}
                 </span>
                 <div className="arcana-crystals" data-testid="arcana-orbs">
                   {Array.from({ length: v.me.max_arcana }).map((_, i) => (
@@ -2567,12 +2599,12 @@ export const GameTable: React.FC<Props> = ({
                 </div>
                 {myRefill && (
                   <span className="arcana-refill" data-testid="my-arcana-refill"
-                    aria-label={`Início da mão com ${myRefill.carried} guardadas e ${myRefill.recovered} recuperadas`}>
-                    Início {myRefill.carried} <strong>+{myRefill.recovered}</strong>
+                    aria-label={t('table.refill', { carried: myRefill.carried, recovered: myRefill.recovered })}>
+                    {t('table.refillCompact', { carried: myRefill.carried, recovered: myRefill.recovered })}
                   </span>
                 )}
                 <CatalystCharges charges={v.me.catalyst_charges} side="me" />
-                {!!v.pact_credits?.me && <span className="pact-credit">Pacto +{v.pact_credits.me} na Revelação</span>}
+                {!!v.pact_credits?.me && <span className="pact-credit">{t('table.pact', { gain: v.pact_credits.me })}</span>}
                 {arcanaDelta && (
                   <span
                     key={arcanaDelta.key}
@@ -2586,7 +2618,7 @@ export const GameTable: React.FC<Props> = ({
 
               <div className="player-substatus-row tabular-nums">
                 <span>
-                  {isMainClean ? 'Conjurações na mão:' : 'Poderes na mão:'}{' '}
+                  {isMainClean ? t('table.myCasts') : t('table.myPowers')}{' '}
                   <strong>
                     {formatPowerUsageCount(v.me.powers_used, v.max_powers_per_hand)}
                   </strong>
@@ -2594,13 +2626,13 @@ export const GameTable: React.FC<Props> = ({
                 {v.me.focus > 0 && (
                   <span className="badge-pill cyan focus-crest-pill" data-testid="focus-badge">
                     <SparkIcon size={11} />
-                    <span>{v.me.focus > 1 ? `Foco x${v.me.focus} (-1 Manipulação)` : 'Foco Ativo (-1 Manipulação)'}</span>
+                    <span>{v.me.focus > 1 ? t('table.focusStack', { count: v.me.focus }) : t('table.focusReady')}</span>
                   </span>
                 )}
                 {v.me.silenced && (
                   <span className="badge-pill crimson silenced-crest-pill" data-testid="silenced-badge">
                     <SilenceIcon size={11} />
-                    <span>Silenciado nesta oportunidade</span>
+                    <span>{t('table.silencedThisAction')}</span>
                   </span>
                 )}
                 {(v.me.active_artifacts?.length ?? 0) > 0 && (
@@ -2608,7 +2640,10 @@ export const GameTable: React.FC<Props> = ({
                     {v.me.active_artifacts!.map((aid) => {
                       const art = artifactsMap?.[aid];
                       return (
-                        <span key={aid} className="hud-relic-pip" title={art ? `${art.name}: ${art.summary}` : aid}>
+                        <span key={aid} className="hud-relic-pip" title={art ? t('table.relicDetails', {
+                          name: t(`content.artifact.${aid}.name`, {}, art.name),
+                          summary: t(`content.artifact.${aid}.summary`, {}, art.summary),
+                        }) : undefined}>
                           <ArtifactSigil artifactId={aid} size={15} />
                         </span>
                       );
@@ -2625,7 +2660,7 @@ export const GameTable: React.FC<Props> = ({
                   }}
                   data-testid="btn-toggle-dock-rules"
                 >
-                  {showDockRules ? 'Ocultar Regras' : 'Ver Regras'}
+                  {showDockRules ? t('table.hideRules') : t('table.showRules')}
                 </button>
               </div>
 
@@ -2635,10 +2670,10 @@ export const GameTable: React.FC<Props> = ({
                   className={`btn btn-secondary btn-concentrate ${concentrationSpent ? 'is-channeled' : ''}`}
                   disabled={controlsLocked || !match.can_concentrate}
                   title={
-                    match.concentrate_disabled_reason ||
-                    `Ganha +${concentrateGain} Arcana${focusCost ? `, consome ${focusCost} Foco` : ''} (${
-                      oppMustStillAct ? `cede a vez a ${enemy.name}` : 'encerra a fase atual'
-                    })`
+                    (match.concentrate_disabled_reason_key
+                      ? t(match.concentrate_disabled_reason_key, match.concentrate_disabled_reason_params, match.concentrate_disabled_reason ?? undefined)
+                      : match.concentrate_disabled_reason) ||
+                    t('table.concentrateHint', { gain: concentrateGain, focus: focusCost, turn: oppMustStillAct ? 'rival' : 'phase', enemy: enemy.name })
                   }
                   onClick={() => {
                     setTargetMode(null);
@@ -2671,7 +2706,7 @@ export const GameTable: React.FC<Props> = ({
                 aria-hidden={!(canNormalPass && oppMustStillAct)}
               >
                 {canNormalPass && oppMustStillAct
-                  ? `Passar cede a vez a ${enemy.name} nesta fase.`
+                  ? t('table.passHint', { enemy: enemy.name })
                   : '\u00A0'}
               </div>
             </div>
@@ -2721,24 +2756,24 @@ export const GameTable: React.FC<Props> = ({
       <aside className="chronicle-panel">
         <div className="chronicle-header">
           <CodexIcon size={16} />
-          <h3 className="chronicle-title">Crônica do Duelo</h3>
+          <h3 className="chronicle-title">{t('table.chronicle')}</h3>
         </div>
 
         {opponentAi && (
           <div className="chronicle-ai-box" data-testid="ai-policy-badge" title={opponentAi.algorithm}>
             <div className="chronicle-ai-top">
               <FlagIcon size={16} />
-              <span className="chronicle-ai-name" title={`${enemy.name} (${enemy.archetype.name})`}>
+              <span className="chronicle-ai-name" title={`${enemy.name} (${t('content.archetype.' + enemy.archetype.id + '.name', {}, enemy.archetype.name)})`}>
                 {isMainClean ? (
                   <strong>{enemy.name}</strong>
                 ) : (
                   <>
-                    <strong>Rival:</strong> {opponentAi.display_name}
+                    {t('table.rivalPolicy', { policy: opponentAi.display_name })}
                   </>
                 )}
               </span>
               <span className={`badge-pill ${opponentAi.is_trained_ml ? 'emerald' : 'amber'}`}>
-                {isMainClean ? (opponentAi.is_trained_ml ? 'IA RL' : 'Tática') : opponentAi.is_trained_ml ? 'IA RL' : 'Fallback'}
+                {t(opponentAi.is_trained_ml ? 'table.reinforcement' : isMainClean ? 'table.tactics' : 'table.heuristic')}
               </span>
             </div>
             {!isMainClean && (
@@ -2771,8 +2806,8 @@ export const GameTable: React.FC<Props> = ({
                   )}
                 </span>
                 <span>
-                  <span className="log-phase-tag">[{entry.phase}]</span>
-                  <span>{entry.message}</span>
+                  <span className="log-phase-tag">[{phaseName(t, entry.phase)}]</span>
+                  <span>{formatChronicleMessage(t, entry, powersMap, enemy.name, match.viewer_id)}</span>
                 </span>
               </span>
             </div>
@@ -2791,23 +2826,24 @@ export const GameTable: React.FC<Props> = ({
       </aside>
 
       {targetMode?.effectivePowerId === 'transposicao_arcana' && targetMode.selectedBoardSlot !== undefined &&
-        <PowerTargetChoice title={`Escolher naipe para ${v.board.community[targetMode.selectedBoardSlot].label}`}
+        <PowerTargetChoice title={t('table.pickSuit', { card: v.board.community[targetMode.selectedBoardSlot].label })}
           busy={busy} onClose={() => setTargetMode({ ...targetMode, selectedBoardSlot: undefined })} onSelect={executeTargeted}
           choices={targetMode.legalActions.filter((action) => action.target_slot === targetMode.selectedBoardSlot).map((action) => {
             const suit = (['C', 'D', 'H', 'S'] as const)[action.secondary_index!];
             const card = v.board.community[action.target_slot!];
-            return { action, label: `${card.rank_label} de ${SUIT_NAMES[suit]}` };
+            return { action, label: `${card.rank_label} de ${suitName(suit)}` };
           })} />}
 
       {targetMode?.effectivePowerId === 'dissipacao' && <PowerTargetChoice
-        title="Dissipar qual efeito?" busy={busy} onClose={() => setTargetMode(null)} onSelect={executeTargeted}
+        title={t('table.dispelPrompt')} busy={busy} onClose={() => setTargetMode(null)} onSelect={executeTargeted}
         choices={targetMode.legalActions.flatMap((action) => {
           const effect = v.effects?.find(({ index }) => index === action.target_slot);
           if (!effect) return [];
-          const location = effect.target_zone === 'board' ? `mesa ${effect.target_slot! + 1}` :
-            effect.target_zone.endsWith('_hero') ? effect.owner_is_me ? 'seu' : 'rival' :
-              `${effect.target_zone === 'my_hand' ? 'sua carta' : 'carta rival'} ${effect.target_slot! + 1}`;
-          return [{ action, powerId: effect.power_id, label: `${powersMap[effect.power_id]?.name} · ${location}` }];
+          const zone = effect.target_zone === 'board' ? 'board' : effect.target_zone === 'my_hand' ? 'hand' : 'rivalHand';
+          const location = effect.target_zone.endsWith('_hero')
+            ? t(effect.owner_is_me ? 'table.ownerSelf' : 'table.ownerRival')
+            : t(`table.effectZone.${zone}`, { slot: effect.target_slot! + 1 });
+          return [{ action, powerId: effect.power_id, label: t('table.effectAt', { power: displayPower(effect.power_id), location }) }];
         })} />}
 
       {!isPlayingBack && match.decision_type === 'investida_arcana' && match.active_player_is_me
@@ -2831,9 +2867,9 @@ export const GameTable: React.FC<Props> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                 <PowerSigil powerId="escolha_arcana" size={32} />
                 <div>
-                  <h2 style={{ margin: 0 }}>Escolha Arcana</h2>
+                  <h2 style={{ margin: 0 }}>{t('table.choiceTitle')}</h2>
                   <div style={{ fontSize: '0.84rem', color: 'var(--text-soft)' }}>
-                    1. Escolha qual carta comprada manter. 2. Clique na carta da sua mão que será substituída.
+                    {t('table.choiceInstruction')}
                   </div>
                 </div>
               </div>
@@ -2841,7 +2877,7 @@ export const GameTable: React.FC<Props> = ({
               <div className="showdown-versus-grid" style={{ marginBottom: 4 }}>
                 <div className="showdown-side-box" style={{ background: 'rgba(13, 47, 42, 0.72)' }}>
                   <div style={{ fontSize: '0.78rem', color: 'var(--gold-bright)', fontWeight: 700, marginBottom: 10 }}>
-                    1. Cartas Compradas (selecione 1)
+                    {t('table.drawn')}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center', gap: 14 }}>
                     {match.private_intel.pending_choice_cards.map((c, idx) => (
@@ -2851,7 +2887,7 @@ export const GameTable: React.FC<Props> = ({
                         size="lg"
                         selectable={!busy}
                         winningHighlight={escolhaDrawnIdx === idx}
-                        targetHint={escolhaDrawnIdx === idx ? 'Selecionada' : 'Escolher'}
+                        targetHint={escolhaDrawnIdx === idx ? t('table.picked') : t('table.pick')}
                         onClick={() => {
                           if (busy) return;
                           arcaneAudio.play('ui_select', { volume: 0.75 });
@@ -2865,7 +2901,7 @@ export const GameTable: React.FC<Props> = ({
 
                 <div className="showdown-side-box">
                   <div style={{ fontSize: '0.78rem', color: 'var(--gold-bright)', fontWeight: 700, marginBottom: 10 }}>
-                    2. Substituir qual carta da sua mão?
+                    {t('table.chooseReplacement')}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center', gap: 14 }}>
                     {match.me.hand.map((c, slot) => {
@@ -2887,7 +2923,7 @@ export const GameTable: React.FC<Props> = ({
                           card={c}
                           size="lg"
                           selectable={!busy}
-                          targetHint={`Trocar #${slot + 1}`}
+                          targetHint={t('table.swapSlot', { slot: slot + 1 })}
                           onClick={() => {
                             if (busy) return;
                             arcaneAudio.play('private_choice_confirm', { volume: 0.78 });
@@ -2917,21 +2953,21 @@ export const GameTable: React.FC<Props> = ({
             <div className="modal-card anim-modal-enter" style={{ textAlign: 'center' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
                 <PowerSigil powerId="oraculo" size={32} />
-                <h2 style={{ margin: 0 }}>Oráculo &mdash; Ordem do Baralho</h2>
+                <h2 style={{ margin: 0 }}>{t('table.oracle')}</h2>
               </div>
               <p style={{ color: 'var(--text-soft)', marginTop: 0, fontSize: '0.9rem' }}>
-                Estas são as duas próximas cartas da pilha de compra. Escolha qual virá primeiro.
+                {t('table.oracleInstruction')}
               </p>
               <div className="showdown-board-strip" style={{ gap: 28 }}>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '0.78rem', color: 'var(--gold-bright)', marginBottom: 8, fontWeight: 700 }}>
-                    Topo (1ª)
+                    {t('table.oracleTop')}
                   </div>
                   <PlayingCard card={match.private_intel.pending_choice_cards[0]} size="lg" />
                 </div>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 8, fontWeight: 700 }}>
-                    Segunda (2ª)
+                    {t('table.oracleSecond')}
                   </div>
                   <PlayingCard card={match.private_intel.pending_choice_cards[1]} size="lg" />
                 </div>
@@ -2947,7 +2983,7 @@ export const GameTable: React.FC<Props> = ({
                   }}
                   data-testid="oraculo-keep"
                 >
-                  Manter Ordem ({match.private_intel.pending_choice_cards[0].label} primeiro)
+                  {t('table.oracleKeep', { card: match.private_intel.pending_choice_cards[0].label })}
                 </button>
                 <button
                   type="button"
@@ -2959,7 +2995,7 @@ export const GameTable: React.FC<Props> = ({
                   }}
                   data-testid="oraculo-swap"
                 >
-                  Inverter Ordem ({match.private_intel.pending_choice_cards[1].label} primeiro)
+                  {t('table.oracleSwap', { card: match.private_intel.pending_choice_cards[1].label })}
                 </button>
               </div>
             </div>
@@ -2976,10 +3012,10 @@ export const GameTable: React.FC<Props> = ({
               aria-labelledby="transmutacao-scry-title" style={{ textAlign: 'center' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
                 <PowerSigil powerId="transmutacao" size={32} />
-                <h2 id="transmutacao-scry-title" style={{ margin: 0 }}>Transmutação Precisa</h2>
+                <h2 id="transmutacao-scry-title" style={{ margin: 0 }}>{t('table.preciseTitle')}</h2>
               </div>
               <p style={{ color: 'var(--text-soft)', marginTop: 0, fontSize: '0.9rem' }}>
-                Você observou a próxima carta do baralho. Deseja mantê-la no topo ou enviá-la ao fundo?
+                {t('table.preciseInstruction')}
               </p>
               <div className="showdown-board-strip">
                 <PlayingCard card={match.private_intel.pending_choice_cards[0]} size="lg" />
@@ -2996,7 +3032,7 @@ export const GameTable: React.FC<Props> = ({
                   }}
                   data-testid="transmutacao-scry-keep"
                 >
-                  Manter no Topo
+                  {t('table.keepTop')}
                 </button>
                 <button
                   type="button"
@@ -3008,7 +3044,7 @@ export const GameTable: React.FC<Props> = ({
                   }}
                   data-testid="transmutacao-scry-bottom"
                 >
-                  Enviar ao Fundo do Baralho
+                  {t('table.sendBottom')}
                 </button>
               </div>
             </div>
@@ -3030,10 +3066,10 @@ export const GameTable: React.FC<Props> = ({
               <PowerSigil powerId={ecoModalOpen.powerId} size={32} />
               <div>
                 <h2 style={{ margin: 0 }}>
-                  {ecoModalOpen.powerId === 'espelho' ? 'Espelho (Eco do Passado)' : 'Eco do Passado'}
+                  {ecoModalOpen.powerId === 'espelho' ? t('table.mirrorEcho') : t('table.echo')}
                 </h2>
                 <div style={{ fontSize: '0.84rem', color: 'var(--text-soft)' }}>
-                  Selecione uma carta descartada nesta mão e clique na carta da sua mão que deseja substituir.
+                  {t('table.echoInstruction')}
                 </div>
               </div>
             </div>
@@ -3041,7 +3077,7 @@ export const GameTable: React.FC<Props> = ({
             <div className="showdown-versus-grid" style={{ marginBottom: 14 }}>
               <div className="showdown-side-box" style={{ background: 'rgba(13, 47, 42, 0.72)' }}>
                 <div style={{ fontSize: '0.78rem', color: 'var(--gold-bright)', fontWeight: 700, marginBottom: 10 }}>
-                  1. Seu Descarte Privado nesta mão
+                  {t('table.echoDiscard')}
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
                   {match.me.discarded_private.map((c, idx) => (
@@ -3050,7 +3086,7 @@ export const GameTable: React.FC<Props> = ({
                       card={c}
                       selectable={!busy}
                       winningHighlight={ecoSelectedDisc === idx}
-                      targetHint={ecoSelectedDisc === idx ? 'Recuperar' : 'Selecionar'}
+                      targetHint={ecoSelectedDisc === idx ? t('table.recover') : t('table.pick')}
                       onClick={() => {
                         if (busy) return;
                         arcaneAudio.play('ui_select', { volume: 0.75 });
@@ -3064,7 +3100,7 @@ export const GameTable: React.FC<Props> = ({
 
               <div className="showdown-side-box">
                 <div style={{ fontSize: '0.78rem', color: 'var(--gold-bright)', fontWeight: 700, marginBottom: 10 }}>
-                  2. Substituir qual carta da sua mão?
+                  {t('table.chooseReplacement')}
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'center', gap: 14 }}>
                   {match.me.hand.map((c, slot) => {
@@ -3086,7 +3122,7 @@ export const GameTable: React.FC<Props> = ({
                         card={c}
                         size="lg"
                         selectable={!busy}
-                        targetHint={`Trocar #${slot + 1}`}
+                        targetHint={t('table.swapSlot', { slot: slot + 1 })}
                         onClick={() => {
                           if (busy) return;
                           const act = ecoModalOpen.actions.find(
@@ -3112,7 +3148,7 @@ export const GameTable: React.FC<Props> = ({
                 setEcoModalOpen(null);
               }}
             >
-              Cancelar
+              {t('table.cancel')}
             </button>
           </div>
         </div>

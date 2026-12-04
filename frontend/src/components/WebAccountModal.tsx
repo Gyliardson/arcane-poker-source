@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { clearDeletedAccount, connectGoogle, googleEnabled, signOut, turnstileSiteKey } from '../api/webAuth';
+import { useI18n } from '../i18n';
+import { translatePlayerError } from '../i18n/playerError';
 import type { BootstrapDTO } from '../types/game';
 
 interface Turnstile {
@@ -42,10 +44,14 @@ export function WebAccountModal({ account, notice, onClose, onPlay }: {
   onClose: () => void;
   onPlay?: (captchaToken: string) => Promise<void>;
 }) {
+  const { locale, t } = useI18n();
+  const verifyingVisitor = Boolean(onPlay);
+  const widgetLanguage = locale === 'es-419' ? 'es' : locale === 'en' ? 'en' : 'pt-br';
   const dialog = useRef<HTMLDialogElement>(null);
   const challenge = useRef<HTMLDivElement>(null);
   const resetWidget = useRef<() => void>(undefined);
-  const [error, setError] = useState(notice ?? null);
+  const [error, setError] = useState<{ key: string; cause?: unknown } | null>(notice ? { key: notice } : null);
+  const [widgetUnavailable, setWidgetUnavailable] = useState(false);
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<'signout' | 'delete' | null>(null);
@@ -58,39 +64,48 @@ export function WebAccountModal({ account, notice, onClose, onPlay }: {
   }, []);
 
   useEffect(() => {
-    if (!onPlay || !turnstileSiteKey || !challenge.current) return;
+    if (!verifyingVisitor || !turnstileSiteKey || !challenge.current) return;
     const element = challenge.current;
     const sitekey = turnstileSiteKey;
     let remove: (() => void) | undefined;
     let cancelled = false;
+    setToken('');
     const unavailable = () => {
+      if (cancelled) return;
       setToken('');
-      setError('Não foi possível carregar a verificação. Tente novamente.');
+      setWidgetUnavailable(true);
     };
     void loadWidget().then((widget) => {
       if (cancelled) return;
       const id = widget.render(element, {
-        sitekey, theme: 'dark', language: 'pt-br', callback: setToken,
-        'error-callback': unavailable, 'expired-callback': () => setToken(''),
+        sitekey, theme: 'dark', language: widgetLanguage,
+        callback: (nextToken) => {
+          if (cancelled) return;
+          setWidgetUnavailable(false);
+          setToken(nextToken);
+        },
+        'error-callback': unavailable,
+        'expired-callback': () => { if (!cancelled) setToken(''); },
       });
       resetWidget.current = () => widget.reset(id);
       remove = () => widget.remove(id);
-    }).catch(() => { if (!cancelled) unavailable(); });
+    }).catch(unavailable);
     return () => {
       cancelled = true;
       resetWidget.current = undefined;
       remove?.();
     };
-  }, [onPlay, widgetAttempt]);
+  }, [verifyingVisitor, widgetAttempt, widgetLanguage]);
 
   const act = async (operation: () => Promise<void>) => {
     if (busy) return;
     setError(null);
+    setWidgetUnavailable(false);
     setBusy(true);
     try {
       await operation();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Não foi possível concluir. Tente novamente.');
+      setError({ key: 'account.operationFailed', cause: failure });
       if (onPlay) {
         setToken('');
         resetWidget.current?.();
@@ -100,57 +115,62 @@ export function WebAccountModal({ account, notice, onClose, onPlay }: {
     }
   };
 
+  const errorText = widgetUnavailable ? t('account.verificationUnavailable')
+    : error && translatePlayerError(t, error.cause, error.key);
+
   return (
     <dialog ref={dialog} className="modal-card web-account" aria-labelledby="web-account-title"
       onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
       <div className="web-account-inner">
-        <h2 id="web-account-title">{onPlay ? 'Jogar como visitante' : 'Conta'}</h2>
+        <h2 id="web-account-title">{onPlay ? t('account.playAsGuest') : t('portal.account')}</h2>
         {onPlay ? (
           <>
-            <p>Seu progresso fica associado a este navegador até você vincular uma conta.</p>
+            <p>{googleEnabled ? t('account.guestProgress') : t('account.guestProgressThisBrowser')}</p>
             <div ref={challenge} />
             <button type="button" className="btn btn-primary" disabled={!token || busy}
-              onClick={() => void act(() => onPlay(token))}>Continuar</button>
-            {error && !token && <button type="button" className="btn btn-secondary" disabled={busy}
-              onClick={() => { setError(null); setWidgetAttempt((n) => n + 1); }}>Tentar verificação novamente</button>}
+              onClick={() => void act(() => onPlay(token))}>{t('account.continue')}</button>
+            {errorText && !token && <button type="button" className="btn btn-secondary" disabled={busy}
+              onClick={() => { setError(null); setWidgetUnavailable(false); setWidgetAttempt((n) => n + 1); }}>
+              {t('account.retryVerification')}
+            </button>}
           </>
         ) : (
           <>
-            {account === 'visitor' && <p>Você está jogando como visitante. Vincule o Google para retomar seu progresso em outros dispositivos.</p>}
-            {account === 'registered' && <p>Sua conta está conectada. Entre com ela em outro dispositivo para retomar seu progresso.</p>}
-            {account === 'none' && <p>Escolha um portal para jogar como visitante ou entre para retomar o progresso da sua conta.</p>}
-            {!googleEnabled && account !== 'registered' && <p>A entrada com Google está indisponível neste ambiente.</p>}
-            {confirm === 'signout' && <p>Ao sair como visitante, você perde o acesso a este progresso. Vincule o Google antes de sair para poder retomá-lo.</p>}
-            {confirm === 'delete' && <p>Isso exclui a conta, as jornadas, os recordes e as preferências salvas. A exclusão é permanente.</p>}
+            {account === 'visitor' && <p>{googleEnabled ? t('account.guestWithLink') : t('account.guestOnThisBrowser')}</p>}
+            {account === 'registered' && <p>{t('account.signedIn')}</p>}
+            {account === 'none' && <p>{googleEnabled ? t('account.choosePortalOrSignIn') : t('account.choosePortal')}</p>}
+            {!googleEnabled && account !== 'registered' && <p>{t('account.googleUnavailable')}</p>}
+            {confirm === 'signout' && <p>{googleEnabled ? t('account.guestSignOutWithLink') : t('account.guestSignOut')}</p>}
+            {confirm === 'delete' && <p>{t('account.deleteConsequence')}</p>}
             <div className="web-account-actions">
               {!confirm && googleEnabled && account !== 'registered' && <button type="button" className="btn btn-primary" disabled={busy}
                 onClick={() => void act(() => connectGoogle(account === 'visitor'))}>
-                {account === 'visitor' ? 'Vincular Google' : 'Entrar com Google'}
+                {account === 'visitor' ? t('account.linkGoogle') : t('account.signInWithGoogle')}
               </button>}
               {!confirm && account !== 'none' && <button type="button" className="btn btn-secondary" disabled={busy}
-                onClick={() => account === 'visitor' ? setConfirm('signout') : void act(signOut)}>Sair</button>}
+                onClick={() => account === 'visitor' ? setConfirm('signout') : void act(signOut)}>{t('account.signOut')}</button>}
               {!confirm && account !== 'none' && <button type="button" className="btn btn-ghost" disabled={busy}
-                onClick={() => setConfirm('delete')}>Excluir conta e dados</button>}
+                onClick={() => setConfirm('delete')}>{t('account.deleteAccount')}</button>}
               {confirm && <button type="button" className="btn btn-primary" disabled={busy}
                 onClick={() => void act(confirm === 'signout' ? signOut : async () => {
                   await api.deleteAccount();
                   await clearDeletedAccount();
-                })}>{confirm === 'delete' ? 'Confirmar exclusão' : 'Confirmar saída'}</button>}
+                })}>{confirm === 'delete' ? t('account.confirmDelete') : t('account.confirmSignOut')}</button>}
               {confirm && <button type="button" className="btn btn-secondary" disabled={busy}
-                onClick={() => setConfirm(null)}>Cancelar</button>}
+                onClick={() => setConfirm(null)}>{t('account.cancel')}</button>}
             </div>
             <details>
-              <summary>Sobre a beta web</summary>
-              <p>Arcane Poker é um jogo tático sem apostas nem dinheiro real.</p>
+              <summary>{t('account.aboutWebBeta')}</summary>
+              <p>{t('account.gameSummary')}</p>
               <ul>
-                <li><a href="/about.html">Privacidade, créditos e feedback</a></li>
+                <li><a href="/about.html">{t('account.privacyCreditsFeedback')}</a></li>
               </ul>
             </details>
           </>
         )}
-        {busy && <p role="status">Aguarde a confirmação do servidor.</p>}
-        {error && <p role="alert">{error}</p>}
-        <button type="button" className="btn btn-secondary" autoFocus disabled={busy} onClick={onClose}>Fechar</button>
+        {busy && <p role="status">{t('account.awaitingConfirmation')}</p>}
+        {errorText && <p role="alert">{errorText}</p>}
+        <button type="button" className="btn btn-secondary" autoFocus disabled={busy} onClick={onClose}>{t('account.close')}</button>
       </div>
     </dialog>
   );

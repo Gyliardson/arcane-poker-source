@@ -1,3 +1,5 @@
+import { phaseName } from '../i18n/gameText';
+import { useI18n } from '../i18n';
 import React from 'react';
 import type { Phase, PhaseOrderItemDTO } from '../types/game';
 import { CheckIcon, SparkIcon } from './ArcaneIcons';
@@ -128,6 +130,7 @@ export const PhaseAstrolabeTrack: React.FC<Props> = ({
   onStepPlayback,
   onSkipPlayback,
 }) => {
+  const { t } = useI18n();
   const activeIdx =
     displayPhase === 'showdown'
       ? phaseOrder.length
@@ -144,9 +147,10 @@ export const PhaseAstrolabeTrack: React.FC<Props> = ({
           const isActive = displayPhase === phObj.id;
           const isCompleted = activeIdx > idx;
           const isSealMilestone = Boolean(phObj.reveals_sealed);
+          const phase = phaseName(t, phObj.id, phObj.label);
           const tooltip = isSealMilestone
-            ? `${phObj.label} (${phObj.target_community_count} comunitárias · Abre Carta Selada)`
-            : `${phObj.label} (${phObj.target_community_count} comunitárias)`;
+            ? t('board.phaseSealed', { phase, count: phObj.target_community_count })
+            : t('board.phaseCards', { phase, count: phObj.target_community_count });
 
           return (
             <React.Fragment key={phObj.id}>
@@ -178,7 +182,7 @@ export const PhaseAstrolabeTrack: React.FC<Props> = ({
                   sealedOpened={sealedOpened}
                   size={12}
                 />
-                <span>{phObj.label}</span>
+                <span>{phase}</span>
               </span>
             </React.Fragment>
           );
@@ -194,7 +198,7 @@ export const PhaseAstrolabeTrack: React.FC<Props> = ({
               aria-current="step"
             >
               <PhaseEmblemIcon phaseId="showdown" size={12} />
-              <span>Showdown</span>
+              <span>{phaseName(t, 'showdown')}</span>
             </span>
           </>
         )}
@@ -205,19 +209,19 @@ export const PhaseAstrolabeTrack: React.FC<Props> = ({
         <span
           className="phase-turn-tracker"
           data-testid="priority-status-chip"
-          title={`Ordem desta fase: ${firstName} abre, depois ${secondName}. A ordem inicial alterna entre fases e mãos.`}
+          title={t('board.orderHint', { first: firstName, second: secondName })}
         >
-          <span className="sr-only-inline">Abriu a fase: {firstName}</span>
-          <span className="tracker-prefix">Ordem:</span>
+          <span className="sr-only-inline">{t('board.phaseOpener', { first: firstName })}</span>
+          <span className="tracker-prefix">{t('board.order')}</span>
           <span className={`turn-pip-slot ${firstDone ? 'done' : 'active'}`}>
             <span className="pip-dot" aria-hidden="true" />
-            <span>1º {firstName}</span>
+            <span>{t('board.first', { name: firstName })}</span>
             {firstDone && <CheckIcon size={10} />}
           </span>
           <span className="tracker-sep" aria-hidden="true">&rarr;</span>
           <span className={`turn-pip-slot ${secondDone ? 'done' : firstDone ? 'active' : ''}`}>
             <span className="pip-dot" aria-hidden="true" />
-            <span>2º {secondName}</span>
+            <span>{t('board.second', { name: secondName })}</span>
             {secondDone && <CheckIcon size={10} />}
           </span>
         </span>
@@ -230,17 +234,17 @@ export const PhaseAstrolabeTrack: React.FC<Props> = ({
         )}
 
         {isPlayingBack && (
-          <div className="playback-controls-group" role="group" aria-label="Controles de leitura">
+          <div className="playback-controls-group" role="group" aria-label={t('board.playback')}>
             {activeBeatIdx !== null && (
               <button
                 type="button"
                 className={`skip-playback-btn pause-btn ${isPlaybackPaused ? 'is-paused' : ''}`}
                 onClick={onTogglePause}
-                title={isPlaybackPaused ? 'Retomar apresentação (P)' : 'Pausar apresentação para ler com calma (P)'}
+                title={isPlaybackPaused ? t('board.resumeHint') : t('board.pauseHint')}
                 aria-pressed={isPlaybackPaused}
                 data-testid="btn-pause-playback"
               >
-                {isPlaybackPaused ? 'Retomar' : 'Pausar'}
+                {isPlaybackPaused ? t('board.resume') : t('board.pause')}
               </button>
             )}
             {activeBeatIdx !== null && isPlaybackPaused && (
@@ -248,20 +252,20 @@ export const PhaseAstrolabeTrack: React.FC<Props> = ({
                 type="button"
                 className="skip-playback-btn step-btn"
                 onClick={onStepPlayback}
-                title="Avançar para o próximo evento (→ ou N)"
+                title={t('board.stepHint')}
                 data-testid="btn-step-playback"
               >
-                Passo &gt;
+                {t('board.step')}
               </button>
             )}
             <button
               type="button"
               className="skip-playback-btn"
               onClick={onSkipPlayback}
-              title="Avançar toda a sequência atual (Espaço)"
+              title={t('board.skipHint')}
               data-testid="btn-skip-playback"
             >
-              Avançar &gt;&gt;
+              {t('board.skip')}
             </button>
           </div>
         )}

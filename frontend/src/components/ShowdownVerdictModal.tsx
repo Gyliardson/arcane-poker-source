@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { HUD_SPRITES } from '../assets/pixelAssets';
 import { arcaneAudio } from '../audio/AudioEngine';
+import { useI18n, type Translate } from '../i18n';
+import { handName, powerCopy, powerName } from '../i18n/gameText';
 import type { CardDTO, EnemyPublicDTO, HandEvalDTO, HandResultDTO, MatchViewDTO, PowerCatalogItem } from '../types/game';
 import { formatHandEvalDisplay } from '../utils/stepEventFormatters';
 import { AlertIcon, CardMiniIcon, ChevronsRightIcon, CrownIcon, CrystalIcon, InfoIcon } from './ArcaneIcons';
@@ -46,15 +48,41 @@ function buildCompositionRecipe(
   return { usedPriv, usedComm, usedPrivIds, usedCommIds };
 }
 
-/**
- * Dramatic Arcane Duel Tribunal — Showdown 2+3 Verdict Overlay (P01.2).
- *
- * Guarantees immediate human comprehension of:
- *  - Exact winning/losing/tied outcome with distinct heraldic tone (Gold Triumph / Obsidian Crimson / Balanced Tie).
- *  - Which 2 private + 3 community cards formed EACH duelist's combination (explicit recipe strip + board markers).
- *  - Official authoritative explanation from the backend evaluator.
- *  - Zero auto-dismiss timers; 100% user-controlled continuation.
- */
+function formatComparison(result: HandResultDTO, t: Translate) {
+  if (result.winner === -1) {
+    return { tag: t('showdown.tie'), text: t('showdown.equalHands') };
+  }
+  const [winner, loser] = result.winner === 0 ? [result.p0_eval, result.p1_eval] : [result.p1_eval, result.p0_eval];
+  if (winner.category !== loser.category) {
+    return {
+      tag: t('showdown.reason'),
+      text: t('showdown.higherCategory', { winner: handName(t, winner), loser: handName(t, loser) }),
+    };
+  }
+
+  // Describe the first difference in the evaluator's ordered tiebreakers.
+  const index = winner.tiebreakers.findIndex((rank, idx) => loser.tiebreakers[idx] != null && rank !== loser.tiebreakers[idx]);
+  if (index < 0) {
+    return { tag: t('showdown.reason'), text: result.comparison_explanation || t('showdown.comparedRanks') };
+  }
+  const rankLabel = (evaluation: HandEvalDTO) => {
+    const rank = evaluation.tiebreakers[index];
+    return evaluation.best_five.find(card => card.rank === rank)?.rank_label ?? String(rank);
+  };
+  const params = { winner: rankLabel(winner), loser: rankLabel(loser) };
+  let key = 'showdown.higherCard';
+  if (index === 0) {
+    if (winner.category === 1 || winner.category === 2) key = 'showdown.higherPair';
+    if (winner.category === 3 || winner.category === 6) key = 'showdown.higherThree';
+    if (winner.category === 7) key = 'showdown.higherFour';
+    if (winner.category === 4) key = 'showdown.higherStraight';
+    if (winner.category === 8) key = 'showdown.higherStraightFlush';
+  } else if (index === 1 && (winner.category === 2 || winner.category === 6)) {
+    key = 'showdown.higherSecondPair';
+  }
+  return { tag: t('showdown.tiebreaker'), text: t(key, params) };
+}
+
 export const ShowdownVerdictModal: React.FC<Props> = ({
   match,
   handResult,
@@ -66,6 +94,7 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
   onContinueAfterMatch,
   continueMatchLabel,
 }) => {
+  const { locale, t, formatNumber } = useI18n();
   const isExact23 = handResult.composition_mode === 'exact_2_plus_3';
   const p0Recipe = buildCompositionRecipe(handResult.p0_hand, handResult.community, handResult.p0_eval);
   const p1Recipe = buildCompositionRecipe(handResult.p1_hand, handResult.community, handResult.p1_eval);
@@ -78,10 +107,11 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
   const grimoire = match.grimoire;
   const adaptableId = grimoire?.formation[3] ?? null;
   const reserveIds = grimoire ? grimoire.formation.slice(4) : [];
-  const fixedNames = grimoire
-    ? grimoire.formation.slice(0, 3).map((id) => powersMap[id]?.name || id).join(', ')
-    : '';
-  const selectedReserveName = selectedReserve ? powersMap[selectedReserve]?.name || selectedReserve : null;
+  const labelForPower = (id: string) => powersMap[id] ? powerName(t, powersMap[id]) : t('game.unknownPower');
+  const fixedNames = grimoire ? new Intl.ListFormat(locale === 'en-XA' ? 'pt-BR' : locale).format(
+    grimoire.formation.slice(0, 3).map(labelForPower),
+  ) : '';
+  const selectedReserveName = selectedReserve ? labelForPower(selectedReserve) : null;
 
   const outcome = match.is_finished
     ? match.winner_is_me
@@ -89,18 +119,19 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
   const outcomeTone = outcome === null ? 'tone-tie' : outcome ? 'tone-victory' : 'tone-defeat';
 
   const kickerText = match.is_finished
-    ? 'Fim do Confronto'
-    : `Showdown · Mão #${handResult.hand_number + 1}`;
+    ? t('showdown.endOfDuel')
+    : t('showdown.handNumber', { hand: handResult.hand_number + 1 });
 
   const headlineText = match.is_finished
     ? outcome === null
-      ? 'Confronto Empatado'
-      : outcome ? 'Vitória no Confronto' : 'Derrota no Confronto'
+      ? t('showdown.duelTied')
+      : outcome ? t('showdown.duelWon') : t('showdown.duelLost')
     : handResult.winner === 0
-    ? 'Você Venceu a Mão'
+    ? t('showdown.handWon')
     : handResult.winner === 1
-    ? `${enemy.name} Venceu a Mão`
-    : 'Empate Real — Nenhum Ponto';
+    ? t('showdown.rivalWonHand', { rival: enemy.name })
+    : t('showdown.handTied');
+  const comparison = formatComparison(handResult, t);
 
   return (
     <div className="modal-backdrop" data-testid="showdown-overlay">
@@ -142,79 +173,64 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
 
         {/* Carved Match Score Strip */}
         <div className="showdown-score-ribbon tabular-nums">
-          <span>Você</span>
-          <strong className="showdown-score-val">{match.scores.me}</strong>
+          <span>{t('game.you')}</span>
+          <strong className="showdown-score-val">{formatNumber(match.scores.me)}</strong>
           <span className="showdown-score-dash">&ndash;</span>
-          <strong className="showdown-score-val">{match.scores.opponent}</strong>
+          <strong className="showdown-score-val">{formatNumber(match.scores.opponent)}</strong>
           <span>{enemy.name}</span>
         </div>
 
         {/* Structured Scannable Verdict Breakdown (Rule Seal + Side-by-Side Hands + Decisive Reason + On-Demand Detail) */}
         {match.is_finished && outcome === null && (
           <p className="showdown-explanation-callout">
-            O limite de mãos foi atingido antes de um dos lados alcançar {match.hands_to_win_match} vitórias.
+            {t('showdown.matchTiedAtLimit', { count: match.hands_to_win_match ?? 0 })}
           </p>
         )}
-        {handResult.comparison_explanation && (() => {
-          const rawExpl = handResult.comparison_explanation;
-          const strippedReason = rawExpl.replace(/^Regra\s+2\+3\s+—\s+Você\s+\([^)]*(?:\([^)]*\)[^)]*)?\)\s+vs\s+Rival\s+\([^)]*(?:\([^)]*\)[^)]*)?\)\.\s*/i, '').trim() || rawExpl;
-          const reasonTag =
-            handResult.winner === -1
-              ? 'Empate Real'
-              : /desempate|kicker/i.test(strippedReason)
-              ? 'Desempate'
-              : 'Motivo';
-          return (
-            <div className="showdown-verdict-breakdown" data-testid="showdown-explanation">
-              <div className="svb-top-row">
-                <span className="svb-rule-seal">
-                  {isExact23 ? 'Regra 2+3' : 'Regra Livre'}
-                </span>
+        <div className="showdown-verdict-breakdown" data-testid="showdown-explanation">
+          <div className="svb-top-row">
+            <span className="svb-rule-seal">
+              {isExact23 ? t('showdown.exactRule') : t('showdown.freeRule')}
+            </span>
 
-                <div className="svb-hands-compare">
-                  <div className={`svb-hand-chip me ${handResult.winner === 0 ? 'winner' : ''}`}>
-                    <span className="svb-who">Você</span>
-                    <strong className="svb-eval">{formatHandEvalDisplay(handResult.p0_eval)}</strong>
-                    {isExact23 && (
-                      <span className="svb-mini-cards">
-                        {p0Recipe.usedPriv.map((c) => renderCardChip(c, 'svb0'))}
-                      </span>
-                    )}
-                  </div>
-
-                  <span className="svb-vs" aria-hidden="true">vs</span>
-
-                  <div className={`svb-hand-chip opp ${handResult.winner === 1 ? 'winner' : ''}`}>
-                    <span className="svb-who">{enemy.name}</span>
-                    <strong className="svb-eval">{formatHandEvalDisplay(handResult.p1_eval)}</strong>
-                    {isExact23 && (
-                      <span className="svb-mini-cards">
-                        {p1Recipe.usedPriv.map((c) => renderCardChip(c, 'svb1'))}
-                      </span>
-                    )}
-                  </div>
-                </div>
+            <div className="svb-hands-compare">
+              <div className={`svb-hand-chip me ${handResult.winner === 0 ? 'winner' : ''}`}>
+                <span className="svb-who">{t('game.you')}</span>
+                <strong className="svb-eval">{formatHandEvalDisplay(handResult.p0_eval, t)}</strong>
+                {isExact23 && (
+                  <span className="svb-mini-cards">
+                    {p0Recipe.usedPriv.map((c) => renderCardChip(c, 'svb0'))}
+                  </span>
+                )}
               </div>
 
-              <div className="svb-reason-row">
-                <span className={`svb-reason-tag ${handResult.winner === 0 ? 'me' : handResult.winner === 1 ? 'opp' : 'tie'}`}>
-                  <InfoIcon size={12} />
-                  <span>{reasonTag}</span>
-                </span>
-                <span className="svb-reason-text">{strippedReason}</span>
+              <span className="svb-vs" aria-hidden="true">{t('showdown.versus')}</span>
+
+              <div className={`svb-hand-chip opp ${handResult.winner === 1 ? 'winner' : ''}`}>
+                <span className="svb-who">{enemy.name}</span>
+                <strong className="svb-eval">{formatHandEvalDisplay(handResult.p1_eval, t)}</strong>
                 {isExact23 && (
-                  <details className="svb-rule-details">
-                    <summary>Regra</summary>
-                    <p>
-                      Na composição obrigatória 2+3, cada duelista usa exatamente 2 cartas privadas e 3 cartas comunitárias;
-                      a 3ª carta privada fica fora da pontuação final.
-                    </p>
-                  </details>
+                  <span className="svb-mini-cards">
+                    {p1Recipe.usedPriv.map((c) => renderCardChip(c, 'svb1'))}
+                  </span>
                 )}
               </div>
             </div>
-          );
-        })()}
+          </div>
+
+          <div className="svb-reason-row">
+            <span className={`svb-reason-tag ${handResult.winner === 0 ? 'me' : handResult.winner === 1 ? 'opp' : 'tie'}`}>
+              <InfoIcon size={12} />
+              <span>{comparison.tag}</span>
+            </span>
+            <span className="svb-reason-text">{comparison.text}</span>
+            {isExact23 && (
+              <details className="svb-rule-details">
+                <summary>{t('showdown.rule')}</summary>
+                <p>{t('showdown.exactRuleDetail')}</p>
+              </details>
+            )}
+          </div>
+        </div>
 
         {/* Dual Duelist Comparison Chambers */}
         <div className="showdown-versus-grid">
@@ -225,9 +241,9 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
             }`}
           >
             <div className="showdown-side-header">
-              <span className="showdown-side-who me">Sua Mão</span>
-              <strong className="showdown-eval-name">{formatHandEvalDisplay(handResult.p0_eval)}</strong>
-              {handResult.winner === 0 && <span className="badge-pill emerald">Vencedora</span>}
+              <span className="showdown-side-who me">{t('showdown.yourHand')}</span>
+              <strong className="showdown-eval-name">{formatHandEvalDisplay(handResult.p0_eval, t)}</strong>
+              {handResult.winner === 0 && <span className="badge-pill emerald">{t('showdown.winningHand')}</span>}
             </div>
 
             <div className="showdown-private-cards">
@@ -248,14 +264,14 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
             </div>
 
             {isExact23 && (
-              <div className="showdown-recipe-strip" aria-label="Composição 2+3 da sua mão">
+              <div className="showdown-recipe-strip" aria-label={t('showdown.yourRecipe')}>
                 <span className="recipe-group">
-                  <span className="recipe-lbl">2 Priv.</span>
+                  <span className="recipe-lbl">{t('showdown.privateRecipe')}</span>
                   {p0Recipe.usedPriv.map((c) => renderCardChip(c, 'p0p'))}
                 </span>
                 <span className="recipe-plus">+</span>
                 <span className="recipe-group">
-                  <span className="recipe-lbl">3 Mesa</span>
+                  <span className="recipe-lbl">{t('showdown.boardRecipe')}</span>
                   {p0Recipe.usedComm.map((c) => renderCardChip(c, 'p0c'))}
                 </span>
               </div>
@@ -270,8 +286,8 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
           >
             <div className="showdown-side-header">
               <span className="showdown-side-who opp">{enemy.name}</span>
-              <strong className="showdown-eval-name">{formatHandEvalDisplay(handResult.p1_eval)}</strong>
-              {handResult.winner === 1 && <span className="badge-pill amber">Vencedora</span>}
+              <strong className="showdown-eval-name">{formatHandEvalDisplay(handResult.p1_eval, t)}</strong>
+              {handResult.winner === 1 && <span className="badge-pill amber">{t('showdown.winningHand')}</span>}
             </div>
 
             <div className="showdown-private-cards">
@@ -292,14 +308,14 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
             </div>
 
             {isExact23 && (
-              <div className="showdown-recipe-strip" aria-label={`Composição 2+3 de ${enemy.name}`}>
+              <div className="showdown-recipe-strip" aria-label={t('showdown.rivalRecipe', { rival: enemy.name })}>
                 <span className="recipe-group">
-                  <span className="recipe-lbl">2 Priv.</span>
+                  <span className="recipe-lbl">{t('showdown.privateRecipe')}</span>
                   {p1Recipe.usedPriv.map((c) => renderCardChip(c, 'p1p'))}
                 </span>
                 <span className="recipe-plus">+</span>
                 <span className="recipe-group">
-                  <span className="recipe-lbl">3 Mesa</span>
+                  <span className="recipe-lbl">{t('showdown.boardRecipe')}</span>
                   {p1Recipe.usedComm.map((c) => renderCardChip(c, 'p1c'))}
                 </span>
               </div>
@@ -310,12 +326,12 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
         {/* Community Board Felt Arena Strip with Dual-Owner 2+3 Traceability */}
         <div className="showdown-board-block">
           <div className="showdown-board-caption">
-            <span>Mesa Comunitária</span>
+            <span>{t('showdown.communityCards')}</span>
             {isExact23 && (
               <span className="showdown-legend">
-                <span className="legend-dot me" /> Você
+                <span className="legend-dot me" /> {t('game.you')}
                 <span className="legend-dot opp" /> {enemy.name}
-                <span className="legend-dot both" /> Ambos
+                <span className="legend-dot both" /> {t('showdown.both')}
               </span>
             )}
           </div>
@@ -345,25 +361,25 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
           <section
             className="pixel-panel-inset grimoire-adaptation-panel"
             data-testid="grimoire-adaptation-panel"
-            aria-label="Adaptação do Grimório"
+            aria-label={t('showdown.grimoireAdaptation')}
           >
             <div className="grimoire-adapt-header">
               <div className="grimoire-adapt-title-wrap">
-                <strong className="grimoire-adapt-title">Adaptação para a Próxima Mão</strong>
-                <span className="grimoire-adapt-fixed" title={`Poderes fixos bloqueados: ${fixedNames}`}>
-                  Fixos bloqueados: {fixedNames}
+                <strong className="grimoire-adapt-title">{t('showdown.adaptForNextHand')}</strong>
+                <span className="grimoire-adapt-fixed" title={t('showdown.fixedSpells', { spells: fixedNames })}>
+                  {t('showdown.fixedSpells', { spells: fixedNames })}
                 </span>
               </div>
               <span className={`badge-pill ${grimoire.confirmed ? 'emerald' : grimoire.can_swap ? 'amber' : ''}`}>
                 {grimoire.confirmed
-                  ? 'Formação confirmada'
+                  ? t('showdown.lineupConfirmed')
                   : grimoire.can_swap
-                  ? 'Troca gratuita e opcional'
-                  : `Troca bloqueada até a mão ${grimoire.next_swap_hand}`}
+                  ? t('showdown.swapOptional')
+                  : t('showdown.swapFromHand', { hand: grimoire.next_swap_hand })}
               </span>
             </div>
 
-            <div className="grimoire-adapt-options" role="radiogroup" aria-label="Escolher poder adaptável para a próxima mão">
+            <div className="grimoire-adapt-options" role="radiogroup" aria-label={t('showdown.chooseAdaptable')}>
               {(() => {
                 const adaptSpec = powersMap[adaptableId];
                 const isKeepSelected = selectedReserve === null;
@@ -382,11 +398,11 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
                   >
                     <PowerSigil powerId={adaptableId} size={32} />
                     <div className="grimoire-adapt-card-info">
-                      <span className="grimoire-adapt-role">Adaptável Atual · Manter</span>
-                      <strong className="grimoire-adapt-name">{adaptSpec?.name || adaptableId}</strong>
+                      <span className="grimoire-adapt-role">{t('showdown.keepAdaptable')}</span>
+                      <strong className="grimoire-adapt-name">{labelForPower(adaptableId)}</strong>
                     </div>
                     {adaptSpec && (
-                      <span className="cost-crystal" title="Custo base de Arcana">
+                      <span className="cost-crystal" title={t('showdown.baseArcanaCost')}>
                         <CrystalIcon size={12} filled />
                         <span className="tabular-nums">{adaptSpec.base_cost}</span>
                       </span>
@@ -411,15 +427,15 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
                       setSelectedReserve((prev) => (prev === id ? null : id));
                     }}
                     data-testid={`adapt-reserve-${id}`}
-                    title={resSpec?.summary}
+                    title={resSpec && powerCopy(t, resSpec, 'summary')}
                   >
                     <PowerSigil powerId={id} size={32} />
                     <div className="grimoire-adapt-card-info">
-                      <span className="grimoire-adapt-role">Reserva {idx + 1} · Substituir</span>
-                      <strong className="grimoire-adapt-name">{resSpec?.name || id}</strong>
+                      <span className="grimoire-adapt-role">{t('showdown.reserve', { number: idx + 1 })}</span>
+                      <strong className="grimoire-adapt-name">{labelForPower(id)}</strong>
                     </div>
                     {resSpec && (
-                      <span className="cost-crystal" title="Custo base de Arcana">
+                      <span className="cost-crystal" title={t('showdown.baseArcanaCost')}>
                         <CrystalIcon size={12} filled />
                         <span className="tabular-nums">{resSpec.base_cost}</span>
                       </span>
@@ -447,9 +463,9 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
                   ? continueMatchLabel
                   : match.winner_is_me
                   ? enemy.is_boss
-                    ? 'Celebrar Vitória da Run'
-                    : 'Avançar para Recompensa'
-                  : 'Continuar Jornada'}
+                    ? t('showdown.finishJourney')
+                    : t('showdown.claimReward')
+                  : t('showdown.continueJourney')}
               </span>
               <ChevronsRightIcon size={16} />
             </button>
@@ -464,7 +480,7 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
               }}
               data-testid="btn-next-hand"
             >
-              <span>{selectedReserveName ? `Trocar por ${selectedReserveName} e Próxima Mão` : 'Próxima Mão'}</span>
+              <span>{selectedReserveName ? t('showdown.swapAndNextHand', { spell: selectedReserveName }) : t('showdown.nextHand')}</span>
               <ChevronsRightIcon size={16} />
             </button>
           )}

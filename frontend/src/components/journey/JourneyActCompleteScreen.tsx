@@ -1,4 +1,6 @@
 import React from 'react';
+import { domainName } from './journeyContent';
+import { useI18n } from '../../i18n';
 import { HUD_SPRITES } from '../../assets/pixelAssets';
 import type { JourneyArtifactSpec, JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
 import { CrownIcon, FlagIcon, FragmentShardIcon, PlayIcon, UpgradeStarIcon } from '../ArcaneIcons';
@@ -22,11 +24,13 @@ export const JourneyActCompleteScreen: React.FC<Props> = ({
   onAdvanceAct,
   onConcludeVoluntarily,
 }) => {
+  const { t, formatNumber } = useI18n();
   const build = session.build!;
   const actNum = session.act_number ?? 1;
   const actMap = session.act_map;
   const bossSummary = session.last_duel_summary;
   const passage = session.chronicle_passage;
+  const passageDomain = passage ? t(`journey.passage.${passage.id ?? actNum}.domain`, {}, passage.domain) : '';
 
   return (
     <div className="journey-stage-screen" data-testid="journey-act-complete-screen">
@@ -38,12 +42,12 @@ export const JourneyActCompleteScreen: React.FC<Props> = ({
           <div className="ceremony-banner-copy">
             <div className="journey-eyebrow">
               <CrownIcon size={15} />
-              <span>Guardião do Ato {actMap?.act_roman || actNum} Derrotado</span>
+              <span>{t('journey.act.guardianDefeated', { act: actMap?.act_roman || actNum })}</span>
             </div>
-            <h1 className="journey-title">Selo Rompido: {actMap?.domain_name}</h1>
+            <h1 className="journey-title">{t('journey.act.sealBroken', { domain: actMap ? domainName(t, actMap) : '' })}</h1>
             {bossSummary && (
               <p className="journey-subtitle tabular-nums">
-                Vitória sobre <strong>{bossSummary.enemy_name}</strong> ({bossSummary.scores[0]}&ndash;{bossSummary.scores[1]})
+                {t('journey.act.victory', { enemy: t(`journey.enemy.${bossSummary.enemy_id}.name`, {}, bossSummary.enemy_name), left: bossSummary.scores[0], right: bossSummary.scores[1] })}
               </p>
             )}
           </div>
@@ -52,45 +56,45 @@ export const JourneyActCompleteScreen: React.FC<Props> = ({
 
         <div className="ceremony-kpi-strip tabular-nums anim-stagger-1">
           <div className="ceremony-kpi-tile">
-            <span>Atos Concluídos</span>
+            <span>{t('journey.actsCompleted')}</span>
             <strong>{session.acts_completed ?? actNum}</strong>
           </div>
           <div className="ceremony-kpi-tile">
-            <span>Duelos Vencidos</span>
+            <span>{t('journey.duelsWon')}</span>
             <strong>{session.duels_won ?? 0}</strong>
           </div>
           <div className="ceremony-kpi-tile">
-            <span>Vitalidade</span>
+            <span>{t('journey.vitality')}</span>
             <strong>{session.lives}/{session.max_lives}</strong>
           </div>
           <div className="ceremony-kpi-tile gold">
-            <span>Fragmentos</span>
-            <strong>{build.fragments}</strong>
+            <span>{t('journey.act.shards')}</span>
+            <strong>{formatNumber(build.fragments)}</strong>
           </div>
         </div>
 
         <div className="journey-prep-grid anim-stagger-2">
           <section className="ceremony-subcard">
-            <h2 className="jcc-title">Build Preservada para o Próximo Ato</h2>
+            <h2 className="jcc-title">{t('journey.act.nextLineup')}</h2>
             <div className="jos-pills">
               {build.grimoire_formation.map((pid) => (
                 <span key={pid} className="enemy-power-tag">
                   <PowerSigil powerId={pid} size={16} />
-                  <span>{powersMap[pid]?.name || pid}</span>
+                  <span>{t(`content.power.${pid}.name`, {}, powersMap[pid]?.name || pid)}</span>
                   {build.power_upgrades[pid] && <UpgradeStarIcon size={11} />}
                 </span>
               ))}
             </div>
             <div className="ceremony-relics-row">
-              <span className="j-block-label">Relíquias Equipadas ({build.equipped_artifacts.length}/{build.max_equipped_artifacts})</span>
+              <span className="j-block-label">{t('journey.relicCount', { current: build.equipped_artifacts.length, total: build.max_equipped_artifacts })}</span>
               <div className="jos-pills">
                 {build.equipped_artifacts.length === 0 ? (
-                  <span className="jwb-desc">Nenhum artefato equipado até o momento.</span>
+                  <span className="jwb-desc">{t('journey.noRelics')}</span>
                 ) : (
                   build.equipped_artifacts.map((aid) => (
                     <span key={aid} className="journey-relic-pill">
                       <ArtifactSigil artifactId={aid} size={16} />
-                      <span>{artifactsMap[aid]?.name || aid}</span>
+                      <span>{t(`content.artifact.${aid}.name`, {}, artifactsMap[aid]?.name || aid)}</span>
                     </span>
                   ))
                 )}
@@ -101,20 +105,18 @@ export const JourneyActCompleteScreen: React.FC<Props> = ({
           <section className="ceremony-subcard">
             {passage ? (
               <>
-                <h2 className="jcc-title">{passage.domain}</h2>
-                <p className="ceremony-prose">{passage.text}</p>
-                <p className="jwb-desc">A travessia conserva o grimório e concede +15 Fragmentos e até +1 ponto de Vitalidade.</p>
+                <h2 className="jcc-title">{passageDomain}</h2>
+                <p className="ceremony-prose">{t(`journey.passage.${passage.id ?? actNum}.text`, {}, passage.text)}</p>
+                <p className="jwb-desc">{t('journey.act.crossing')}</p>
               </>
             ) : (
               <>
-                <h2 className="jcc-title">Escolha da Travessia</h2>
+                <h2 className="jcc-title">{t('journey.act.choice')}</h2>
                 <p className="ceremony-prose">
-                  <strong>Avançar para o Ato {actNum + 1}:</strong> gera um novo domínio procedural mantendo seu grimório,
-                  artefatos, aprimoramentos, vitalidade e +15 Fragmentos de travessia.
+                  {t('journey.act.advanceDetail', { act: actNum + 1 })}
                 </p>
                 <p className="jwb-desc" style={{ marginBottom: 0 }}>
-                  <FragmentShardIcon size={12} /> <strong>Encerrar Voluntariamente:</strong> consagra o progresso atual
-                  como retirada vitoriosa nos seus recordes pessoais, separado das derrotas.
+                  <FragmentShardIcon size={12} /> {t('journey.act.finishDetail')}
                 </p>
               </>
             )}
@@ -130,7 +132,7 @@ export const JourneyActCompleteScreen: React.FC<Props> = ({
             data-testid="btn-advance-act"
           >
             <PlayIcon size={15} />
-            <span>{passage ? `Seguir ao ${passage.domain}` : `Avançar para o Ato ${actNum + 1} (+15 Frag.)`}</span>
+            <span>{passage ? t('journey.act.follow', { domain: passageDomain }) : t('journey.act.advance', { act: actNum + 1 })}</span>
           </button>
 
           {!passage && (
@@ -142,7 +144,7 @@ export const JourneyActCompleteScreen: React.FC<Props> = ({
               data-testid="btn-conclude-expedition"
             >
               <FlagIcon size={14} />
-              <span>Encerrar Expedição e Registrar</span>
+              <span>{t('journey.act.conclude')}</span>
             </button>
           )}
         </footer>

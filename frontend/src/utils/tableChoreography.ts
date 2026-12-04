@@ -1,3 +1,5 @@
+import type { Translate } from '../i18n';
+import { phaseName } from '../i18n/gameText';
 import { arcaneAudio } from '../audio/AudioEngine';
 import {
   computeReadingBudget,
@@ -17,7 +19,7 @@ import {
 import type { CardAnimState } from '../components/PlayingCard';
 import type { TableVfxBeam, VfxAnchorId } from '../components/TableVfxLayer';
 import type { Phase, PowerCatalogItem, PowerCategory, StepEventDTO, StepSnapshotDTO } from '../types/game';
-import { buildCognitiveSpecForEvent, formatStepEvent, PHASE_NAMES } from './stepEventFormatters';
+import { buildCognitiveSpecForEvent, formatStepEvent } from './stepEventFormatters';
 
 export interface ResolvedCardFx {
   zone: 'my_hand' | 'opp_hand' | 'board' | null;
@@ -248,7 +250,7 @@ export function resolvePowerCardFx(ev: StepEventDTO): ResolvedCardFx {
         zone: 'board',
         slot: bSlot,
         anim: ev.was_predicted ? 'predict-hit' : 'reveal',
-        tag: ev.was_predicted ? 'Prevista' : null,
+        tag: ev.was_predicted ? 'card.recent.predicted' : null,
       };
     }
     return { zone: null, slot: null, anim: null, tag: null };
@@ -256,7 +258,7 @@ export function resolvePowerCardFx(ev: StepEventDTO): ResolvedCardFx {
 
   if (ev.kind === 'sealed_reveal') {
     const sSlot = ev.sealed_slot ?? ev.target_slot ?? 2;
-    return { zone: 'my_hand', slot: sSlot, anim: 'sealed-unseal', tag: 'Deslacrada' };
+    return { zone: 'my_hand', slot: sSlot, anim: 'sealed-unseal', tag: 'card.recent.unsealed' };
   }
 
   if (ev.kind !== 'power_resolved' && ev.kind !== 'reaction_blocked') {
@@ -273,26 +275,26 @@ export function resolvePowerCardFx(ev: StepEventDTO): ResolvedCardFx {
   if (effPid === 'dissipacao') {
     if (ev.target_zone === 'opp_hand' || ev.target_zone === 'my_hand' || ev.target_zone === 'board') {
       if (slot != null && slot >= 0) {
-        return { zone: ev.target_zone, slot, anim: 'dispel', tag: 'Dissipado' };
+        return { zone: ev.target_zone, slot, anim: 'dispel', tag: 'card.recent.dispelled' };
       }
     }
     return { zone: null, slot: null, anim: null, tag: null };
   }
 
   if (effPid === 'transposicao_arcana' && ev.kind === 'power_resolved') {
-    return ev.new_card && slot !== null ? { zone: 'board', slot, anim: 'transpose', tag: 'Transposta' } :
+    return ev.new_card && slot !== null ? { zone: 'board', slot, anim: 'transpose', tag: 'card.recent.transposed' } :
       { zone: null, slot: null, anim: null, tag: null };
   }
 
   if (effPid === 'pacto_arcano' && ev.kind === 'power_resolved') {
     if ((ev.target_zone === 'opp_hand' || ev.target_zone === 'my_hand') && slot != null && slot >= 0 && slot < 3) {
-      return { zone: ev.target_zone, slot, anim: 'pact', tag: 'Pactuada' };
+      return { zone: ev.target_zone, slot, anim: 'pact', tag: 'card.recent.pact' };
     }
   }
 
   if (ev.target_zone === 'opp_hand' && slot != null && slot >= 0 && slot < 3) {
     if (ev.kind === 'reaction_blocked') {
-      return { zone: 'opp_hand', slot, anim: 'block-deflect', tag: 'Bloqueada' };
+      return { zone: 'opp_hand', slot, anim: 'block-deflect', tag: 'card.recent.blocked' };
     }
     if (ev.ward_applied === 'shield') {
       return { zone: 'opp_hand', slot, anim: 'ward-shield', tag: null };
@@ -301,20 +303,20 @@ export function resolvePowerCardFx(ev: StepEventDTO): ResolvedCardFx {
       return { zone: 'opp_hand', slot, anim: 'flip', tag: null };
     }
     if (effPid === 'desorientar') {
-      return { zone: 'opp_hand', slot, anim: 'disorient', tag: 'Desorientada' };
+      return { zone: 'opp_hand', slot, anim: 'disorient', tag: 'card.recent.disoriented' };
     }
     if (effPid === 'eco_do_passado') {
-      return { zone: 'opp_hand', slot, anim: 'echo', tag: 'Recuperada' };
+      return { zone: 'opp_hand', slot, anim: 'echo', tag: 'card.recent.recovered' };
     }
     if (effPid === 'escolha_arcana') {
-      return { zone: 'opp_hand', slot, anim: 'transmute', tag: 'Escolha Arcana' };
+      return { zone: 'opp_hand', slot, anim: 'transmute', tag: 'card.recent.choice' };
     }
-    return { zone: 'opp_hand', slot, anim: 'transmute', tag: effPid === 'investida_arcana' ? 'Substituída' : 'Transmutada' };
+    return { zone: 'opp_hand', slot, anim: 'transmute', tag: effPid === 'investida_arcana' ? 'card.recent.swapped' : 'card.recent.transmuted' };
   }
 
   if (ev.target_zone === 'my_hand' && slot != null && slot >= 0 && slot < 3) {
     if (ev.kind === 'reaction_blocked') {
-      return { zone: 'my_hand', slot, anim: 'block-deflect', tag: 'Protegida' };
+      return { zone: 'my_hand', slot, anim: 'block-deflect', tag: 'card.recent.protected' };
     }
     if (ev.ward_applied === 'shield') {
       return { zone: 'my_hand', slot, anim: 'ward-shield', tag: null };
@@ -323,22 +325,22 @@ export function resolvePowerCardFx(ev: StepEventDTO): ResolvedCardFx {
       return { zone: 'my_hand', slot, anim: 'spy-scan', tag: null };
     }
     if (ev.kind === 'power_resolved' && effPid === 'desorientar') {
-      return { zone: 'my_hand', slot, anim: 'disorient', tag: 'Desorientada' };
+      return { zone: 'my_hand', slot, anim: 'disorient', tag: 'card.recent.disoriented' };
     }
     if (effPid === 'eco_do_passado') {
-      return { zone: 'my_hand', slot, anim: 'echo', tag: 'Recuperada' };
+      return { zone: 'my_hand', slot, anim: 'echo', tag: 'card.recent.recovered' };
     }
-    return { zone: 'my_hand', slot, anim: 'transmute', tag: effPid === 'investida_arcana' ? 'Substituída' : 'Transmutada' };
+    return { zone: 'my_hand', slot, anim: 'transmute', tag: effPid === 'investida_arcana' ? 'card.recent.swapped' : 'card.recent.transmuted' };
   }
 
   if (ev.target_zone === 'board' && slot != null && slot >= 0 && slot < 6) {
     if (ev.kind === 'reaction_blocked') {
-      return { zone: 'board', slot, anim: 'block-deflect', tag: 'Bloqueada' };
+      return { zone: 'board', slot, anim: 'block-deflect', tag: 'card.recent.blocked' };
     }
     if (ev.ward_applied === 'anchor') {
       return { zone: 'board', slot, anim: 'ward-anchor', tag: null };
     }
-    return { zone: 'board', slot, anim: 'rewrite', tag: 'Reescrita' };
+    return { zone: 'board', slot, anim: 'rewrite', tag: 'card.recent.rewritten' };
   }
 
   return { zone: null, slot: null, anim: null, tag: null };
@@ -779,6 +781,8 @@ function compileLegacyV051Sequence(
  *   - Decouples physical animation kinematics (deal/flip/beam travel) from text reading durations.
  */
 export function compilePlaybackSequence(
+  t: Translate,
+  viewerId: number,
   events: StepEventDTO[],
   initialPreSnapshot: StepSnapshotDTO | null,
   speed: AnimationSpeed,
@@ -933,8 +937,8 @@ export function compilePlaybackSequence(
       } else {
         oppActionsInCurrentTurn = 1;
         const isOpeningPhase = prevEv?.kind === 'phase_advance' || prevEv?.kind === 'hand_start';
-        const prioTitle = `Vez de ${enemyName}`;
-        const prioSub = isOpeningPhase ? 'Abre a fase' : undefined;
+        const prioTitle = t('game.rivalTurn', { enemy: enemyName });
+        const prioSub = isOpeningPhase ? t('game.opensPhase') : undefined;
         const prioBudget = computeReadingBudget(
           {
             text: prioTitle,
@@ -980,17 +984,17 @@ export function compilePlaybackSequence(
     // 3. Macro Phase Transition (Flop/Despertar -> ... -> River/Destino): Establish Phase BEFORE Revealing Card (Zero Spoilers)
     if (ev.kind === 'phase_advance') {
       const targetPhase = (ev.to_phase || ev.phase) as Phase;
-      const phaseTitle = (PHASE_NAMES[targetPhase] || targetPhase).toUpperCase();
+      const phaseTitle = phaseName(t, targetPhase).toUpperCase();
       const revealedCount = ev.revealed_cards?.length ?? (ev.revealed_card ? 1 : 0);
       const slotNum = ev.community_slot != null ? ev.community_slot + 1 : null;
       const phaseSub =
         revealedCount > 1
-          ? `${revealedCount} novas cartas na mesa`
+          ? t('game.cardsAdded', { count: revealedCount })
           : targetPhase === 'river' || targetPhase === 'destino'
-          ? 'Última carta na mesa'
+          ? t('game.lastCard')
           : slotNum
-          ? `${slotNum}ª carta na mesa`
-          : 'Nova carta na mesa';
+          ? t('game.cardInSlot', { slot: slotNum })
+          : t('game.newCard');
       const introBudget = computeReadingBudget(
         {
           text: phaseTitle,
@@ -1007,7 +1011,7 @@ export function compilePlaybackSequence(
         speed,
       );
 
-      const formattedReveal = formatStepEvent(ev, powersMap, enemyName);
+      const formattedReveal = formatStepEvent(ev, powersMap, enemyName, t, viewerId);
       // Card reveal competes with 3D card slide+flip (~320ms settling overhead before steady text reading)
       const revealBudget = computeReadingBudget(
         buildCognitiveSpecForEvent(ev, formattedReveal, {
@@ -1090,8 +1094,8 @@ export function compilePlaybackSequence(
 
     // 4. Macro Showdown Ceremony: Establish Stage BEFORE Flipping Opponent Cards (Zero Verdict Spoiler)
     if (ev.kind === 'showdown') {
-      const sdTitle = 'SHOWDOWN';
-      const sdSub = 'Revelação das cartas';
+      const sdTitle = phaseName(t, 'showdown').toUpperCase();
+      const sdSub = t('game.cardsRevealed');
       const sdIntroBudget = computeReadingBudget(
         {
           text: sdTitle,
@@ -1150,7 +1154,7 @@ export function compilePlaybackSequence(
 
     // 5. Segmented Opponent Spell (Causal Vector Travel -> Full Steady Legible Impact Window)
     if (ev.kind === 'power_resolved' && isOpp && beatsCfg.oppPowerTravelMs > 0) {
-      const formatted = formatStepEvent(ev, powersMap, enemyName);
+      const formatted = formatStepEvent(ev, powersMap, enemyName, t, viewerId);
       // Headline enters during spell_launch beam travel; impact beat delivers full steady legible exposure!
       const impactBudget = computeReadingBudget(
         buildCognitiveSpecForEvent(ev, formatted, {
@@ -1198,7 +1202,7 @@ export function compilePlaybackSequence(
 
     // 6. Segmented Defensive Reaction Block (Intercept Travel -> Full Steady Legible Barrier Settle)
     if (ev.kind === 'reaction_blocked' && beatsCfg.reactionBlockedTravelMs > 0) {
-      const formatted = formatStepEvent(ev, powersMap, enemyName);
+      const formatted = formatStepEvent(ev, powersMap, enemyName, t, viewerId);
       const blockBudget = computeReadingBudget(
         buildCognitiveSpecForEvent(ev, formatted, { enterUnreadableMs: 80 }),
         activeReading,
@@ -1242,7 +1246,7 @@ export function compilePlaybackSequence(
     }
 
     // 7. Standard Event Beat (Hand Start, Pass/Concentrate, Power Announced/Started, Player Spell)
-    const formatted = formatStepEvent(ev, powersMap, enemyName);
+    const formatted = formatStepEvent(ev, powersMap, enemyName, t, viewerId);
     const enterMs =
       ev.kind === 'hand_start'
         ? speed === 'fast'
@@ -1312,7 +1316,7 @@ export function compilePlaybackSequence(
     if (willOpenReactionWindow) {
       const reactBudget = computeReadingBudget(
         {
-          text: 'Reação Defensiva',
+          text: t('game.defend'),
           category: 'priority_transfer',
           complexity: 'low',
           familiarity: 'medium',
@@ -1338,7 +1342,7 @@ export function compilePlaybackSequence(
           preserveBeam: true,
           cognitiveMeta: {
             category: 'priority_transfer',
-            headline: 'Reação Defensiva',
+            headline: t('game.defend'),
             charCount: reactBudget.charCount,
             plannedLegibleMs: Math.round(reactBudget.targetLegibleMs * 0.72),
             enterOverheadMs: reactBudget.enterOverheadMs,
@@ -1373,8 +1377,8 @@ export function compilePlaybackSequence(
         lastEv.kind === 'phase_advance' ||
         lastEv.kind === 'sealed_reveal' ||
         lastEv.kind === 'hand_start';
-      const meTitle = 'Sua Vez';
-      const meSub = isPhaseOpener ? 'Você começa' : undefined;
+      const meTitle = t('game.yourTurn');
+      const meSub = isPhaseOpener ? t('game.myOpener') : undefined;
       const meBudget = computeReadingBudget(
         {
           text: meTitle,

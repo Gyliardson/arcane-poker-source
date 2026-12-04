@@ -27,7 +27,7 @@ test('P02 main uses MD5 and switching surfaces preserves the laboratory save', a
   await page.getByTestId('btn-lab-setup').click();
   await page.getByRole('button', { name: 'Melhor de 5' }).click();
   await page.getByLabel('Recuperação entre mãos').selectOption('3');
-  await page.getByLabel('Regra de Concentrar').selectOption('capacity');
+  await page.getByRole('combobox', { name: 'Concentrar', exact: true }).selectOption('capacity');
   const formatsRight = await page.locator('.lab-match-formats button').evaluateAll((buttons) =>
     Math.max(...buttons.map((button) => button.getBoundingClientRect().right)),
   );
@@ -41,9 +41,10 @@ test('P02 main uses MD5 and switching surfaces preserves the laboratory save', a
   await expect(page.getByTestId('match-scoreboard')).toContainText('MD5');
   await expect(page.locator('.score-pip')).toHaveCount(6);
   await page.getByTestId('btn-duel-rules').click();
-  await expect(page.getByTestId('duel-rules-modal')).toContainText('recupera até +3');
-  await expect(page.getByTestId('duel-rules-modal')).toContainText('consome o Foco ativo');
-  await expect(page.getByTestId('duel-rules-modal')).toContainText('Após 8 mãos');
+  const rules = page.getByTestId('duel-rules-modal');
+  await expect(rules).toContainText('Entre mãos, você guarda o saldo e recupera até 3 Arcana.');
+  await expect(rules).toContainText('Consome o Foco ativo.');
+  await expect(rules).toContainText('Se ninguém atingir a meta após 8 mãos, o confronto termina empatado.');
   const savedLab = await (await request.get('/api/lab/session')).json();
   expect(savedLab.config.seed).toBe(213);
   expect(savedLab.variant.hands_to_win_match).toBe(2);
@@ -81,7 +82,7 @@ test('P02 browser comeback and persistent recovery without motion', async ({ pag
         }
       }
     }
-    await expect(page.getByTestId('showdown-title')).toHaveText('Vitória no Confronto');
+    await expect(page.getByTestId('showdown-title')).toHaveText('Você venceu o duelo');
     await expect(page.getByTestId('btn-next-hand')).toHaveCount(0);
     await testInfo.attach('duração observada — sem movimento, ações automatizadas', {
       body: JSON.stringify({ seed: 40, hands: 5, seconds: (performance.now() - started) / 1000 }),

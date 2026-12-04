@@ -1,4 +1,6 @@
 import React from 'react';
+import { useI18n } from '../i18n';
+import { classicEnemyName } from '../i18n/classicText';
 import type { RunDTO } from '../types/game';
 import {
   BossSkullIcon,
@@ -31,7 +33,9 @@ export const RunTopBar: React.FC<Props> = ({
   onOpenSettings,
   onBackToMenu,
 }) => {
+  const { t } = useI18n();
   const actRoman = ROMAN_ACTS[run.current_act] || String(run.current_act);
+  const audioAction = t(muted ? 'duel.unmute' : 'duel.mute');
 
   return (
     <header className="run-topbar" data-testid="run-topbar">
@@ -44,41 +48,51 @@ export const RunTopBar: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="topbar-act-plaque tabular-nums" title={`Ato ${actRoman} de 3`}>
-          <span className="topbar-act-main">Ato {actRoman}</span>
-          <span className="topbar-act-sub">({run.current_act}/3)</span>
+        <div className="topbar-act-plaque tabular-nums" title={t('classic.actProgress', { act: run.current_act })}>
+          <span className="topbar-act-main">{t('classic.act', { act: actRoman })}</span>
+          <span className="topbar-act-sub">{t('classic.actFraction', { act: run.current_act })}</span>
         </div>
 
-        <span className="topbar-meta-chip seed tabular-nums">Seed #{run.run_seed}</span>
+        <span className="topbar-meta-chip seed tabular-nums">{t('classic.seed', { seed: String(run.run_seed) })}</span>
       </div>
 
-      <nav className="run-track" aria-label="Progressão da Run">
-        {run.encounters_overview.map((enc, idx) => (
-          <div key={enc.index} className="track-step">
-            {idx > 0 && <span className={`track-line ${enc.completed || enc.current ? 'done' : ''}`} />}
-            <div
-              className={[
-                'track-node',
-                enc.completed ? 'done' : '',
-                enc.current ? 'current' : '',
-                enc.is_boss ? 'boss' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              title={`Encontro ${enc.encounter_number} (Ato ${ROMAN_ACTS[enc.act] || enc.act}): ${enc.name}`}
-              aria-current={enc.current ? 'step' : undefined}
-            >
-              {enc.is_boss ? <BossSkullIcon size={22} /> : <span className="track-diamond" />}
+      <nav className="run-track" aria-label={t('classic.campaignProgress')}>
+        {run.encounters_overview.map((enc, idx) => {
+          const label = t('classic.encounterLabel', {
+            encounter: enc.encounter_number,
+            act: ROMAN_ACTS[enc.act] || String(enc.act),
+            rival: classicEnemyName(t, enc.enemy_id, enc.name),
+          });
+          return (
+            <div key={enc.index} className="track-step">
+              {idx > 0 && <span className={`track-line ${enc.completed || enc.current ? 'done' : ''}`} />}
+              <div
+                className={[
+                  'track-node',
+                  enc.completed ? 'done' : '',
+                  enc.current ? 'current' : '',
+                  enc.is_boss ? 'boss' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                title={label}
+                role="img"
+                aria-label={label}
+                aria-current={enc.current ? 'step' : undefined}
+              >
+                {enc.is_boss ? <BossSkullIcon size={22} /> : <span className="track-diamond" />}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </nav>
 
       <div className="topbar-right">
         <div
           className="lives-capsule"
-          title={`Vidas restantes: ${run.lives}/${run.max_lives}`}
-          aria-label={`Vidas restantes: ${run.lives} de ${run.max_lives}`}
+          role="img"
+          title={t('classic.livesRemaining', { lives: run.lives, max: run.max_lives })}
+          aria-label={t('classic.livesRemaining', { lives: run.lives, max: run.max_lives })}
           data-testid="run-lives"
         >
           {Array.from({ length: run.max_lives }).map((_, i) => (
@@ -86,17 +100,17 @@ export const RunTopBar: React.FC<Props> = ({
           ))}
         </div>
 
-        <span className="topbar-meta-chip tabular-nums" title="Rerolls disponíveis na run">
+        <span className="topbar-meta-chip tabular-nums">
           <RerollIcon size={16} />
-          <span>Rerolls {run.rerolls_remaining}</span>
+          <span>{t('classic.rerollsRemaining', { count: run.rerolls_remaining })}</span>
         </span>
 
         <button
           type="button"
           className={`topbar-btn topbar-btn-icon ${muted ? 'muted' : ''}`}
           onClick={onToggleMute}
-          title={muted ? 'Reativar áudio do jogo' : 'Silenciar áudio do jogo'}
-          aria-label={muted ? 'Reativar áudio' : 'Silenciar áudio'}
+          title={audioAction}
+          aria-label={audioAction}
           aria-pressed={muted}
           data-testid="btn-toggle-mute"
         >
@@ -105,20 +119,20 @@ export const RunTopBar: React.FC<Props> = ({
 
         <button type="button" className="topbar-btn" onClick={onOpenCodex}>
           <CodexIcon size={16} />
-          <span>Códice</span>
+          <span>{t('classic.codex')}</span>
         </button>
 
         <button type="button" className="topbar-btn" onClick={onOpenSettings}>
           <SettingsIcon size={16} />
-          <span>Opções</span>
+          <span>{t('duel.options')}</span>
         </button>
 
         <button
           type="button"
           className="topbar-btn topbar-btn-icon"
           onClick={onBackToMenu}
-          title="Voltar ao Menu Principal"
-          aria-label="Menu Principal"
+          title={t('app.backToMenu')}
+          aria-label={t('app.backToMenu')}
         >
           <MenuIcon size={15} />
         </button>

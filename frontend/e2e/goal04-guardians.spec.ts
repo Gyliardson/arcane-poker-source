@@ -61,11 +61,12 @@ test('Crônicas presents the Guardian rules and keeps a crowded rival HUD reacha
     data = await journey(request, 'event/choose', { choice_id: data.event!.choices.find((choice) => choice.enabled)!.choice_id });
     const boss = data.act_map!.nodes.find((node) => node.node_id === 'c1_guardian')!;
     const ability = boss.enemy!.guardian_ability!;
+    const localizedCounterplay = 'A próxima revelação pode consumir a carta prevista. Guarde sua defesa até ver a combinação rival.';
 
     await page.goto('/?view=chronicle');
     await expect(page.getByTestId('map-node-inspector').getByText(ability.name)).toBeVisible();
     await page.getByTestId('btn-map-travel').click();
-    await expect(page.getByTestId('journey-prep-screen').getByText(ability.counterplay)).toBeVisible();
+    await expect(page.getByTestId('journey-prep-screen').getByText(`Contrajogo ${localizedCounterplay}`, { exact: true })).toBeVisible();
     await page.getByTestId('btn-journey-start-duel').click();
     const indicator = page.getByTestId('guardian-insignia');
     await expect(indicator).toHaveAccessibleName(new RegExp(ability.name));
@@ -73,10 +74,18 @@ test('Crônicas presents the Guardian rules and keeps a crowded rival HUD reacha
     for (const [width, height] of [[1440, 900], [1366, 820], [1280, 720], [1024, 768]]) {
       await page.setViewportSize({ width, height });
       await expect(indicator).toBeInViewport();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const viewport = await page.evaluate(() => {
+        const { clientWidth, scrollWidth } = document.documentElement;
+        const overflowing = scrollWidth > clientWidth ? [...document.body.querySelectorAll('*')]
+          .filter(element => element.getBoundingClientRect().right > clientWidth)
+          .map(element => element.getAttribute('data-testid') ?? element.getAttribute('class') ?? element.tagName)
+          .slice(0, 12) : [];
+        return { scrollWidth, overflowing };
+      });
+      expect(viewport.scrollWidth, `Overflow em ${width}px: ${viewport.overflowing.join(', ')}`).toBeLessThanOrEqual(width);
       await indicator.focus();
       await page.keyboard.press('Enter');
-      const counterplay = page.locator('.guardian-insignia-rules').getByText(ability.counterplay);
+      const counterplay = page.locator('.guardian-insignia-rules').getByText(localizedCounterplay, { exact: true });
       await expect(counterplay).toBeVisible();
       expect(await counterplay.evaluate((element) => {
         const { x, y, width, height } = element.getBoundingClientRect();
@@ -106,8 +115,15 @@ test('Crônicas presents the Guardian rules and keeps a crowded rival HUD reacha
         power_id: id, last_seen_hand: index === 0 ? null : 0,
       }));
       if (useLongLabels) {
+        payload.encounter_meta!.enemy_id = 'fixture_long_guardian';
         payload.encounter_meta!.name = 'Vigia do Selo Esmeralda do Claustro da Primeira Travessia';
-        payload.powers_catalog[0].name = 'Transmutação Precisa da Primeira Travessia';
+        const longPower = {
+          ...payload.powers_catalog[0],
+          id: 'fixture_long_power',
+          name: 'Transmutação Precisa da Primeira Travessia',
+        };
+        payload.powers_catalog.push(longPower);
+        match.opponent.power_history[0].power_id = longPower.id;
       }
       if (fillPlayerHud) {
         match.me.active_artifacts = match.opponent.active_artifacts;
@@ -154,7 +170,9 @@ test('Crônicas presents the Guardian rules and keeps a crowded rival HUD reacha
       await indicator.press('Enter');
       await expect(powersPanel).toHaveCount(0);
       await expect(guardianPanel).toBeFocused();
-      expect(await coveredElements(guardianPanel.getByText(ability.counterplay))).toEqual([]);
+      const counterplay = guardianPanel.getByText(localizedCounterplay, { exact: true });
+      await expect(counterplay).toBeVisible();
+      expect(await coveredElements(counterplay)).toEqual([]);
       if (evidenceDir && width === 1280) {
         await page.screenshot({ path: path.join(evidenceDir, 'hud-guardian-1280.png') });
       }

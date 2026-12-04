@@ -1,0 +1,16 @@
+{
+  "app.loading": "Carregando o jogo…",
+  "app.connecting": "Conectando ao servidor. A primeira conexão pode levar cerca de um minuto.",
+  "app.connectionError": "Não foi possível comunicar com o servidor.",
+  "app.error": "Algo deu errado. Tente novamente.",
+  "app.requestFailed": "Não foi possível concluir a ação. Tente novamente.",
+  "app.accountUnavailable": "Não foi possível acessar a conta. Tente novamente.",
+  "app.sessionChanged": "A sessão mudou. Atualize a página para continuar.",
+  "app.visitorFailed": "Não foi possível iniciar como visitante. Tente novamente.",
+  "app.googleFailed": "Não foi possível abrir o Google. Tente novamente.",
+  "app.signOutFailed": "Não foi possível sair da conta. Tente novamente.",
+  "app.localRecovery": "{message} Verifique se o servidor está aberto e tente novamente.",
+  "app.retry": "Tentar novamente",
+  "app.backToMenu": "Voltar ao menu",
+  "app.closeNotice": "Fechar aviso"
+}

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { POWER_MEDALLIONS, SCENE_SPRITES } from '../assets/pixelAssets';
+import { useI18n } from '../i18n';
+import { powerCopy, powerName } from '../i18n/gameText';
 import type { EventChoiceDTO, PowerCatalogItem, RunDTO } from '../types/game';
 import { SparkIcon } from './ArcaneIcons';
 import { PowerCard } from './PowerCard';
@@ -11,23 +13,24 @@ interface Props {
   onChoose: (choiceId: string, replacePowerId?: string | null) => void;
 }
 
-function getChoiceVisual(choice: EventChoiceDTO): { cat: string; img: string; tag: string } {
+function getChoiceVisual(choice: EventChoiceDTO): { cat: string; img: string } {
   if (choice.offered_power_id && POWER_MEDALLIONS[choice.offered_power_id]) {
-    return { cat: 'cat-interference', img: POWER_MEDALLIONS[choice.offered_power_id], tag: 'Altar da Troca' };
+    return { cat: 'cat-interference', img: POWER_MEDALLIONS[choice.offered_power_id] };
   }
   switch (choice.choice_id) {
     case 'gain_reroll':
-      return { cat: 'cat-information', img: SCENE_SPRITES.eventReroll, tag: 'Calibração' };
+      return { cat: 'cat-information', img: SCENE_SPRITES.eventReroll };
     case 'vital_meditation':
-      return { cat: 'cat-protection', img: SCENE_SPRITES.eventVital, tag: 'Restauração' };
+      return { cat: 'cat-protection', img: SCENE_SPRITES.eventVital };
     case 'scout_next_enemy':
-      return { cat: 'cat-information', img: SCENE_SPRITES.eventScout, tag: 'Presságio' };
+      return { cat: 'cat-information', img: SCENE_SPRITES.eventScout };
     default:
-      return { cat: 'cat-interference', img: SCENE_SPRITES.eventAltar, tag: 'Ritual Arcano' };
+      return { cat: 'cat-interference', img: SCENE_SPRITES.eventAltar };
   }
 }
 
 export const EventScreen: React.FC<Props> = ({ run, powersMap, busy, onChoose }) => {
+  const { t } = useI18n();
   const [pendingExchange, setPendingExchange] = useState<EventChoiceDTO | null>(null);
   const ev = run.current_event;
 
@@ -45,6 +48,8 @@ export const EventScreen: React.FC<Props> = ({ run, powersMap, busy, onChoose })
   if (!ev) return null;
 
   const grimoireFull = run.grimoire.length >= run.grimoire_max_size;
+  const eventKey = `classic.event.${ev.event_id}`;
+  const replacement = pendingExchange?.offered_power_id ? powersMap[pendingExchange.offered_power_id] : undefined;
 
   const handleChoice = (choice: EventChoiceDTO) => {
     if (busy) return;
@@ -60,14 +65,14 @@ export const EventScreen: React.FC<Props> = ({ run, powersMap, busy, onChoose })
       <div className="sanctuary-hero">
         <span className="badge-pill purple" style={{ marginBottom: 10 }}>
           <SparkIcon size={12} />
-          <span>Encontro entre Atos</span>
+          <span>{t('classic.betweenActs')}</span>
         </span>
 
         <img
           src={SCENE_SPRITES.sanctuaryAltar}
           width={560}
           height={196}
-          alt="Santuário de obsidiana iluminado por velas azuis"
+          alt={t('classic.sanctuaryImage')}
           className="sanctuary-art-img"
           draggable={false}
         />
@@ -80,7 +85,7 @@ export const EventScreen: React.FC<Props> = ({ run, powersMap, busy, onChoose })
             margin: '4px 0 6px',
           }}
         >
-          {ev.title}
+          {t(`${eventKey}.title`, {}, ev.title)}
         </h1>
         <p
           style={{
@@ -92,13 +97,20 @@ export const EventScreen: React.FC<Props> = ({ run, powersMap, busy, onChoose })
             maxWidth: 640,
           }}
         >
-          {ev.narrative}
+          {t(`${eventKey}.narrative`, {}, ev.narrative)}
         </p>
       </div>
 
       <div className="event-path-grid">
         {ev.choices.map((c) => {
           const vis = getChoiceVisual(c);
+          const choiceKey = `${eventKey}.${c.choice_id}`;
+          const offered = c.offered_power_id ? powersMap[c.offered_power_id] : undefined;
+          const params = { spell: offered ? powerName(t, offered) : t('game.unknownPower') };
+          const detail = offered ? powerCopy(t, offered, 'summary') : t(`${choiceKey}.detail`, {}, c.description);
+          const effect = c.choice_id === 'arcane_exchange'
+            ? t(grimoireFull ? 'classic.exchangeReplace' : 'classic.exchangeAdd', params, c.effect_summary)
+            : t(`${choiceKey}.${c.choice_id === 'vital_meditation' && run.lives >= run.max_lives ? 'fullHealth' : 'effect'}`, {}, c.effect_summary);
           return (
             <button
               key={c.choice_id}
@@ -108,7 +120,7 @@ export const EventScreen: React.FC<Props> = ({ run, powersMap, busy, onChoose })
               onClick={() => handleChoice(c)}
               data-testid={`event-choice-${c.choice_id}`}
             >
-              <span className="phase-chip cat-chip">{vis.tag}</span>
+              <span className="phase-chip cat-chip">{t(`classic.eventKind.${c.choice_id}`)}</span>
 
               <img
                 src={vis.img}
@@ -121,11 +133,11 @@ export const EventScreen: React.FC<Props> = ({ run, powersMap, busy, onChoose })
               />
 
               <div className="power-name" style={{ fontSize: '1.14rem', textAlign: 'center' }}>
-                {c.title}
+                {t(`${choiceKey}.title`, params, c.title)}
               </div>
 
               <p className="power-summary" style={{ fontSize: '0.82rem', textAlign: 'center' }}>
-                {c.description}
+                {detail}
               </p>
 
               <div
@@ -145,7 +157,7 @@ export const EventScreen: React.FC<Props> = ({ run, powersMap, busy, onChoose })
                 }}
               >
                 <SparkIcon size={12} />
-                <span>{c.effect_summary}</span>
+                <span>{effect}</span>
               </div>
             </button>
           );
@@ -158,14 +170,10 @@ export const EventScreen: React.FC<Props> = ({ run, powersMap, busy, onChoose })
           onClick={() => setPendingExchange(null)}
           data-testid="modal-replace-event"
         >
-          <div className="modal-card anim-modal-enter" onClick={(e) => e.stopPropagation()}>
-            <h2>Escolha o poder a substituir</h2>
-            <p style={{ color: 'var(--text-soft)', fontSize: '0.9rem' }}>
-              Seu grimório está cheio ({run.grimoire_max_size}). Selecione qual poder trocar por{' '}
-              <strong style={{ color: 'var(--gold-bright)' }}>
-                {powersMap[pendingExchange.offered_power_id || '']?.name}
-              </strong>
-              .
+          <div className="modal-card anim-modal-enter" role="dialog" aria-labelledby="classic-event-replace-title" aria-describedby="classic-event-replace-help" onClick={(e) => e.stopPropagation()}>
+            <h2 id="classic-event-replace-title">{t('classic.replaceHeading')}</h2>
+            <p id="classic-event-replace-help" style={{ color: 'var(--text-soft)', fontSize: '0.9rem' }}>
+              {t('classic.replaceHelp', { spell: replacement ? powerName(t, replacement) : t('game.unknownPower') })}
             </p>
             <div className="cards-grid-3" style={{ marginBottom: 14 }}>
               {run.grimoire.map((pid) => {
@@ -176,7 +184,7 @@ export const EventScreen: React.FC<Props> = ({ run, powersMap, busy, onChoose })
                     key={pid}
                     power={spec}
                     interactive={!busy}
-                    extraNote="Clique para substituir este poder"
+                    extraNote={t('classic.replacePower')}
                     onClick={() => {
                       if (busy) return;
                       const cid = pendingExchange.choice_id;
@@ -189,7 +197,7 @@ export const EventScreen: React.FC<Props> = ({ run, powersMap, busy, onChoose })
               })}
             </div>
             <button type="button" className="btn btn-ghost" onClick={() => setPendingExchange(null)}>
-              Voltar
+              {t('classic.cancelReplace')}
             </button>
           </div>
         </div>

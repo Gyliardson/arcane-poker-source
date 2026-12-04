@@ -6,6 +6,7 @@ import random
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
+from arcane_poker.player_text import PlayerText
 from arcane_poker.config.balance import PowerId
 from arcane_poker.lab.power_catalog import GRIMOIRE_CONDITION, power_spec
 from arcane_poker.progression.artifacts import ARTIFACT_CATALOG, ORDERED_ARTIFACT_IDS
@@ -80,10 +81,10 @@ def reserve_wager(build: RunBuildState, wager_id: str) -> ActiveWager:
     """Validate and deduct stake upfront when entering a duel with an optional risk contract."""
     wid = str(wager_id)
     if wid not in WAGER_CATALOG:
-        raise ValueError(f"Contrato de risco desconhecido: {wid}")
+        raise ValueError(PlayerText("errors.wagerUnavailable", f"Contrato de risco desconhecido: {wid}"))
     wager = WAGER_CATALOG[wid]
     if build.fragments < wager.stake:
-        raise ValueError(f"Fragmentos insuficientes para firmar {wager.name} (necessário: {wager.stake}).")
+        raise ValueError(PlayerText("errors.shardsRequired", f"Fragmentos insuficientes para firmar {wager.name} (necessário: {wager.stake}).", cost=wager.stake))
     build.fragments -= wager.stake
     build.validate()
     return wager
@@ -269,11 +270,11 @@ def apply_journey_event_choice(
 ) -> dict:
     """Validate and apply the player's chosen Sanctuary event action atomically."""
     if event_state.get("chosen_id"):
-        raise ValueError("Este evento do santuário já foi resolvido.")
+        raise ValueError(PlayerText("errors.eventAlreadyResolved", "Este evento do santuário já foi resolvido."))
     choices = {c["choice_id"]: JourneyEventChoice.from_dict(c) for c in event_state.get("choices", [])}
     choice = choices.get(choice_id)
     if choice is None:
-        raise ValueError(f"Escolha inválida no santuário: {choice_id}")
+        raise ValueError(PlayerText("errors.invalidEventChoice", f"Escolha inválida no santuário: {choice_id}"))
     if not choice.enabled:
         raise ValueError(choice.disabled_reason or "Escolha indisponível no momento.")
 
@@ -299,7 +300,7 @@ def apply_journey_event_choice(
         if kind == "artifact_sacrifice":
             life_cost = int(payload.get("life_cost", 1))
             if lives - life_cost < 1:
-                raise ValueError("Vidas insuficientes para realizar o sacrifício.")
+                raise ValueError(PlayerText("errors.healthRequired", "Vidas insuficientes para realizar o sacrifício."))
             aid = str(payload["artifact_id"])
             add_artifact(build, aid, auto_equip=True)
             build.free_rerolls += int(payload.get("free_rerolls", 0))

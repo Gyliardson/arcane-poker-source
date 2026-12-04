@@ -6,6 +6,7 @@ import random
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from arcane_poker.player_text import PlayerText
 from arcane_poker.config.balance import PowerId
 from arcane_poker.lab.power_catalog import GRIMOIRE_CONDITION, power_ids, power_spec
 from arcane_poker.progression.artifacts import ARTIFACT_CATALOG, ORDERED_ARTIFACT_IDS
@@ -14,6 +15,7 @@ from arcane_poker.progression.inventory import (
     add_power_to_collection,
     apply_build_upgrade,
     apply_power_upgrade,
+    power_sell_refund,
     sell_power,
 )
 from arcane_poker.progression.map_models import ActMapState
@@ -24,6 +26,10 @@ from arcane_poker.progression.upgrades import (
     ORDERED_BUILD_UPGRADE_IDS,
     get_power_upgrade_options,
 )
+
+_PAWN_BONUS = 25
+_PAWN_FREE_REROLLS = 1
+_BLOOD_BRIDGE_FALLBACK = 50
 
 
 @dataclass(frozen=True)
@@ -298,6 +304,7 @@ def generate_catalog_event(
         can_pawn = len(build.inventory.collection) > 6 and bool(sellable_vault)
         pawn_pid = sellable_vault[0] if sellable_vault else None
         pawn_name = power_spec(pawn_pid, GRIMOIRE_CONDITION).name if pawn_pid else ""
+        pawn_fragments = power_sell_refund(build, pawn_pid) + _PAWN_BONUS if pawn_pid else 0
         choices = [
             _choice(
                 "temperar_escrita",
@@ -324,16 +331,16 @@ def generate_catalog_event(
                 f"Liquidar {pawn_name}" if can_pawn else "Penhor Indisponível",
                 "Liquidez Imediata",
                 (
-                    f"Entregue {pawn_name} da reserva por +45 Fragmentos e +1 Reroll Gratuito."
+                    f"Entregue {pawn_name} da reserva por +{pawn_fragments} Fragmentos e +{_PAWN_FREE_REROLLS} Reroll Gratuito."
                     if can_pawn
                     else "Requer ao menos 1 poder extra na reserva além dos 6 espaços do grimório."
                 ),
-                gain_summary="+45 Fragmentos + 1 Reroll Grátis" if can_pawn else "Indisponível",
+                gain_summary=f"+{pawn_fragments} Fragmentos + {_PAWN_FREE_REROLLS} Reroll Grátis" if can_pawn else "Indisponível",
                 risk_summary=f"Remove {pawn_name} da coleção" if can_pawn else "Coleção no mínimo (6)",
                 risk_level="custo",
                 enabled=can_pawn,
                 disabled_reason="Sua coleção possui apenas os 6 poderes mínimos do grimório." if not can_pawn else None,
-                payload={"kind": "pawn_power", "power_id": pawn_pid.value if pawn_pid else "", "bonus": 25},
+                payload={"kind": "pawn_power", "power_id": pawn_pid.value if pawn_pid else "", "bonus": _PAWN_BONUS},
             ),
             _choice(
                 "copiar_selo_branco",
@@ -612,9 +619,9 @@ def generate_catalog_event(
                 (
                     f"Sacrifique 1 Vida para abrir a ponte para toda a camada seguinte e adquirir {rare_name}."
                     if rare_name
-                    else "Sacrifique 1 Vida para abrir a ponte e ganhar +50 Fragmentos."
+                    else f"Sacrifique 1 Vida para abrir a ponte e ganhar +{_BLOOD_BRIDGE_FALLBACK} Fragmentos."
                 ),
-                gain_summary=(f"Ponte + {rare_name}" if rare_name else "Ponte + 50 Fragmentos"),
+                gain_summary=(f"Ponte + {rare_name}" if rare_name else f"Ponte + {_BLOOD_BRIDGE_FALLBACK} Fragmentos"),
                 risk_summary="Sacrifica 1 Vida",
                 risk_level="risco",
                 enabled=lives >= 2,
@@ -933,6 +940,25 @@ def _find_shortcut_target(act_map: Optional[ActMapState], node_id: str) -> Optio
     return candidates[0].node_id if candidates else None
 
 
+def public_event_state(event_state: Optional[dict], build: Optional[RunBuildState] = None) -> Optional[dict]:
+    if event_state is None:
+        return None
+    choices = []
+    for choice in event_state.get("choices", []):
+        payload = choice.get("payload") or {}
+        kind = payload.get("kind")
+        if kind == "mystery_oracle":
+            # The saved outcome stays sealed until the player confirms the choice.
+            payload = {"kind": kind}
+        elif kind == "pawn_power" and build is not None and payload.get("power_id"):
+            refund = power_sell_refund(build, PowerId(payload["power_id"]))
+            payload = {**payload, "fragments": refund + int(payload.get("bonus", 0)), "free_rerolls": _PAWN_FREE_REROLLS}
+        elif kind == "blood_bridge" and not payload.get("power_id"):
+            payload = {**payload, "fragments": _BLOOD_BRIDGE_FALLBACK}
+        choices.append({**choice, "payload": payload})
+    return {**event_state, "choices": choices}
+
+
 def apply_catalog_event_choice(
     build: RunBuildState,
     event_state: dict,
@@ -944,16 +970,17 @@ def apply_catalog_event_choice(
 ) -> dict:
     """Validate and apply any Goal 03 Event / Sanctuary / Prep choice atomically."""
     if event_state.get("chosen_id"):
-        raise ValueError("Este evento já foi resolvido.")
+        raise ValueError(PlayerText("errors.eventAlreadyResolved", "Este evento já foi resolvido."))
     choices = {c["choice_id"]: c for c in event_state.get("choices", [])}
     choice = choices.get(choice_id)
     if choice is None:
-        raise ValueError(f"Escolha inválida neste evento: {choice_id}")
+        raise ValueError(PlayerText("errors.invalidEventChoice", f"Escolha inválida neste evento: {choice_id}"))
     if not choice.get("enabled", True):
         raise ValueError(choice.get("disabled_reason") or "Escolha indisponível no momento.")
 
     p = dict(choice.get("payload") or {})
     kind = str(p.get("kind", "fragments"))
+    starting_fragments, starting_refreshes = build.fragments, build.free_rerolls
     node_id = str(event_state.get("node_id", ""))
     new_lives = lives
     extra_scout_delta = 0
@@ -966,10 +993,10 @@ def apply_catalog_event_choice(
     # Pre-check cost and life safety before mutating
     cost = int(p.get("cost", 0))
     if cost > 0 and build.fragments < cost:
-        raise ValueError(f"Fragmentos insuficientes (necessário: {cost}).")
+        raise ValueError(PlayerText("errors.shardsRequired", f"Fragmentos insuficientes (necessário: {cost}).", cost=cost))
     life_cost = int(p.get("life_cost", 0))
     if life_cost > 0 and lives - life_cost < 1:
-        raise ValueError("Vidas insuficientes para realizar este sacrifício.")
+        raise ValueError(PlayerText("errors.healthRequired", "Vidas insuficientes para realizar este sacrifício."))
 
     if kind == "reveal_and_scout":
         build.fragments -= cost
@@ -1029,8 +1056,8 @@ def apply_catalog_event_choice(
     elif kind == "pawn_power":
         refund = sell_power(build, PowerId(str(p["power_id"])))
         build.fragments += int(p.get("bonus", 0))
-        build.free_rerolls += 1
-        outcome_detail = f"Poder liquidado por {refund + int(p.get('bonus', 0))} Fragmentos e +1 Reroll Gratuito."
+        build.free_rerolls += _PAWN_FREE_REROLLS
+        outcome_detail = f"Poder liquidado por {refund + int(p.get('bonus', 0))} Fragmentos e +{_PAWN_FREE_REROLLS} Reroll Gratuito."
     elif kind == "heal_or_fragments":
         if lives < max_lives:
             new_lives = min(max_lives, lives + int(p.get("heal", 1)))
@@ -1043,6 +1070,7 @@ def apply_catalog_event_choice(
         extra_scout_delta += int(p.get("scout", 0))
         pending_bounty = {
             "source_event": event_state.get("title", "Oráculo"),
+            "source_event_id": event_state.get("event_id"),
             "win_fragments": int(p.get("bounty_fragments", 55)),
             "win_rerolls": 0,
             "loss_penalty": 0,
@@ -1050,6 +1078,7 @@ def apply_catalog_event_choice(
     elif kind == "conditional_wager":
         pending_bounty = {
             "source_event": event_state.get("title", "Taverna dos Blefes"),
+            "source_event_id": event_state.get("event_id"),
             "win_fragments": int(p.get("win_fragments", 50)),
             "win_rerolls": int(p.get("win_rerolls", 1)),
             "loss_penalty": int(p.get("loss_penalty", 20)),
@@ -1074,7 +1103,7 @@ def apply_catalog_event_choice(
         if p.get("power_id"):
             add_power_to_collection(build, PowerId(str(p["power_id"])))
         else:
-            build.fragments += 50
+            build.fragments += _BLOOD_BRIDGE_FALLBACK
         if act_map is not None:
             for tid in p.get("targets", []):
                 if act_map.add_shortcut_edge(node_id, str(tid)):
@@ -1083,7 +1112,7 @@ def apply_catalog_event_choice(
         give_id = str(p["give_id"])
         receive_id = str(p["receive_id"])
         if give_id not in build.owned_artifacts:
-            raise ValueError("Artefato de troca não está no inventário.")
+            raise ValueError(PlayerText("errors.artifactUnavailable", "Artefato de troca não está no inventário."))
         was_equipped = give_id in build.equipped_artifacts
         build.owned_artifacts = [a for a in build.owned_artifacts if a != give_id]
         build.equipped_artifacts = [a for a in build.equipped_artifacts if a != give_id]
@@ -1094,11 +1123,28 @@ def apply_catalog_event_choice(
 
     build.validate()
     event_state["chosen_id"] = choice_id
+    result = {
+        "kind": kind,
+        "fragments": build.fragments - starting_fragments,
+        "refreshes": build.free_rerolls - starting_refreshes,
+        "lives_delta": new_lives - lives,
+        "rival_focus": pending_rival_focus_delta,
+        "scout": extra_scout_delta,
+        "routes_added": len(shortcut_edges),
+        "revealed_all": revealed_all,
+    }
+    if p.get("power_id") and (kind != "mystery_oracle" or p.get("won")):
+        result["power_id"] = str(p["power_id"])
+    if p.get("artifact_id") or p.get("receive_id"):
+        result["artifact_id"] = str(p.get("artifact_id") or p["receive_id"])
+    if p.get("upgrade_id"):
+        result["upgrade_id"] = str(p["upgrade_id"])
     return {
         "choice_id": choice_id,
         "title": choice["title"],
         "event_title": event_state.get("title", "Evento"),
         "outcome_detail": outcome_detail,
+        "result": result,
         "lives": new_lives,
         "extra_scout_delta": extra_scout_delta,
         "pending_rival_focus_delta": pending_rival_focus_delta,

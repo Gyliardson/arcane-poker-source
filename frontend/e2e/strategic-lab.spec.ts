@@ -238,6 +238,6 @@ test.describe('Arcane Poker — Strategic Gameplay Lab (Prototype 01)', () => {
     await retry.click();
     await expect(page.getByTestId('phase-indicator')).toContainText('Revelação');
     await expect(page.getByTestId('player-zone')).toContainText('Arcana 5/5');
-    await expect(page.getByTestId('match-log').getByText(/Jogador concentrou/)).toHaveCount(1);
+    await expect(page.getByTestId('match-log').getByText(/Você concentrou/)).toHaveCount(1);
   });
 });

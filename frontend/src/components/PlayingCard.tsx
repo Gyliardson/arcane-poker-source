@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import React from 'react';
 import { CARD_ASSETS } from '../assets/pixelAssets';
 import type { CardDTO } from '../types/game';
@@ -111,6 +112,7 @@ export const PlayingCard: React.FC<Props> = ({
   onClick,
   testId,
 }) => {
+  const { t } = useI18n();
   const showBack = faceDown || card === null;
   const isRed = card !== null && (card.suit === 'H' || card.suit === 'D');
 
@@ -185,10 +187,10 @@ export const PlayingCard: React.FC<Props> = ({
       data-vfx-anchor={testId}
       aria-label={
         sealed && showBack
-          ? 'Carta Selada (desconhecida até a abertura)'
+          ? t('card.sealedAria')
           : showBack
-          ? 'Carta oculta'
-          : `Carta ${card.label}`
+          ? t('card.hidden')
+          : t('card.face', { rank: card.rank > 10 ? t('card.rank.' + card.rank) : card.rank_label, suit: t('game.suit.' + card.suit) })
       }
     >
       {sealed && showBack && (
@@ -196,54 +198,54 @@ export const PlayingCard: React.FC<Props> = ({
           className={`card-badge-tag sealed ${sealedImminent ? 'imminent' : ''}`}
           title={
             sealedImminent
-              ? 'Carta Selada: abre privadamente na próxima fase (Convergência)'
-              : 'Carta Selada: oculta para ambos até a fase de abertura'
+              ? t('card.sealSoon')
+              : t('card.sealHidden')
           }
         >
           <span className="sealed-clasp-gem" aria-hidden="true" />
-          <span>Selada</span>
+          <span>{t('card.sealed')}</span>
         </span>
       )}
       {shielded && (
-        <span className="card-badge-tag shield" title="Protegida por Escudo Arcano">
+        <span className="card-badge-tag shield" title={t('card.shieldHint')}>
           <ShieldIcon size={10} />
-          <span>Escudo</span>
+          <span>{t('card.shield')}</span>
         </span>
       )}
       {anchored && (
-        <span className="card-badge-tag anchor" title="Fixada por Âncora">
+        <span className="card-badge-tag anchor" title={t('card.anchorHint')}>
           <AnchorIcon size={10} />
-          <span>Âncora</span>
+          <span>{t('card.anchor')}</span>
         </span>
       )}
       {!shielded && !anchored && revealedBadge && !marked && (
-        <span className="card-badge-tag revealed" title="Face conhecida">
+        <span className="card-badge-tag revealed" title={t('card.known')}>
           <EyeIcon size={10} />
-          <span>Revelada</span>
+          <span>{t('card.revealed')}</span>
         </span>
       )}
       {spiedByOpponent && (
-        <span className="card-badge-tag spied" title="Sua carta privada é conhecida pelo adversário">
+        <span className="card-badge-tag spied" title={t('card.seenHint')}>
           <EyeIcon size={10} />
-          <span>Vista</span>
+          <span>{t('card.seen')}</span>
         </span>
       )}
-      {marked && <span className="card-badge-tag destiny-mark" title="A próxima troca deste lugar revela a face ao conjurador">
-        <EyeIcon size={10} /> <span>Marca</span>
+      {marked && <span className="card-badge-tag destiny-mark" title={t('card.markHint')}>
+        <EyeIcon size={10} /> <span>{t('card.mark')}</span>
       </span>}
       {underThreat && (
-        <span className="card-badge-tag threat" title="Carta sob ameaça na Janela de Reação">
-          <span>Sob Ameaça</span>
+        <span className="card-badge-tag threat" title={t('card.threatHint')}>
+          <span>{t('card.threat')}</span>
         </span>
       )}
       {recentEventTag && !underThreat && (
         <span className="card-event-tag" aria-hidden="true">
-          {recentEventTag}
+          {t(recentEventTag, {}, recentEventTag)}
         </span>
       )}
       {unusedNote && !recentEventTag && !underThreat && (
-        <span className="card-unused-tag" title="Carta privada fora da melhor combinação 2+3">
-          Fora 2+3
+        <span className="card-unused-tag" title={t('card.unusedHint')}>
+          {t('card.unused')}
         </span>
       )}
       {showdownOwnerTag && !unusedNote && !recentEventTag && (
@@ -251,13 +253,13 @@ export const PlayingCard: React.FC<Props> = ({
           className={`card-owner-pip owner-${showdownOwnerTag}`}
           title={
             showdownOwnerTag === 'both'
-              ? 'Usada nas duas combinações 2+3'
+              ? t('card.usedBoth')
               : showdownOwnerTag === 'me'
-              ? 'Usada na sua combinação 2+3'
-              : 'Usada na combinação 2+3 do rival'
+              ? t('card.usedMine')
+              : t('card.usedRival')
           }
         >
-          {showdownOwnerTag === 'both' ? 'Ambos' : showdownOwnerTag === 'me' ? 'Você' : 'Rival'}
+          {showdownOwnerTag === 'both' ? t('card.both') : showdownOwnerTag === 'me' ? t('card.you') : t('card.rival')}
         </span>
       )}
 

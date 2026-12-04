@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { HUD_SPRITES } from '../assets/pixelAssets';
+import { useI18n } from '../i18n';
+import { classicEnemyName } from '../i18n/classicText';
+import { phaseName, powerCopy, powerName } from '../i18n/gameText';
 import type { PowerCatalogItem, RunDTO } from '../types/game';
 import { AlertIcon, ChevronsRightIcon, CrownIcon, CrystalIcon, RerollIcon } from './ArcaneIcons';
 import { PowerCard } from './PowerCard';
@@ -13,21 +16,15 @@ interface Props {
   onClaim: (powerId: string | null, replacePowerId?: string | null) => void;
 }
 
-const ROLE_META: Record<string, { label: string; cls: string }> = {
-  synergy: { label: 'Sinergia', cls: 'synergy' },
-  versatility: { label: 'Versatilidade', cls: 'versatility' },
-  wildcard: { label: 'Imprevisível', cls: 'wildcard' },
-};
-
-const PHASE_LABELS: Record<string, string> = {
-  flop: 'Flop',
-  turn: 'Turn',
-  river: 'River',
-};
+const rewardRoles = ['synergy', 'versatility', 'wildcard'];
 
 export const RewardScreen: React.FC<Props> = ({ run, powersMap, busy, onReroll, onClaim }) => {
+  const { t, formatNumber } = useI18n();
   const [pendingReplaceNewPower, setPendingReplaceNewPower] = useState<string | null>(null);
   const grimoireFull = run.grimoire.length >= run.grimoire_max_size;
+  const summary = run.last_match_summary;
+  const rival = summary ? classicEnemyName(t, summary.enemy_id, summary.enemy_name) : '';
+  const replacement = pendingReplaceNewPower ? powersMap[pendingReplaceNewPower] : undefined;
 
   useEffect(() => {
     if (!pendingReplaceNewPower) return;
@@ -52,28 +49,27 @@ export const RewardScreen: React.FC<Props> = ({ run, powersMap, busy, onReroll, 
   return (
     <div className="stage-container anim-stage-enter" data-testid="reward-screen">
       <div className="stage-header">
-        {run.last_match_summary && (
+        {summary && (
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-            {run.last_match_summary.player_won && (
+            {summary.player_won && (
               <img src={HUD_SPRITES.laurelLeft} width={16} height={32} alt="" aria-hidden="true" className="scoreboard-laurel" />
             )}
-            <span className={`badge-pill ${run.last_match_summary.player_won ? 'amber' : 'crimson'}`}>
-              {run.last_match_summary.player_won ? <CrownIcon size={16} /> : <AlertIcon size={14} />}
+            <span className={`badge-pill ${summary.player_won ? 'amber' : 'crimson'}`}>
+              {summary.player_won ? <CrownIcon size={16} /> : <AlertIcon size={14} />}
               <span className="tabular-nums">
-                {run.last_match_summary.player_won
-                  ? `Vitória contra ${run.last_match_summary.enemy_name} (${run.last_match_summary.scores[0]}–${run.last_match_summary.scores[1]})`
-                  : `Derrota contra ${run.last_match_summary.enemy_name} (-1 Vida · Restam ${run.lives})`}
+                {summary.player_won
+                  ? t('classic.rewardWin', { rival, player: summary.scores[0], opponent: summary.scores[1] })
+                  : t('classic.rewardLoss', { rival, count: run.lives })}
               </span>
             </span>
-            {run.last_match_summary.player_won && (
+            {summary.player_won && (
               <img src={HUD_SPRITES.laurelRight} width={16} height={32} alt="" aria-hidden="true" className="scoreboard-laurel" />
             )}
           </div>
         )}
-        <h1>Espólio do Grimório</h1>
+        <h1>{t('classic.duelReward')}</h1>
         <p>
-          Reivindique 1 relíquia arcana para fortalecer seu grimório ({run.grimoire.length}/{run.grimoire_max_size})
-          {grimoireFull ? ' — grimório cheio: selecionar abrirá troca segura.' : '.'}
+          {grimoireFull ? t('classic.rewardFull') : t('classic.rewardHelp', { count: run.grimoire.length, capacity: run.grimoire_max_size })}
         </p>
       </div>
 
@@ -81,11 +77,11 @@ export const RewardScreen: React.FC<Props> = ({ run, powersMap, busy, onReroll, 
         {run.current_offer.map((opt) => {
           const spec = powersMap[opt.power_id];
           if (!spec) return null;
-          const rm = ROLE_META[opt.slot_role] || { label: opt.slot_role, cls: 'synergy' };
+          const role = rewardRoles.includes(opt.slot_role) ? opt.slot_role : 'synergy';
           return (
             <div key={opt.power_id} className="reward-relic-wrap">
               <div className="reward-role-banner">
-                <span className={`role-badge ${rm.cls}`}>{rm.label}</span>
+                <span className={`role-badge ${role}`}>{t(`classic.reward.role.${role}`)}</span>
               </div>
               <button
                 type="button"
@@ -96,9 +92,9 @@ export const RewardScreen: React.FC<Props> = ({ run, powersMap, busy, onReroll, 
                 data-testid={`reward-option-${opt.power_id}`}
               >
                 <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
-                  <span className="cost-crystal" title="Custo de Arcana">
+                  <span className="cost-crystal" title={t('game.arcanaCost')}>
                     <CrystalIcon size={14} filled />
-                    <span className="tabular-nums">{spec.base_cost}</span>
+                    <span className="tabular-nums">{formatNumber(spec.base_cost)}</span>
                   </span>
                 </div>
 
@@ -107,25 +103,25 @@ export const RewardScreen: React.FC<Props> = ({ run, powersMap, busy, onReroll, 
                 </div>
 
                 <div className="power-name" style={{ fontSize: '1.16rem' }}>
-                  {spec.name}
+                  {powerName(t, spec)}
                 </div>
 
                 <div className="power-meta-row" style={{ justifyContent: 'center' }}>
                   {spec.valid_phases.map((ph) => (
                     <span key={ph} className="phase-chip">
-                      {PHASE_LABELS[ph] || ph}
+                      {phaseName(t, ph)}
                     </span>
                   ))}
-                  {spec.grants_focus && <span className="focus-chip">+1 Foco</span>}
-                  {spec.is_reactive && <span className="focus-chip reactive">Reação</span>}
+                  {spec.grants_focus && <span className="focus-chip">{t('classic.focusGain')}</span>}
+                  {spec.is_reactive && <span className="focus-chip reactive">{t('game.reaction')}</span>}
                 </div>
 
                 <p className="power-summary" style={{ fontSize: '0.82rem', textAlign: 'center' }}>
-                  {spec.summary}
+                  {powerCopy(t, spec, 'summary')}
                 </p>
 
                 <div className="power-extra-note" style={{ width: '100%', textAlign: 'center', marginTop: 'auto' }}>
-                  {opt.reason}
+                  {t(opt.reason_key ?? `classic.reward.reason.${role}`, { school: t(`game.school.${spec.category}`) }, opt.reason)}
                 </div>
 
                 <div
@@ -137,7 +133,7 @@ export const RewardScreen: React.FC<Props> = ({ run, powersMap, busy, onReroll, 
                     marginTop: 4,
                   }}
                 >
-                  {grimoireFull ? 'Substituir no Grimório →' : 'Reivindicar Poder →'}
+                  {grimoireFull ? t('classic.replacePower') : t('classic.choosePower')} <span aria-hidden="true">&rarr;</span>
                 </div>
               </button>
             </div>
@@ -154,7 +150,7 @@ export const RewardScreen: React.FC<Props> = ({ run, powersMap, busy, onReroll, 
           data-testid="btn-reroll-reward"
         >
           <RerollIcon size={16} />
-          <span className="tabular-nums">Rerolar Oferta ({run.rerolls_remaining} restantes)</span>
+          <span className="tabular-nums">{t('classic.refreshReward', { count: run.rerolls_remaining })}</span>
         </button>
 
         <button
@@ -164,7 +160,7 @@ export const RewardScreen: React.FC<Props> = ({ run, powersMap, busy, onReroll, 
           onClick={() => onClaim(null, null)}
           data-testid="btn-skip-reward"
         >
-          <span>Recusar Recompensa e Avançar</span>
+          <span>{t('classic.skipReward')}</span>
           <ChevronsRightIcon size={16} />
         </button>
       </div>
@@ -175,14 +171,10 @@ export const RewardScreen: React.FC<Props> = ({ run, powersMap, busy, onReroll, 
           onClick={() => setPendingReplaceNewPower(null)}
           data-testid="modal-replace-grimoire"
         >
-          <div className="modal-card anim-modal-enter" onClick={(e) => e.stopPropagation()}>
-            <h2>Grimório Cheio ({run.grimoire_max_size}/{run.grimoire_max_size})</h2>
-            <p style={{ color: 'var(--text-soft)', marginTop: 0, fontSize: '0.9rem' }}>
-              Escolha qual poder existente será substituído por{' '}
-              <strong style={{ color: 'var(--gold-bright)' }}>
-                {powersMap[pendingReplaceNewPower]?.name}
-              </strong>
-              , ou cancele para preservar seu grimório atual.
+          <div className="modal-card anim-modal-enter" role="dialog" aria-labelledby="classic-reward-replace-title" aria-describedby="classic-reward-replace-help" onClick={(e) => e.stopPropagation()}>
+            <h2 id="classic-reward-replace-title">{t('classic.replaceHeading')}</h2>
+            <p id="classic-reward-replace-help" style={{ color: 'var(--text-soft)', marginTop: 0, fontSize: '0.9rem' }}>
+              {t('classic.replaceHelp', { spell: replacement ? powerName(t, replacement) : t('game.unknownPower') })}
             </p>
             <div className="cards-grid-3" style={{ marginBottom: 16 }}>
               {run.grimoire.map((existingId) => {
@@ -193,7 +185,7 @@ export const RewardScreen: React.FC<Props> = ({ run, powersMap, busy, onReroll, 
                     key={existingId}
                     power={spec}
                     interactive={!busy}
-                    extraNote="Clique para substituir este poder"
+                    extraNote={t('classic.replacePower')}
                     onClick={() => {
                       if (busy) return;
                       const nextPid = pendingReplaceNewPower;
@@ -210,7 +202,7 @@ export const RewardScreen: React.FC<Props> = ({ run, powersMap, busy, onReroll, 
               className="btn btn-ghost"
               onClick={() => setPendingReplaceNewPower(null)}
             >
-              Cancelar Substituição
+              {t('classic.cancelReplace')}
             </button>
           </div>
         </div>

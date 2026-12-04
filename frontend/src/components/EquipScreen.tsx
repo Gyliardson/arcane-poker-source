@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { useI18n } from '../i18n';
+import { classicEnemyDetail, classicEnemyName } from '../i18n/classicText';
+import { powerName } from '../i18n/gameText';
 import type { PowerCatalogItem, RunDTO } from '../types/game';
 import { ArchetypeEmblem, CrownIcon, EyeIcon, SparkIcon, SwordCrossIcon } from './ArcaneIcons';
 import { PowerCard } from './PowerCard';
@@ -14,6 +17,7 @@ interface Props {
 const ROMAN_ACTS = ['', 'I', 'II', 'III'];
 
 export const EquipScreen: React.FC<Props> = ({ run, powersMap, busy, onStartMatch }) => {
+  const { t } = useI18n();
   const [selected, setSelected] = useState<string[]>(() =>
     run.equipped_powers.length === 3 ? run.equipped_powers : run.grimoire.slice(0, 3)
   );
@@ -50,12 +54,12 @@ export const EquipScreen: React.FC<Props> = ({ run, powersMap, busy, onStartMatc
           {enemy.is_boss ? <CrownIcon size={16} /> : <SparkIcon size={12} />}
           <span className="tabular-nums">
             {enemy.is_boss
-              ? `CHEFE FINAL · Ato ${actRoman} ${run.boss_attempts > 0 ? `(Tentativa #${run.boss_attempts + 1})` : ''}`
-              : `Encontro ${run.encounter_number} de ${run.total_encounters} · Ato ${actRoman}`}
+              ? t('classic.finalBossStage', { act: actRoman, attempt: run.boss_attempts + 1 })
+              : t('classic.encounterStage', { act: actRoman, encounter: run.encounter_number, total: run.total_encounters })}
           </span>
         </span>
-        <h1>Preparação do Grimório</h1>
-        <p>Estude o dossiê do rival e posicione exatamente 3 poderes no altar ativo para o confronto Melhor de 3.</p>
+        <h1>{t('classic.prepareGrimoire')}</h1>
+        <p>{t('classic.prepareHelp')}</p>
       </div>
 
       <div className="dossier-grid">
@@ -71,7 +75,7 @@ export const EquipScreen: React.FC<Props> = ({ run, powersMap, busy, onStartMatc
             />
             <div>
               <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--gold-primary)' }}>
-                {enemy.is_boss ? 'Soberano do Ato' : 'Adversário do Duelo'}
+                {enemy.is_boss ? t('classic.finalBoss') : t('classic.opponent')}
               </div>
               <h2
                 style={{
@@ -81,10 +85,10 @@ export const EquipScreen: React.FC<Props> = ({ run, powersMap, busy, onStartMatc
                   color: 'var(--gold-spec)',
                 }}
               >
-                {enemy.name}
+                {classicEnemyName(t, enemy.enemy_id, enemy.name)}
               </h2>
               <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', fontFamily: 'var(--font-serif)' }}>
-                {enemy.title}
+                {classicEnemyDetail(t, enemy, 'title')}
               </div>
             </div>
           </div>
@@ -99,18 +103,21 @@ export const EquipScreen: React.FC<Props> = ({ run, powersMap, busy, onStartMatc
               margin: '0 0 12px',
             }}
           >
-            &ldquo;{enemy.flavor}&rdquo;
+            {classicEnemyDetail(t, enemy, 'flavor')}
           </p>
 
           <div style={{ paddingTop: 11, borderTop: '1px solid rgba(201,159,73,0.22)' }}>
             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Arquétipo Tático
+              {t('classic.archetype')}
             </div>
             <div style={{ color: enemy.archetype.accent_color, fontWeight: 700, margin: '3px 0 4px', fontSize: '0.94rem' }}>
-              {enemy.archetype.name} &mdash; {enemy.archetype.title}
+              {t('classic.archetypeLabel', {
+                name: t(`content.archetype.${enemy.archetype.id}.name`, {}, enemy.archetype.name),
+                title: t(`content.archetype.${enemy.archetype.id}.title`, {}, enemy.archetype.title),
+              })}
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.38 }}>
-              {enemy.archetype.description}
+              {t(`content.archetype.${enemy.archetype.id}.description`, {}, enemy.archetype.description)}
             </div>
           </div>
 
@@ -124,19 +131,19 @@ export const EquipScreen: React.FC<Props> = ({ run, powersMap, busy, onStartMatc
                 marginBottom: 8,
               }}
             >
-              Reconhecimento de Poderes
+              {t('classic.scoutedPowers')}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {enemy.scouted_powers.map((pid) => (
                 <div key={pid} className="enemy-power-tag" style={{ width: 'fit-content', padding: '4px 9px' }}>
                   <PowerSigil powerId={pid} size={16} />
-                  <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>{powersMap[pid]?.name || pid}</span>
+                  <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>{powersMap[pid] ? powerName(t, powersMap[pid]) : t('game.unknownPower')}</span>
                   <EyeIcon size={12} />
                 </div>
               ))}
               {enemy.total_equipped_count > enemy.scouted_powers.length && (
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                  + {enemy.total_equipped_count - enemy.scouted_powers.length} poder(es) oculto(s) até serem ativados.
+                  {t('classic.hiddenPowers', { count: enemy.total_equipped_count - enemy.scouted_powers.length })}
                 </div>
               )}
             </div>
@@ -144,13 +151,13 @@ export const EquipScreen: React.FC<Props> = ({ run, powersMap, busy, onStartMatc
 
           <div style={{ marginTop: 12, paddingTop: 11, borderTop: '1px solid rgba(201,159,73,0.22)' }}>
             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>
-              Condição da Mesa
+              {t('classic.tableCondition')}
             </div>
             <div className={`badge-pill ${enemy.modifier.id !== 'none' ? 'amber' : ''}`} style={{ marginBottom: 5 }}>
-              {enemy.modifier.name}
+              {t(`content.modifier.${enemy.modifier.id}.name`, {}, enemy.modifier.name)}
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.38 }}>
-              {enemy.modifier.description}
+              {t(`content.modifier.${enemy.modifier.id}.description`, {}, enemy.modifier.description)}
             </div>
           </div>
         </section>
@@ -169,12 +176,12 @@ export const EquipScreen: React.FC<Props> = ({ run, powersMap, busy, onStartMatc
           >
             <div>
               <h2 style={{ fontFamily: 'var(--font-display)', margin: 0, color: 'var(--gold-spec)', fontSize: '1.22rem' }}>
-                Altar de Combate &amp; Grimório ({run.grimoire.length}/{run.grimoire_max_size})
+                {t('classic.combatGrimoire', { count: run.grimoire.length, capacity: run.grimoire_max_size })}
               </h2>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                Ativos no duelo: <strong className="tabular-nums" style={{ color: 'var(--cat-protection)' }}>{selected.length}/3</strong>
+                <strong className="tabular-nums" style={{ color: 'var(--cat-protection)' }}>{t('classic.activePowers', { count: selected.length })}</strong>
                 {reserveCount > 0 && (
-                  <span> &middot; Em reserva: <strong className="tabular-nums">{reserveCount}</strong></span>
+                  <span> &middot; {t('classic.reservePowers', { count: reserveCount })}</span>
                 )}
               </div>
             </div>
@@ -187,13 +194,13 @@ export const EquipScreen: React.FC<Props> = ({ run, powersMap, busy, onStartMatc
               data-testid="btn-start-match"
             >
               <SwordCrossIcon size={16} />
-              <span>Iniciar Confronto</span>
+              <span>{t('classic.startDuel')}</span>
             </button>
           </div>
 
           {/* Active Combat Slots on Illuminated Felt */}
           <div style={{ fontSize: '0.71rem', color: 'var(--gold-primary)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>
-            3 Poderes Equipados para a Mesa (clique para remover)
+            {t('classic.equippedPowers')}
           </div>
           <div className="active-loadout-altar">
             {[0, 1, 2].map((i) => {
@@ -206,22 +213,22 @@ export const EquipScreen: React.FC<Props> = ({ run, powersMap, busy, onStartMatc
                   className={`loadout-slot-pill ${spec ? '' : 'empty'}`}
                   disabled={!spec}
                   onClick={() => spec && toggle(spec.id)}
-                  title={spec ? 'Clique para mover este poder para a reserva' : 'Selecione um poder abaixo'}
+                  title={spec ? t('classic.moveToReserve') : t('classic.chooseBelow')}
                 >
                   {spec ? (
                     <>
                       <PowerSigil powerId={spec.id} size={32} />
                       <div style={{ minWidth: 0 }}>
                         <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 700, fontSize: '0.94rem', color: 'var(--gold-spec)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {spec.name}
+                          {powerName(t, spec)}
                         </div>
                         <div style={{ fontSize: '0.71rem', color: 'var(--cat-protection)' }}>
-                          Espaço #{i + 1} &middot; Custo {spec.base_cost}
+                          {t('classic.slotCost', { slot: i + 1, cost: spec.base_cost })}
                         </div>
                       </div>
                     </>
                   ) : (
-                    <span style={{ fontSize: '0.8rem' }}>Espaço #{i + 1} (Vazio)</span>
+                    <span style={{ fontSize: '0.8rem' }}>{t('classic.slotEmpty', { slot: i + 1 })}</span>
                   )}
                 </button>
               );
@@ -229,7 +236,7 @@ export const EquipScreen: React.FC<Props> = ({ run, powersMap, busy, onStartMatc
           </div>
 
           <div style={{ fontSize: '0.71rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>
-            Acervo do Grimório (clique para alternar equipado / reserva)
+            {t('classic.changeLoadout')}
           </div>
 
           <div className="equip-grimoire-grid">
@@ -244,7 +251,7 @@ export const EquipScreen: React.FC<Props> = ({ run, powersMap, busy, onStartMatc
                   interactive
                   compact
                   selected={isSel}
-                  badgeText={isSel ? 'Equipado' : 'Reserva'}
+                  badgeText={isSel ? t('classic.equipped') : t('classic.reserve')}
                   badgeClass={isSel ? 'synergy' : 'versatility'}
                   onClick={() => toggle(pid)}
                   testId={`equip-card-${pid}`}

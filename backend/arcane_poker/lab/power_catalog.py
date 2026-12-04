@@ -150,6 +150,17 @@ def power_ids(condition: str | None) -> tuple[PowerId, ...]:
     return active + (TRANSPOSICAO,) if condition in GRIMOIRE_PILOTS else active
 
 
+def power_text_id(power_id: PowerId, condition: str | None, *, unrestricted_pressagio: bool = False) -> str:
+    """Select the text that describes the active rule, independent of its display name."""
+    if power_id == INVESTIDA and condition in GRIMOIRE_PILOTS and condition != GRIMOIRE_V1_CONTROL:
+        return "investida_arcana_v2"
+    if power_id == PowerId.ORACULO and condition:
+        return "oraculo_ordering"
+    if power_id == PowerId.PRESSAGIO and unrestricted_pressagio:
+        return "pressagio_unrestricted"
+    return power_id.value
+
+
 @lru_cache(maxsize=None)
 def power_spec(power_id: PowerId, condition: str | None) -> PowerSpec:
     if power_id == INVESTIDA and condition in GRIMOIRE_PILOTS and condition != GRIMOIRE_V1_CONTROL:

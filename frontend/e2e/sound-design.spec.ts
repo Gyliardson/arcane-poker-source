@@ -209,14 +209,14 @@ test.describe('Arcane Poker Goal 06 — Professional Sound Design & Audio Mix', 
     } finally {
       releaseFirst();
     }
-    await expect(notice).toHaveText('Música: 70%');
+    await expect(notice).toHaveText('Música Atmosférica: 70%');
     await expect(slider).toHaveValue('70');
     expect((await apiGet('/api/bootstrap')).profile.settings.music_volume).toBe(0.7);
 
     await slider.fill('33');
     await expect(notice).toHaveText('Alteração não salva');
     await expect(slider).toHaveValue('70');
-    await expect(page.getByTestId('error-toast')).toContainText('Falha simulada na gravação.');
+    await expect(page.getByTestId('error-toast')).toHaveText('Não foi possível concluir a ação. Tente novamente.');
 
     await page.reload();
     await page.getByTestId('btn-open-settings').click();

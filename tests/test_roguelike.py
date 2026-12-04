@@ -10,6 +10,7 @@ from arcane_poker.roguelike import (
     evaluate_permanent_unlocks,
     get_unlocked_pools,
 )
+from arcane_poker.roguelike.run_manager import RunState
 
 
 def _complete_initial_draft(run):
@@ -157,3 +158,26 @@ def test_permanent_unlocks_and_local_persistence(tmp_path):
     assert PowerId.ECO_DO_PASSADO in powers2
     assert PowerId.ORACULO in powers2
     assert "boss_cronomante" in bosses2
+
+
+def test_reward_reason_round_trip_with_and_without_locale_metadata():
+    run = RunManager.create_run(run_seed=12345, unlocked_ids=["unlock_eco_do_passado", "unlock_oraculo"])
+    _complete_initial_draft(run)
+    RunManager.set_equipped_and_start_match(run, run.grimoire[:3])
+    RunManager.complete_match(run, player_won=True, scores=(2, 0), hands_played=2)
+
+    current = run.to_public_dict()
+    expected = current["current_offer"]
+    assert expected[0]["reason_key"].startswith("classic.reward.synergy.")
+    assert all(row["enemy_id"] for row in current["encounters_overview"])
+
+    saved = run.to_storage_dict()
+    reloaded = RunState.from_storage_dict(saved)
+    assert reloaded.to_public_dict()["current_offer"] == expected
+    assert reloaded.to_storage_dict()["current_offer"] == saved["current_offer"]
+
+    for offer in saved["current_offer"]:
+        offer.pop("reason_key", None)
+    legacy = RunState.from_storage_dict(saved)
+    assert legacy.to_public_dict()["current_offer"] == expected
+    assert legacy.to_storage_dict()["current_offer"] == saved["current_offer"]

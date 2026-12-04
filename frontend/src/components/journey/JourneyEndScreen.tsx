@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '../../i18n';
 import { HUD_SPRITES } from '../../assets/pixelAssets';
 import type { JourneyArtifactSpec, JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
 import { localizeArcaneLabel } from '../../utils/arcaneText';
@@ -25,6 +26,7 @@ export const JourneyEndScreen: React.FC<Props> = ({
   onStartExpeditionFromChronicle,
   onBackToMenu,
 }) => {
+  const { t, formatNumber } = useI18n();
   const victory = session.stage === 'victory';
   const voluntary = session.stage === 'voluntary_end';
   const isChronicle = session.mode === 'chronicle';
@@ -62,24 +64,23 @@ export const JourneyEndScreen: React.FC<Props> = ({
               <span>
                 {victory
                   ? isChronicle
-                    ? 'Travessia Concluída'
-                    : 'Jornada Concluída com Glória'
+                    ? t('journey.end.chronicleWon')
+                    : t('journey.end.journeyWon')
                   : voluntary
-                  ? 'Expedição Encerrada Voluntariamente'
-                  : isChronicle ? 'Travessia Interrompida' : 'Expedição Interrompida por Derrota'}
+                  ? t('journey.end.expeditionExit')
+                  : isChronicle ? t('journey.end.chronicleLost') : t('journey.end.expeditionLost')}
               </span>
             </div>
             <h1 className="journey-title">
               {victory
-                ? reunited ? 'O Tabuleiro Foi Reunido' : 'O Primeiro Selo Foi Reconquistado'
+                ? reunited ? t('journey.end.board') : t('journey.end.firstSeal')
                 : voluntary
-                ? `Retirada Consagrada · ${session.acts_completed ?? 0} Ato(s) Concluído(s)`
-                : 'Vitalidade Esgotada nos Domínios do Véu'}
+                ? t('journey.end.voluntary', { count: session.acts_completed ?? 0 })
+                : t('journey.end.vitalityGone')}
             </h1>
             {reunited && (
               <p className="ceremony-prose">
-                A travessia está aberta. Mesmo com os três selos reunidos, os caminhos do Véu mudam a cada retorno.
-                Agora os cartógrafos chamam essas incursões de Expedições.
+                {t('journey.end.reunited')}
               </p>
             )}
           </div>
@@ -88,48 +89,48 @@ export const JourneyEndScreen: React.FC<Props> = ({
 
         <div className="ceremony-kpi-strip tabular-nums anim-stagger-1">
           <div className="ceremony-kpi-tile">
-            <span>Atos Concluídos</span>
+            <span>{t('journey.actsCompleted')}</span>
             <strong>{session.acts_completed ?? 0}</strong>
           </div>
           <div className="ceremony-kpi-tile">
-            <span>Duelos Vencidos</span>
+            <span>{t('journey.duelsWon')}</span>
             <strong>{duelsWon}/{duels.length}</strong>
           </div>
           <div className="ceremony-kpi-tile">
-            <span>Melhor Sequência</span>
+            <span>{t('journey.end.streak')}</span>
             <strong>{session.max_win_streak ?? 0}</strong>
           </div>
           <div className="ceremony-kpi-tile gold">
-            <span>Fragmentos Ganhos</span>
-            <strong>{session.fragments_earned_total}</strong>
+            <span>{t('journey.end.earnings')}</span>
+            <strong>{formatNumber(session.fragments_earned_total)}</strong>
           </div>
         </div>
 
         <div className="journey-prep-grid anim-stagger-2">
           <section className="ceremony-subcard">
-            <h2 className="jcc-title">Evolução do Grimório</h2>
+            <h2 className="jcc-title">{t('journey.end.progress')}</h2>
             {initSnap && (
               <div className="ceremony-grimoire-block">
                 <div className="j-block-label">
-                  Abertura ({initSnap.core_id ? localizeArcaneLabel(initSnap.core_id) : 'Inicial'})
+                  {initSnap.core_id ? t('journey.end.openingWithCore', { core: t(`content.core.${initSnap.core_id}.name`, {}, localizeArcaneLabel(initSnap.core_id)) }) : t('journey.end.opening')}
                 </div>
                 <div className="jos-pills">
                   {initSnap.grimoire.map((pid) => (
                     <span key={pid} className="enemy-power-tag">
                       <PowerSigil powerId={pid} size={16} />
-                      <span>{powersMap[pid]?.name || pid}</span>
+                      <span>{t(`content.power.${pid}.name`, {}, powersMap[pid]?.name || pid)}</span>
                     </span>
                   ))}
                 </div>
               </div>
             )}
             <div className="ceremony-grimoire-block">
-              <div className="j-block-label">Formação Final (6 espaços · {build.power_collection.length} na coleção)</div>
+              <div className="j-block-label">{t('journey.end.final', { count: build.power_collection.length })}</div>
               <div className="jos-pills">
                 {build.grimoire_formation.map((pid) => (
                   <span key={pid} className="enemy-power-tag">
                     <PowerSigil powerId={pid} size={16} />
-                    <span>{powersMap[pid]?.name || pid}</span>
+                    <span>{t(`content.power.${pid}.name`, {}, powersMap[pid]?.name || pid)}</span>
                     {build.power_upgrades[pid] && <UpgradeStarIcon size={11} />}
                   </span>
                 ))}
@@ -138,30 +139,28 @@ export const JourneyEndScreen: React.FC<Props> = ({
           </section>
 
           <section className="ceremony-subcard">
-            <h2 className="jcc-title">Relíquias &amp; Recordes Pessoais</h2>
+            <h2 className="jcc-title">{t('journey.end.records')}</h2>
             <div className="jos-pills">
               {build.equipped_artifacts.length === 0 ? (
-                <span className="jwb-desc">Nenhum artefato equipado nesta jornada.</span>
+                <span className="jwb-desc">{t('journey.noRelics')}</span>
               ) : (
                 build.equipped_artifacts.map((aid) => (
                   <span key={aid} className="journey-relic-pill">
                     <ArtifactSigil artifactId={aid} size={16} />
-                    <span>{artifactsMap[aid]?.name || aid}</span>
+                    <span>{t(`content.artifact.${aid}.name`, {}, artifactsMap[aid]?.name || aid)}</span>
                   </span>
                 ))
               )}
             </div>
             <div className="jwb-desc tabular-nums">
-              <FragmentShardIcon size={13} /> Saldo final: <strong>{build.fragments} Fragmentos</strong> &middot;{' '}
-              Aprimoramentos: <strong>{Object.keys(build.power_upgrades).length}</strong> &middot;{' '}
-              Capacidades: <strong>{build.build_upgrades.length}</strong>
+              <FragmentShardIcon size={13} /> {t('journey.end.summary', { shards: t('journey.shards', { count: build.fragments }), power: Object.keys(build.power_upgrades).length, build: build.build_upgrades.length })}
             </div>
             {records && (
               <div className="records-mini-grid tabular-nums" data-testid="journey-personal-records">
-                <div><span>Melhor Ato</span> <strong>{records.best_acts_completed}</strong></div>
-                <div><span>Melhor Duelos</span> <strong>{records.best_duels_won}</strong></div>
-                <div><span>Maior Sequência</span> <strong>{records.best_win_streak}</strong></div>
-                <div><span>Retiradas / Derrotas</span> <strong>{records.voluntary_completions} / {records.defeats}</strong></div>
+                <div><span>{t('journey.end.bestActs')}</span> <strong>{records.best_acts_completed}</strong></div>
+                <div><span>{t('journey.end.bestDuels')}</span> <strong>{records.best_duels_won}</strong></div>
+                <div><span>{t('journey.end.bestStreak')}</span> <strong>{records.best_win_streak}</strong></div>
+                <div><span>{t('journey.end.retreatsLosses')}</span> <strong>{records.voluntary_completions} / {records.defeats}</strong></div>
               </div>
             )}
           </section>
@@ -177,7 +176,7 @@ export const JourneyEndScreen: React.FC<Props> = ({
               data-testid="btn-chronicle-to-expedition"
             >
               <PlayIcon size={14} />
-              <span>Iniciar Expedição Procedural</span>
+              <span>{t('journey.end.startExpedition')}</span>
             </button>
           )}
           <button
@@ -188,11 +187,11 @@ export const JourneyEndScreen: React.FC<Props> = ({
             data-testid="btn-journey-new-after-end"
           >
             <PlayIcon size={14} />
-            <span>{isChronicle ? 'Rejogar a Travessia' : 'Nova Expedição'}</span>
+            <span>{isChronicle ? t('journey.end.replay') : t('journey.end.newExpedition')}</span>
           </button>
           <button type="button" className="btn btn-secondary btn-lg" onClick={onBackToMenu} data-testid="btn-journey-end-menu">
             <MenuIcon size={14} />
-            <span>Menu Principal</span>
+            <span>{t('journey.menu')}</span>
           </button>
         </footer>
       </div>

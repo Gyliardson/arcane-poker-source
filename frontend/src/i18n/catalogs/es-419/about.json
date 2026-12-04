@@ -1,0 +1,23 @@
+{
+  "about.title": "Privacidad y créditos | Arcane Poker",
+  "about.back": "Volver al Portal del Velo",
+  "about.heading": "Arcane Poker · Beta web",
+  "about.game": "Arcane Poker es un juego táctico de cartas sin apuestas ni dinero real.",
+  "about.desktopRecommendation": "Recomendamos jugar en una computadora. Todavía estamos probando partidas completas en celulares.",
+  "about.privacyHeading": "Privacidad y progreso",
+  "about.visitorPrivacy": "Cuando juegas como visitante, Supabase crea un identificador aleatorio. El navegador guarda tu sesión para que puedas retomar el juego. Si vinculas tu Cuenta de Google, podrás acceder al mismo progreso en otros dispositivos. Supabase recibe los datos de identidad que Google comparte al iniciar sesión, como tu dirección de correo electrónico.",
+  "about.servicePrivacy": "Guardamos tus preferencias, travesías, duelos y récords en tu perfil. Cloudflare entrega la página y protege el acceso al juego. Render ejecuta el juego. Supabase guarda los datos de identidad y progreso. Estos servicios pueden procesar información de conexión para operar y proteger el juego.",
+  "about.retentionHeading": "Conservación y eliminación de datos",
+  "about.retention": "Durante la beta, puedes acceder a tu progreso mientras exista tu cuenta. Si juegas como visitante, cerrar sesión o borrar los datos del navegador puede hacerte perder el acceso al progreso. Para eliminar tu cuenta y los datos del juego, abre Cuenta y elige Eliminar cuenta y datos. Las copias de recuperación protegidas pueden conservar datos hasta 30 días.",
+  "about.creditsHeading": "Créditos y licencias",
+  "about.credits": "Gyliardson creó Arcane Poker. El juego usa arte y sonidos sintetizados originales, tipografías con licencia abierta y grabaciones de terceros.",
+  "about.codeLicense": "Licencia del código de esta versión",
+  "about.rightsNotice": "Aviso de derechos de autor",
+  "about.historicalMit": "Aviso histórico de la licencia MIT",
+  "about.javascriptLicenses": "Licencias de bibliotecas de JavaScript",
+  "about.audioCredits": "Créditos de audio",
+  "about.fontLicenses": "Licencias de las tipografías",
+  "about.feedbackHeading": "Comentarios",
+  "about.feedbackLink": "Enviar comentarios por correo electrónico",
+  "about.runtimeLicenses": "Licencias de internacionalización"
+}

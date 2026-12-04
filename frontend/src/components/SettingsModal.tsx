@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { localeDefinitions, supportedLocales, useI18n, type Locale } from '../i18n';
 import { arcaneAudio } from '../audio/AudioEngine';
 import {
   ORDERED_READING_PROFILES,
@@ -33,6 +34,9 @@ export const SettingsModal: React.FC<Props> = ({
   onUpdate,
   onClose,
 }) => {
+  const { t, locale, changeLocale, formatNumber } = useI18n();
+  const [languagePending, setLanguagePending] = useState(false);
+  const [languageFailed, setLanguageFailed] = useState(false);
   const masterVol = settings.master_volume ?? 0.85;
   const sfxVol = settings.sfx_volume ?? 0.90;
   const ambVol = settings.ambient_volume ?? 0.35;
@@ -44,6 +48,15 @@ export const SettingsModal: React.FC<Props> = ({
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'failed'>('saved');
   const noticeRevision = useRef(0);
+
+  const selectLanguage = async (next: Locale) => {
+    setLanguagePending(true);
+    setLanguageFailed(false);
+    const changed = await changeLocale(next);
+    if (changed) setSavedNotice(null);
+    setLanguageFailed(!changed);
+    setLanguagePending(false);
+  };
 
   const showFeedback = (label: string) => {
     noticeRevision.current += 1;
@@ -57,7 +70,7 @@ export const SettingsModal: React.FC<Props> = ({
     const saved = await onUpdate(patch);
     if (revision !== noticeRevision.current) return;
     setSaveState(saved ? 'saved' : 'failed');
-    setSavedNotice(saved ? label : 'Alteração não salva');
+    setSavedNotice(saved ? label : t('settings.saveFailed'));
   };
 
   useEffect(() => {
@@ -82,38 +95,38 @@ export const SettingsModal: React.FC<Props> = ({
   const audioChannels = [
     {
       id: 'master',
-      label: 'Volume Geral',
+      label: t('settings.master'),
       value: Math.round(masterVol * 100),
       step: 5,
       testId: 'slider-master-volume',
-      onChange: (val: number) => void saveSetting({ master_volume: val / 100 }, `Volume geral: ${val}%`),
+      onChange: (val: number) => void saveSetting({ master_volume: val / 100 }, t('settings.volumeSaved', { label: t('settings.master'), percent: formatNumber(val / 100, { style: 'percent' }) })),
     },
     {
       id: 'sfx',
-      label: 'Efeitos Sonoros (SFX)',
+      label: t('settings.sfx'),
       value: Math.round(sfxVol * 100),
       step: 5,
       testId: 'slider-sfx-volume',
       onChange: (val: number) => {
-        void saveSetting({ sfx_volume: val / 100 }, `Efeitos sonoros: ${val}%`);
+        void saveSetting({ sfx_volume: val / 100 }, t('settings.volumeSaved', { label: t('settings.sfx'), percent: formatNumber(val / 100, { style: 'percent' }) }));
         arcaneAudio.play('ui_click', { volume: 0.75, throttleMs: 120 });
       },
     },
     {
       id: 'ambient',
-      label: 'Ambientação Arcana',
+      label: t('settings.ambient'),
       value: Math.round(ambVol * 100),
       step: 5,
       testId: 'slider-ambient-volume',
-      onChange: (val: number) => void saveSetting({ ambient_volume: val / 100 }, `Ambientação: ${val}%`),
+      onChange: (val: number) => void saveSetting({ ambient_volume: val / 100 }, t('settings.volumeSaved', { label: t('settings.ambient'), percent: formatNumber(val / 100, { style: 'percent' }) })),
     },
     {
       id: 'music',
-      label: 'Música Atmosférica',
+      label: t('settings.music'),
       value: Math.round(musicVol * 100),
       step: 1,
       testId: 'slider-music-volume',
-      onChange: (val: number) => void saveSetting({ music_volume: val / 100 }, `Música: ${val}%`),
+      onChange: (val: number) => void saveSetting({ music_volume: val / 100 }, t('settings.volumeSaved', { label: t('settings.music'), percent: formatNumber(val / 100, { style: 'percent' }) })),
     },
   ] as const;
 
@@ -139,9 +152,9 @@ export const SettingsModal: React.FC<Props> = ({
               <SettingsIcon size={20} />
             </span>
             <div>
-              <h2 id="settings-modal-title" className="sanctuary-modal-title">Configurações</h2>
+              <h2 id="settings-modal-title" className="sanctuary-modal-title">{t('settings.title')}</h2>
               <p className="sanctuary-modal-sub">
-                Preferências aplicadas imediatamente e salvas no seu perfil local.
+                {t('settings.subtitle')}
               </p>
             </div>
           </div>
@@ -155,7 +168,7 @@ export const SettingsModal: React.FC<Props> = ({
             >
               {saveState === 'saved' && <CheckIcon size={12} />}
               {saveState === 'failed' && <AlertIcon size={12} />}
-              <span>{saveState === 'saving' ? 'Salvando…' : savedNotice ?? 'Salvo automaticamente'}</span>
+              <span>{saveState === 'saving' ? t('settings.saving') : savedNotice ?? t('settings.saved')}</span>
             </span>
             <button
               type="button"
@@ -165,24 +178,37 @@ export const SettingsModal: React.FC<Props> = ({
                 onClose();
               }}
             >
-              <span>Fechar</span>
+              <span>{t('settings.close')}</span>
               <CloseIcon size={13} />
             </button>
           </div>
         </header>
 
         <div className="settings-sections-stack">
+          <section className="settings-section">
+            <label className="settings-language">
+              <span className="settings-section-title">{t('settings.language')}</span>
+              <select data-testid="settings-language" value={locale} disabled={languagePending}
+                onChange={(event) => void selectLanguage(event.target.value as Locale)}>
+                {supportedLocales.map((code) => (
+                  <option key={code} lang={code} value={code}>{localeDefinitions[code].name}</option>
+                ))}
+              </select>
+            </label>
+            {languageFailed && <p role="alert">{t('settings.languageFailure')}</p>}
+          </section>
+
           {/* Category 1: Audio & Soundscape */}
           <section
             className={`settings-section ${muted ? 'is-muted' : ''}`}
             data-testid="audio-settings-panel"
-            aria-label="Áudio e Ambientação Sonora"
+            aria-label={t('settings.audio')}
           >
             <div className="settings-section-head">
               <div>
-                <h3 className="settings-section-title">Áudio e Ambientação Sonora</h3>
+                <h3 className="settings-section-title">{t('settings.audio')}</h3>
                 <p className="settings-section-desc">
-                  Controle independente para cartas, poderes, atmosfera dos domínios e música de duelo.
+                  {t('settings.audioDescription')}
                 </p>
               </div>
               <div className="settings-audio-actions">
@@ -192,13 +218,13 @@ export const SettingsModal: React.FC<Props> = ({
                   aria-pressed={muted}
                   onClick={() => {
                     const nextMuted = !muted;
-                    void saveSetting({ muted: nextMuted }, nextMuted ? 'Áudio silenciado' : 'Áudio reativado');
+                    void saveSetting({ muted: nextMuted }, nextMuted ? t('settings.audioMuted') : t('settings.audioUnmuted'));
                     if (!nextMuted) arcaneAudio.play('ui_select', { volume: 0.85 });
                   }}
                   data-testid="btn-settings-mute"
                 >
                   {muted ? <VolumeMuteIcon size={15} /> : <VolumeOnIcon size={15} />}
-                  <span>{muted ? 'Silenciado' : 'Som Ativo'}</span>
+                  <span>{muted ? t('settings.muted') : t('settings.unmuted')}</span>
                 </button>
                 <button
                   type="button"
@@ -207,19 +233,19 @@ export const SettingsModal: React.FC<Props> = ({
                   onClick={() => {
                     arcaneAudio.unlock();
                     arcaneAudio.play('turn_yours', { volume: 0.9 });
-                    showFeedback('Sinal sonoro reproduzido');
+                    showFeedback(t('settings.audioSample'));
                   }}
                   data-testid="btn-test-audio"
                 >
                   <SparkIcon size={13} />
-                  <span>Testar</span>
+                  <span>{t('settings.test')}</span>
                 </button>
               </div>
             </div>
 
             {muted && (
               <div className="settings-muted-banner">
-                Todos os canais de áudio estão silenciados. Clique em <strong>Silenciado</strong> para restaurar os controles.
+                {t('settings.mutedHelp')}
               </div>
             )}
 
@@ -228,7 +254,7 @@ export const SettingsModal: React.FC<Props> = ({
                 <label key={ch.id} className="audio-slider-row">
                   <span className="audio-slider-label">
                     <span>{ch.label}</span>
-                    <strong className="tabular-nums">{ch.value}%</strong>
+                    <strong className="tabular-nums">{formatNumber(ch.value / 100, { style: 'percent' })}</strong>
                   </span>
                   <input
                     type="range"
@@ -239,7 +265,7 @@ export const SettingsModal: React.FC<Props> = ({
                     aria-label={ch.label}
                     disabled={muted}
                     className="audio-slider"
-                    style={{ '--slider-pct': `${ch.value}%` } as React.CSSProperties}
+                    style={{ '--slider-pct': `${formatNumber(ch.value / 100, { style: 'percent' })}` } as React.CSSProperties}
                     onChange={(e) => ch.onChange(Number(e.target.value))}
                     data-testid={ch.testId}
                   />
@@ -249,22 +275,22 @@ export const SettingsModal: React.FC<Props> = ({
           </section>
 
           {/* Category 2: Pace & Accessibility */}
-          <section className="settings-section" aria-label="Movimento e Acessibilidade">
+          <section className="settings-section" aria-label={t('settings.accessibility')}>
             <div className="settings-section-head compact">
               <div>
-                <h3 className="settings-section-title">Animações e Movimento Reduzido</h3>
+                <h3 className="settings-section-title">{t('settings.animation')}</h3>
                 <p className="settings-section-desc">
-                  Em <strong>Movimento Reduzido</strong>, animações CSS são desativadas e resumos permanecem legíveis até sua próxima ação.
+                  {t('settings.motionHelp')}
                 </p>
               </div>
             </div>
 
-            <div className="settings-choice-row" role="group" aria-label="Velocidade das animações">
+            <div className="settings-choice-row" role="group" aria-label={t('settings.animationSpeed')}>
               {(
                 [
-                  { id: 'normal', label: 'Normal', hint: 'Ritmo cerimonial padrão' },
-                  { id: 'fast', label: 'Rápida', hint: 'Transições ágeis' },
-                  { id: 'reduced', label: 'Movimento Reduzido', hint: '0 animações · leitura fixa' },
+                  { id: 'normal', label: t('settings.normal'), hint: t('settings.normalHint') },
+                  { id: 'fast', label: t('settings.fast'), hint: t('settings.fastHint') },
+                  { id: 'reduced', label: t('settings.reduced'), hint: t('settings.reducedHint') },
                 ] as const
               ).map((sp) => {
                 const active = settings.animation_speed === sp.id;
@@ -276,7 +302,7 @@ export const SettingsModal: React.FC<Props> = ({
                     aria-pressed={active}
                     onClick={() => {
                       arcaneAudio.play('ui_click', { volume: 0.75 });
-                      void saveSetting({ animation_speed: sp.id, reduced_motion: sp.id === 'reduced' }, `Modo de animação · ${sp.label}`);
+                      void saveSetting({ animation_speed: sp.id, reduced_motion: sp.id === 'reduced' }, t('settings.motionSaved', { label: sp.label }));
                     }}
                   >
                     <span className="settings-seg-label">{sp.label}</span>
@@ -291,18 +317,18 @@ export const SettingsModal: React.FC<Props> = ({
           <section
             className="settings-section"
             data-testid="reading-profile-settings-panel"
-            aria-label="Ritmo de Leitura"
+            aria-label={t('settings.reading')}
           >
             <div className="settings-section-head compact">
               <div>
-                <h3 className="settings-section-title">Ritmo de Leitura no Duelo</h3>
+                <h3 className="settings-section-title">{t('settings.readingTitle')}</h3>
                 <p className="settings-section-desc">
-                  Ajusta o tempo de permanência dos avisos no modo Normal. Durante o duelo, use <kbd>P</kbd> (pausar), <kbd>Passo &gt;</kbd> e <kbd>Espaço</kbd> (avançar).
+                  {t('settings.readingHelp')}
                 </p>
               </div>
             </div>
 
-            <div className="settings-choice-row" role="group" aria-label="Perfil de leitura">
+            <div className="settings-choice-row" role="group" aria-label={t('settings.readingProfile')}>
               {ORDERED_READING_PROFILES.map((prof) => {
                 const active = readingProfileId === prof.id;
                 return (
@@ -315,38 +341,38 @@ export const SettingsModal: React.FC<Props> = ({
                       arcaneAudio.play('ui_click', { volume: 0.75 });
                       setActiveReadingProfileId(prof.id);
                       setReadingProfileId(prof.id);
-                      showFeedback(`Ritmo de leitura · ${prof.name}`);
+                      showFeedback(t('settings.readingSaved', { label: t('settings.profiles.' + prof.id) }));
                     }}
-                    title={prof.description}
+                    title={t('settings.profileHints.' + prof.id)}
                     data-testid={`settings-reading-${prof.id}`}
                   >
-                    <span className="settings-seg-label">{prof.name}</span>
+                    <span className="settings-seg-label">{t('settings.profiles.' + prof.id)}</span>
                   </button>
                 );
               })}
             </div>
             {activeProfile && (
-              <p className="settings-profile-note">{activeProfile.description}</p>
+              <p className="settings-profile-note">{t('settings.profileHints.' + activeProfile.id)}</p>
             )}
           </section>
 
           {/* Category 4: Opponent AI Policy */}
-          {localTools && <section className="settings-section" aria-label="Política dos Adversários">
+          {localTools && <section className="settings-section" aria-label={t('settings.aiTitle')}>
             <div className="settings-section-head compact">
               <div>
-                <h3 className="settings-section-title">Política dos Adversários</h3>
+                <h3 className="settings-section-title">{t('settings.aiTitle')}</h3>
                 <p className="settings-section-desc">
-                  Por padrão, o jogo utiliza os modelos treinados (PPO) por arquétipo com fallback seguro.
+                  {t('settings.aiDesc')}
                 </p>
               </div>
             </div>
 
-            <div className="settings-choice-row" role="group" aria-label="Política de IA">
+            <div className="settings-choice-row" role="group" aria-label={t('settings.aiGroup')}>
               {(
                 [
-                  { id: 'auto', label: 'Automático (PPO)' },
-                  { id: 'heuristic_fallback', label: 'Fallback Heurístico' },
-                  { id: 'random_baseline', label: 'Baseline Aleatório' },
+                  { id: 'auto', label: t('settings.aiAuto') },
+                  { id: 'heuristic_fallback', label: t('settings.aiHeuristic') },
+                  { id: 'random_baseline', label: t('settings.aiRandom') },
                 ] as const
               ).map((opt) => {
                 const active = settings.ai_policy_mode === opt.id;
@@ -358,7 +384,7 @@ export const SettingsModal: React.FC<Props> = ({
                     aria-pressed={active}
                     onClick={() => {
                       arcaneAudio.play('ui_click', { volume: 0.75 });
-                      void saveSetting({ ai_policy_mode: opt.id }, `Adversários · ${opt.label}`);
+                      void saveSetting({ ai_policy_mode: opt.id }, t('settings.aiSaved', { label: opt.label }));
                     }}
                   >
                     <span className="settings-seg-label">{opt.label}</span>
@@ -371,7 +397,7 @@ export const SettingsModal: React.FC<Props> = ({
               <div className="settings-alert-box">
                 <AlertIcon size={15} />
                 <span>
-                  {incompatibleModels.length} checkpoint(s) PPO de regras anteriores foram isolados com segurança; o modo Automático usa o Fallback Heurístico até novo treino em v1.1.0.
+                  {t('settings.aiIncompatible', { count: incompatibleModels.length })}
                 </span>
               </div>
             )}

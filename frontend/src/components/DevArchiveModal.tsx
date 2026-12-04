@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import React, { useEffect, useState } from 'react';
 import type { BootstrapDTO } from '../types/game';
 import { CloseIcon, LabChartIcon, PlayIcon, SparkIcon, SwordCrossIcon } from './ArcaneIcons';
@@ -27,6 +28,7 @@ export const DevArchiveModal: React.FC<Props> = ({
   onOpenStrategicLab,
   onOpenAudioLab,
 }) => {
+  const { t } = useI18n();
   const [seedText, setSeedText] = useState('');
   const trainedCount = bootstrap.ai_models.length;
 
@@ -53,7 +55,7 @@ export const DevArchiveModal: React.FC<Props> = ({
       className="modal-backdrop sanctuary-modal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Arquivo Histórico e Laboratórios de Diagnóstico"
+      aria-label={t('archive.aria')}
       onClick={onClose}
       data-testid="dev-archive-modal"
     >
@@ -62,18 +64,18 @@ export const DevArchiveModal: React.FC<Props> = ({
           <div>
             <div className="journey-eyebrow">
               <LabChartIcon size={14} />
-              <span>Área Separada de Diagnóstico e Preservação</span>
+              <span>{t('archive.eyebrow')}</span>
             </div>
-            <h2 className="journey-title" style={{ margin: '2px 0' }}>Arquivo Histórico & Laboratórios</h2>
+            <h2 className="journey-title" style={{ margin: '2px 0' }}>{t('archive.title')}</h2>
             <p className="journey-subtitle">
-              Modos legados, controles comparativos e ferramentas experimentais preservados sem poluir o menu principal.
+              {t('archive.intro')}
             </p>
           </div>
           <button
             type="button"
             className="btn btn-ghost btn-sm"
             onClick={onClose}
-            aria-label="Fechar janela"
+            aria-label={t('archive.close')}
             data-testid="btn-close-dev-hub"
           >
             <CloseIcon size={15} />
@@ -82,9 +84,9 @@ export const DevArchiveModal: React.FC<Props> = ({
 
         <div className="dev-archive-grid">
           <section className="pixel-panel-inset dev-archive-section">
-            <h3>Arquivo Histórico (v0.5.3 · P02)</h3>
+            <h3>{t('archive.classicTitle')}</h3>
             <p className="jwb-desc" style={{ margin: 0 }}>
-              Campanha Clássica linear (3 atos, 6 encontros, saves em <code>active_run.json</code>) e Controle P02.
+              {t('archive.classicDescription')}
             </p>
 
             <button
@@ -95,16 +97,16 @@ export const DevArchiveModal: React.FC<Props> = ({
               data-testid="btn-new-run"
             >
               <SparkIcon size={14} />
-              <span>Campanha Clássica (v0.5.3)</span>
+              <span>{t('archive.classic')}</span>
             </button>
 
             <div className="seed-row" style={{ margin: 0 }}>
-              <label htmlFor="run-seed-input" style={{ fontSize: '0.74rem' }}>Seed Clássica:</label>
+              <label htmlFor="run-seed-input" style={{ fontSize: '0.74rem' }}>{t('archive.seed')}</label>
               <input
                 id="run-seed-input"
                 type="text"
                 inputMode="numeric"
-                placeholder="Aleatória"
+                placeholder={t('archive.random')}
                 value={seedText}
                 onChange={(e) => setSeedText(e.target.value)}
                 data-testid="input-run-seed"
@@ -124,8 +126,7 @@ export const DevArchiveModal: React.FC<Props> = ({
               >
                 <PlayIcon size={14} />
                 <span>
-                  Continuar Clássica (Ato {bootstrap.active_run_preview.act} &middot; Encontro{' '}
-                  {bootstrap.active_run_preview.encounter_number})
+                  {t('archive.continue', { act: bootstrap.active_run_preview.act, encounter: bootstrap.active_run_preview.encounter_number })}
                 </span>
               </button>
             )}
@@ -142,7 +143,7 @@ export const DevArchiveModal: React.FC<Props> = ({
                 data-testid="btn-migrate-legacy"
               >
                 <PlayIcon size={13} />
-                <span>Migrar Run Legada (v{bootstrap.legacy_run_notice.saved_rules_version})</span>
+                <span>{t('archive.migrate', { version: bootstrap.legacy_run_notice.saved_rules_version })}</span>
               </button>
             )}
 
@@ -157,14 +158,14 @@ export const DevArchiveModal: React.FC<Props> = ({
               data-testid="btn-play-main-duel"
             >
               <SwordCrossIcon size={14} />
-              <span>Controle P02 (3 Poderes, 5 Fases)</span>
+              <span>{t('archive.p02')}</span>
             </button>
           </section>
 
           <section className="pixel-panel-inset dev-archive-section">
-            <h3>Laboratórios & Diagnóstico</h3>
+            <h3>{t('archive.labs')}</h3>
             <p className="jwb-desc" style={{ margin: 0 }}>
-              Comparação de variantes, avaliação de modelos PPO e testes controlados de poderes/grimório.
+              {t('archive.labDescription')}
             </p>
 
             <button
@@ -177,7 +178,7 @@ export const DevArchiveModal: React.FC<Props> = ({
               data-testid="btn-open-ailab"
             >
               <LabChartIcon size={14} />
-              <span>Laboratório IA ({trainedCount} {trainedCount === 1 ? 'modelo' : 'modelos'})</span>
+              <span>{t('archive.ai', { count: trainedCount })}</span>
             </button>
 
             <button
@@ -190,7 +191,7 @@ export const DevArchiveModal: React.FC<Props> = ({
               data-testid="btn-open-strategic-lab"
             >
               <LabChartIcon size={14} />
-              <span>Laboratório de Variantes (P01)</span>
+              <span>{t('archive.variants')}</span>
             </button>
 
             <button
@@ -203,22 +204,22 @@ export const DevArchiveModal: React.FC<Props> = ({
               data-testid="btn-open-audiolab"
             >
               <LabChartIcon size={14} />
-              <span>Arcane Audio Lab (Avaliação Sonora A/B)</span>
+              <span>{t('archive.audio')}</span>
             </button>
 
             <a className="btn btn-secondary btn-sm" href="?view=powers" data-testid="btn-open-power-lab">
               <SparkIcon size={14} />
-              <span>Laboratório de Poderes</span>
+              <span>{t('archive.powers')}</span>
             </a>
 
             <a className="btn btn-secondary btn-sm" href="?view=grimoire-lab" data-testid="btn-open-grimoire-lab">
               <LabChartIcon size={14} />
-              <span>Laboratório do Grimório</span>
+              <span>{t('archive.grimoire')}</span>
             </a>
 
             <a className="btn btn-secondary btn-sm" href="?view=menulab" data-testid="btn-open-menu-lab">
               <SparkIcon size={14} />
-              <span>Laboratório de Menu (Goal 07.2A)</span>
+              <span>{t('archive.menu')}</span>
             </a>
           </section>
         </div>

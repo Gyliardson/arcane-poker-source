@@ -1,6 +1,7 @@
 import React from 'react';
 import type { JourneyArtifactSpec, JourneyMerchantOffer, JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
-import { localizeArcaneLabel } from '../../utils/arcaneText';
+import { merchantOfferText } from './journeyContent';
+import { useI18n } from '../../i18n';
 import {
   ChevronsRightIcon,
   FragmentShardIcon,
@@ -56,6 +57,7 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
   onSellArtifact,
   onLeave,
 }) => {
+  const { t, formatNumber } = useI18n();
   const merchant = session.merchant!;
   const build = session.build!;
   const canSellPowers = build.power_collection.length > 6;
@@ -72,17 +74,17 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
             </div>
             <div>
               <div className="journey-eyebrow">
-                <span>Empório Arcano · Comércio &amp; Especialização</span>
+                <span>{t('journey.merchant.eyebrow')}</span>
               </div>
-              <h1 className="journey-title">Mercador da Jornada</h1>
+              <h1 className="journey-title">{t('journey.merchant.title')}</h1>
               <div className="merchant-purse-strip tabular-nums">
                 <span className="merchant-purse-pill">
                   <FragmentShardIcon size={14} />
-                  <span>Saldo:</span>
-                  <strong>{build.fragments} Fragmentos</strong>
+                  <span>{t('journey.merchant.balance')}</span>
+                  <strong>{t('journey.shards', { count: build.fragments })}</strong>
                 </span>
                 {merchant.discount_pct > 0 && (
-                  <span className="badge-pill emerald">-{merchant.discount_pct}% · Amuleto do Mercador</span>
+                  <span className="badge-pill emerald">{t('journey.merchant.discount', { discount: formatNumber(merchant.discount_pct / 100, { style: 'percent' }), artifact: t('content.artifact.amuleto_do_mercador.name', {}, t('journey.merchant.amulet')) })}</span>
                 )}
               </div>
             </div>
@@ -90,7 +92,7 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
 
           <div className="journey-header-actions">
             {merchant.reroll_unavailable_reason ? (
-              <p className="merchant-reroll-note" role="status">{merchant.reroll_unavailable_reason}</p>
+              <p className="merchant-reroll-note" role="status">{t('journey.merchant.sameStock')}</p>
             ) : (
               <button
                 type="button"
@@ -102,10 +104,10 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
                 <RerollIcon size={14} />
                 <span>
                   {merchant.next_reroll_cost === null
-                    ? `Estoque Máx. (${merchant.rerolls_used}/${merchant.max_rerolls})`
+                    ? t('journey.merchant.exhausted', { used: merchant.rerolls_used, total: merchant.max_rerolls })
                     : merchant.next_reroll_cost === 0
-                    ? `Renovar Grátis (${merchant.max_rerolls - merchant.rerolls_used} rest.)`
-                    : `Renovar Estoque (${merchant.next_reroll_cost} Frag.)`}
+                    ? t('journey.merchant.free', { remaining: merchant.max_rerolls - merchant.rerolls_used, total: merchant.max_rerolls })
+                    : t('journey.merchant.refresh', { cost: t('journey.shards', { count: merchant.next_reroll_cost }) })}
                 </span>
               </button>
             )}
@@ -117,7 +119,7 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
               onClick={onLeave}
               data-testid="btn-merchant-leave"
             >
-              <span>Seguir Jornada</span>
+              <span>{t('journey.merchant.leave')}</span>
               <ChevronsRightIcon size={15} />
             </button>
           </div>
@@ -127,6 +129,8 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
           {merchant.offers.map((offer, idx) => {
             const affordable = build.fragments >= offer.price;
             const collectionBlocked = offer.kind === 'power' && build.power_collection.length >= build.collection_max_size;
+            const name = merchantOfferText(t, offer, powersMap, 'name', session.catalogs);
+            const action = t(offer.purchased ? 'journey.merchant.bought' : collectionBlocked ? 'journey.merchant.collectionFull' : affordable ? 'journey.merchant.buy' : 'journey.merchant.noFunds');
             return (
               <div
                 key={offer.offer_id}
@@ -147,34 +151,29 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
                   </div>
                   <div className="jrc-head-meta">
                     <span className={`badge-pill ${resolveOfferBadgeClass(offer, powersMap)}`}>
-                      {localizeArcaneLabel(offer.subtitle)}
+                      {merchantOfferText(t, offer, powersMap, 'subtitle', session.catalogs)}
                     </span>
-                    <h2 className="jcc-title" style={{ marginTop: 4, fontSize: '1rem' }}>{offer.name}</h2>
+                    <h2 className="jcc-title" style={{ marginTop: 4, fontSize: '1rem' }}>{name}</h2>
                   </div>
                 </div>
 
-                <p className="jcc-desc">{offer.detail}</p>
+                <p className="jcc-desc">{merchantOfferText(t, offer, powersMap, 'detail', session.catalogs)}</p>
 
                 <div className="jsc-buy-foot">
                   <span className={`jsc-price tabular-nums ${!affordable && !offer.purchased ? 'unaffordable' : ''}`}>
                     <FragmentShardIcon size={14} />
-                    {offer.price < offer.base_price && <s className="price-strike">{offer.base_price}</s>}
-                    <strong>{offer.price}</strong>
+                    {offer.price < offer.base_price && <s className="price-strike">{formatNumber(offer.base_price)}</s>}
+                    <strong>{formatNumber(offer.price)}</strong>
                   </span>
                   <button
                     type="button"
                     className={`btn btn-sm ${offer.purchased ? 'btn-ghost' : affordable && !collectionBlocked ? 'btn-arcane' : 'btn-ghost'}`}
                     disabled={busy || offer.purchased || !affordable || collectionBlocked}
+                    aria-label={t('journey.namedAction', { action, item: name })}
                     onClick={() => onBuy(offer.offer_id)}
                     data-testid={`btn-buy-${offer.offer_id}`}
                   >
-                    {offer.purchased
-                      ? 'Adquirido'
-                      : collectionBlocked
-                      ? 'Coleção Cheia'
-                      : affordable
-                      ? 'Adquirir'
-                      : 'Saldo Insuf.'}
+                    {action}
                   </button>
                 </div>
               </div>
@@ -184,7 +183,7 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
 
         {(canSellPowers || build.owned_artifacts.length > 0) && (
           <div className="merchant-sell-bench" data-testid="merchant-sell-drawer">
-            <div className="j-block-label">Balcão de Liquidez · Vender Itens do Inventário</div>
+            <div className="j-block-label">{t('journey.merchant.sell')}</div>
             <div className="journey-sell-items">
               {canSellPowers &&
                 build.vault_powers.map((pid) => (
@@ -197,7 +196,7 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
                     data-testid={`merchant-sell-power-${pid}`}
                   >
                     <PowerSigil powerId={pid} size={16} />
-                    <span>Vender {powersMap[pid]?.name || pid} (+{build.power_upgrades[pid] ? 30 : 20})</span>
+                    <span>{t('journey.merchant.sellItem', { item: t(`content.power.${pid}.name`, {}, powersMap[pid]?.name || pid), refund: build.power_upgrades[pid] ? 30 : 20 })}</span>
                   </button>
                 ))}
               {build.owned_artifacts.map((aid) => {
@@ -213,7 +212,7 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
                     data-testid={`merchant-sell-artifact-${aid}`}
                   >
                     <ArtifactSigil artifactId={aid} size={16} />
-                    <span>Vender {art?.name || aid} (+{refund})</span>
+                    <span>{t('journey.merchant.sellItem', { item: t(`content.artifact.${aid}.name`, {}, art?.name || aid), refund })}</span>
                   </button>
                 );
               })}

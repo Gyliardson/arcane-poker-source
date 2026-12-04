@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
+from arcane_poker.player_text import message_fields
 from arcane_poker.config.balance import (
     BALANCE,
     GAME_VERSION,
@@ -192,7 +193,8 @@ class AuthorizedPlayerView:
             "power_availability": [pa.to_dict() for pa in self.power_availability],
             "can_concentrate": self.can_concentrate,
             "concentrate_disabled_reason": self.concentrate_disabled_reason,
-            "public_log": [e.to_dict() for e in self.public_log[-25:]],
+            **message_fields(self.concentrate_disabled_reason, "concentrate_disabled_reason"),
+            "public_log": [{**e.to_dict(), **message_fields(e.message)} for e in self.public_log[-25:]],
             "last_hand_result": self.last_hand_result.to_dict() if self.last_hand_result else None,
         }
 

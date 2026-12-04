@@ -1,3 +1,5 @@
+import type { MessageParams } from '../i18n';
+
 export type PowerCategory = 'manipulation' | 'information' | 'protection' | 'interference';
 export type Phase =
   | 'flop'
@@ -46,6 +48,7 @@ export interface HandEvalDTO {
 
 export interface PowerCatalogItem {
   id: string;
+  text_id?: string;
   name: string;
   category: PowerCategory;
   base_cost: number;
@@ -59,6 +62,7 @@ export interface PowerCatalogItem {
   rules_detail: string;
   unlocked: boolean;
   upgrade_id?: string;
+  upgrade_text_id?: string;
   upgrade_name?: string;
   upgrade_summary?: string;
 }
@@ -113,6 +117,8 @@ export interface PowerAvailabilityDTO {
   catalyst_discounted?: boolean;
   copied_power_id: string | null;
   disabled_reason: string | null;
+  disabled_reason_key?: string | null;
+  disabled_reason_params?: MessageParams;
   legal_actions: ActionDTO[];
   consumes_phase_action?: boolean;
 }
@@ -124,6 +130,8 @@ export interface PublicLogEntryDTO {
   actor_id: number | null;
   event_type: string;
   message: string;
+  message_key?: string | null;
+  message_params?: MessageParams;
   power_id: string | null;
   effective_power_id: string | null;
   target_slot: number | null;
@@ -297,6 +305,8 @@ export interface StepEventDTO {
   scores_after: [number, number] | null;
   comparison_explanation: string | null;
   log_message: string | null;
+  message_key?: string | null;
+  message_params?: MessageParams;
   snapshot: StepSnapshotDTO | null;
 }
 
@@ -422,6 +432,8 @@ export interface MatchViewDTO {
   power_availability: PowerAvailabilityDTO[];
   can_concentrate: boolean;
   concentrate_disabled_reason: string | null;
+  concentrate_disabled_reason_key?: string | null;
+  concentrate_disabled_reason_params?: MessageParams;
   public_log: PublicLogEntryDTO[];
   last_hand_result: HandResultDTO | null;
 }
@@ -430,6 +442,7 @@ export interface RewardOptionDTO {
   power_id: string;
   slot_role: string;
   reason: string;
+  reason_key?: string;
   name: string;
   category: PowerCategory;
   base_cost: number;
@@ -458,6 +471,7 @@ export interface EncounterOverviewDTO {
   encounter_number: number;
   act: number;
   name: string;
+  enemy_id?: string;
   archetype: string;
   is_boss: boolean;
   modifier_id: string;
@@ -507,6 +521,7 @@ export interface RunDTO {
   newly_unlocked_ids: string[];
   last_match_summary: {
     encounter_number: number;
+    enemy_id?: string;
     enemy_name: string;
     is_boss: boolean;
     player_won: boolean;
@@ -773,6 +788,7 @@ export interface JourneyArtifactSpec {
 
 export interface JourneyPowerUpgradeSpec {
   upgrade_id: string;
+  text_id?: string;
   power_id: string;
   name: string;
   path_label: string;
@@ -799,6 +815,7 @@ export interface JourneyWagerSpec {
 }
 
 export interface GuardianAbilityDTO {
+  id?: string;
   name: string;
   domain: 'emerald' | 'amber' | 'amethyst';
   summary: string;
@@ -828,6 +845,7 @@ export type JourneyMode = 'expedition' | 'chronicle';
 
 export interface JourneyNodeDTO {
   node_id: string;
+  event_id?: string | null;
   index: number;
   act: number;
   kind: string;
@@ -849,7 +867,7 @@ export interface JourneyNodeDTO {
   lore_note?: string;
   is_optional_challenge?: boolean;
   challenge_modifier?: string | null;
-  encounter_condition?: { name: string; summary: string } | null;
+  encounter_condition?: { id?: string; name: string; summary: string } | null;
   next_node_ids: string[];
   enemy: JourneyEnemyDTO | null;
 }
@@ -1021,10 +1039,18 @@ export interface JourneyEventStateDTO {
   chosen_id: string | null;
 }
 
+export interface JourneyConditionalBountyDTO {
+  source_event: string;
+  source_event_id?: string;
+  win_fragments: number;
+  win_rerolls: number;
+  loss_penalty: number;
+}
+
 export interface JourneySessionPayloadDTO {
   revision_token?: string;
   chronicle_stages?: number | null;
-  chronicle_passage?: { domain: string; text: string } | null;
+  chronicle_passage?: { id?: number; domain: string; text: string } | null;
   active: boolean;
   is_experimental: boolean;
   mode?: JourneyMode;
@@ -1076,18 +1102,38 @@ export interface JourneySessionPayloadDTO {
     title: string;
     is_optional_challenge?: boolean;
     challenge_modifier?: string | null;
-    encounter_condition?: { name: string; summary: string } | null;
+    encounter_condition?: { id?: string; name: string; summary: string } | null;
     briefing?: string | null;
     pending_rival_focus?: number;
-    pending_bounty?: { source_event: string; win_fragments: number; win_rerolls: number; loss_penalty: number } | null;
+    pending_bounty?: JourneyConditionalBountyDTO | null;
     enemy: JourneyEnemyDTO;
     available_wagers: JourneyWagerSpec[];
     extra_scout_count: number;
   } | null;
   active_wager?: JourneyWagerSpec | null;
   pending_next_duel_rival_focus?: number;
-  pending_conditional_bounty?: { source_event: string; win_fragments: number; win_rerolls: number; loss_penalty: number } | null;
-  last_event_outcome?: { event_title: string; title: string; outcome_detail: string; lives: number } | null;
+  pending_conditional_bounty?: JourneyConditionalBountyDTO | null;
+  last_event_outcome?: {
+    event_id?: string;
+    choice_id?: string;
+    event_title: string;
+    title: string;
+    outcome_detail: string;
+    lives: number;
+    result?: {
+      kind: string;
+      fragments: number;
+      refreshes: number;
+      lives_delta: number;
+      rival_focus: number;
+      scout: number;
+      routes_added: number;
+      revealed_all: boolean;
+      power_id?: string;
+      artifact_id?: string;
+      upgrade_id?: string;
+    };
+  } | null;
   extra_scout_count?: number;
   match: MatchViewDTO | null;
   variant?: LabVariantDTO | null;
@@ -1109,6 +1155,7 @@ export interface JourneySessionPayloadDTO {
   last_duel_summary?: {
     node_id: string;
     node_title: string;
+    enemy_id?: string;
     enemy_name: string;
     won: boolean;
     scores: [number, number];
@@ -1125,7 +1172,9 @@ export interface JourneySessionPayloadDTO {
   history: any[];
   records?: ExpeditionRecordsDTO;
   catalogs?: {
-    powers: any[];
+    powers: (Pick<PowerCatalogItem, 'id' | 'text_id' | 'name' | 'category' | 'base_cost' | 'summary' | 'rules_detail' | 'grants_focus' | 'is_reactive'> & {
+      upgrades: JourneyPowerUpgradeSpec[];
+    })[];
     artifacts: JourneyArtifactSpec[];
     build_upgrades: JourneyBuildUpgradeSpec[];
     wagers: JourneyWagerSpec[];

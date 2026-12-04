@@ -100,6 +100,10 @@ def apply_build_upgrade(build: RunBuildState, upgrade_id: str) -> None:
     build.validate()
 
 
+def power_sell_refund(build: RunBuildState, power_id: PowerId) -> int:
+    return POWER_SELL_REFUND_UPGRADED if power_id.value in build.power_upgrades else POWER_SELL_REFUND_BASE
+
+
 def sell_power(build: RunBuildState, power_id: PowerId) -> int:
     """Sell an extra power outside duels (collection must stay >= 6); returns Fragmentos refunded."""
     pid = PowerId(power_id)
@@ -108,8 +112,7 @@ def sell_power(build: RunBuildState, power_id: PowerId) -> int:
     if len(build.inventory.collection) <= FORMATION_SIZE:
         raise ValueError(f"O grimório exige ao menos {FORMATION_SIZE} poderes; não é possível vender abaixo desse mínimo.")
 
-    was_upgraded = pid.value in build.power_upgrades
-    refund = POWER_SELL_REFUND_UPGRADED if was_upgraded else POWER_SELL_REFUND_BASE
+    refund = power_sell_refund(build, pid)
 
     vault_candidates = [p for p in build.inventory.vault_powers if p != pid]
     if pid in build.inventory.grimoire:

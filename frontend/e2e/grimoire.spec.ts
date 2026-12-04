@@ -159,8 +159,8 @@ test('Investida V2 commits the target and Escolha counts one cast', async ({ pag
     await escolha.click({ timeout: 25000 });
     await page.getByTestId('escolha-drawn-1').click();
     await page.getByTestId('escolha-replace-0').click();
-    await expect(escolha.getByTitle('Conjurado 1x nesta mão')).toBeVisible({ timeout: 20000 });
-    await expect(escolha.getByTitle('Conjurado 2x nesta mão')).toHaveCount(0);
+    await expect(escolha.getByTitle('Usado 1 vez nesta mão', { exact: true })).toBeVisible({ timeout: 20000 });
+    await expect(escolha.getByTitle('Usado 2 vezes nesta mão', { exact: true })).toHaveCount(0);
   } finally {
     await request.post('/api/settings', { data: { animation_speed: 'normal', reduced_motion: false } });
   }
@@ -186,6 +186,8 @@ test('reaction keeps the four-power dock fixed', async ({ page, request }, testI
     }
     await page.getByTestId('btn-pass').click();
     await expect(page.getByTestId('reaction-banner')).toBeVisible();
+    await expect(page.getByTestId('priority-horizon-rail')).toContainText('Reação Defensiva');
+    await expect(page.getByText('Reação Defensiva', { exact: true })).toHaveCount(1);
     for (const [index, viewport] of viewports.entries()) {
       await page.setViewportSize(viewport);
       expect(Math.abs((await dock.boundingBox())!.y - tops[index])).toBeLessThanOrEqual(2);

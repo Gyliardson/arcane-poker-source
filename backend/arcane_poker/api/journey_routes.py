@@ -3,9 +3,10 @@
 from contextlib import contextmanager
 from typing import Annotated, Callable, List, Optional
 
-from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, FastAPI, Header, Query
 from pydantic import BaseModel, Field
 
+from arcane_poker.api.player_errors import command_error, player_error
 from arcane_poker.engine import IllegalActionError
 from arcane_poker.progression.journey_manager import JourneySessionManager
 
@@ -95,7 +96,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
     def mutation(journey_session: JourneySessionManager, mode: str, revision: str | None):
         with journey_session.lock:
             if isolated and revision != journey_session.revision_token(mode):
-                raise HTTPException(412, detail="A jornada mudou. Tente novamente para retomar.")
+                raise player_error(412, "errors.journeyChanged", "A jornada mudou. Tente novamente para retomar.")
             with journey_session.transaction(mode):
                 yield
     router = APIRouter(prefix="/api/journey")
@@ -120,18 +121,18 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with journey_session.lock:
                 return journey_session.build_payload(include_step_events=False, mode=mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/new")
     def new_journey(journey_session: Journey, req: Optional[JourneyNewRequest] = None, revision: Revision = None):
         if isolated and req and req.seed is not None:
-            raise HTTPException(400, detail="O sorteio é definido pelo servidor.")
+            raise player_error(400, "errors.serverDeterminesDraw", "O sorteio é definido pelo servidor.")
         mode = req.mode if req else "expedition"
         try:
             with mutation(journey_session, mode, revision):
                 return journey_session.start_new_journey(seed=req.seed if req else None, mode=mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/abandon")
     def abandon_journey(journey_session: Journey, req: Optional[JourneyModeRequest] = None, revision: Revision = None):
@@ -140,7 +141,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, mode, revision):
                 return journey_session.abandon_journey(mode=mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/starter/core")
     def starter_core(journey_session: Journey, req: StarterCoreRequest, revision: Revision = None):
@@ -148,7 +149,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, req.mode, revision):
                 return journey_session.pick_starter_core(req.core_id, mode=req.mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/starter/draft")
     def starter_draft(journey_session: Journey, req: StarterDraftRequest, revision: Revision = None):
@@ -156,7 +157,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, req.mode, revision):
                 return journey_session.pick_starter_draft(req.power_id, mode=req.mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/map/travel")
     def map_travel(journey_session: Journey, req: MapTravelRequest, revision: Revision = None):
@@ -164,7 +165,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, req.mode, revision):
                 return journey_session.travel_to_node(req.node_id, mode=req.mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/prep/decline-challenge")
     def prep_decline_challenge(journey_session: Journey, req: Optional[JourneyModeRequest] = None, revision: Revision = None):
@@ -173,7 +174,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, mode, revision):
                 return journey_session.decline_optional_challenge(mode=mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/prep/loadout")
     def prep_loadout(journey_session: Journey, req: JourneyLoadoutRequest, revision: Revision = None):
@@ -185,7 +186,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
                     mode=req.mode,
                 )
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/prep/sell-power")
     def prep_sell_power(journey_session: Journey, req: SellPowerRequest, revision: Revision = None):
@@ -193,7 +194,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, req.mode, revision):
                 return journey_session.sell_collection_power(req.power_id, mode=req.mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/prep/sell-artifact")
     def prep_sell_artifact(journey_session: Journey, req: SellArtifactRequest, revision: Revision = None):
@@ -201,7 +202,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, req.mode, revision):
                 return journey_session.sell_owned_artifact(req.artifact_id, mode=req.mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/prep/start-duel")
     def prep_start_duel(journey_session: Journey, req: Optional[StartJourneyDuelRequest] = None, revision: Revision = None):
@@ -210,7 +211,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, mode, revision):
                 return journey_session.start_duel(wager_id=req.wager_id if req else None, mode=mode)
         except (IllegalActionError, ValueError) as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/match/action")
     def match_action(journey_session: Journey, req: JourneyActionRequest, revision: Revision = None):
@@ -222,7 +223,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
                     mode=req.mode,
                 )
         except (IllegalActionError, ValueError) as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/match/next-hand")
     def match_next_hand(journey_session: Journey, req: JourneyNextHandRequest, revision: Revision = None):
@@ -235,7 +236,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
                     mode=req.mode,
                 )
         except (IllegalActionError, ValueError) as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/match/continue")
     def match_continue(journey_session: Journey, req: Optional[JourneyModeRequest] = None, revision: Revision = None):
@@ -244,7 +245,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, mode, revision):
                 return journey_session.finish_match(mode=mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/reward/claim")
     def reward_claim(journey_session: Journey, req: ClaimRewardOfferRequest, revision: Revision = None):
@@ -256,7 +257,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
                     mode=req.mode,
                 )
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/reward/reroll")
     def reward_reroll(journey_session: Journey, req: Optional[JourneyModeRequest] = None, revision: Revision = None):
@@ -265,7 +266,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, mode, revision):
                 return journey_session.reroll_reward(mode=mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/reward/skip")
     def reward_skip(journey_session: Journey, req: Optional[JourneyModeRequest] = None, revision: Revision = None):
@@ -274,7 +275,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, mode, revision):
                 return journey_session.skip_reward(mode=mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/merchant/buy")
     def merchant_buy(journey_session: Journey, req: BuyMerchantOfferRequest, revision: Revision = None):
@@ -282,7 +283,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, req.mode, revision):
                 return journey_session.buy_merchant(req.offer_id, mode=req.mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/merchant/reroll")
     def merchant_reroll(journey_session: Journey, req: Optional[JourneyModeRequest] = None, revision: Revision = None):
@@ -291,7 +292,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, mode, revision):
                 return journey_session.reroll_merchant(mode=mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/merchant/sell-power")
     def merchant_sell_power(journey_session: Journey, req: SellPowerRequest, revision: Revision = None):
@@ -299,7 +300,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, req.mode, revision):
                 return journey_session.sell_collection_power(req.power_id, mode=req.mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/merchant/sell-artifact")
     def merchant_sell_artifact(journey_session: Journey, req: SellArtifactRequest, revision: Revision = None):
@@ -307,7 +308,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, req.mode, revision):
                 return journey_session.sell_owned_artifact(req.artifact_id, mode=req.mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/merchant/leave")
     def merchant_leave(journey_session: Journey, req: Optional[JourneyModeRequest] = None, revision: Revision = None):
@@ -316,7 +317,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, mode, revision):
                 return journey_session.leave_merchant(mode=mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/event/choose")
     def event_choose(journey_session: Journey, req: ChooseEventRequest, revision: Revision = None):
@@ -324,7 +325,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, req.mode, revision):
                 return journey_session.choose_event(req.choice_id, mode=req.mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/act/advance")
     def act_advance(journey_session: Journey, req: Optional[JourneyModeRequest] = None, revision: Revision = None):
@@ -333,7 +334,7 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, mode, revision):
                 return journey_session.advance_to_next_act(mode=mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @router.post("/act/conclude")
     def act_conclude(journey_session: Journey, req: Optional[JourneyModeRequest] = None, revision: Revision = None):
@@ -342,6 +343,6 @@ def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated
             with mutation(journey_session, mode, revision):
                 return journey_session.conclude_expedition_voluntarily(mode=mode)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     app.include_router(router)

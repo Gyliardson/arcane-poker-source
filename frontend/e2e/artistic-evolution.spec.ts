@@ -116,11 +116,11 @@ test.describe('Arcane Poker P01.2 — Consolidação Principal, Evolução Artí
     await expect(page.locator('.phase-pill')).toHaveCount(5);
     await expect(page.getByTestId('my-card-2')).toHaveAttribute(
       'aria-label',
-      'Carta Selada (desconhecida até a abertura)',
+      'Carta Selada, face desconhecida',
     );
     await expect(page.getByTestId('opp-card-2')).toHaveAttribute(
       'aria-label',
-      'Carta Selada (desconhecida até a abertura)',
+      'Carta Selada, face desconhecida',
     );
     // Clean spell plates replace legacy stacks of 5 grey phase chips
     await expect(page.locator('.powers-dock .phase-constellation')).toHaveCount(3);
@@ -140,9 +140,10 @@ test.describe('Arcane Poker P01.2 — Consolidação Principal, Evolução Artí
       if (activePhase.includes('Convergência')) {
         sawConvergenciaOpened = true;
         // Player's 3rd card is revealed cleanly; opponent's 3rd card stays strictly hidden
-        const myLabel = await page.getByTestId('my-card-2').getAttribute('aria-label');
-        expect(myLabel).toMatch(/^Carta /);
-        expect(myLabel).not.toContain('Selada');
+        await expect(page.getByTestId('my-card-2')).toHaveAttribute(
+          'aria-label',
+          /^(?:[2-9]|10|Valete|Dama|Rei|Ás) de (?:paus|ouros|copas|espadas)$/,
+        );
         await expect(page.getByTestId('opp-card-2')).toHaveAttribute('aria-label', 'Carta oculta');
         // No permanent cluttering "3ª aberta" badge
         await expect(page.getByTestId('my-card-2')).not.toContainText('3ª aberta');

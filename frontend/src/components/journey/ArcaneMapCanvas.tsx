@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { arcaneAudio } from '../../audio/AudioEngine';
+import { useI18n } from '../../i18n';
+import { nodeText } from './journeyContent';
 import type { ActMapDTO, JourneyNodeDTO, MapEdgeDTO } from '../../types/game';
 import { MapNodeSigil, PlayerMapTokenSvg } from './MapNodeSigil';
 
@@ -14,19 +16,6 @@ interface Props {
 
 const VIEW_W = 920;
 const VIEW_H = 440;
-
-const KIND_SHORT: Record<string, string> = {
-  duel: 'Duelo',
-  elite: 'Elite',
-  boss: 'Guardião',
-  merchant: 'Empório',
-  sanctuary: 'Santuário',
-  event: 'Evento',
-  relic: 'Relicário',
-  preparation: 'Altar',
-  mystery: 'Mistério',
-  challenge: 'Desafio',
-};
 
 const LAYER_ROMANS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
@@ -65,6 +54,7 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
   onSelectNode,
   onTravelToNode,
 }) => {
+  const { t } = useI18n();
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [travelPos, setTravelPos] = useState<{ x: number; y: number } | null>(null);
   const [travelingTarget, setTravelingTarget] = useState<string | null>(null);
@@ -339,14 +329,14 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
                 className={`map-layer-pip ${isCurrent ? 'current' : isPast ? 'past' : ''} ${col.isBossLayer ? 'boss' : ''}`}
                 style={{ left: `${leftPct}%` }}
               >
-                {col.isBossLayer ? 'GUARDIÃO' : `ATO · ${LAYER_ROMANS[col.layer] || col.layer + 1}`}
+                {col.isBossLayer ? t('journey.map.short.boss') : t('journey.map.layerMarker', { layer: LAYER_ROMANS[col.layer] || col.layer + 1 })}
               </span>
             );
           })}
         </div>
 
         {/* Interactive Node Medallions positioned in identical percentage space */}
-        <div className="arcane-map-nodes-layer" role="group" aria-label="Nós do mapa do Ato">
+        <div className="arcane-map-nodes-layer" role="group" aria-label={t('journey.map.group')}>
           {orderedNodes.map((node, idx) => {
             const { cx, cy } = nodeSvgPos(node);
             const leftPct = (cx / VIEW_W) * 100;
@@ -354,8 +344,8 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
             const status = node.status || 'future';
             const isSelected = selectedNodeId === node.node_id;
             const isBoss = node.kind === 'boss';
-            const shortLabel = KIND_SHORT[node.kind] || node.kind;
-            const labelText = node.kind === 'boss' ? 'Guardião' : node.kind === 'duel' ? node.subtitle : shortLabel;
+            const shortLabel = t(`journey.map.short.${node.kind}`, {}, node.kind);
+            const labelText = node.kind === 'duel' ? nodeText(t, node, 'subtitle') : shortLabel;
 
             return (
               <button
@@ -381,17 +371,7 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
                   if (status === 'available') triggerTravel(node.node_id);
                 }}
                 onKeyDown={(e) => handleKeyDown(e, idx, node)}
-                aria-label={`${node.title} (${shortLabel}) - ${
-                  status === 'available'
-                    ? 'Caminho disponível'
-                    : status === 'completed'
-                    ? 'Concluído'
-                    : status === 'current'
-                    ? 'Posição atual'
-                    : status === 'locked'
-                    ? 'Caminho fechado'
-                    : 'Caminho futuro'
-                }`}
+                aria-label={t('journey.map.nodeLabel', { location: nodeText(t, node, 'title'), kind: shortLabel, state: t(`journey.map.status.${status}`, {}, t('journey.map.status.future')) })}
                 data-testid={`map-node-${node.node_id}`}
                 data-node-status={status}
                 data-node-kind={node.kind}
@@ -400,7 +380,7 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
                 <span className="map-node-medallion">
                   <MapNodeSigil kind={node.kind} size={isBoss ? 34 : 26} />
                 </span>
-                {status === 'completed' && <span className="map-node-seal" aria-hidden="true" title="Concluído" />}
+                {status === 'completed' && <span className="map-node-seal" aria-hidden="true" title={t('journey.map.status.completed')} />}
                 <span className="map-node-caption">{labelText}</span>
               </button>
             );
@@ -424,12 +404,12 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
       {/* Diegetic Compass Legend Strip below cartographic canvas */}
       <div className="arcane-map-legend" aria-hidden="true">
         <div className="legend-items-group">
-          <span className="legend-item"><i className="leg-dot traversed" /> Percorrido</span>
-          <span className="legend-item"><i className="leg-dot available" /> Disponível</span>
-          <span className="legend-item"><i className="leg-dot future" /> Futuro</span>
-          <span className="legend-item"><i className="leg-dot locked" /> Selado</span>
+          <span className="legend-item"><i className="leg-dot traversed" />{t('journey.map.legend.traversed')}</span>
+          <span className="legend-item"><i className="leg-dot available" />{t('journey.map.legend.available')}</span>
+          <span className="legend-item"><i className="leg-dot future" />{t('journey.map.legend.future')}</span>
+          <span className="legend-item"><i className="leg-dot locked" />{t('journey.map.legend.locked')}</span>
         </div>
-        <span className="legend-kbd-hint">Setas: inspecionar · Clique duplo ou Enter: explorar</span>
+        <span className="legend-kbd-hint">{t('journey.map.keyboard')}</span>
       </div>
     </div>
   );

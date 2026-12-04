@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useEffect, useId, useRef } from 'react';
 import { arcaneAudio } from '../audio/AudioEngine';
 import type { ActionDTO } from '../types/game';
@@ -10,6 +11,7 @@ export function PowerTargetChoice({ title, choices, busy, onSelect, onClose }: {
   onSelect: (action: ActionDTO) => void;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -42,7 +44,7 @@ export function PowerTargetChoice({ title, choices, busy, onSelect, onClose }: {
       <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => {
         arcaneAudio.play('ui_cancel', { volume: 0.65 });
         onClose();
-      }}>Cancelar</button>
+      }}>{t('table.cancel')}</button>
     </dialog>
   );
 }

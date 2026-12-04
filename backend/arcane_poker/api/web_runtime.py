@@ -13,10 +13,12 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request as ProviderRequest, build_opener
 from uuid import UUID
 
-from fastapi import HTTPException, Request
+from fastapi import Request
 from fastapi.responses import JSONResponse
 import jwt
 
+from arcane_poker.api.player_errors import error_payload, player_error
+from arcane_poker.player_text import PlayerText
 from arcane_poker.api.hosted_config import validate_hosted_database, validate_hosted_identity
 from arcane_poker.api.session import GameSessionManager
 from arcane_poker.lab.session import LabSessionManager
@@ -75,7 +77,7 @@ class SupabaseIdentity:
             return None
         match = re.fullmatch(r"Bearer ([A-Za-z0-9_.-]{1,8192})", authorization[0])
         if match is None or len(authorization) != 1:
-            raise HTTPException(401, detail=SESSION_EXPIRED)
+            raise player_error(401, "errors.sessionExpired", SESSION_EXPIRED)
         token = match[1]
         try:
             header = jwt.get_unverified_header(token)
@@ -96,7 +98,7 @@ class SupabaseIdentity:
         except jwt.PyJWKClientConnectionError as exc:
             raise OSError("Identity signing keys are unavailable") from exc
         except (jwt.PyJWTError, ValueError, TypeError, AttributeError):
-            raise HTTPException(401, detail=SESSION_EXPIRED) from None
+            raise player_error(401, "errors.sessionExpired", SESSION_EXPIRED) from None
 
     def resolve(self, request: Request) -> str | None:
         principal = self.principal(request)
@@ -157,7 +159,7 @@ class WebRuntime:
         if request.headers.get("sec-fetch-site") == "cross-site":
             return self._denied()
         if not self.service_limit.allow("service"):
-            return JSONResponse({"detail": "Servidor ocupado. Tente novamente em instantes."}, status_code=503,
+            return JSONResponse(error_payload(PlayerText("errors.serverBusy", "Servidor ocupado. Tente novamente em instantes.")), status_code=503,
                                 headers={"Cache-Control": "private, no-store", "Retry-After": "2"})
         response = await call_next(request)
         response.headers["Cache-Control"] = "private, no-store"
@@ -165,7 +167,7 @@ class WebRuntime:
 
     @staticmethod
     def _denied():
-        return JSONResponse({"detail": "Origem indisponível."}, status_code=403, headers={"Cache-Control": "no-store"})
+        return JSONResponse(error_payload(PlayerText("errors.originUnavailable", "Origem indisponível.")), status_code=403, headers={"Cache-Control": "no-store"})
 
     @contextmanager
     def player(self, request: Request, *, optional: bool = False):
@@ -174,15 +176,15 @@ class WebRuntime:
             if optional:
                 yield None, None
                 return
-            raise HTTPException(401, detail=SESSION_EXPIRED)
+            raise player_error(401, "errors.sessionExpired", SESSION_EXPIRED)
         if not self.player_limit.allow(principal.owner):
-            raise HTTPException(429, detail="Muitos pedidos seguidos. Aguarde um instante e tente novamente.",
+            raise player_error(429, "errors.rateLimited", "Muitos pedidos seguidos. Aguarde um instante e tente novamente.",
                                 headers={"Retry-After": "2"})
         try:
             with self.store.player(principal.owner, principal.session_id) as snapshots:
                 yield principal, snapshots
         except InactiveSession:
-            raise HTTPException(401, detail=SESSION_EXPIRED) from None
+            raise player_error(401, "errors.sessionExpired", SESSION_EXPIRED) from None
 
     @staticmethod
     def profile(principal, snapshots):

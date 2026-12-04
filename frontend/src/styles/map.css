@@ -737,7 +737,7 @@
   }
 }
 
-@media (max-width: 1160px) {
+@media (max-width: 1320px) {
   .journey-topbar {
     gap: 6px;
     padding: 0 10px;
@@ -777,14 +777,21 @@
 }
 
 @media (max-width: 1120px) {
-  .map-workspace-grid {
-    grid-template-columns: 1fr;
+  .journey-map-screen .map-workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .arcane-map-canvas {
     min-height: 310px;
   }
   .dev-archive-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .journey-map-screen .mip-cta-area .btn {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 

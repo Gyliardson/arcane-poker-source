@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import List, Optional, Tuple
 
+from arcane_poker.player_text import message_fields
 from arcane_poker.config.balance import PowerId
 from arcane_poker.engine.cards import Card
 
@@ -127,6 +128,7 @@ class PowerAvailability:
             **({"catalyst_discounted": True} if self.catalyst_discounted else {}),
             "copied_power_id": self.copied_power_id.value if self.copied_power_id else None,
             "disabled_reason": self.disabled_reason,
+            **message_fields(self.disabled_reason, "disabled_reason"),
             "legal_actions": [a.to_dict() for a in self.legal_actions],
             "consumes_phase_action": self.consumes_phase_action,
         }

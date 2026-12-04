@@ -14,6 +14,32 @@ const visitor = {
   is_anonymous: true, user_metadata: {}, app_metadata: {},
 };
 
+test('About uses the selected language and serves the internationalization notices', async ({ page }) => {
+  if (!dist) throw new Error('Build the web profile and set ARCANE_E2E_WEB_DIST.');
+  const recorded = new Set<string>();
+  await page.route(`${origin}/**`, route => {
+    const { pathname } = new URL(route.request().url());
+    recorded.add(pathname);
+    return route.fulfill({ path: path.join(dist, pathname.slice(1)) });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('arcane_poker_locale', 'es-419'));
+  await page.goto(`${origin}/about.html`);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es-419');
+  await expect(page.getByRole('heading', { name: 'Privacidad y progreso' })).toBeVisible();
+  await expect(page.getByText('Licencias de internacionalización', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect([...recorded].some(name => name.startsWith('/api/'))).toBe(false);
+  for (const filename of [
+    'intl-messageformat-BSD-3-Clause.txt', 'formatjs-icu-messageformat-parser-MIT.txt',
+    'formatjs-icu-skeleton-parser-MIT.txt', 'formatjs-fast-memoize-MIT.txt',
+  ]) {
+    const content = await readFile(path.join(dist, 'licenses', filename), 'utf8');
+    expect(content).toContain('Copyright');
+    await expect(page.locator(`a[href="/licenses/${filename}"]`)).toHaveCount(1);
+  }
+});
+
 test('web fonts comply with the deployed CSP and audio waits for a trusted gesture', async ({ page, request }) => {
   if (!dist) throw new Error('Build the web profile and set ARCANE_E2E_WEB_DIST.');
   const headers = await readFile(path.join(dist, '_headers'), 'utf8');
@@ -151,9 +177,9 @@ test('the web build creates a visitor on play, resumes the session and confirms 
   await expect(page.getByTestId('btn-open-dev-hub')).toHaveCount(0);
   await page.getByRole('button', { name: 'Conta', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Entrar com Google' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Entrar com o Google' })).toBeVisible();
   await page.getByText('Sobre a beta web').click();
-  await expect(page.getByText('Arcane Poker é um jogo tático sem apostas nem dinheiro real.')).toBeVisible();
+  await expect(page.getByText('Jogue pôquer tático, sem apostas nem dinheiro real.')).toBeVisible();
   for (const [width, height] of [[1440, 900], [1366, 820], [1280, 720], [1024, 768]]) {
     await page.setViewportSize({ width, height });
     const bounds = await page.getByRole('dialog').boundingBox();
@@ -174,7 +200,7 @@ test('the web build creates a visitor on play, resumes the session and confirms 
 
   await page.goto(`${origin}/`);
   await page.getByRole('button', { name: 'Conta', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Vincular Google' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Vincular conta do Google' })).toBeVisible();
   expect(visitors).toBe(1);
   await page.getByRole('button', { name: 'Excluir conta e dados' }).click();
   expect(deletes).toBe(0);
@@ -183,7 +209,7 @@ test('the web build creates a visitor on play, resumes the session and confirms 
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(deletes).toBe(1);
   await page.getByRole('button', { name: 'Conta', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Entrar com Google' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Entrar com o Google' })).toBeVisible();
 });
 
 for (const revoked of [false, true]) {
@@ -239,12 +265,12 @@ for (const revoked of [false, true]) {
     await expect(page.getByTestId('main-menu')).toBeVisible();
     await page.getByRole('button', { name: 'Conta', exact: true }).click();
     if (revoked) {
-      await expect(page.getByRole('button', { name: 'Entrar com Google' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Entrar com o Google' })).toBeVisible();
       expect(readTokens).toEqual(['Bearer rejected-token', undefined]);
       expect(authRequests).toEqual(['/auth/v1/token', '/auth/v1/logout']);
       expect(await page.evaluate(() => localStorage.getItem('arcane-web-account'))).toBeNull();
     } else {
-      await expect(page.getByRole('button', { name: 'Vincular Google' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Vincular conta do Google' })).toBeVisible();
       await page.getByRole('button', { name: 'Excluir conta e dados' }).click();
       await page.getByRole('button', { name: 'Confirmar exclusão' }).click();
       await expect(page.getByText(rejected)).toBeVisible();
@@ -326,23 +352,23 @@ for (const conflict of [false, true]) {
     await page.goto(`${origin}/`);
     await page.getByRole('button', { name: 'Conta', exact: true }).click();
     const callbackBootstrap = page.waitForResponse(`${origin}/api/bootstrap`);
-    await page.getByRole('button', { name: 'Vincular Google' }).click();
+    await page.getByRole('button', { name: 'Vincular conta do Google' }).click();
     await callbackBootstrap;
     if (conflict) {
-      await expect(page.getByRole('alert')).toContainText('Seu progresso de visitante continua nesta sessão.');
-      await expect(page.getByRole('button', { name: 'Vincular Google' })).toBeVisible();
+      await expect(page.getByRole('alert')).toContainText('Seu progresso de visitante continua disponível nesta sessão.');
+      await expect(page.getByRole('button', { name: 'Vincular conta do Google' })).toBeVisible();
       expect(calls).toEqual(['/auth/v1/user/identities/authorize']);
       expect(reads).toEqual([`Bearer ${oldToken}`, `Bearer ${oldToken}`]);
     } else {
       await expect(page.getByTestId('main-menu')).toBeVisible();
       await page.getByRole('button', { name: 'Conta', exact: true }).click();
-      await expect(page.getByRole('dialog')).toContainText('Sua conta está conectada.');
+      await expect(page.getByRole('dialog')).toContainText('Você está na sua conta.');
       expect(reads).toEqual([`Bearer ${oldToken}`, `Bearer ${linkedToken}`]);
       const logoutBootstrap = page.waitForResponse(`${origin}/api/bootstrap`);
-      await page.getByRole('button', { name: 'Sair', exact: true }).click();
+      await page.getByRole('button', { name: 'Sair da conta', exact: true }).click();
       await logoutBootstrap;
       await page.getByRole('button', { name: 'Conta', exact: true }).click();
-      await expect(page.getByRole('button', { name: 'Entrar com Google' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Entrar com o Google' })).toBeVisible();
       expect(calls).toEqual(['/auth/v1/user/identities/authorize', '/auth/v1/token', '/auth/v1/logout']);
       expect(reads.at(-1)).toBeUndefined();
     }

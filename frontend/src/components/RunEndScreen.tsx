@@ -1,5 +1,7 @@
 import React from 'react';
 import { HUD_SPRITES } from '../assets/pixelAssets';
+import { useI18n } from '../i18n';
+import { powerName } from '../i18n/gameText';
 import type { BootstrapDTO, PowerCatalogItem, RunDTO } from '../types/game';
 import { AlertIcon, CrownIcon, SparkIcon } from './ArcaneIcons';
 import { PowerSigil } from './PowerSigil';
@@ -19,14 +21,14 @@ export const RunEndScreen: React.FC<Props> = ({
   onNewRun,
   onMainMenu,
 }) => {
+  const { t, formatNumber } = useI18n();
   const victory = run.stage === 'victory';
   const unlockMap = Object.fromEntries(bootstrap.unlocks.map((u) => [u.id, u]));
-
-  const formatSec = (s: number) => {
-    const mins = Math.floor(s / 60);
-    const secs = Math.round(s % 60);
-    return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
-  };
+  const duration = Math.round(run.telemetry.total_duration_sec);
+  const decisionTime = formatNumber(run.telemetry.avg_decision_sec, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
 
   return (
     <div className="stage-container anim-stage-enter" data-testid="run-end-screen">
@@ -62,7 +64,7 @@ export const RunEndScreen: React.FC<Props> = ({
             marginBottom: 4,
           }}
         >
-          Crônica Encerrada &middot; Seed #{run.run_seed}
+          {t('classic.finalSeed', { seed: String(run.run_seed) })}
         </div>
 
         <h1
@@ -74,43 +76,43 @@ export const RunEndScreen: React.FC<Props> = ({
           }}
           data-testid="run-end-title"
         >
-          {victory ? 'Run Concluída — Soberano da Mesa' : 'Fim da Run — Vidas Esgotadas'}
+          {t(victory ? 'classic.victoryTitle' : 'classic.defeatTitle')}
         </h1>
         <p style={{ fontFamily: 'var(--font-serif)', color: 'var(--text-soft)', marginTop: 0, fontSize: '1.05rem' }}>
           {victory
-            ? 'Você derrotou o Chefe Final e inscreveu seu nome nos arquivos do Arcane Poker.'
-            : `Você chegou ao Ato ${run.current_act} (Encontro ${run.encounter_number}). Cada run revela novas sinergias arcanas.`}
+            ? t('classic.victoryDescription')
+            : t('classic.defeatDescription', { act: run.current_act, encounter: run.encounter_number })}
         </p>
 
-        <div className="menu-stats-strip tabular-nums" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', marginBottom: 20 }}>
+        <div className="menu-stats-strip tabular-nums" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 128px), 1fr))', marginBottom: 20 }}>
           <div className="stat-tile">
-            <div className="val">{run.encounters_won}</div>
-            <div className="lbl">Duelos Vencidos</div>
+            <div className="val">{formatNumber(run.encounters_won)}</div>
+            <div className="lbl">{t('classic.duelsWon')}</div>
           </div>
           <div className="stat-tile">
-            <div className="val">{run.encounters_lost}</div>
-            <div className="lbl">Derrotas</div>
+            <div className="val">{formatNumber(run.encounters_lost)}</div>
+            <div className="lbl">{t('classic.duelsLost')}</div>
           </div>
           <div className="stat-tile">
-            <div className="val">{formatSec(run.telemetry.total_duration_sec)}</div>
-            <div className="lbl">Duração Real</div>
+            <div className="val">{t('classic.duration', { minutes: Math.floor(duration / 60), seconds: duration % 60 })}</div>
+            <div className="lbl">{t('classic.elapsedTime')}</div>
           </div>
           <div className="stat-tile">
-            <div className="val">{run.telemetry.avg_decision_sec.toFixed(1)}s</div>
-            <div className="lbl">Média/Decisão</div>
+            <div className="val">{t('classic.decisionTime', { seconds: decisionTime })}</div>
+            <div className="lbl">{t('classic.averageDecision')}</div>
           </div>
         </div>
 
         <div style={{ marginBottom: 20 }}>
           <div style={{ fontSize: '0.73rem', color: 'var(--gold-primary)', fontFamily: 'var(--font-display)', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 10 }}>
-            Grimório Final ({run.grimoire.length})
+            {t('classic.finalGrimoire', { count: run.grimoire.length })}
           </div>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 9, flexWrap: 'wrap' }}>
             {run.grimoire.map((pid) => (
               <span key={pid} className="enemy-power-tag" style={{ padding: '4px 10px', fontSize: '0.8rem' }}>
                 <PowerSigil powerId={pid} size={16} />
                 <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 700, color: 'var(--text-main)' }}>
-                  {powersMap[pid]?.name || pid}
+                  {powersMap[pid] ? powerName(t, powersMap[pid]) : t(`content.power.${pid}.name`, {}, t('game.unknownPower'))}
                 </span>
               </span>
             ))}
@@ -130,13 +132,13 @@ export const RunEndScreen: React.FC<Props> = ({
           >
             <strong style={{ color: '#9af4cc', display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'var(--font-display)', fontSize: '0.84rem' }}>
               <SparkIcon size={14} />
-              <span>Novos Desbloqueios Permanentes</span>
+              <span>{t('classic.newUnlocks')}</span>
             </strong>
             <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>
               {run.newly_unlocked_ids.map((uid) => (
                 <li key={uid} style={{ marginBottom: 4, fontSize: '0.86rem', color: 'var(--text-soft)' }}>
-                  <strong style={{ color: 'var(--gold-spec)' }}>{unlockMap[uid]?.name || uid}</strong> &mdash;{' '}
-                  {unlockMap[uid]?.description}
+                  <strong style={{ color: 'var(--gold-spec)' }}>{t(`content.unlock.${uid}.name`, {}, unlockMap[uid]?.name ?? t('classic.unknownUnlock'))}</strong>
+                  <div>{t(`content.unlock.${uid}.description`, {}, unlockMap[uid]?.description ?? '')}</div>
                 </li>
               ))}
             </ul>
@@ -146,10 +148,10 @@ export const RunEndScreen: React.FC<Props> = ({
         <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-primary btn-lg" onClick={onNewRun} data-testid="btn-play-again">
             <SparkIcon size={15} />
-            <span>Iniciar Nova Run</span>
+            <span>{t('classic.playAgain')}</span>
           </button>
           <button type="button" className="btn btn-secondary btn-lg" onClick={onMainMenu} data-testid="btn-return-menu">
-            Menu Principal
+            {t('app.backToMenu')}
           </button>
         </div>
       </div>

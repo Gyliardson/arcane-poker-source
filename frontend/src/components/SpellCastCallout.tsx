@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '../i18n';
 import type { EventPillState } from '../utils/stepEventFormatters';
 import { PowerSigil } from './PowerSigil';
 import { ShieldIcon, SparkIcon } from './ArcaneIcons';
@@ -20,6 +21,7 @@ export const SpellCastCallout: React.FC<Props> = ({
   compact = false,
   inlineSkip = false,
 }) => {
+  const { t } = useI18n();
   const isMirrorCopy =
     callout.sourcePowerId === 'espelho' &&
     callout.powerId &&
@@ -76,10 +78,10 @@ export const SpellCastCallout: React.FC<Props> = ({
           type="button"
           className="skip-playback-btn"
           onClick={onSkip}
-          title="Acelerar sequência atual (Espaço)"
+          title={t('board.skipHint')}
           data-testid="btn-skip-playback"
         >
-          Avançar &gt;&gt;
+          {t('board.skip')}
         </button>
       )}
       <span className="callout-brass-notch right" aria-hidden="true" />

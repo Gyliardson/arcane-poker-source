@@ -11,8 +11,9 @@ from threading import Lock
 import time
 from typing import Callable, Iterator, Protocol
 
-from fastapi import HTTPException, Request, Response
+from fastapi import Request, Response
 
+from arcane_poker.api.player_errors import player_error
 from arcane_poker.api.session import GameSessionManager
 from arcane_poker.lab.session import LabSessionManager
 from arcane_poker.progression.journey_manager import JourneySessionManager
@@ -85,7 +86,7 @@ class PlayerSessions:
                 if len(self._entries) >= self.capacity:
                     idle = next((key for key, value in self._entries.items() if not value.borrowers), None)
                     if idle is None:
-                        raise HTTPException(503, detail="Servidor ocupado. Tente novamente.")
+                        raise player_error(503, "errors.serverBusy", "Servidor ocupado. Tente novamente.")
                     del self._entries[idle]
                 entry = self._entries[owner] = PlayerState(self.root / owner)
             entry.borrowers += 1
@@ -100,7 +101,7 @@ class PlayerSessions:
         def journey(request: Request) -> Iterator[JourneySessionManager]:
             owner = identity.resolve(request)
             if owner is None:
-                raise HTTPException(401, detail="Sua sessão expirou. Volte ao menu para jogar.")
+                raise player_error(401, "errors.sessionExpired", "Sua sessão expirou. Volte ao menu para jogar.")
             with self.lease(owner) as entry:
                 with entry.lock:
                     if entry.journey is None:
@@ -113,7 +114,7 @@ class PlayerSessions:
         def grimoire(request: Request) -> Iterator[LabSessionManager]:
             owner = identity.resolve(request)
             if owner is None:
-                raise HTTPException(401, detail="Sua sessão expirou. Volte ao menu para jogar.")
+                raise player_error(401, "errors.sessionExpired", "Sua sessão expirou. Volte ao menu para jogar.")
             with self.lease(owner) as entry:
                 with entry.lock:
                     if entry.grimoire is None:

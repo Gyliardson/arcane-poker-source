@@ -2,9 +2,10 @@
 
 from typing import Annotated, Callable, List, Optional
 
-from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
+from fastapi import APIRouter, Depends, FastAPI, Header
 from pydantic import BaseModel, Field, StrictBool
 
+from arcane_poker.api.player_errors import command_error, player_error
 from arcane_poker.engine import IllegalActionError
 from arcane_poker.engine.duel_rules import (
     ConcentrateMode,
@@ -91,12 +92,12 @@ def _match_routes(resolve_session: Callable, *, powers: bool = False, grimoire: 
             with (session.power_transaction() if powers else session.lock):
                 if powers:
                     if session.isolated and req.decision_token != session.decision_token():
-                        raise HTTPException(412, detail="A mesa mudou. Tente novamente para retomar.")
+                        raise player_error(412, "errors.tableChanged", "A mesa mudou. Tente novamente para retomar.")
                     session.require_current_decision(req.decision_token)
                 return session.submit_action(req.model_dump(exclude={"decision_token"}))
         except (IllegalActionError, ValueError) as e:
             detail = "Esta ação não está disponível. Atualize a mesa para continuar." if powers else str(e)
-            raise HTTPException(status_code=400, detail=detail) from e
+            raise command_error(e, legacy_detail=detail if powers else None) from e
 
     @router.post("/next-hand")
     def next_hand(session: Match, req: Optional[NextHandRequest] = None):
@@ -104,14 +105,14 @@ def _match_routes(resolve_session: Callable, *, powers: bool = False, grimoire: 
             with (session.power_transaction() if powers else session.lock):
                 if grimoire and req:
                     if session.isolated and session.active_match and req.hand_number != session.active_match.hand_number:
-                        raise HTTPException(412, detail="A mesa mudou. Tente novamente para retomar.")
+                        raise player_error(412, "errors.tableChanged", "A mesa mudou. Tente novamente para retomar.")
                     return session.continue_grimoire(req.hand_number, req.decision_token, req.reserve_power)
                 if powers:
                     session.require_current_decision(req.decision_token if req else None)
                 return session.start_next_hand(req.hand_number if req else None)
         except (IllegalActionError, ValueError) as e:
             detail = "Esta ação não está disponível. Atualize a mesa para continuar." if powers else str(e)
-            raise HTTPException(status_code=400, detail=detail) from e
+            raise command_error(e, legacy_detail=detail if powers else None) from e
 
     return router
 
@@ -130,15 +131,15 @@ def register_public_grimoire(app: FastAPI, resolve_session: Callable) -> None:
     def start(session: Match, req: GrimoireStartRequest, revision: str | None = Header(None, alias="If-Match", max_length=96)):
         if (req.power_condition != GRIMOIRE_CONDITION or req.seed is not None or req.open_reproduction
                 or req.opponent_policy_id != "strategic"):
-            raise HTTPException(400, detail="Configuração indisponível para este duelo.")
+            raise player_error(400, "errors.duelConfigurationUnavailable", "Configuração indisponível para este duelo.")
         with session.lock:
             if revision != session.revision_token():
-                raise HTTPException(412, detail="A mesa mudou. Reconecte para continuar.")
+                raise player_error(412, "errors.tableChanged", "A mesa mudou. Reconecte para continuar.")
             try:
                 with session.power_transaction():
                     return session.start_session(req.model_dump())
             except ValueError as e:
-                raise HTTPException(400, detail="Formação ou rival indisponível para este duelo.") from e
+                raise player_error(400, "errors.duelFormationUnavailable", "Formação ou rival indisponível para este duelo.") from e
 
     app.include_router(router, prefix="/api/grimoire")
 
@@ -166,7 +167,7 @@ def register_lab_routes(
             with grimoire_session.power_transaction():
                 return grimoire_session.start_session(req.model_dump())
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
+            raise command_error(e) from e
 
     @app.get("/api/powers/catalog")
     def power_lab_catalog():
@@ -180,7 +181,7 @@ def register_lab_routes(
             with power_lab_session.power_transaction():
                 return power_lab_session.start_session(req.model_dump())
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @app.get("/api/lab/catalog")
     def lab_catalog():
@@ -197,7 +198,7 @@ def register_lab_routes(
                     "concentrate_mode": P02_CONCENTRATE_MODE,
                 })
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @app.post("/api/lab/start")
     def lab_start(req: LabStartRequest):
@@ -205,7 +206,7 @@ def register_lab_routes(
             with lab_session.lock:
                 return lab_session.start_session(req.model_dump())
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @app.post("/api/lab/restart")
     def lab_restart(req: LabRestartRequest):
@@ -213,7 +214,7 @@ def register_lab_routes(
             with lab_session.lock:
                 return lab_session.restart_session(new_seed=req.seed)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @app.post("/api/lab/switch-variant")
     def lab_switch_variant(req: LabSwitchVariantRequest):
@@ -221,7 +222,7 @@ def register_lab_routes(
             with lab_session.lock:
                 return lab_session.switch_variant(req.variant_id)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @app.get("/api/lab/telemetry")
     def lab_telemetry():

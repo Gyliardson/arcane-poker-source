@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Goal 09.2 — Editorial quality and localization
+
+- Added Brazilian Portuguese, English, and Latin American Spanish catalogs, browser language detection, and an in-game language preference. [Localization and maintenance](docs/INTERNATIONALIZATION.md).
+- Revised interface, combat, rules, and journey copy. Corrected the strategic duel phase order and Sealed Card opening in the Codex. [Editorial guide](docs/EDITORIAL_GUIDE.md).
+- Added locale-neutral message keys to authorized game views and error responses. Catalog checks track coverage, ICU arguments, and source revisions. Integration evidence.
+
 ## Goal 09.1 — Production stabilization
 
 - Emit web fonts as same-origin files under the existing Content Security Policy. Initialize Web Audio from a trusted browser gesture. Production verification.

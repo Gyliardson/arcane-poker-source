@@ -1,7 +1,8 @@
 import React from 'react';
 import { HUD_SPRITES } from '../../assets/pixelAssets';
 import type { JourneyRewardOffer, JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
-import { localizeArcaneLabel } from '../../utils/arcaneText';
+import { rewardBranchSummary, rewardOfferText } from './journeyContent';
+import { useI18n } from '../../i18n';
 import {
   ChevronsRightIcon,
   CrystalIcon,
@@ -52,6 +53,7 @@ export const JourneyRewardScreen: React.FC<Props> = ({
   onReroll,
   onSkip,
 }) => {
+  const { t } = useI18n();
   const reward = session.reward!;
   const summary = session.last_duel_summary;
   const isRelicChamber =
@@ -92,31 +94,31 @@ export const JourneyRewardScreen: React.FC<Props> = ({
                 <SparkIcon size={14} />
                 <span>
                   {isRelicChamber
-                    ? 'Relicário Descoberto · Artefatos Passivos'
+                    ? t('journey.reward.relic')
                     : reward.is_recovery
-                    ? 'Vigília de Recuperação'
-                    : 'Espólio do Confronto'}
+                    ? t('journey.reward.recovery')
+                    : t('journey.reward.duel')}
                 </span>
               </div>
               <h1 className="journey-title">
                 {isRelicChamber
-                  ? 'Escolha uma Relíquia do Relicário'
+                  ? t('journey.reward.choose')
                   : summary?.won
-                  ? `Vitória sobre ${summary.enemy_name}`
-                  : `Derrota frente a ${summary?.enemy_name || 'Rival'}`}
+                  ? t('journey.reward.won', { name: t(`journey.enemy.${summary.enemy_id}.name`, {}, summary.enemy_name) })
+                  : t('journey.reward.lost', { name: t(`journey.enemy.${summary?.enemy_id}.name`, {}, summary?.enemy_name || t('journey.reward.rival')) })}
               </h1>
               {!isRelicChamber && summary && (
                 <div className="reward-payout-strip tabular-nums">
-                  <span className="rps-chip">Placar {summary.scores[0]}&ndash;{summary.scores[1]}</span>
+                  <span className="rps-chip">{t('journey.reward.score', { left: summary.scores[0], right: summary.scores[1] })}</span>
                   <span className="rps-chip gold">
-                    <FragmentShardIcon size={12} /> +{summary.payout.total_fragments} Fragmentos
+                    <FragmentShardIcon size={12} /> {t('journey.shardsGain', { count: summary.payout.total_fragments })}
                   </span>
                   {summary.payout.amulet_bonus > 0 && (
-                    <span className="rps-chip emerald">Amuleto +{summary.payout.amulet_bonus}</span>
+                    <span className="rps-chip emerald">{t('journey.reward.amulet', { count: summary.payout.amulet_bonus })}</span>
                   )}
                   {summary.wager?.wager_id && (
                     <span className={`rps-chip ${summary.wager.won ? 'emerald' : 'crimson'}`}>
-                      Contrato {summary.wager.name}: {summary.wager.won ? `+${summary.wager.payout_fragments}` : `${summary.wager.net_fragments}`} Frag.
+                      {t('journey.reward.contract', { name: t(`content.wager.${summary.wager.wager_id}.name`, {}, summary.wager.name ?? ''), count: t(summary.wager.won ? 'journey.shardsGain' : 'journey.shards', { count: summary.wager.won ? summary.wager.payout_fragments : summary.wager.net_fragments }) })}
                     </span>
                   )}
                 </div>
@@ -136,10 +138,10 @@ export const JourneyRewardScreen: React.FC<Props> = ({
               <RerollIcon size={14} />
               <span>
                 {reward.next_reroll_cost === null
-                  ? `Reroll Esgotado (${reward.rerolls_used}/${reward.max_rerolls})`
+                  ? t('journey.reward.exhausted', { used: reward.rerolls_used, total: reward.max_rerolls })
                   : reward.next_reroll_cost === 0
-                  ? `Reroll Grátis (${reward.max_rerolls - reward.rerolls_used} rest.)`
-                  : `Reroll (${reward.next_reroll_cost} Frag.)`}
+                  ? t('journey.reward.free', { remaining: reward.max_rerolls - reward.rerolls_used })
+                  : t('journey.reward.refresh', { cost: t('journey.shards', { count: reward.next_reroll_cost }) })}
               </span>
             </button>
 
@@ -150,7 +152,7 @@ export const JourneyRewardScreen: React.FC<Props> = ({
               onClick={onSkip}
               data-testid="btn-reward-skip"
             >
-              <span>Pular (+{reward.skip_fragments} Frag.)</span>
+              <span>{t('journey.reward.skip', { gain: t('journey.shardsGain', { count: reward.skip_fragments }) })}</span>
               <ChevronsRightIcon size={14} />
             </button>
           </div>
@@ -159,6 +161,8 @@ export const JourneyRewardScreen: React.FC<Props> = ({
         <div className="journey-offer-grid two-by-two reward-pedestals-grid">
           {reward.offers.map((offer, idx) => {
             const hasBranches = Boolean(offer.branches && offer.branches.length > 1);
+            const title = rewardOfferText(t, offer, powersMap, 'title', session.catalogs);
+            const claim = t('journey.reward.claim');
             const linkedPower = typeof offer.payload.power_id === 'string' ? powersMap[offer.payload.power_id] : null;
             return (
               <div
@@ -173,17 +177,17 @@ export const JourneyRewardScreen: React.FC<Props> = ({
                   <div className="rpc-info">
                     <div className="rpc-badge-row">
                       <span className={`badge-pill ${resolveRewardBadgeClass(offer, powersMap)}`}>
-                        {localizeArcaneLabel(offer.subtitle)}
+                        {rewardOfferText(t, offer, powersMap, 'subtitle', session.catalogs)}
                       </span>
                       {linkedPower && offer.axis === 'power' && (
-                        <span className="cost-crystal" title="Custo base de Arcana">
+                        <span className="cost-crystal" title={t('journey.baseArcanaCost')}>
                           <CrystalIcon size={11} filled />
                           <span className="tabular-nums">{linkedPower.base_cost}</span>
                         </span>
                       )}
                     </div>
-                    <h2 className="rpc-title">{offer.title}</h2>
-                    <p className="rpc-desc">{offer.detail}</p>
+                    <h2 className="rpc-title">{title}</h2>
+                    <p className="rpc-desc">{rewardOfferText(t, offer, powersMap, 'detail', session.catalogs)}</p>
                   </div>
                 </div>
 
@@ -198,8 +202,8 @@ export const JourneyRewardScreen: React.FC<Props> = ({
                         onClick={() => onClaim(offer.offer_id, br.upgrade_id)}
                         data-testid={`btn-claim-branch-${br.upgrade_id}`}
                       >
-                        <strong>{br.name}</strong>
-                        <span className="jbb-sub">{br.summary}</span>
+                        <strong>{t(`content.upgrade.${br.upgrade_id}.name`, {}, br.name)}</strong>
+                        <span className="jbb-sub">{rewardBranchSummary(t, session.catalogs, offer.payload.power_id, br)}</span>
                       </button>
                     ))}
                   </div>
@@ -208,10 +212,11 @@ export const JourneyRewardScreen: React.FC<Props> = ({
                     type="button"
                     className="btn btn-primary rpc-cta"
                     disabled={busy}
+                    aria-label={t('journey.namedAction', { action: claim, item: title })}
                     onClick={() => onClaim(offer.offer_id)}
                     data-testid={`btn-claim-reward-${offer.axis}`}
                   >
-                    <span>Consagrar Recompensa</span>
+                    <span>{claim}</span>
                   </button>
                 )}
               </div>

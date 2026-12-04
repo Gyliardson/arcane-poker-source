@@ -4,6 +4,14 @@ This file is automatically discovered and loaded by coding agents (including Goo
 
 ---
 
+## 0. Standing Operational Authorization
+
+This policy applies to the current and future Goals within the scope the owner has approved.
+
+- Proceed autonomously with routine, reversible, low-risk work that directly serves the approved Goal. Standing authorization covers files, branches, commits, and PRs; integrating validated changes into `develop`; CI, tests, builds, and staging deployments; staging services, integrations, and dedicated credentials; authorized browser sessions and tools; technical fixes and implementation decisions; documentation and evidence; and disposable test accounts and synthetic data.
+- Request explicit approval when an operation involves a production deploy, rollback, or consequential production change; significant risk to real data; irreversible action; financial cost; a material change to security, permissions, or public exposure that has yet to be approved; a significant scope or product change; or a decision requiring the owner's preference. Honor specific approvals already granted for the same action and scope.
+- Validate decisions with evidence, retain a recoverable checkpoint where useful, and keep staging accounts, data, and credentials separate from production. Continue independent work when owner intervention is required, and group non-urgent requests. Apply the repository's engineering and player-facing gates throughout.
+
 ## 1. Mandatory Pre-Implementation UX Gate
 
 Before designing, creating, or modifying **ANY** player-facing feature — including UI components, layouts, animations, notifications, temporary messages, callouts, banners, audio cues, tooltips, modals, powers, opponents, mechanics, events, menus, tutorials, or rewards — you **MUST**:

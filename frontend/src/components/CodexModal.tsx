@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
 import type { BootstrapDTO, PowerCatalogItem, PowerCategory } from '../types/game';
@@ -11,15 +12,10 @@ interface Props {
 
 type CodexTab = 'powers' | 'rules' | 'unlocks';
 
-const CATEGORY_META: { id: 'all' | PowerCategory; label: string }[] = [
-  { id: 'all', label: 'Todos' },
-  { id: 'manipulation', label: 'Manipulação' },
-  { id: 'information', label: 'Informação' },
-  { id: 'protection', label: 'Proteção' },
-  { id: 'interference', label: 'Interferência' },
-];
+const categories = ['all', 'manipulation', 'information', 'protection', 'interference'] as const;
 
 export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
+  const { t } = useI18n();
   const [tab, setTab] = useState<CodexTab>('powers');
   const [catFilter, setCatFilter] = useState<'all' | PowerCategory>('all');
   const [expandedPowers, setExpandedPowers] = useState<PowerCatalogItem[] | null>(null);
@@ -93,22 +89,22 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
             </span>
             <div>
               <h2 id="codex-modal-title" className="sanctuary-modal-title">
-                Códice Arcano &mdash; Regras &amp; {totalCount} Poderes
+                {t('codex.title', { count: totalCount })}
               </h2>
               <p className="sanctuary-modal-sub">
-                Jogo v{bootstrap.game_version || '0.5.3'} &middot; Motor v{bootstrap.rules_version} &middot; 5 Fases &middot; Carta Selada &middot; Pôquer 2+3
+                {t('codex.subtitle', { version: bootstrap.game_version || '0.5.3', rules: bootstrap.rules_version })}
               </p>
             </div>
           </div>
 
           <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
-            <span>Fechar</span>
+            <span>{t('codex.close')}</span>
             <CloseIcon size={13} />
           </button>
         </header>
 
         {/* Clean Architectural Navigation Tabs */}
-        <div className="codex-tab-bar" role="tablist" aria-label="Seções do Códice">
+        <div className="codex-tab-bar" role="tablist" aria-label={t('codex.sections')}>
           <button
             type="button"
             role="tab"
@@ -116,7 +112,7 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
             className={`codex-tab-btn ${tab === 'powers' ? 'is-active' : ''}`}
             onClick={() => setTab('powers')}
           >
-            Catálogo ({totalCount} Poderes)
+            {t('codex.catalog', { count: totalCount })}
           </button>
           <button
             type="button"
@@ -125,7 +121,7 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
             className={`codex-tab-btn ${tab === 'rules' ? 'is-active' : ''}`}
             onClick={() => setTab('rules')}
           >
-            Regras, Arquétipos e Modificadores
+            {t('codex.rules')}
           </button>
           <button
             type="button"
@@ -134,33 +130,31 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
             className={`codex-tab-btn ${tab === 'unlocks' ? 'is-active' : ''}`}
             onClick={() => setTab('unlocks')}
           >
-            Desbloqueios Clássicos ({unlockedCount}/{bootstrap.unlocks.length})
+            {t('codex.unlocks', { unlocked: unlockedCount, total: bootstrap.unlocks.length })}
           </button>
         </div>
 
         {tab === 'powers' && (
           <>
             <div className="codex-summary-strip">
-              <strong>Ritmo do Duelo:</strong> 5 fases (<em>Abertura &rarr; Flop &rarr; Turn &rarr; River &rarr; Despertar</em>),
-              mão de <strong>2 cartas abertas + 1 Carta Selada</strong>, formação <strong>3+1+2</strong> no Grimório e
-              Avaliação <strong>2+3</strong> no Showdown. <strong>Foco Arcano</strong> reduz em 1 o custo da próxima Manipulação direta (mín. 1).
+              {t('codex.summary')}
             </div>
 
-            <div className="codex-filter-row" role="group" aria-label="Filtrar por escola arcana">
-              {CATEGORY_META.map((cf) => {
+            <div className="codex-filter-row" role="group" aria-label={t('codex.filter')}>
+              {categories.map((category) => {
                 const count =
-                  cf.id === 'all'
+                  category === 'all'
                     ? totalCount
-                    : catalogPowers.filter((p) => p.category === cf.id).length;
+                    : catalogPowers.filter((p) => p.category === category).length;
                 return (
                   <button
-                    key={cf.id}
+                    key={category}
                     type="button"
-                    className={`codex-filter-pill ${catFilter === cf.id ? 'is-active' : ''}`}
-                    aria-pressed={catFilter === cf.id}
-                    onClick={() => setCatFilter(cf.id)}
+                    className={`codex-filter-pill ${catFilter === category ? 'is-active' : ''}`}
+                    aria-pressed={catFilter === category}
+                    onClick={() => setCatFilter(category)}
                   >
-                    <span>{cf.label}</span>
+                    <span>{category === 'all' ? t('codex.all') : t('game.school.' + category)}</span>
                     <span className="codex-filter-count tabular-nums">{count}</span>
                   </button>
                 );
@@ -174,10 +168,10 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
                   power={p}
                   badgeText={
                     p.isStrategicOnly
-                      ? 'Jornada · 18 Poderes'
+                      ? t('codex.journey')
                       : p.unlocked
-                      ? 'Disponível'
-                      : 'Desbloqueável (Clássica)'
+                      ? t('codex.available')
+                      : t('codex.unlockable')
                   }
                   badgeClass={p.isStrategicOnly ? 'info' : p.unlocked ? 'synergy' : 'wildcard'}
                   showRulesDetail
@@ -190,36 +184,36 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
         {tab === 'rules' && (
           <div className="codex-rules-stack">
             <section className="codex-rules-block">
-              <h3>Essencial do Duelo (5 Fases &amp; Carta Selada)</h3>
+              <h3>{t('codex.essentials')}</h3>
               <ul className="codex-rules-list">
-                <li><strong>Vitória:</strong> confrontos principais são <strong>Melhor de 5 mãos decisivas</strong> (empates reais não pontuam).</li>
-                <li><strong>Carta Selada:</strong> cada duelista recebe 2 cartas abertas + 1 carta selada que desperta no <strong>Despertar</strong> (5ª fase).</li>
-                <li><strong>Regra 2+3:</strong> no Showdown, a mão final usa exatamente <strong>2 cartas privadas + 3 comunitárias</strong>.</li>
-                <li><strong>Ação e Prioridade:</strong> 1 ação normal por fase (Passar, Concentrar +1 Arcana 1x por mão, ou lançar Poder). Quem fecha a fase em 2º abre a próxima.</li>
-                <li><strong>Grimório 3+1+2:</strong> 3 poderes fixos + 1 adaptável ativos na mão e 2 reservas para adaptar entre mãos.</li>
+                <li>{t('codex.win')}</li>
+                <li>{t('codex.sealed')}</li>
+                <li>{t('codex.twoPlusThree')}</li>
+                <li>{t('codex.priority')}</li>
+                <li>{t('codex.grimoire')}</li>
               </ul>
 
               <details className="codex-advanced-details">
-                <summary>Detalhes avançados: Preparo Instantâneo, Reações, Silêncio e Modo Clássico</summary>
+                <summary>{t('codex.advanced')}</summary>
                 <ul className="codex-rules-list">
-                  <li><strong>Presságio (Preparo Instantâneo):</strong> não consome sua ação normal nem transfere prioridade; concede previsão do topo e +1 Foco (respeita Silêncio e limite de poderes por mão).</li>
-                  <li><strong>Reação Defensiva (Escudo / Âncora):</strong> pode responder a poderes hostis se você ainda não agiu na fase e não estiver Silenciado.</li>
-                  <li><strong>Silêncio:</strong> impede lançar poderes e reações até sua próxima ação normal (ainda permite Passar ou Concentrar).</li>
-                  <li><strong>Campanha Clássica (Arquivo &amp; Dev):</strong> preservada em Melhor de 3 a partir do Flop com os 12 poderes originais.</li>
+                  <li>{t('codex.omen')}</li>
+                  <li>{t('codex.reaction')}</li>
+                  <li>{t('codex.silence')}</li>
+                  <li>{t('codex.classic')}</li>
                 </ul>
               </details>
             </section>
 
             <section className="codex-rules-block">
-              <h3>Arquétipos Adversários</h3>
+              <h3>{t('codex.archetypes')}</h3>
               <div className="codex-archetypes-grid">
                 {bootstrap.archetypes.map((a) => (
                   <div key={a.id} className="codex-archetype-row">
                     <ArchetypeEmblem archetypeId={a.id} accentColor={a.accent_color} size={42} />
                     <div>
-                      <div className="codex-arch-name" style={{ color: a.accent_color }}>{a.name}</div>
-                      <div className="codex-arch-title">{a.title}</div>
-                      <div className="codex-arch-desc">{a.description}</div>
+                      <div className="codex-arch-name" style={{ color: a.accent_color }}>{t('content.archetype.' + a.id + '.name', {}, a.name)}</div>
+                      <div className="codex-arch-title">{t('content.archetype.' + a.id + '.title', {}, a.title)}</div>
+                      <div className="codex-arch-desc">{t('content.archetype.' + a.id + '.description', {}, a.description)}</div>
                     </div>
                   </div>
                 ))}
@@ -227,12 +221,12 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
             </section>
 
             <section className="codex-rules-block">
-              <h3>Modificadores de Mesa</h3>
+              <h3>{t('codex.modifiers')}</h3>
               <div className="codex-modifiers-grid">
                 {bootstrap.modifiers.map((m) => (
                   <div key={m.id} className="codex-modifier-row">
-                    <strong>{m.name}</strong>
-                    <span>{m.description}</span>
+                    <strong>{t('content.modifier.' + m.id + '.name', {}, m.name)}</strong>
+                    <span>{t('content.modifier.' + m.id + '.description', {}, m.description)}</span>
                   </div>
                 ))}
               </div>
@@ -243,7 +237,7 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
         {tab === 'unlocks' && (
           <div className="codex-unlocks-stack">
             <p className="codex-unlocks-note">
-              Estes desbloqueios acompanham a progressão histórica da Campanha Clássica (Arquivo &amp; Dev). Em Expedições, Crônicas e Duelo Independente, o catálogo de 18 poderes é explorado diretamente via Draft, Recompensas e Empório.
+              {t('codex.unlockExplanation')}
             </p>
             {bootstrap.unlocks.map((u) => (
               <div
@@ -251,14 +245,14 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
                 className={`codex-unlock-row ${u.unlocked ? 'is-unlocked' : ''}`}
               >
                 <div>
-                  <strong>{u.name}</strong>
+                  <strong>{t('content.unlock.' + u.id + '.name', {}, u.name)}</strong>
                   <div className="codex-unlock-desc">
-                    {u.description} &middot; <em>Condição: {u.condition_text}</em>
+                    {t('content.unlock.' + u.id + '.description', {}, u.description)} &middot; <em>{t('codex.unlockCondition', { condition: t('content.unlock.' + u.id + '.condition_text', {}, u.condition_text) })}</em>
                   </div>
                 </div>
                 <span className={`badge-pill ${u.unlocked ? 'emerald' : ''}`}>
                   {u.unlocked && <CheckIcon size={12} />}
-                  <span>{u.unlocked ? 'Desbloqueado' : 'Bloqueado'}</span>
+                  <span>{u.unlocked ? t('codex.unlocked') : t('codex.locked')}</span>
                 </span>
               </div>
             ))}

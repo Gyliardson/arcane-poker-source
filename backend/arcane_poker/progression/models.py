@@ -89,7 +89,8 @@ class JourneyEnemySpec:
             "power_upgrades": [POWER_UPGRADES_BY_ID[upgrade].to_dict() for power, upgrade in self.power_upgrades
                                if PowerId(power) in shown],
             "counterplay": self.counterplay,
-            "guardian_ability": (GUARDIAN_ABILITIES[self.guardian_ability].to_public_dict()
+            "guardian_ability": ({"id": self.guardian_ability,
+                                  **GUARDIAN_ABILITIES[self.guardian_ability].to_public_dict()}
                                  if self.guardian_ability else None),
         }
 
@@ -169,7 +170,7 @@ class JourneyNode:
             return None
         from arcane_poker.progression.encounter_conditions import ENCOUNTER_CONDITIONS
 
-        return ENCOUNTER_CONDITIONS[self.encounter_condition].to_public_dict()
+        return {"id": self.encounter_condition, **ENCOUNTER_CONDITIONS[self.encounter_condition].to_public_dict()}
 
     def to_public_dict(
         self,
@@ -222,6 +223,7 @@ class JourneyNode:
             "act": self.act,
             "kind": display_kind,
             "raw_kind": self.kind.value,
+            **({"event_id": self.event_id} if display_kind == NodeKind.EVENT.value and self.event_id else {}),
             "title": self.title,
             "subtitle": display_subtitle,
             "completed": completed,

@@ -1,3 +1,5 @@
+import { useI18n } from '../i18n';
+import { phaseName } from '../i18n/gameText';
 import React from 'react';
 import type { TransitionDirectionProfile } from '../config/pacingConfig';
 import type { Phase } from '../types/game';
@@ -65,6 +67,7 @@ export const PriorityHorizonRail: React.FC<HorizonProps> = ({
   oppChainPulseKey = 0,
   fallbackOwner = 'me',
 }) => {
+  const { t } = useI18n();
   if (!direction.useTransitionPipeline || !direction.useSpotlightStaging) {
     return null;
   }
@@ -94,25 +97,14 @@ export const PriorityHorizonRail: React.FC<HorizonProps> = ({
     !reducedMotion && priorityBanner && !priorityBanner.exiting && priorityBanner.kind !== 'opp_chain',
   );
 
-  const phaseLabels: Record<string, string> = {
-    flop: 'Flop',
-    turn: 'Turn',
-    river: 'River',
-    despertar: 'Despertar',
-    revelacao: 'Revelação',
-    convergencia: 'Convergência',
-    ascensao: 'Ascensão',
-    destino: 'Destino',
-    showdown: 'Showdown',
-  };
   const compassTitle =
     effectiveOwner === 'reaction'
-      ? 'Reação Defensiva'
+      ? t('game.defend')
       : effectiveOwner === 'opp'
-      ? `Vez de ${enemyName}`
+      ? t('game.rivalTurn', { enemy: enemyName })
       : effectiveOwner === 'me'
-      ? 'Sua Vez'
-      : phaseLabels[tablePhase] || tablePhase;
+      ? t('game.yourTurn')
+      : phaseName(t, tablePhase);
 
   const compassSub = isHorizonBlooming ? priorityBanner?.subtitle : undefined;
 
@@ -169,6 +161,7 @@ export const TableTransitionLayer: React.FC<Props> = ({
   priorityBanner,
   reducedMotion,
 }) => {
+  const { t } = useI18n();
   if (reducedMotion || !direction.useTransitionPipeline) {
     return null;
   }
@@ -217,12 +210,12 @@ export const TableTransitionLayer: React.FC<Props> = ({
                 <SparkIcon size={12} />
                 <span>
                   {phaseCeremony.phase === 'showdown'
-                    ? 'Revelação Final'
+                    ? t('board.finalReveal')
                     : phaseCeremony.phase === 'convergencia'
-                    ? 'Convergência Arcana'
+                    ? t('board.convergence')
                     : phaseCeremony.phase === 'destino'
-                    ? 'Fase Decisiva'
-                    : 'Nova Fase'}
+                    ? t('board.decisive')
+                    : t('board.newPhase')}
                 </span>
               </span>
               <strong className="phase-ceremony-title">{phaseCeremony.title}</strong>

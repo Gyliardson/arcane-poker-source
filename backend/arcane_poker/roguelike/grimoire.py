@@ -20,14 +20,17 @@ class RewardOption:
     power_id: PowerId
     slot_role: str  # "draft_manipulation" | "draft_info_prot" | "draft_interference" | "synergy" | "versatility" | "wildcard"
     reason: str
+    reason_key: Optional[str] = None
 
     def to_dict(self) -> dict:
         spec = POWER_SPECS[self.power_id]
         order = {"flop": 0, "turn": 1, "river": 2, "showdown": 3}
+        reason_key = self.reason_key or _LEGACY_SYNERGY_KEYS.get((self.power_id, self.reason))
         return {
             "power_id": self.power_id.value,
             "slot_role": self.slot_role,
             "reason": self.reason,
+            **({"reason_key": reason_key} if reason_key else {}),
             "name": spec.name,
             "category": spec.category.value,
             "base_cost": spec.base_cost,
@@ -101,6 +104,17 @@ _SYNERGY_MAP: dict[PowerId, List[Tuple[PowerId, str]]] = {
 }
 
 
+def _synergy_key(owned: PowerId, offered: PowerId) -> str:
+    return f"classic.reward.synergy.{owned.value}.{offered.value}"
+
+
+_LEGACY_SYNERGY_KEYS = {
+    (candidate, reason): _synergy_key(owned, candidate)
+    for owned, synergies in _SYNERGY_MAP.items()
+    for candidate, reason in synergies
+}
+
+
 def generate_initial_draft_offer(
     stage: int, unlocked_powers: Sequence[PowerId], rng: random.Random
 ) -> List[RewardOption]:
@@ -152,18 +166,19 @@ def generate_reward_offer(
     used: set[PowerId] = set()
 
     # 1. Synergy slot
-    syn_scores: dict[PowerId, Tuple[int, str]] = {}
+    syn_scores: dict[PowerId, Tuple[int, str, PowerId]] = {}
     for owned_p in grimoire:
         for cand, why in _SYNERGY_MAP.get(owned_p, []):
             if cand in working_pool and cand not in used:
-                prev_score, prev_why = syn_scores.get(cand, (0, why))
-                syn_scores[cand] = (prev_score + 1, prev_why)
+                prev_score, prev_why, source = syn_scores.get(cand, (0, why, owned_p))
+                syn_scores[cand] = (prev_score + 1, prev_why, source)
     if syn_scores:
         max_sc = max(v[0] for v in syn_scores.values())
-        top_syn = [p for p, (sc, _) in syn_scores.items() if sc == max_sc]
+        top_syn = [p for p, (sc, _, _) in syn_scores.items() if sc == max_sc]
         rng.shuffle(top_syn)
         pick = top_syn[0]
-        chosen.append(RewardOption(pick, "synergy", syn_scores[pick][1]))
+        _, reason, source = syn_scores[pick]
+        chosen.append(RewardOption(pick, "synergy", reason, _synergy_key(source, pick)))
         used.add(pick)
     else:
         rem = [p for p in working_pool if p not in used]

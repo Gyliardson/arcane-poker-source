@@ -1,6 +1,6 @@
 import React from 'react';
 import type { JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
-import { localizeArcaneLabel } from '../../utils/arcaneText';
+import { useI18n } from '../../i18n';
 import { CrystalIcon, PlayIcon, SparkIcon } from '../ArcaneIcons';
 import { PowerCard } from '../PowerCard';
 import { PowerSigil } from '../PowerSigil';
@@ -13,7 +13,7 @@ interface Props {
   onPickDraft: (powerId: string) => void;
 }
 
-const DRAFT_STEPS = ['Núcleo', '4º Poder', '5º Poder', '6º Poder'];
+const DRAFT_STEPS = ['journey.draft.core', 'journey.draft.fourth', 'journey.draft.fifth', 'journey.draft.sixth'];
 
 export const JourneyStarterDraft: React.FC<Props> = ({
   session,
@@ -22,6 +22,7 @@ export const JourneyStarterDraft: React.FC<Props> = ({
   onPickCore,
   onPickDraft,
 }) => {
+  const { t } = useI18n();
   const isCoreStage = session.stage === 'initial_core';
   const owned = session.build?.power_collection || [];
   const currentStepIdx = isCoreStage ? 0 : Math.min(3, (session.starter?.draft_step ?? 0) + 1);
@@ -38,28 +39,28 @@ export const JourneyStarterDraft: React.FC<Props> = ({
               <SparkIcon size={14} />
               <span>
                 {isCoreStage
-                  ? 'Passo 1 de 4 · Fundação do Grimório'
-                  : `Passo ${currentStepIdx + 1} de 4 · Expansão Inicial (${owned.length}/6)`}
+                  ? t('journey.draft.coreStep')
+                  : t('journey.draft.powerStep', { step: currentStepIdx + 1, count: owned.length })}
               </span>
             </div>
             <h1 className="journey-title">
-              {isCoreStage ? 'Escolha seu Núcleo Estratégico Inicial' : 'Complete seu Grimório Inicial de 6 Poderes'}
+              {isCoreStage ? t('journey.draft.pickCore') : t('journey.draft.pickPower')}
             </h1>
             <p className="journey-subtitle">
               {isCoreStage
-                ? 'Inicie a travessia com um núcleo coeso de 3 poderes e 40 Fragmentos Arcanos. Relíquias e aprimoramentos serão forjados no caminho.'
-                : 'Escolha 1 entre 3 tomos complementares para fechar sua formação 3+1+2 de abertura.'}
+                ? t('journey.draft.coreHelp')
+                : t('journey.draft.powerHelp')}
             </p>
           </div>
 
-          <div className="draft-stepper-track" aria-label={`Passo ${currentStepIdx + 1} de 4`}>
+          <div className="draft-stepper-track" aria-label={t('journey.draft.stepLabel', { step: currentStepIdx + 1 })}>
             {DRAFT_STEPS.map((label, idx) => {
               const done = idx < currentStepIdx;
               const active = idx === currentStepIdx;
               return (
                 <div key={label} className={`draft-step-node ${done ? 'done' : active ? 'active' : ''}`}>
                   <span className="draft-step-diamond" aria-hidden="true" />
-                  <span className="draft-step-lbl">{label}</span>
+                  <span className="draft-step-lbl">{t(label)}</span>
                 </div>
               );
             })}
@@ -70,14 +71,14 @@ export const JourneyStarterDraft: React.FC<Props> = ({
         {!isCoreStage && owned.length > 0 && (
           <div className="draft-grimoire-dock anim-stagger-1" data-testid="journey-starter-owned">
             <div className="dgd-meta">
-              <span className="jos-label">Grimório em Formação</span>
+              <span className="jos-label">{t('journey.draft.grimoire')}</span>
               <span className="dgd-count tabular-nums">{owned.length} / 6</span>
             </div>
             <div className="dgd-slots-row">
               {Array.from({ length: 6 }).map((_, slotIdx) => {
                 const pid = owned[slotIdx];
                 const spec = pid ? powersMap[pid] : null;
-                const roleTag = slotIdx < 3 ? `Fixo ${slotIdx + 1}` : slotIdx === 3 ? 'Adapt.' : `Res. ${slotIdx - 3}`;
+                const roleTag = slotIdx < 3 ? t('journey.slot.fixed', { slot: slotIdx + 1 }) : slotIdx === 3 ? t('journey.slot.flexShort') : t('journey.slot.reserveShort', { slot: slotIdx - 3 });
                 return (
                   <div
                     key={slotIdx}
@@ -87,10 +88,10 @@ export const JourneyStarterDraft: React.FC<Props> = ({
                     {pid ? (
                       <div className="dgd-slot-power">
                         <PowerSigil powerId={pid} size={16} />
-                        <span>{spec?.name || pid}</span>
+                        <span>{t(`content.power.${pid}.name`, {}, spec?.name || pid)}</span>
                       </div>
                     ) : (
-                      <span className="dgd-slot-empty">{slotIdx === owned.length ? 'Escolhendo...' : 'Vazio'}</span>
+                      <span className="dgd-slot-empty">{slotIdx === owned.length ? t('journey.draft.selecting') : t('journey.draft.empty')}</span>
                     )}
                   </div>
                 );
@@ -108,9 +109,9 @@ export const JourneyStarterDraft: React.FC<Props> = ({
                 data-testid={`core-offer-${core.core_id}`}
               >
                 <div className="core-tome-crest">
-                  <span className="badge-pill gold">{core.playstyle}</span>
-                  <h2 className="core-tome-title">{core.name}</h2>
-                  <p className="core-tome-desc">{core.summary}</p>
+                  <span className="badge-pill gold">{t(`journey.core.${core.core_id}.playstyle`, {}, core.playstyle)}</span>
+                  <h2 className="core-tome-title">{t(`content.core.${core.core_id}.name`, {}, core.name)}</h2>
+                  <p className="core-tome-desc">{t(`content.core.${core.core_id}.summary`, {}, core.summary)}</p>
                 </div>
 
                 <div className="jcc-core-powers">
@@ -122,11 +123,11 @@ export const JourneyStarterDraft: React.FC<Props> = ({
                           <PowerSigil powerId={pid} size={32} />
                         </div>
                         <div className="jcc-mini-body">
-                          <strong>{spec?.name || pid}</strong>
-                          <div className="jcc-mini-sub">{spec?.summary}</div>
+                          <strong>{t(`content.power.${pid}.name`, {}, spec?.name || pid)}</strong>
+                          <div className="jcc-mini-sub">{spec && t(`content.power.${spec.text_id ?? spec.id}.summary`, {}, spec.summary)}</div>
                         </div>
                         {spec && (
-                          <span className="cost-crystal jcc-mini-cost" title="Custo base de Arcana">
+                          <span className="cost-crystal jcc-mini-cost" title={t('journey.baseArcanaCost')}>
                             <CrystalIcon size={11} filled />
                             <span className="tabular-nums">{spec.base_cost}</span>
                           </span>
@@ -144,7 +145,7 @@ export const JourneyStarterDraft: React.FC<Props> = ({
                   data-testid={`btn-pick-core-${core.core_id}`}
                 >
                   <PlayIcon size={14} />
-                  <span>Adotar {core.name}</span>
+                  <span>{t('journey.draft.adopt', { core: t(`content.core.${core.core_id}.name`, {}, core.name) })}</span>
                 </button>
               </div>
             ))}
@@ -164,7 +165,7 @@ export const JourneyStarterDraft: React.FC<Props> = ({
                     power={spec}
                     interactive
                     disabled={busy}
-                    badgeText={localizeArcaneLabel(offer.reason)}
+                    badgeText={t(`journey.draft.complement.${spec.category}`, {}, offer.reason)}
                     badgeClass="versatility"
                     showRulesDetail
                     onClick={() => onPickDraft(offer.power_id)}

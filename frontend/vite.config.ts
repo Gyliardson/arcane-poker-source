@@ -40,7 +40,7 @@ export default defineConfig(({ mode }) => {
       return html
         .replace('<!-- ARCANE_WEB_META -->', metadata)
         .replace('<!-- ARCANE_FEEDBACK -->', feedback
-          ? `<h2>Feedback</h2><p><a href="mailto:${feedback}">Enviar feedback por e-mail</a></p>` : '');
+          ? `<h2 data-i18n="about.feedbackHeading">Feedback</h2><p><a href="mailto:${feedback}" data-i18n="about.feedbackLink">Enviar feedback por e-mail</a></p>` : '');
     },
     async generateBundle() {
       const notices = [
@@ -49,6 +49,10 @@ export default defineConfig(({ mode }) => {
         ['NOTICE.txt', '../NOTICE'],
         ['THIRD_PARTY_NOTICES.txt', '../THIRD_PARTY_NOTICES.txt'],
         ['third-party-audio.md', '../docs/THIRD_PARTY_AUDIO_LICENSES.md'],
+        ['intl-messageformat-BSD-3-Clause.txt', './node_modules/intl-messageformat/LICENSE.md'],
+        ['formatjs-icu-messageformat-parser-MIT.txt', './node_modules/@formatjs/icu-messageformat-parser/LICENSE.md'],
+        ['formatjs-icu-skeleton-parser-MIT.txt', './node_modules/@formatjs/icu-skeleton-parser/LICENSE.md'],
+        ['formatjs-fast-memoize-MIT.txt', './node_modules/@formatjs/fast-memoize/LICENSE.md'],
         ...fontPackages.map(font => [font + '-OFL.txt', './node_modules/@fontsource/' + font + '/LICENSE']),
       ];
       await Promise.all(notices.map(async ([name, path]) => {

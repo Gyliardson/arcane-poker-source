@@ -1,0 +1,16 @@
+{
+  "app.loading": "Loading the game…",
+  "app.connecting": "Connecting to the server. The first connection can take about a minute.",
+  "app.connectionError": "Could not connect to the server.",
+  "app.error": "Something went wrong. Try again.",
+  "app.requestFailed": "Could not complete the action. Try again.",
+  "app.accountUnavailable": "Could not access your account. Try again.",
+  "app.sessionChanged": "Your session changed. Reload the page to continue.",
+  "app.visitorFailed": "Could not start as a guest. Try again.",
+  "app.googleFailed": "Could not open Google. Try again.",
+  "app.signOutFailed": "Could not sign out. Try again.",
+  "app.localRecovery": "{message} Check that the server is running and try again.",
+  "app.retry": "Try again",
+  "app.backToMenu": "Back to menu",
+  "app.closeNotice": "Dismiss message"
+}

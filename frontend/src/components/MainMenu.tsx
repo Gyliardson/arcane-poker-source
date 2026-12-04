@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { BootstrapDTO, JourneyOverviewDTO } from '../types/game';
 import { AmbientParticles } from './AmbientParticles';
@@ -38,6 +39,7 @@ export const MainMenu: React.FC<Props> = ({
   onOpenDevHub,
   onOpenAccount,
 }) => {
+  const { t } = useI18n();
   const rootRef = useRef<HTMLDivElement>(null);
   const [focusedMode, setFocusedMode] = useState<PortalKind | null>(null);
   const [launching, setLaunching] = useState<PortalKind | null>(null);
@@ -148,32 +150,29 @@ export const MainMenu: React.FC<Props> = ({
     }
   > = {
     expedition: {
-      title: activeExp ? 'Continuar Expedição' : 'Expedições',
-      kicker: activeExp ? `Ato ${activeExp.act_number} em curso` : 'A jornada principal',
-      blurb: 'Mapas, eventos do Véu, relíquias e Empório.',
+      title: activeExp ? t('portal.resumeExpedition') : t('portal.expedition'),
+      kicker: activeExp ? t('portal.actInProgress', { act: activeExp.act_number }) : t('portal.expeditionTag'),
+      blurb: t('portal.expeditionBlurb'),
       testId: 'btn-play-expedition',
       onSelect: () => onPlayExpedition(false),
     },
     chronicle: {
-      title: activeChron ? 'Continuar Crônicas' : 'Crônicas',
-      kicker: activeChron ? 'Travessia em curso' : 'Campanha em 3 atos',
-      blurb: 'A Primeira Travessia pelos três domínios.',
+      title: activeChron ? t('portal.resumeChronicle') : t('portal.chronicles'),
+      kicker: activeChron ? t('portal.chronicleActive') : t('portal.chronicleTag'),
+      blurb: t('portal.chronicleBlurb'),
       testId: 'btn-play-chronicle',
       onSelect: onPlayChronicle,
     },
     duel: {
-      title: 'Duelo Independente',
-      kicker: 'Confronto direto · MD5',
-      blurb: 'Monte o grimório 3+1+2 e desafie qualquer arquétipo.',
+      title: t('portal.duel'),
+      kicker: t('portal.duelTag'),
+      blurb: t('portal.duelBlurb'),
       testId: 'btn-play-grimoire',
       onSelect: onPlayGrimoire,
     },
   };
 
-  const recordsAria =
-    `Duelos vencidos: ${duelsWon}. Recorde de atos: ${bestActs}. ` +
-    `Maior sequência: ${bestStreak}. Guardiões derrotados: ${bossesDefeated}. ` +
-    `Crônicas concluídas: ${chroniclesDone}.`;
+  const recordsAria = t('portal.records', { duelsWon, bestActs, bestStreak, bossesDefeated, chroniclesDone });
 
   const activeAtmosphere = launching ?? focusedMode ?? 'none';
 
@@ -229,48 +228,48 @@ export const MainMenu: React.FC<Props> = ({
         {/* Top Sanctuary Header: Monumental Carved Title + Strictly 3 Utility Buttons */}
         <header className="pm-header">
           <div className="pm-brand">
-            <span className="pm-eyebrow">Os Domínios do Véu</span>
+            <span className="pm-eyebrow">{t('portal.domains')}</span>
             <h1 className="pm-title">Arcane Poker</h1>
             <span className="pm-rule" aria-hidden="true" />
           </div>
 
-          <nav className="pm-utils menu-secondary-actions" aria-label="Utilitários" data-testid="menu-secondary-actions">
+          <nav className="pm-utils menu-secondary-actions" aria-label={t('portal.utilities')} data-testid="menu-secondary-actions">
             <button
               type="button"
               className="pm-util"
               onClick={onOpenCodex}
               data-testid="btn-open-codex"
-              title="Catálogo completo de poderes, regras e arquétipos."
+              title={t('portal.codexHint')}
             >
               <CodexIcon size={14} className="pm-util-icon" />
-              <span>Códice (18 Poderes)</span>
+              <span>{t('portal.codex')}</span>
             </button>
             <button
               type="button"
               className="pm-util"
               onClick={onOpenSettings}
               data-testid="btn-open-settings"
-              title="Áudio, ritmo de leitura, animações e acessibilidade."
+              title={t('portal.settingsHint')}
             >
               <SettingsIcon size={14} className="pm-util-icon" />
-              <span>Configurações</span>
+              <span>{t('portal.settings')}</span>
             </button>
             {bootstrap.local_tools !== false && <button
               type="button"
               className="pm-util"
               onClick={onOpenDevHub}
               data-testid="btn-open-dev-hub"
-              title="Arquivo Histórico (Campanha Clássica v0.5.3, Controle P02) e Laboratórios de Diagnóstico."
+              title={t('portal.devHint')}
             >
               <LabChartIcon size={14} className="pm-util-icon" />
-              <span>Arquivo &amp; Dev</span>
+              <span>{t('portal.dev')}</span>
             </button>}
-            {onOpenAccount && <button type="button" className="pm-util" onClick={onOpenAccount}><span>Conta</span></button>}
+            {onOpenAccount && <button type="button" className="pm-util" onClick={onOpenAccount}><span>{t('portal.account')}</span></button>}
           </nav>
         </header>
 
         {/* Three Gothic Portals in Perspective */}
-        <main className="pm-portals" aria-label="Modos de jogo" data-testid="menu-primary-actions">
+        <main className="pm-portals" aria-label={t('portal.modes')} data-testid="menu-primary-actions">
           {PORTAL_ORDER.map(({ id, role, roman }) => {
             const mode = modes[id];
             const isHero = id === 'expedition';
@@ -312,9 +311,9 @@ export const MainMenu: React.FC<Props> = ({
                     data-testid="btn-new-expedition"
                     disabled={busy}
                     onClick={() => onPlayExpedition(true)}
-                    title="Iniciar uma nova Expedição procedural do zero"
+                    title={t('portal.newHint')}
                   >
-                    Nova Expedição
+                    {t('portal.newExpedition')}
                   </button>
                 )}
               </div>
@@ -325,20 +324,18 @@ export const MainMenu: React.FC<Props> = ({
         {/* Quiet Floor Inscription: Contextual Prompt + Personal Records */}
         <footer className="pm-footer">
           <div className="pm-whisper" aria-live="polite">
-            {focusedMode
-              ? `Limiar selecionado: ${modes[focusedMode].title} — clique ou pressione Enter para atravessar.`
-              : `Escolha um limiar para atravessar o Véu. (${bootstrap.web_version ? `Beta web ${bootstrap.web_version}` : `v${bootstrap.game_version || '0.5.3'}`})`}
+            {bootstrap.web_version ? t('portal.webVersion', { version: bootstrap.web_version }) : t('portal.localVersion', { version: bootstrap.game_version || '0.5.3' })}
           </div>
           <div className="pm-records" role="group" aria-label={recordsAria} data-testid="menu-records-strip">
-            <span>Duelos {duelsWon}</span>
+            <span>{t('portal.duelCount', { count: duelsWon })}</span>
             <i aria-hidden="true" />
-            <span>Recorde {bestActs > 0 ? `Ato ${bestActs}` : '—'}</span>
+            <span>{bestActs > 0 ? t('portal.bestAct', { act: bestActs }) : t('portal.noRecord')}</span>
             <i aria-hidden="true" />
-            <span>Guardiões {bossesDefeated}</span>
+            <span>{t('portal.guardiansCount', { count: bossesDefeated })}</span>
             {chroniclesDone > 0 && (
               <>
                 <i aria-hidden="true" />
-                <span>Crônicas {chroniclesDone}</span>
+                <span>{t('portal.chronicleCount', { count: chroniclesDone })}</span>
               </>
             )}
           </div>

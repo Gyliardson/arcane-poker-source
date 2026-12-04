@@ -277,4 +277,8 @@ O Portal do Véu mantém os três portais de jogo. `Arquivo & Dev` e a política
 
 Conta usa a placa utilitária do Portal e a moldura de latão das superfícies manuais. A primeira conexão e a tentativa seguinte usam o painel existente. A identificação discreta da beta fica na inscrição do rodapé. A página Sobre reúne a recomendação de jogar em computador, a privacidade e os créditos com o brasão e a paleta de madeira e feltro. A prévia social usa a fotografia oficial do Portal. [Contrato cognitivo](COGNITIVE_UX_GUIDELINES.md#21-goal-09--entrada-web-e-conta).
 
+## Goal 09.2 — Encaixe dos textos localizados
+
+Configurações usa a moldura existente e indica a preferência no seletor com nomes dos idiomas na própria língua. Em largura reduzida, os nomes de fases, as cartas comunitárias e os controles podem ocupar linhas adicionais. O dock pode empilhar as placas para manter custos e motivos de indisponibilidade legíveis. Os quatro alvos desktop mantêm a mesa com o dock de combate em uma linha. [Manutenção e pseudolocalização](INTERNATIONALIZATION.md).
+
 

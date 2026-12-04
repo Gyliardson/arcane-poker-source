@@ -78,7 +78,7 @@ async function startSeededUI(page: Page, seed: number, draftPicks: string[], spe
   await apiPost('/api/settings', {
     animation_speed: speed,
     reduced_motion: speed === 'reduced',
-    ai_policy_mode: 'auto',
+    ai_policy_mode: 'heuristic_fallback',
   });
   await page.goto('/');
   await page.getByTestId('btn-open-dev-hub').click();
@@ -297,7 +297,7 @@ test.describe('Arcane Poker v0.5.2 — Auditoria de Qualidade, Game Feel, Transi
     page,
   }) => {
     // Grupo A (Seed 1): Desorientar -> Olho Arcano (+Foco e badge Revelada) -> Transmutação (com desconto e descarte privado)
-    await startSeededUI(page, 1, ['transmutacao', 'olho_arcano', 'desorientar']);
+    await startSeededUI(page, 1, ['transmutacao', 'olho_arcano', 'desorientar'], 'reduced');
     await page.getByTestId('power-btn-desorientar').click();
     await expect(page.getByTestId('targeting-banner')).toBeVisible();
     await page.getByTestId('opp-card-0').click();
@@ -319,13 +319,15 @@ test.describe('Arcane Poker v0.5.2 — Auditoria de Qualidade, Game Feel, Transi
     await page.keyboard.press('Escape');
 
     // Grupo B (Seed 2): Presságio (Preparo Instantâneo) + Silêncio + Escolha Arcana + motivo visível de bloqueio sem hover
-    await startSeededUI(page, 2, ['escolha_arcana', 'pressagio', 'silencio']);
+    await startSeededUI(page, 2, ['escolha_arcana', 'pressagio', 'silencio'], 'reduced');
     await page.getByTestId('power-btn-pressagio').click();
     await expect(page.getByTestId('deck-predictions')).toBeVisible();
     await expect(page.getByTestId('priority-horizon-rail')).toContainText('Sua Vez');
     await page.getByTestId('power-btn-silencio').click();
     await expect(page.getByTestId('match-log')).toContainText('Silêncio');
-    await expect(page.getByTestId('power-btn-escolha_arcana')).toContainText('Limite de 2 poderes por mão atingido.');
+    const escolha = page.getByTestId('power-btn-escolha_arcana');
+    await expect(escolha).toBeDisabled();
+    await expect(escolha.getByText('Você já usou os 2 poderes desta mão.', { exact: true })).toBeVisible();
 
     expect(await advanceUntilPowerEnabled(page, 'escolha_arcana')).toBe(true);
     await page.getByTestId('power-btn-escolha_arcana').click();
@@ -336,10 +338,11 @@ test.describe('Arcane Poker v0.5.2 — Auditoria de Qualidade, Game Feel, Transi
     await expect(page.getByTestId('match-log')).toContainText('Escolha Arcana');
 
     // Grupo C (Seed 17): Espelho copiando Transmutação + Oráculo + Previsão do Baralho + Reescrever Destino
-    await startSeededUI(page, 17, ['reescrever_destino', 'oraculo', 'espelho']);
+    await startSeededUI(page, 17, ['reescrever_destino', 'oraculo', 'espelho'], 'reduced');
     await page.getByTestId('btn-pass').click();
-    await expect(page.getByTestId('power-btn-espelho')).toContainText('Copia agora: Transmutação');
-    await expect(page.getByTestId('power-btn-espelho')).toBeEnabled();
+    const espelho = page.getByTestId('power-btn-espelho');
+    await expect(espelho.getByText('Cópia: Transmutação (custo 2)', { exact: true })).toBeVisible();
+    await expect(espelho).toBeEnabled();
 
     expect(await advanceUntilPowerEnabled(page, 'oraculo')).toBe(true);
     await page.getByTestId('power-btn-oraculo').click();
@@ -353,39 +356,40 @@ test.describe('Arcane Poker v0.5.2 — Auditoria de Qualidade, Game Feel, Transi
     await page.getByTestId('comm-card-0').click();
     await expect(page.getByTestId('match-log')).toContainText('Reescrever Destino');
 
-    // Grupo D (Seed 9): Espelho + Eco do Passado (modal completo)
-    await startSeededUI(page, 9, ['eco_do_passado', 'escudo_arcano', 'espelho']);
+    // Grupo D (Seed 21): Espelho copia Transmutação e Eco do Passado recupera a carta descartada.
+    await startSeededUI(page, 21, ['eco_do_passado', 'escudo_arcano', 'espelho'], 'reduced');
+    const recoveredCard = '10 de paus';
+    await expect(page.getByTestId('my-card-0')).toHaveAttribute('aria-label', recoveredCard);
     await page.getByTestId('btn-pass').click();
-    await expect(page.getByTestId('power-btn-espelho')).toBeEnabled();
-    await page.getByTestId('power-btn-espelho').click();
+    await expect(espelho.getByText('Cópia: Transmutação (custo 2)', { exact: true })).toBeVisible();
+    await expect(espelho).toBeEnabled();
+    await espelho.click();
     await expect(page.getByTestId('targeting-banner')).toBeVisible();
     await page.getByTestId('my-card-0').click();
     await expect(page.getByTestId('power-btn-eco_do_passado')).toBeEnabled();
     await page.getByTestId('power-btn-eco_do_passado').click();
     await expect(page.getByTestId('modal-eco')).toBeVisible();
+    await expect(page.getByTestId('eco-discard-0')).toHaveAttribute('aria-label', recoveredCard);
     await page.getByTestId('eco-discard-0').click();
     await page.getByTestId('eco-replace-0').click();
     await expect(page.getByTestId('modal-eco')).toBeHidden();
     await expect(page.getByTestId('match-log')).toContainText('Eco do Passado');
+    await expect(page.getByTestId('my-card-0')).toHaveAttribute('aria-label', recoveredCard);
 
-    // Grupo E (Seed 18 & 84): Reações defensivas reais (Escudo Arcano e Âncora)
-    await startSeededUI(page, 18, ['eco_do_passado', 'escudo_arcano', 'espelho']);
+    // Grupo E (Seeds 18 e 151): Reações defensivas reais (Escudo Arcano e Âncora)
+    await startSeededUI(page, 18, ['eco_do_passado', 'escudo_arcano', 'espelho'], 'reduced');
     await page.getByTestId('btn-pass').click();
     await expect(page.getByTestId('reaction-banner')).toBeVisible();
     await expect(page.getByTestId('reaction-banner')).toContainText('Olho Arcano');
     await page.getByTestId('btn-react-power').click();
     await expect(page.getByTestId('my-card-1')).toContainText('Escudo');
 
-    await startSeededUI(page, 84, ['eco_do_passado', 'ancora', 'silencio']);
-    for (let step = 0; step < 5; step++) {
-      if (await page.getByTestId('reaction-banner').isVisible().catch(() => false)) break;
-      await safeClick(page.getByTestId('btn-pass'));
-      await page.waitForTimeout(150);
-    }
+    await startSeededUI(page, 151, ['eco_do_passado', 'ancora', 'silencio'], 'reduced');
+    await page.getByTestId('btn-pass').click();
     await expect(page.getByTestId('reaction-banner')).toBeVisible();
     await expect(page.getByTestId('reaction-banner')).toContainText('Reescrever Destino');
     await page.getByTestId('btn-react-power').click();
-    await expect(page.getByTestId('community-cards')).toContainText('Âncora');
+    await expect(page.getByTestId('comm-card-0')).toContainText('Âncora');
 
     // Grupo F (Seed 4): Santuário entre Atos (sanctuary-altar) e Substituição com Grimório 6/6 no Espólio
     await apiPost('/api/run/new', { seed: 4 });
@@ -681,9 +685,12 @@ test.describe('Arcane Poker v0.5.2 — Auditoria de Qualidade, Game Feel, Transi
     await startSeededUI(page, 2, ['escolha_arcana', 'pressagio', 'silencio'], 'normal');
     await expect(page.getByTestId('player-zone')).toHaveClass(/zone-active-me/, { timeout: 5000 });
     await expect(page.getByTestId('priority-horizon-rail')).toBeVisible();
-    await page.waitForTimeout(1150);
+    const readCueNames = () => page.evaluate(() =>
+      ((window as any).__arcaneAudio?.getState()?.recentCues || []).map((entry: { cue: string }) => entry.cue)
+    );
 
-    // Limpa log de áudio para medir com precisão os cues de Presságio e da cadeia de Dorian
+    // A cerimônia inicial pode anunciar a prioridade depois que o indicador visual já apareceu.
+    await expect.poll(readCueNames).toContain('turn_yours');
     await page.evaluate(() => (window as any).__arcaneAudio?.clearLog?.());
 
     // Presságio do jogador: Preparo Instantâneo mantém prioridade sem anunciar falsa troca de vez
@@ -691,9 +698,7 @@ test.describe('Arcane Poker v0.5.2 — Auditoria de Qualidade, Game Feel, Transi
     await expect(page.getByTestId('deck-predictions')).toBeVisible();
     await expect(page.getByTestId('priority-horizon-rail')).toContainText('Sua Vez');
     await page.waitForTimeout(350);
-    const cuesAfterPressagio: string[] = await page.evaluate(() =>
-      ((window as any).__arcaneAudio?.getState()?.recentCues || []).map((c: { cue: string }) => c.cue)
-    );
+    const cuesAfterPressagio: string[] = await readCueNames();
     expect(cuesAfterPressagio).toContain('power_pressagio');
     expect(cuesAfterPressagio).not.toContain('turn_yours');
 
@@ -753,9 +758,7 @@ test.describe('Arcane Poker v0.5.2 — Auditoria de Qualidade, Game Feel, Transi
 
     // Verifica ordem causal de áudio: turn_opponent antes de power_pressagio e power_silencio,
     // e APENAS 1 turn_opponent antes da cadeia Flop (nunca repetido entre Presságio e Silêncio!)
-    const chainCues: string[] = await page.evaluate(() =>
-      ((window as any).__arcaneAudio?.getState()?.recentCues || []).map((c: { cue: string }) => c.cue)
-    );
+    const chainCues: string[] = await readCueNames();
     const iPress = chainCues.indexOf('power_pressagio');
     const iSil = chainCues.indexOf('power_silencio');
     const iTurn = chainCues.indexOf('phase_turn');

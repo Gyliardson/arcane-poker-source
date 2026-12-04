@@ -11,6 +11,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
+    locale: 'pt-BR',
     baseURL: process.env.ARCANE_E2E_BASE_URL ?? 'http://127.0.0.1:8015',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',

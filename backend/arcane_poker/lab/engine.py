@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
+from arcane_poker.player_text import PlayerText, message_fields
 from arcane_poker.config.balance import (
     BALANCE,
     GAME_VERSION,
@@ -568,7 +569,11 @@ class LabAuthorizedView:
             "power_availability": [pa.to_dict() for pa in self.power_availability],
             "can_concentrate": self.can_concentrate,
             "concentrate_disabled_reason": self.concentrate_disabled_reason,
-            "public_log": [e.to_dict() for e in (self.public_log if self.config.power_condition else self.public_log[-25:])],
+            **message_fields(self.concentrate_disabled_reason, "concentrate_disabled_reason"),
+            "public_log": [
+                {**e.to_dict(), **message_fields(e.message)}
+                for e in (self.public_log if self.config.power_condition else self.public_log[-25:])
+            ],
             "last_hand_result": self.last_hand_result.to_dict() if self.last_hand_result else None,
         }
 
@@ -857,10 +862,14 @@ class LabMatchEngine:
             state,
             actor_id=None,
             event_type="hand_start",
-            message=(
+            message=PlayerText(
+                "chronicle.handStart" if recovery is None else "chronicle.handStartRecovery",
                 f"Mão #{hand_number + 1} iniciada em {first_phase.label}. "
-                f"Prioridade: {'Jogador' if first_actor == 0 else 'Adversário'}."
-                f"{refill_note}"
+                f"Prioridade: {'Jogador' if first_actor == 0 else 'Adversário'}.{refill_note}",
+                number=hand_number + 1, firstActorSeat=first_actor,
+                **({"carry0": carried[0], "recovery0": recovery0, "balance0": balance0,
+                    "carry1": carried[1], "recovery1": recovery1, "balance1": balance1}
+                   if recovery is not None else {}),
             ),
         )
         cls._emit_event(
@@ -1136,15 +1145,15 @@ class LabMatchEngine:
         if h.phase_index not in valid_indices:
             labels = get_power_valid_phase_labels(effective_power_id, state.config, mods)
             if state.config.power_condition and len(labels) > 2:
-                return [], f"Disponível de {labels[0]} a {labels[-1]}."
-            return [], f"Disponível apenas nas fases: {', '.join(labels)}."
+                return [], PlayerText("availability.wrongPhase", f"Disponível de {labels[0]} a {labels[-1]}.")
+            return [], PlayerText("availability.wrongPhase", f"Disponível apenas nas fases: {', '.join(labels)}.")
 
         own_slots = cls._accessible_private_slots(state, player_id)
         opp_slots = cls._accessible_private_slots(state, opp_id)
 
         if effective_power_id == INVESTIDA:
             if len(h.deck) < 2:
-                return [], "Baralho sem duas cartas disponíveis."
+                return [], PlayerText("availability.needsTwoDeckCards", "Baralho sem duas cartas disponíveis.")
             return [Action(ActionType.USE_POWER, source_power_id, target_slot=s) for s in own_slots], None
 
         if effective_power_id == CATALISADOR:
@@ -1152,55 +1161,57 @@ class LabMatchEngine:
 
         if effective_power_id == PACTO:
             if mods.upgrade_for(PACTO.value) != "pacto_amplo" and p.arcana >= mods.effective_max_arcana(state.config.max_arcana):
-                return [], "Requer espaço na reserva de Arcana antes do pagamento."
+                return [], PlayerText("availability.pactNeedsRoom", "Requer espaço na reserva de Arcana antes do pagamento.")
             if not h.deck:
-                return [], "Baralho vazio."
+                return [], PlayerText("availability.deckEmpty", "Baralho vazio.")
             return [Action(ActionType.USE_POWER, source_power_id, target_slot=slot) for slot in own_slots], None
 
         if effective_power_id == MARCA:
             if p.marked_opponent_slot is not None:
-                return [], "Já existe uma Marca sua em jogo."
+                return [], PlayerText("availability.markActive", "Já existe uma Marca sua em jogo.")
             slots = [slot for slot in opp_slots if slot not in opp.shielded_slots]
             return ([Action(ActionType.USE_POWER, source_power_id, target_slot=slot) for slot in slots],
-                    None if slots else "Nenhuma carta rival aberta e desprotegida disponível.")
+                    None if slots else PlayerText("availability.noUnprotectedOpenRivalCard",
+                                                  "Nenhuma carta rival aberta e desprotegida disponível."))
 
         if effective_power_id == DISSIPACAO:
             effects = cls._persistent_effects(h)
             return ([Action(ActionType.USE_POWER, source_power_id, target_slot=index) for index in range(len(effects))],
-                    None if effects else "Nenhum efeito em jogo pode ser dissipado.")
+                    None if effects else PlayerText("availability.noEffectToDispel",
+                                                    "Nenhum efeito em jogo pode ser dissipado."))
 
         if effective_power_id == TRANSPOSICAO:
             max_transp = 2 if mods.upgrade_for(TRANSPOSICAO.value) == "transposicao_maestral" else 1
             if p.transposition_uses_this_hand >= max_transp:
-                return [], "Já houve uma tentativa de Transposição nesta mão."
+                return [], PlayerText("availability.transpositionAttempted", "Já houve uma tentativa de Transposição nesta mão.")
             excluded = {*h.community, *h.public_discard, *p.discarded_private, *p.known_opponent_discards}
             excluded.update(card for slot, card in p.known_opponent_slots.items() if slot in opp.shielded_slots)
             actions = [Action(ActionType.USE_POWER, source_power_id, target_slot=slot, secondary_index=int(suit))
                        for slot, card in enumerate(h.community) if slot not in h.anchored_community_slots
                        for suit in Suit if Card(card.rank, suit) not in excluded]
-            return (actions, None if actions else "Nenhuma comunitária ou face elegível para troca.")
+            return (actions, None if actions else PlayerText("availability.noTranspositionTarget", "Nenhuma comunitária ou face elegível para troca."))
 
         if effective_power_id == PowerId.TRANSMUTACAO:
             if len(h.deck) < 1:
-                return [], "Baralho sem cartas suficientes."
+                return [], PlayerText("availability.deckTooSmall", "Baralho sem cartas suficientes.")
             return [Action(ActionType.USE_POWER, source_power_id, target_slot=s) for s in own_slots], None
 
         if effective_power_id == PowerId.ESCOLHA_ARCANA:
             if len(h.deck) < 2:
-                return [], "Baralho sem cartas suficientes para comprar duas cartas."
+                return [], PlayerText("availability.needsTwoDeckCards", "Baralho sem cartas suficientes para comprar duas cartas.")
             return [Action(ActionType.USE_POWER, source_power_id)], None
 
         if effective_power_id == PowerId.REESCREVER_DESTINO:
             if len(h.deck) < 1:
-                return [], "Baralho sem cartas suficientes."
+                return [], PlayerText("availability.deckTooSmall", "Baralho sem cartas suficientes.")
             unanchored = [i for i in range(len(h.community)) if i not in h.anchored_community_slots]
             if not unanchored:
-                return [], "Todas as cartas comunitárias reveladas estão ancoradas."
+                return [], PlayerText("availability.boardAnchored", "Todas as cartas comunitárias reveladas estão ancoradas.")
             return [Action(ActionType.USE_POWER, source_power_id, target_slot=i) for i in unanchored], None
 
         if effective_power_id == PowerId.ECO_DO_PASSADO:
             if not p.discarded_private:
-                return [], "Nenhuma carta privada descartada nesta mão para recuperar."
+                return [], PlayerText("availability.noPrivateDiscard", "Nenhuma carta privada descartada nesta mão para recuperar.")
             actions = [
                 Action(ActionType.USE_POWER, source_power_id, target_slot=slot, secondary_index=disc_idx)
                 for slot in own_slots
@@ -1213,50 +1224,50 @@ class LabMatchEngine:
                 s for s in opp_slots if s not in p.known_opponent_slots and s not in opp.shielded_slots
             ]
             if not valid_slots:
-                return [], "Nenhuma carta adversária aberta e desprotegida disponível."
+                return [], PlayerText("availability.noUnprotectedOpenRivalCard", "Nenhuma carta adversária aberta e desprotegida disponível.")
             return [Action(ActionType.USE_POWER, source_power_id, target_slot=s) for s in valid_slots], None
 
         if effective_power_id == PowerId.PRESSAGIO:
             if len(h.deck) < 1:
-                return [], "Baralho vazio."
+                return [], PlayerText("availability.deckEmpty", "Baralho vazio.")
             return [Action(ActionType.USE_POWER, source_power_id)], None
 
         if effective_power_id == PowerId.ORACULO:
             if len(h.deck) < 2:
-                return [], "Baralho sem duas cartas disponíveis."
+                return [], PlayerText("availability.needsTwoDeckCards", "Baralho sem duas cartas disponíveis.")
             return [Action(ActionType.USE_POWER, source_power_id)], None
 
         if effective_power_id == PowerId.DESORIENTAR:
             valid_slots = [s for s in opp_slots if s not in opp.shielded_slots]
             if not valid_slots:
-                return [], "Nenhuma carta adversária elegível e desprotegida disponível."
+                return [], PlayerText("availability.noUnprotectedRivalCard", "Nenhuma carta adversária elegível e desprotegida disponível.")
             if len(h.deck) < 1:
-                return [], "Baralho sem cartas suficientes."
+                return [], PlayerText("availability.deckTooSmall", "Baralho sem cartas suficientes.")
             return [Action(ActionType.USE_POWER, source_power_id, target_slot=s) for s in valid_slots], None
 
         if effective_power_id == PowerId.SILENCIO:
             if opp.silenced:
-                return [], "O adversário já está sob efeito de Silêncio."
+                return [], PlayerText("availability.rivalSilenced", "O adversário já está sob efeito de Silêncio.")
             if not cls._opponent_has_future_magic_opportunity(state, player_id):
                 cap = state.config.max_powers_per_hand
                 if cap is not None and opp.powers_used_this_hand >= cap:
-                    return [], "O adversário atingiu o limite de poderes nesta mão."
-                return [], "O adversário não possui oportunidade futura válida de magia nesta mão."
+                    return [], PlayerText("availability.rivalHandLimit", "O adversário atingiu o limite de poderes nesta mão.")
+                return [], PlayerText("availability.noRivalCastRemaining", "O adversário não possui oportunidade futura válida de magia nesta mão.")
             return [Action(ActionType.USE_POWER, source_power_id)], None
 
         if effective_power_id == PowerId.ESCUDO_ARCANO:
             unshielded = [s for s in own_slots if s not in p.shielded_slots]
             if not unshielded:
-                return [], "Todas as cartas privadas elegíveis já estão protegidas."
+                return [], PlayerText("availability.myHandShielded", "Todas as cartas privadas elegíveis já estão protegidas.")
             return [Action(ActionType.USE_POWER, source_power_id, target_slot=s) for s in unshielded], None
 
         if effective_power_id == PowerId.ANCORA:
             unanchored = [i for i in range(len(h.community)) if i not in h.anchored_community_slots]
             if not unanchored:
-                return [], "Todas as cartas comunitárias já estão ancoradas."
+                return [], PlayerText("availability.boardAnchored", "Todas as cartas comunitárias já estão ancoradas.")
             return [Action(ActionType.USE_POWER, source_power_id, target_slot=i) for i in unanchored], None
 
-        return [], "Poder não pode ser copiado recursivamente."
+        return [], PlayerText("availability.mirrorRecursion", "Poder não pode ser copiado recursivamente.")
 
     @classmethod
     def get_power_availability(cls, state: LabMatchState, player_id: int) -> List[PowerAvailability]:
@@ -1285,13 +1296,13 @@ class LabMatchEngine:
                 reaction_slot = dict(cls._reaction_options(pe)).get(pid)
                 if reaction_slot is not None:
                     if state.config.single_use_powers_per_hand and pid in p.used_powers:
-                        results.append(PowerAvailability(pid, False, cost, False, None, "Já utilizado nesta mão."))
+                        results.append(PowerAvailability(pid, False, cost, False, None, PlayerText("availability.powerAlreadyUsed", "Já utilizado nesta mão.")))
                     elif p.silenced:
-                        results.append(PowerAvailability(pid, False, cost, False, None, "Bloqueado por Silêncio."))
+                        results.append(PowerAvailability(pid, False, cost, False, None, PlayerText("availability.silencedReaction", "Bloqueado por Silêncio.")))
                     elif cap is not None and p.powers_used_this_hand >= cap:
-                        results.append(PowerAvailability(pid, False, cost, False, None, "Limite de poderes da mão atingido."))
+                        results.append(PowerAvailability(pid, False, cost, False, None, PlayerText("availability.handLimit", "Limite de poderes da mão atingido.")))
                     elif p.arcana < cost:
-                        results.append(PowerAvailability(pid, False, cost, False, None, f"Arcana insuficiente (precisa {cost})."))
+                        results.append(PowerAvailability(pid, False, cost, False, None, PlayerText("availability.insufficientArcanaReaction", f"Arcana insuficiente (precisa {cost}).", cost=cost)))
                     else:
                         act = Action(ActionType.REACT_POWER, pid, target_slot=reaction_slot)
                         results.append(PowerAvailability(pid, True, cost, False, None, None, (act,)))
@@ -1299,14 +1310,14 @@ class LabMatchEngine:
                     results.append(
                         PowerAvailability(
                             pid, False, cost, discounted, copied_id,
-                            "Reação incompatível." if state.config.uses_grimoire else
-                            "Apenas a reação defensiva compatível pode responder agora.",
+                            PlayerText("availability.incompatibleReaction", "Reação incompatível.") if state.config.uses_grimoire else
+                            PlayerText("availability.incompatibleReaction", "Apenas a reação defensiva compatível pode responder agora."),
                         )
                     )
                 continue
 
             if decision_type != DecisionType.NORMAL or active_player != player_id:
-                reason = "Aguardando resolução pendente." if active_player == player_id else "Não é seu turno de ação."
+                reason = PlayerText("availability.pendingResolution", "Aguardando resolução pendente.") if active_player == player_id else PlayerText("availability.notYourTurn", "Não é seu turno de ação.")
                 eff = copied_id if pid == PowerId.ESPELHO and copied_id else pid
                 results.append(
                     PowerAvailability(
@@ -1323,25 +1334,25 @@ class LabMatchEngine:
 
             if state.config.single_use_powers_per_hand and pid in p.used_powers:
                 results.append(
-                    PowerAvailability(pid, False, cost, discounted, copied_id, "Já utilizado nesta mão.", consumes_phase_action=consumes_phase, catalyst_discounted=catalyst_discounted)
+                    PowerAvailability(pid, False, cost, discounted, copied_id, PlayerText("availability.powerAlreadyUsed", "Já utilizado nesta mão."), consumes_phase_action=consumes_phase, catalyst_discounted=catalyst_discounted)
                 )
                 continue
             if cap is not None and p.powers_used_this_hand >= cap:
                 results.append(
-                    PowerAvailability(pid, False, cost, discounted, copied_id, f"Limite de {cap} poderes por mão atingido.", consumes_phase_action=consumes_phase, catalyst_discounted=catalyst_discounted)
+                    PowerAvailability(pid, False, cost, discounted, copied_id, PlayerText("availability.handLimitCount", f"Limite de {cap} poderes por mão atingido.", count=cap), consumes_phase_action=consumes_phase, catalyst_discounted=catalyst_discounted)
                 )
                 continue
             if p.silenced:
                 results.append(
-                    PowerAvailability(pid, False, cost, discounted, copied_id, "Silenciado nesta oportunidade (apenas Passar ou Concentrar).", consumes_phase_action=consumes_phase, catalyst_discounted=catalyst_discounted)
+                    PowerAvailability(pid, False, cost, discounted, copied_id, PlayerText("availability.silencedTurn", "Silenciado nesta oportunidade (apenas Passar ou Concentrar)."), consumes_phase_action=consumes_phase, catalyst_discounted=catalyst_discounted)
                 )
                 continue
             if pid == PowerId.ESPELHO and copied_id is None:
                 results.append(
                     PowerAvailability(
                         pid, False, cost, False, None,
-                        "O último poder do adversário não pode ser copiado." if uncopyable
-                        else "O adversário ainda não usou um poder copiável nesta mão.",
+                        PlayerText("availability.uncopyableRivalPower", "O último poder do adversário não pode ser copiado.") if uncopyable
+                        else PlayerText("availability.noRivalPowerToCopy", "O adversário ainda não usou um poder copiável nesta mão."),
                     )
                 )
                 continue
@@ -1349,12 +1360,12 @@ class LabMatchEngine:
             assert effective_id is not None
             if consumes_phase and p.normal_powers_this_phase >= BALANCE.max_powers_per_phase:
                 results.append(
-                    PowerAvailability(pid, False, cost, discounted, copied_id, f"Limite de {BALANCE.max_powers_per_phase} poder normal por fase atingido.", consumes_phase_action=True)
+                    PowerAvailability(pid, False, cost, discounted, copied_id, PlayerText("availability.normalPhaseLimit", f"Limite de {BALANCE.max_powers_per_phase} poder normal por fase atingido.", count=BALANCE.max_powers_per_phase), consumes_phase_action=True)
                 )
                 continue
             if not consumes_phase and p.prep_powers_this_phase >= 1:
                 results.append(
-                    PowerAvailability(pid, False, cost, discounted, copied_id, "Limite de 1 preparo instantâneo por fase atingido.", consumes_phase_action=False)
+                    PowerAvailability(pid, False, cost, discounted, copied_id, PlayerText("availability.prepPhaseLimit", "Limite de 1 preparo instantâneo por fase atingido."), consumes_phase_action=False)
                 )
                 continue
             if (
@@ -1363,11 +1374,11 @@ class LabMatchEngine:
                 and not (pid == CATALISADOR and state.seat_modifiers[player_id].upgrade_for(CATALISADOR.value) == "catalisador_flexivel" and h.phase_index in (0, 1))
                 and h.phase_index != 0
             ):
-                results.append(PowerAvailability(pid, False, cost, False, None, "Disponível apenas no Despertar."))
+                results.append(PowerAvailability(pid, False, cost, False, None, PlayerText("availability.awakeningOnly", "Disponível apenas no Despertar.")))
                 continue
             if p.arcana < cost:
                 results.append(
-                    PowerAvailability(pid, False, cost, discounted, copied_id, f"Arcana insuficiente ({p.arcana}/{cost}).", consumes_phase_action=consumes_phase, catalyst_discounted=catalyst_discounted)
+                    PowerAvailability(pid, False, cost, discounted, copied_id, PlayerText("availability.insufficientArcana", f"Arcana insuficiente ({p.arcana}/{cost}).", balance=p.arcana, cost=cost), consumes_phase_action=consumes_phase, catalyst_discounted=catalyst_discounted)
                 )
                 continue
 
@@ -1387,15 +1398,15 @@ class LabMatchEngine:
     def _can_concentrate(cls, state: LabMatchState, player_id: int) -> Tuple[bool, Optional[str]]:
         active_player, decision_type = cls.get_decision_context(state)
         if decision_type != DecisionType.NORMAL or active_player != player_id:
-            return False, "Disponível apenas em sua oportunidade normal."
+            return False, PlayerText("availability.concentrateTiming", "Disponível apenas em sua oportunidade normal.")
         h = state.current_hand
         assert h is not None
         p = h.players[player_id]
         if p.concentrated_this_hand and state.config.concentrate_mode == "once":
-            return False, "Concentrar já foi usado nesta mão."
+            return False, PlayerText("availability.concentrateUsed", "Concentrar já foi usado nesta mão.")
         seat_max = state.seat_modifiers[player_id].effective_max_arcana(state.config.max_arcana)
         if p.arcana >= seat_max:
-            return False, f"Arcana já está no máximo ({seat_max})."
+            return False, PlayerText("availability.arcanaFull", f"Arcana já está no máximo ({seat_max}).", limit=seat_max)
         return True, None
 
     @classmethod
@@ -1593,9 +1604,9 @@ class LabMatchEngine:
             expired_silence = p.silenced
             if p.silenced:
                 p.silenced = False
-                cls._log(state, player_id, "pass", f"{actor_label} passou (Silêncio expirado).")
+                cls._log(state, player_id, "pass", PlayerText("chronicle.passSilenceEnded", f"{actor_label} passou (Silêncio expirado)."))
             else:
-                cls._log(state, player_id, "pass", f"{actor_label} passou.")
+                cls._log(state, player_id, "pass", PlayerText("chronicle.pass", f"{actor_label} passou."))
             cls._emit_event(
                 state, event_sink, event_viewer_id, "pass",
                 actor_id=player_id, expired_silence=expired_silence,
@@ -1631,7 +1642,7 @@ class LabMatchEngine:
                 changes.append(f"gastou {focus_before - p.focus} Foco")
             if expired_silence:
                 changes.append("Silêncio expirado")
-            cls._log(state, player_id, "concentrate", f"{actor_label} concentrou ({', '.join(changes)}).")
+            cls._log(state, player_id, "concentrate", PlayerText("chronicle.concentrate", f"{actor_label} concentrou ({', '.join(changes)}).", gain=gained, balance=p.arcana, focusSpent=focus_before - p.focus, silenceEnded=expired_silence))
             cls._emit_event(
                 state, event_sink, event_viewer_id, "concentrate",
                 actor_id=player_id, arcana_before=arcana_before, arcana_after=p.arcana,
@@ -1742,10 +1753,15 @@ class LabMatchEngine:
                 )
                 announcement = (f"{actor_label} pediu {requested.label} em troca de {h.community[action.target_slot].label} (custo {cost})."
                                 if requested else f"{actor_label} anunciou {power_name} (custo {cost}).")
+                legacy_announcement = announcement + ("" if state.config.power_condition else " Janela de reação aberta!")
+                announced_message = (
+                    PlayerText("chronicle.transposeAnnounced", legacy_announcement, cost=cost,
+                               oldCard=h.community[action.target_slot].label, newCard=requested.label)
+                    if requested else PlayerText("chronicle.powerAnnounced", legacy_announcement, cost=cost)
+                )
                 cls._log(
                     state, player_id, "power_announced",
-                    announcement
-                    + ("" if state.config.power_condition else " Janela de reação aberta!"),
+                    announced_message,
                     power_id=source_pid, effective_power_id=effective_pid, target_slot=action.target_slot,
                 )
                 tzone = (
@@ -1783,7 +1799,7 @@ class LabMatchEngine:
             assert pe is not None
             h.pending_effect = None
             if not state.config.power_condition:
-                cls._log(state, player_id, "reaction_passed", f"{actor_label} não reagiu ao efeito pendente.")
+                cls._log(state, player_id, "reaction_passed", PlayerText("chronicle.reactionPassed", f"{actor_label} não reagiu ao efeito pendente."))
                 cls._emit_event(
                     state, event_sink, event_viewer_id, "reaction_passed",
                     actor_id=player_id, power_id=pe.source_power_id.value,
@@ -1860,7 +1876,7 @@ class LabMatchEngine:
                 h.telemetry[pe.actor_id].transposition_result = "reaction"
             cls._log(
                 state, player_id, "reaction_blocked",
-                f"{actor_label} reagiu com {power_spec(react_pid, state.config.power_condition).name} (custo {cost}) e bloqueou {power_spec(pe.effective_power_id, state.config.power_condition).name}!",
+                PlayerText("chronicle.reactionBlocked", f"{actor_label} reagiu com {power_spec(react_pid, state.config.power_condition).name} (custo {cost}) e bloqueou {power_spec(pe.effective_power_id, state.config.power_condition).name}!", cost=cost),
                 power_id=react_pid, effective_power_id=pe.effective_power_id,
                 target_slot=ward_slot, cancelled=True,
             )
@@ -1896,7 +1912,7 @@ class LabMatchEngine:
                 p.focus = min(fmax, p.focus + 1)
             cls._log(
                 state, player_id, "power_resolved",
-                f"{actor_label} concluiu Escolha Arcana, substituindo sua carta privada #{action.target_slot + 1}.",
+                PlayerText("chronicle.choiceResolved", f"{actor_label} concluiu Escolha Arcana, substituindo sua carta privada #{action.target_slot + 1}.", slot=action.target_slot + 1),
                 power_id=pc.source_power_id, effective_power_id=PowerId.ESCOLHA_ARCANA,
                 target_slot=action.target_slot,
             )
@@ -1949,8 +1965,9 @@ class LabMatchEngine:
                 p.focus = min(fmax, p.focus + 1)
             swapped = new_card is not None
             message = (
-                f"{actor_label} substituiu sua carta privada #{slot + 1} com Investida Arcana."
-                if swapped else f"{actor_label} conservou sua carta com Investida Arcana."
+                PlayerText("chronicle.rushSwapped", f"{actor_label} substituiu sua carta privada #{slot + 1} com Investida Arcana.",
+                           slot=slot + 1)
+                if swapped else PlayerText("chronicle.rushKept", f"{actor_label} conservou sua carta com Investida Arcana.")
             )
             cls._log(
                 state, player_id, "power_resolved", message,
@@ -1992,7 +2009,7 @@ class LabMatchEngine:
                 p.focus = min(fmax, p.focus + 1)
             cls._log(
                 state, player_id, "power_resolved",
-                f"{actor_label} concluiu Oráculo e definiu a ordem das duas próximas cartas do baralho.",
+                PlayerText("chronicle.oracleResolved", f"{actor_label} concluiu Oráculo e definiu a ordem das duas próximas cartas do baralho."),
                 power_id=pc.source_power_id, effective_power_id=PowerId.ORACULO,
             )
             is_viewer_actor = event_viewer_id is None or player_id == event_viewer_id
@@ -2027,7 +2044,7 @@ class LabMatchEngine:
             else:
                 p.known_deck_positions[cursor] = h.deck[0]
             h.pending_choice = None
-            msg = f"{actor_label} concluiu a previsão da Transmutação Precisa."
+            msg = PlayerText("chronicle.preciseScry", f"{actor_label} concluiu a previsão da Transmutação Precisa.")
             cls._log(
                 state, player_id, "power_resolved", msg,
                 power_id=pc.source_power_id, effective_power_id=PowerId.TRANSMUTACAO,
@@ -2100,7 +2117,7 @@ class LabMatchEngine:
             if pacto_upg == "pacto_amplo":
                 p.focus = min(actor_max_focus, p.focus + 1)
             cls._log(state, actor_id, "power_resolved",
-                     f"{actor_label} sacrificou {old_card.label} com {title}{cost_note}.",
+                     PlayerText("chronicle.pactSacrifice", f"{actor_label} sacrificou {old_card.label} com {title}{cost_note}.", card=old_card.label, cost=cost_paid if cost_paid is not None else -1),
                      power_id=source_power_id, effective_power_id=effective_power_id, target_slot=target_slot)
             cls._emit_event(
                 state, event_sink, event_viewer_id, "power_resolved", actor_id=actor_id,
@@ -2120,7 +2137,7 @@ class LabMatchEngine:
             if actor_mods.upgrade_for(MARCA.value) == "marca_lucrativa":
                 p.focus = min(actor_max_focus, p.focus + 1)
             cls._log(state, actor_id, "power_resolved",
-                     f"{actor_label} marcou a carta privada #{target_slot + 1} {target_owner_genitive}.",
+                     PlayerText("chronicle.marked", f"{actor_label} marcou a carta privada #{target_slot + 1} {target_owner_genitive}.", slot=target_slot + 1),
                      power_id=source_power_id, effective_power_id=effective_power_id, target_slot=target_slot)
             cls._emit_event(
                 state, event_sink, event_viewer_id, "power_resolved", actor_id=actor_id,
@@ -2155,8 +2172,11 @@ class LabMatchEngine:
                 if d_gain > 0:
                     p.arcana += d_gain
                     actor_tel.arcana_gained_artifacts += d_gain
-            cls._log(state, actor_id, "power_resolved", f"{actor_label} dissipou {effect_name}.",
-                     power_id=source_power_id, effective_power_id=effective_power_id, target_slot=effect.slot)
+            cls._log(
+                state, actor_id, "power_resolved",
+                PlayerText("chronicle.dispelled", f"{actor_label} dissipou {effect_name}.", removedPowerId=effect.power.value),
+                power_id=source_power_id, effective_power_id=effective_power_id, target_slot=effect.slot,
+            )
             cls._emit_event(
                 state, event_sink, event_viewer_id, "power_resolved", actor_id=actor_id,
                 power_id=source_power_id.value, effective_power_id=effective_power_id.value,
@@ -2181,7 +2201,7 @@ class LabMatchEngine:
             )
             cls._log(
                 state, actor_id, "power_started",
-                f"{actor_label} usou {title}{cost_note} e observou as duas próximas cartas.",
+                PlayerText("chronicle.rushStarted", f"{actor_label} usou {title}{cost_note} e observou as duas próximas cartas.", cost=cost_paid if cost_paid is not None else -1),
                 power_id=INVESTIDA, effective_power_id=INVESTIDA,
             )
             cls._emit_event(
@@ -2197,7 +2217,7 @@ class LabMatchEngine:
             p.catalyst = Catalyst(charges=charges)
             cls._log(
                 state, actor_id, "power_resolved",
-                f"{actor_label} instalou {title}{cost_note}.",
+                PlayerText("chronicle.catalystInstalled", f"{actor_label} instalou {title}{cost_note}.", cost=cost_paid if cost_paid is not None else -1),
                 power_id=CATALISADOR, effective_power_id=CATALISADOR,
             )
             cls._emit_event(
@@ -2230,7 +2250,7 @@ class LabMatchEngine:
                     p.known_deck_positions[h.deck_cursor] = h.deck[0]
             cls._log(
                 state, actor_id, "power_resolved",
-                f"{actor_label} usou {title}{cost_note} e transmutou sua carta privada #{target_slot + 1}.",
+                PlayerText("chronicle.transmuted", f"{actor_label} usou {title}{cost_note} e transmutou sua carta privada #{target_slot + 1}.", slot=target_slot + 1, cost=cost_paid if cost_paid is not None else -1),
                 power_id=source_power_id, effective_power_id=effective_power_id, target_slot=target_slot,
             )
             viewer_p = h.players[event_viewer_id] if event_viewer_id in (0, 1) else p
@@ -2263,7 +2283,7 @@ class LabMatchEngine:
             )
             cls._log(
                 state, actor_id, "power_started",
-                f"{actor_label} ativou {title}{cost_note} e comprou duas cartas para escolher.",
+                PlayerText("chronicle.choiceStarted", f"{actor_label} ativou {title}{cost_note} e comprou duas cartas para escolher.", cost=cost_paid if cost_paid is not None else -1),
                 power_id=source_power_id, effective_power_id=effective_power_id,
             )
             viewer_p = h.players[event_viewer_id] if event_viewer_id in (0, 1) else p
@@ -2292,7 +2312,7 @@ class LabMatchEngine:
                 h.anchor_owners[target_slot] = actor_id
             cls._log(
                 state, actor_id, "power_resolved",
-                f"{actor_label} usou {title}{cost_note}: carta comunitária #{target_slot + 1} mudou de {old_comm.label} para {new_comm.label}.",
+                PlayerText("chronicle.rewrote", f"{actor_label} usou {title}{cost_note}: carta comunitária #{target_slot + 1} mudou de {old_comm.label} para {new_comm.label}.", slot=target_slot + 1, oldCard=old_comm.label, newCard=new_comm.label, cost=cost_paid if cost_paid is not None else -1),
                 power_id=source_power_id, effective_power_id=effective_power_id, target_slot=target_slot,
             )
             viewer_p = h.players[event_viewer_id] if event_viewer_id in (0, 1) else p
@@ -2321,7 +2341,7 @@ class LabMatchEngine:
             p.discarded_private.append(replaced)
             cls._log(
                 state, actor_id, "power_resolved",
-                f"{actor_label} usou {title}{cost_note} e recuperou uma carta privada descartada.",
+                PlayerText("chronicle.echoed", f"{actor_label} usou {title}{cost_note} e recuperou uma carta privada descartada.", cost=cost_paid if cost_paid is not None else -1),
                 power_id=source_power_id, effective_power_id=effective_power_id, target_slot=target_slot,
             )
             cls._emit_event(
@@ -2357,7 +2377,7 @@ class LabMatchEngine:
             )
             cls._log(
                 state, actor_id, "power_resolved",
-                f"{actor_label} usou {title}{cost_note} na carta privada #{target_slot + 1} {target_owner_genitive}; {focus_phrase}.",
+                PlayerText("chronicle.sawRivalCard", f"{actor_label} usou {title}{cost_note} na carta privada #{target_slot + 1} {target_owner_genitive}; {focus_phrase}.", focusGained=gained_focus, slot=target_slot + 1, cost=cost_paid if cost_paid is not None else -1),
                 power_id=source_power_id, effective_power_id=effective_power_id, target_slot=target_slot,
             )
             cls._emit_event(
@@ -2388,7 +2408,7 @@ class LabMatchEngine:
             )
             cls._log(
                 state, actor_id, "power_resolved",
-                f"{actor_label} usou {title}{cost_note}, observou o topo do baralho; {focus_phrase}.",
+                PlayerText("chronicle.sawDeck", f"{actor_label} usou {title}{cost_note}, observou o topo do baralho; {focus_phrase}.", focusGained=gained_focus, cost=cost_paid if cost_paid is not None else -1),
                 power_id=source_power_id, effective_power_id=effective_power_id,
             )
             cls._emit_event(
@@ -2412,7 +2432,7 @@ class LabMatchEngine:
             )
             cls._log(
                 state, actor_id, "power_started",
-                f"{actor_label} ativou {title}{cost_note} para inspecionar e ordenar o topo do baralho.",
+                PlayerText("chronicle.oracleStarted", f"{actor_label} ativou {title}{cost_note} para inspecionar e ordenar o topo do baralho.", cost=cost_paid if cost_paid is not None else -1),
                 power_id=source_power_id, effective_power_id=effective_power_id,
             )
             cls._emit_event(
@@ -2433,7 +2453,7 @@ class LabMatchEngine:
             opp.discarded_private.append(old_opp_card)
             cls._log(
                 state, actor_id, "power_resolved",
-                f"{actor_label} usou {title}{cost_note}, forçando a troca da carta privada #{target_slot + 1} {target_owner_genitive}.",
+                PlayerText("chronicle.disoriented", f"{actor_label} usou {title}{cost_note}, forçando a troca da carta privada #{target_slot + 1} {target_owner_genitive}.", slot=target_slot + 1, cost=cost_paid if cost_paid is not None else -1),
                 power_id=source_power_id, effective_power_id=effective_power_id, target_slot=target_slot,
             )
             is_viewer_victim = event_viewer_id == opp_id
@@ -2464,7 +2484,7 @@ class LabMatchEngine:
                         actor_tel.arcana_gained_artifacts += s_gain
             cls._log(
                 state, actor_id, "power_resolved",
-                f"{actor_label} usou {title}{cost_note}, bloqueando a próxima magia adversária.",
+                PlayerText("chronicle.silenced", f"{actor_label} usou {title}{cost_note}, bloqueando a próxima magia adversária.", cost=cost_paid if cost_paid is not None else -1),
                 power_id=source_power_id, effective_power_id=effective_power_id,
             )
             cls._emit_event(
@@ -2483,7 +2503,7 @@ class LabMatchEngine:
                 p.focus = min(actor_max_focus, p.focus + 1)
             cls._log(
                 state, actor_id, "power_resolved",
-                f"{actor_label} usou {title}{cost_note} para proteger sua carta privada #{target_slot + 1}.",
+                PlayerText("chronicle.shielded", f"{actor_label} usou {title}{cost_note} para proteger sua carta privada #{target_slot + 1}.", slot=target_slot + 1, cost=cost_paid if cost_paid is not None else -1),
                 power_id=source_power_id, effective_power_id=effective_power_id, target_slot=target_slot,
             )
             cls._emit_event(
@@ -2502,7 +2522,7 @@ class LabMatchEngine:
             h.anchor_owners[target_slot] = actor_id
             cls._log(
                 state, actor_id, "power_resolved",
-                f"{actor_label} usou {title}{cost_note} para ancorar a carta comunitária {h.community[target_slot].label}.",
+                PlayerText("chronicle.anchored", f"{actor_label} usou {title}{cost_note} para ancorar a carta comunitária {h.community[target_slot].label}.", card=h.community[target_slot].label, cost=cost_paid if cost_paid is not None else -1),
                 power_id=source_power_id, effective_power_id=effective_power_id, target_slot=target_slot,
             )
             cls._emit_event(
@@ -2535,7 +2555,8 @@ class LabMatchEngine:
         h.telemetry[actor_id].arcana_gained_guardian += arcana_gain
         h.telemetry[actor_id].guardian_activations += 1
         gains = " e ".join(f"+{amount} {name}" for amount, name in ((arcana_gain, "Arcana"), (focus_gain, "Foco")) if amount)
-        message = f"{ability.name} concedeu {gains}."
+        message = PlayerText("chronicle.guardianAbility", f"{ability.name} concedeu {gains}.",
+                             guardianId=ability_id, arcana=arcana_gain, focus=focus_gain)
         cls._log(state, actor_id, "guardian_ability", message)
         cls._emit_event(
             state, event_sink, event_viewer_id, "guardian_ability", actor_id=actor_id,
@@ -2582,8 +2603,11 @@ class LabMatchEngine:
         h.players[actor_id].transposition_uses_this_hand += 1
         h.telemetry[actor_id].transposition_result = origin or "failed"
         state.assert_invariants()
-        message = (f"Transposição Arcana trocou {old.label} por {requested.label}." if origin
-                   else "A troca de Transposição Arcana não se completou.")
+        message = (
+            PlayerText("chronicle.transposed", f"Transposição Arcana trocou {old.label} por {requested.label}.",
+                       oldCard=old.label, newCard=requested.label)
+            if origin else PlayerText("chronicle.transposeFailed", "A troca de Transposição Arcana não se completou.")
+        )
         cls._log(state, actor_id, "power_resolved", message, power_id=TRANSPOSICAO,
                  effective_power_id=TRANSPOSICAO, target_slot=slot)
         cls._emit_event(
@@ -2642,7 +2666,7 @@ class LabMatchEngine:
         cards_label = ", ".join(c.label for c in revealed_cards)
         cls._log(
             state, None, "phase_advance",
-            f"{to_phase.label} revelado: {cards_label}. Prioridade: {'Jogador' if h.first_actor_of_phase() == 0 else 'Adversário'}.",
+            PlayerText("chronicle.phaseRevealed", f"{to_phase.label} revelado: {cards_label}. Prioridade: {'Jogador' if h.first_actor_of_phase() == 0 else 'Adversário'}.", cards=cards_label, firstActorSeat=h.first_actor_of_phase()),
         )
         cls._emit_event(
             state, event_sink, event_viewer_id, "phase_advance",
@@ -2670,8 +2694,8 @@ class LabMatchEngine:
                 telemetry.arcana_gained_pact += player.arcana - before
                 telemetry.reached_arcana_capacity |= player.arcana == seat_max
                 cls._log(state, player.player_id, "pact_recovery",
-                         f"Pacto Arcano recuperou {player.arcana - before} Arcana para "
-                         f"{'o Jogador' if player.player_id == 0 else 'o Adversário'}.")
+                         PlayerText("chronicle.pactRecovery", f"Pacto Arcano recuperou {player.arcana - before} Arcana para "
+                         f"{'o Jogador' if player.player_id == 0 else 'o Adversário'}.", gain=player.arcana - before))
                 cls._emit_event(state, event_sink, event_viewer_id, "pact_recovery", actor_id=player.player_id,
                                 arcana_before=before, arcana_after=player.arcana,
                                 log_message=state.public_log[-1].message)
@@ -2713,7 +2737,7 @@ class LabMatchEngine:
                 if len(newly_revealed) == 2:
                     cls._log(
                         state, None, "sealed_reveal",
-                        f"{to_phase.label}: Carta Selada (#{sealed_slot + 1}) aberta privadamente para cada participante.",
+                        PlayerText("chronicle.sealedBoth", f"{to_phase.label}: Carta Selada (#{sealed_slot + 1}) aberta privadamente para cada participante.", slot=sealed_slot + 1),
                         target_slot=sealed_slot,
                     )
                     viewer_revealed = (
@@ -2735,7 +2759,7 @@ class LabMatchEngine:
                     who = "Jogador" if pid == 0 else "Adversário"
                     cls._log(
                         state, pid, "sealed_reveal",
-                        f"{to_phase.label}: {who} antecipou a abertura da Carta Selada (#{sealed_slot + 1}).",
+                        PlayerText("chronicle.sealedEarly", f"{to_phase.label}: {who} antecipou a abertura da Carta Selada (#{sealed_slot + 1}).", slot=sealed_slot + 1),
                         target_slot=sealed_slot,
                     )
                     viewer_revealed = (
@@ -2896,6 +2920,14 @@ class LabMatchEngine:
                 state.winner = 0 if state.scores[0] >= state.scores[1] else 1
         else:
             state.awaiting_next_hand = True
+        draw_limit = state.config.hand_limit if state.is_finished and state.winner is None else 0
+        msg = (
+            PlayerText("chronicle.showdownTie", msg, winningCategory=int(ev0.category), drawLimit=draw_limit)
+            if winner == -1 else PlayerText(
+                "chronicle.showdownWin", msg, score0=state.scores[0], score1=state.scores[1], drawLimit=draw_limit,
+                winningCategory=int((ev0, ev1)[winner].category), losingCategory=int((ev0, ev1)[1 - winner].category),
+            )
+        )
         cls._log(state, None if winner == -1 else winner, "showdown", msg)
 
         cls._emit_event(

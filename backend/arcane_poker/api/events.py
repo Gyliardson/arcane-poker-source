@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
+from arcane_poker.player_text import message_fields
+
 
 _ALLOWED_CARD_KEYS = ("id", "code", "rank", "rank_label", "suit", "suit_symbol", "label")
 
@@ -84,6 +86,7 @@ def serialize_authorized_step_events(raw_events: List[Dict[str, Any]], viewer_id
             "scores_after": ev.get("scores_after"),
             "comparison_explanation": ev.get("comparison_explanation"),
             "log_message": ev.get("log_message"),
+            **message_fields(ev.get("log_message")),
             "snapshot": ev.get("snapshot"),
         }
         sanitized.append(dto)

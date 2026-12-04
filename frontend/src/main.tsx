@@ -18,6 +18,7 @@ import '@fontsource/im-fell-english/latin-400-italic.css';
 import '@fontsource/im-fell-english-sc/latin-400.css';
 import '@fontsource/alfa-slab-one/latin-400.css';
 import App from './App';
+import { getInitialLanguage, I18nProvider } from './i18n';
 import './styles/tokens.css';
 import './styles/animations.css';
 import './styles/base.css';
@@ -28,8 +29,12 @@ import './styles/overhaul.css';
 import './styles/portalMenu.css';
 import './styles/consolidation.css';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+void getInitialLanguage().then(initial => {
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <I18nProvider initial={initial}>
+        <App />
+      </I18nProvider>
+    </React.StrictMode>
+  );
+});

@@ -1,6 +1,8 @@
 """Tests for Checkpoint 03: 10-Event Catalog, Sanctuary, Prep, Archive, preconditions & idempotency."""
 
+import json
 import random
+from pathlib import Path
 import pytest
 
 from arcane_poker.config.balance import PowerId as P
@@ -10,10 +12,13 @@ from arcane_poker.progression.events import (
     generate_catalog_event,
     generate_preparation_event,
     generate_sanctuary_event,
+    public_event_state,
 )
-from arcane_poker.progression.inventory import add_artifact, add_power_to_collection
+from arcane_poker.lab.power_catalog import GRIMOIRE_CONDITION, power_ids
+from arcane_poker.progression.inventory import add_artifact, add_power_to_collection, apply_power_upgrade
 from arcane_poker.progression.map_generator import generate_procedural_act_map
-from arcane_poker.progression.models import PowerInventory, RunBuildState
+from arcane_poker.progression.models import MAX_COLLECTION_SIZE, PowerInventory, RunBuildState
+from arcane_poker.progression.upgrades import get_power_upgrade_options
 
 
 def _build(fragments: int = 80) -> RunBuildState:
@@ -22,6 +27,73 @@ def _build(fragments: int = 80) -> RunBuildState:
         inventory=PowerInventory(collection=list(starter), grimoire=tuple(starter)),
         fragments=fragments,
     )
+
+
+@pytest.mark.parametrize(("upgraded", "quoted_fragments"), [(False, 45), (True, 55)])
+def test_pawn_public_quote_matches_the_applied_balance(upgraded, quoted_fragments):
+    build = _build()
+    pawn = P.CATALISADOR
+    add_power_to_collection(build, pawn)
+    if upgraded:
+        upgrade = get_power_upgrade_options(pawn.value)[0]
+        apply_power_upgrade(build, pawn, upgrade.upgrade_id)
+    event = generate_catalog_event("balanca_do_escriba", build, rng=random.Random(23), lives=2, max_lives=3, node_id="event")
+    stored = next(choice for choice in event["choices"] if choice["choice_id"] == "empenhar_feiticaria")
+    view = next(choice for choice in public_event_state(event, build)["choices"] if choice["choice_id"] == stored["choice_id"])
+    assert "fragments" not in stored["payload"]
+    assert view["payload"]["fragments"] == quoted_fragments
+    assert view["payload"]["free_rerolls"] == 1
+    assert str(quoted_fragments) in view["gain_summary"]
+
+    resolution = apply_catalog_event_choice(build, event, stored["choice_id"], lives=2, max_lives=3)
+    assert resolution["result"]["fragments"] == quoted_fragments
+    assert resolution["result"]["refreshes"] == 1
+    assert build.fragments == 80 + quoted_fragments
+    assert pawn not in build.inventory.collection
+
+
+def test_blood_bridge_at_collection_limit_quotes_its_actual_fallback():
+    build = _build()
+    for power in power_ids(GRIMOIRE_CONDITION):
+        if len(build.inventory.collection) == MAX_COLLECTION_SIZE:
+            break
+        if power not in build.inventory.collection:
+            add_power_to_collection(build, power)
+
+    act_map = generate_procedural_act_map(88888, 1)
+    node = next(n for n in act_map.nodes if n.layer == 1)
+    event = generate_catalog_event("encruzilhada_do_veu", build, rng=random.Random(23), lives=2, max_lives=3, node_id=node.node_id, act_map=act_map)
+    choice = next(choice for choice in public_event_state(event, build)["choices"] if choice["choice_id"] == "atravessar_fenda")
+    assert not choice["payload"]["power_id"]
+    assert choice["payload"]["fragments"] == 50
+    assert choice["payload"]["life_cost"] == 1
+
+    resolution = apply_catalog_event_choice(build, event, choice["choice_id"], lives=2, max_lives=3, act_map=act_map)
+    assert resolution["result"]["fragments"] == 50
+    assert resolution["result"]["lives_delta"] == -1
+    assert build.fragments == 130
+
+
+def test_all_journey_event_ids_and_choices_have_catalog_entries():
+    build = _build()
+    common = {"rng": random.Random(23), "lives": 2, "max_lives": 3, "node_id": "event"}
+    events = [generate_catalog_event(event_id, build, **common) for event_id in [*EVENT_SPECS, "arquivo_dos_selos"]]
+    special_scenes = [generate_preparation_event(build, **common), generate_sanctuary_event(build, **common)]
+    catalogs = Path(__file__).resolve().parents[1] / "frontend" / "src" / "i18n" / "catalogs"
+    for locale in ("pt-BR", "en", "es-419"):
+        backend_catalog = json.loads((catalogs / locale / "backend.json").read_text(encoding="utf-8"))
+        journey_catalog = json.loads((catalogs / locale / "journey.json").read_text(encoding="utf-8"))
+        missing = set()
+        for event in events:
+            missing.update(key for field in ("title", "subtitle", "description")
+                           if (key := f"content.event.{event['event_id']}.{field}") not in backend_catalog)
+        for event in special_scenes:
+            missing.update(key for field in ("title", "subtitle", "description")
+                           if (key := f"journey.event.scene.{event['event_id']}.{field}") not in journey_catalog)
+        for event in events + special_scenes:
+            missing.update(key for choice in event["choices"]
+                           if (key := f"journey.choice.{choice['choice_id']}.title") not in journey_catalog)
+        assert not missing, f"{locale}: {sorted(missing)}"
 
 
 def test_all_10_catalog_events_plus_archive_and_sanctuary_execute_atomically():

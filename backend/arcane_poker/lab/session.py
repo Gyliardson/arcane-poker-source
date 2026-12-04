@@ -14,6 +14,7 @@ from pathlib import Path
 from threading import RLock
 from typing import Any, Dict, List, Optional, Sequence
 
+from arcane_poker.player_text import PlayerText
 from arcane_poker.config.balance import ALL_POWER_IDS, ARCHETYPE_CONFIGS, POWER_SPECS, ArchetypeId, PowerId
 from arcane_poker.engine.actions import Action, ActionType, DecisionType, IllegalActionError
 from arcane_poker.engine.duel_rules import ConcentrateMode
@@ -22,7 +23,7 @@ from arcane_poker.lab.grimoire import FORMATION_SIZE
 from arcane_poker.lab.grimoire_builds import BUILDS
 from arcane_poker.lab.power_catalog import (
     CONDITIONS, GRIMOIRE, GRIMOIRE_CONDITION, GRIMOIRE_PILOTS, GRIMOIRE_VERSION, GRIMOIRE_VERSIONS, INVESTIDA,
-    P03_2A_VERSION, PLANNED_POWERS, power_condition, power_ids, power_spec,
+    P03_2A_VERSION, PLANNED_POWERS, power_condition, power_ids, power_spec, power_text_id,
 )
 from arcane_poker.lab.policies import choose_grimoire_reserve, describe_lab_policy, get_lab_policy
 from arcane_poker.lab.scenarios import LAB_SCENARIOS, ORDERED_SCENARIO_IDS
@@ -548,7 +549,7 @@ class LabSessionManager:
 
     def submit_action(self, action_dict: dict) -> dict:
         if self.active_match is None or self.session_config is None:
-            raise ValueError("Nenhuma sessão ativa no Laboratório.")
+            raise ValueError(PlayerText("errors.noLabSession", "Nenhuma sessão ativa no Laboratório."))
         if self.active_match.is_finished or self.active_match.awaiting_next_hand:
             raise IllegalActionError("Mão ou confronto aguardando continuação.")
 
@@ -565,7 +566,7 @@ class LabSessionManager:
 
     def start_next_hand(self, hand_number: Optional[int] = None) -> dict:
         if self.active_match is None:
-            raise ValueError("Nenhuma sessão ativa no Laboratório.")
+            raise ValueError(PlayerText("errors.noLabSession", "Nenhuma sessão ativa no Laboratório."))
         if hand_number is not None and hand_number != self.active_match.hand_number:
             raise IllegalActionError("Esta mão já foi encerrada. Atualize o duelo para continuar.")
         sink: List[dict] = []
@@ -626,6 +627,8 @@ class LabSessionManager:
                 rules_detail = f"{rules_detail} [Aprimoramento — {upg_spec.name}: {upg_spec.summary}]"
             out.append({
                 "id": sp.id.value,
+                "text_id": power_text_id(pid, cfg.power_condition,
+                                         unrestricted_pressagio=not cfg.use_v053_power_windows),
                 "name": sp.name,
                 "category": sp.category.value,
                 "base_cost": base_cost,

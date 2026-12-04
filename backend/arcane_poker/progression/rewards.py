@@ -6,6 +6,7 @@ import random
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from arcane_poker.player_text import PlayerText
 from arcane_poker.config.balance import PowerCategory, PowerId
 from arcane_poker.lab.power_catalog import GRIMOIRE_CONDITION, power_ids, power_spec
 from arcane_poker.progression.artifacts import ARTIFACT_CATALOG, ORDERED_ARTIFACT_IDS
@@ -420,13 +421,13 @@ def reroll_reward_offers(
 ) -> RewardScreenState:
     """Reroll non-cache offers with bounded cap (2), free-reroll consumption, and unseen pool guard."""
     if reward_state.rerolls_used >= reward_state.max_rerolls:
-        raise ValueError("Limite máximo de rerolls atingido nesta recompensa.")
+        raise ValueError(PlayerText("errors.rewardRefreshLimit", "Limite máximo de rerolls atingido nesta recompensa."))
 
     cost = reward_state.next_reroll_cost(build)
     if cost is None:
-        raise ValueError("Limite máximo de rerolls atingido nesta recompensa.")
+        raise ValueError(PlayerText("errors.rewardRefreshLimit", "Limite máximo de rerolls atingido nesta recompensa."))
     if cost > 0 and build.fragments < cost:
-        raise ValueError(f"Fragmentos insuficientes para reroll (necessário: {cost}).")
+        raise ValueError(PlayerText("errors.shardsRequired", f"Fragmentos insuficientes para reroll (necessário: {cost}).", cost=cost))
 
     # Probe unseen offers strictly before charging cost so exhausted pools remain atomic
     seen_before = list(dict.fromkeys([*reward_state.seen_offer_ids, *(o.offer_id for o in reward_state.offers if o.axis != "cache")]))
@@ -445,7 +446,7 @@ def reroll_reward_offers(
     )
     fresh_non_cache = [o for o in probe.offers if o.axis != "cache"]
     if not fresh_non_cache:
-        raise ValueError("Não há novas recompensas inéditas disponíveis para reroll.")
+        raise ValueError(PlayerText("errors.noDifferentRewards", "Não há novas recompensas inéditas disponíveis para reroll."))
 
     if cost == 0:
         build.free_rerolls -= 1
@@ -471,7 +472,7 @@ def claim_reward_offer(
     """Validate and apply a selected reward offer atomically; returns applied summary & new lives."""
     offer = next((o for o in reward_state.offers if o.offer_id == offer_id), None)
     if offer is None:
-        raise ValueError(f"Oferta de recompensa inválida: {offer_id}")
+        raise ValueError(PlayerText("errors.rewardUnavailable", f"Oferta de recompensa inválida: {offer_id}"))
 
     if offer.axis == "power":
         pid = PowerId(str(offer.payload["power_id"]))
@@ -486,7 +487,7 @@ def claim_reward_offer(
             specs = get_power_upgrade_options(pid.value)
             chosen_uid = branch_upgrade_id or (str(offer.payload["upgrade_id"]) if "upgrade_id" in offer.payload else None)
             if chosen_uid is None:
-                raise ValueError("Selecione qual caminho de especialização deseja aplicar.")
+                raise ValueError(PlayerText("errors.chooseUpgradePath", "Selecione qual caminho de especialização deseja aplicar."))
             apply_power_upgrade(build, pid, chosen_uid)
             chosen_spec = next(s for s in specs if s.upgrade_id == chosen_uid)
             reward_state.claimed_offer_id = offer_id

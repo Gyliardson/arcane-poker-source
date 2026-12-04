@@ -162,6 +162,7 @@ class RunState:
                     "encounter_number": i + 1,
                     "act": e.act,
                     "name": e.name,
+                    "enemy_id": e.enemy_id,
                     "archetype": e.archetype.value,
                     "is_boss": e.is_boss,
                     "modifier_id": e.modifier_id.value,
@@ -200,7 +201,12 @@ class RunState:
             "equipped_powers": [p.value for p in self.equipped_powers],
             "draft_stage": self.draft_stage,
             "current_offer": [
-                {"power_id": o.power_id.value, "slot_role": o.slot_role, "reason": o.reason}
+                {
+                    "power_id": o.power_id.value,
+                    "slot_role": o.slot_role,
+                    "reason": o.reason,
+                    **({"reason_key": o.reason_key} if o.reason_key else {}),
+                }
                 for o in self.current_offer
             ],
             "current_event": (
@@ -260,7 +266,7 @@ class RunState:
             equipped_powers=[PowerId(p) for p in data["equipped_powers"]],
             draft_stage=int(data.get("draft_stage", 0)),
             current_offer=[
-                RewardOption(PowerId(o["power_id"]), o["slot_role"], o["reason"])
+                RewardOption(PowerId(o["power_id"]), o["slot_role"], o["reason"], o.get("reason_key"))
                 for o in data.get("current_offer", [])
             ],
             current_event=ev_obj,
@@ -389,6 +395,7 @@ class RunManager:
         enc = run.current_encounter
         run.last_match_summary = {
             "encounter_number": enc.encounter_index,
+            "enemy_id": enc.enemy_id,
             "enemy_name": enc.name,
             "is_boss": enc.is_boss,
             "player_won": player_won,

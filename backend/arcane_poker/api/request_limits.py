@@ -2,6 +2,9 @@
 
 from starlette.responses import JSONResponse
 
+from arcane_poker.api.player_errors import error_payload
+from arcane_poker.player_text import PlayerText
+
 
 class CommandBodyLimit:
     def __init__(self, app, limit: int) -> None:
@@ -20,7 +23,7 @@ class CommandBodyLimit:
                 return
             chunk = message.get("body", b"")
             if len(body) + len(chunk) > self.limit:
-                response = JSONResponse({"detail": "O pedido excede o tamanho permitido."}, status_code=413)
+                response = JSONResponse(error_payload(PlayerText("errors.commandTooLarge", "O pedido excede o tamanho permitido.")), status_code=413)
                 await response(scope, receive, send)
                 return
             body.extend(chunk)

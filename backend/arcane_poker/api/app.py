@@ -16,6 +16,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from arcane_poker.api.player_errors import command_error, error_payload, localized_http_error, player_error
+from arcane_poker.player_text import PlayerText
 from arcane_poker.api.journey_routes import register_journey_routes
 from arcane_poker.api.lab_routes import register_lab_routes, register_public_grimoire
 from arcane_poker.api.player_sessions import PlayerSessions, PreviewIdentity
@@ -113,6 +115,7 @@ def create_app(
         openapi_url=None if isolated else "/openapi.json",
         lifespan=isolated_lifespan if isolated else None,
     )
+    app.add_exception_handler(HTTPException, localized_http_error)
     identity = None
     players = None
     session = None
@@ -156,7 +159,7 @@ def create_app(
         owner = identity.resolve(request)
         if owner is None:
             if response is None:
-                raise HTTPException(401, detail="Sua sessão expirou. Volte ao menu para jogar.")
+                raise player_error(401, "errors.sessionExpired", "Sua sessão expirou. Volte ao menu para jogar.")
             owner = identity.issue(response)
         with players.lease(owner) as entry, entry.lock:
             if entry.game is None:
@@ -183,19 +186,19 @@ def create_app(
             origin = request.headers.get("origin")
             same_origin = f"{request.url.scheme}://{request.url.netloc}"
             if (origin and origin != same_origin) or request.headers.get("sec-fetch-site") == "cross-site":
-                return JSONResponse({"detail": "Origem indisponível."}, status_code=403)
+                return JSONResponse(error_payload(PlayerText("errors.originUnavailable", "Origem indisponível.")), status_code=403)
             response = await call_next(request)
             response.headers["Cache-Control"] = "no-store"
             return response
 
         @app.exception_handler(RequestValidationError)
         async def invalid_request(request: Request, exc: RequestValidationError):
-            return JSONResponse({"detail": "Dados inválidos para esta ação."}, status_code=422)
+            return JSONResponse(error_payload(PlayerText("errors.invalidCommand", "Dados inválidos para esta ação.")), status_code=422)
 
         @app.exception_handler(OSError)
         async def storage_error(request: Request, exc: OSError):
             logger.error("Could not read or write player storage (%s)", type(exc).__name__)
-            return JSONResponse({"detail": "Não foi possível acessar o progresso. Tente novamente."}, status_code=503)
+            return JSONResponse(error_payload(PlayerText("errors.progressUnavailable", "Não foi possível acessar o progresso. Tente novamente.")), status_code=503)
 
     @app.get("/api/health")
     def health():
@@ -222,7 +225,7 @@ def create_app(
     @app.post("/api/settings")
     def update_settings(req: UpdateSettingsRequest, request: Request):
         if isolated and req.ai_policy_mode is not None:
-            raise HTTPException(400, detail="Configuração de rival indisponível.")
+            raise player_error(400, "errors.rivalConfigurationUnavailable", "Configuração de rival indisponível.")
         if web is not None:
             with web.player(request) as (principal, snapshots):
                 return web.profile(principal, snapshots).update_settings(**req.model_dump())
@@ -253,7 +256,7 @@ def create_app(
         try:
             return session.migrate_legacy_run()
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @local_routes.get("/api/replays")
     @serialize_local
@@ -279,7 +282,7 @@ def create_app(
         try:
             return session.pick_draft(req.power_id)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @local_routes.post("/api/run/equip")
     @serialize_local
@@ -287,7 +290,7 @@ def create_app(
         try:
             return session.equip_and_start_match(req.power_ids)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @local_routes.post("/api/match/action")
     @serialize_local
@@ -295,7 +298,7 @@ def create_app(
         try:
             return session.submit_match_action(req.model_dump())
         except (IllegalActionError, ValueError) as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @local_routes.post("/api/match/next-hand")
     @serialize_local
@@ -303,7 +306,7 @@ def create_app(
         try:
             return session.start_next_hand()
         except (IllegalActionError, ValueError) as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @local_routes.post("/api/match/continue")
     @serialize_local
@@ -311,7 +314,7 @@ def create_app(
         try:
             return session.continue_after_match()
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @local_routes.post("/api/run/reward/reroll")
     @serialize_local
@@ -319,7 +322,7 @@ def create_app(
         try:
             return session.reroll_reward()
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @local_routes.post("/api/run/reward/claim")
     @serialize_local
@@ -327,7 +330,7 @@ def create_app(
         try:
             return session.claim_reward(req.power_id, req.replace_power_id)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @local_routes.post("/api/run/event/choose")
     @serialize_local
@@ -335,7 +338,7 @@ def create_app(
         try:
             return session.resolve_event(req.choice_id, req.replace_power_id)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     @local_routes.get("/api/ai/lab")
     @serialize_local
@@ -353,7 +356,7 @@ def create_app(
                 seed=req.seed,
             )
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            raise command_error(e)
 
     if not isolated:
         app.include_router(local_routes)
@@ -363,7 +366,7 @@ def create_app(
 
     @app.api_route("/api/{unmatched:path}", methods=["GET", "POST"], include_in_schema=False)
     def unknown_api(unmatched: str):
-        raise HTTPException(404, detail="Recurso indisponível.")
+        raise player_error(404, "errors.resourceUnavailable", "Recurso indisponível.")
 
     if web is None and f_dist.is_dir() and (f_dist / "index.html").is_file():
         app.mount("/", StaticFiles(directory=f_dist, html=True), name="frontend")

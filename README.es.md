@@ -12,6 +12,8 @@ Las imágenes corresponden a una compilación local anterior. El Portal muestra 
 
 [Showdown y comparación de manos](reports/goal07_2b/captures/showdown_1024x768.png)
 
+Juega en portugués de Brasil, inglés o español de Latinoamérica. Cambia de idioma en **Configuración > Idioma**, incluso durante un duelo. [Guía de internacionalización](docs/INTERNATIONALIZATION.md).
+
 ## Arquitectura
 
 El motor Python controla el mazo, las acciones legales y los resultados. FastAPI entrega al cliente React la vista autorizada y la secuencia de eventos. Las cartas ocultas, las semillas internas y las acciones futuras permanecen en el servidor. El backend alojado guarda el progreso en transacciones PostgreSQL y serializa las escrituras por jugador. La función de Pages comprueba el origen y reenvía las solicitudes de la API. El modo local usa JSON y no requiere servicios alojados. [Arquitectura](docs/ARCHITECTURE.md) · [Reglas](docs/RULES_AND_POWERS.md)
@@ -38,6 +40,7 @@ La CI del repositorio de desarrollo comprueba estilo, tipos, pruebas unitarias y
 
 ```powershell
 Push-Location frontend
+npm run check:i18n
 node --test tests/*.test.mjs
 Pop-Location
 ```

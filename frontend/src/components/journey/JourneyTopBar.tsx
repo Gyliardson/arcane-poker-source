@@ -1,4 +1,6 @@
 import React from 'react';
+import { useI18n } from '../../i18n';
+import { domainName, domainText } from './journeyContent';
 import type { ActMapDTO, JourneyMode, JourneyNodeDTO } from '../../types/game';
 import {
   BrandCrestIcon,
@@ -46,9 +48,11 @@ export const JourneyTopBar: React.FC<Props> = ({
   onAbandon,
   onBackToMenu,
 }) => {
+  const { t, formatNumber } = useI18n();
   const isChronicle = mode === 'chronicle';
+  const localizedDomain = actMap ? domainName(t, actMap) : '';
   const layerLabel = actMap
-    ? `Camada ${Math.max(1, (actMap.current_layer ?? -1) + 1)}/${actMap.total_layers}`
+    ? t('journey.layer', { current: Math.max(1, (actMap.current_layer ?? -1) + 1), total: actMap.total_layers })
     : '';
 
   return (
@@ -58,23 +62,21 @@ export const JourneyTopBar: React.FC<Props> = ({
           <BrandCrestIcon size={32} className="topbar-crest-img" />
           <div className="topbar-title-stack">
             <span>ARCANE</span>
-            <span>{isChronicle ? 'CRÔNICA' : 'EXPEDIÇÃO'}</span>
+            <span>{t(isChronicle ? 'journey.mode.chronicle' : 'journey.mode.expedition')}</span>
           </div>
         </div>
 
         {actMap && (
           <span
             className={`journey-domain-plaque theme-${actMap.domain_theme}`}
-            title={`${actMap.domain_name} — ${actMap.domain_subtitle}`}
+            title={t('journey.domainTooltip', { domain: localizedDomain, subtitle: domainText(t, actMap, 'subtitle') })}
             data-testid="journey-domain-plaque"
           >
-            {isChronicle || actMap.domain_name.startsWith('Crônica')
-              ? actMap.domain_name
-              : `Ato ${actMap.act_roman} · ${actMap.domain_name}`}
+            {isChronicle ? localizedDomain : t('journey.domainAct', { act: actMap.act_roman, domain: localizedDomain })}
           </span>
         )}
 
-        <div className="journey-lives-pill tabular-nums" title={`Vitalidade: ${lives}/${maxLives}`} data-testid="journey-lives">
+        <div className="journey-lives-pill tabular-nums" role="img" aria-label={t('journey.vitalityTooltip', { current: lives, total: maxLives })} title={t('journey.vitalityTooltip', { current: lives, total: maxLives })} data-testid="journey-lives">
           {Array.from({ length: maxLives }).map((_, i) => (
             <HeartIcon key={i} size={14} filled={i < lives} />
           ))}
@@ -83,23 +85,23 @@ export const JourneyTopBar: React.FC<Props> = ({
 
         <div
           className="journey-fragments-pill tabular-nums"
-          title="Fragmentos Arcanos: moeda exclusiva da jornada (distinta da Arcana dos duelos)"
+          title={t('journey.fragmentHelp')}
           data-testid="journey-fragments"
         >
           <FragmentShardIcon size={14} />
-          <strong>{fragments}</strong>
-          <span>Frag.</span>
+          <strong>{formatNumber(fragments)}</strong>
+          <span>{t('journey.shardsShort')}</span>
         </div>
 
         {freeRerolls > 0 && (
-          <div className="topbar-meta-chip tabular-nums" title="Rerolls gratuitos disponíveis" data-testid="journey-free-rerolls">
+          <div className="topbar-meta-chip tabular-nums" title={t('journey.freeRollsHelp')} data-testid="journey-free-rerolls">
             <RerollIcon size={13} />
-            <span>{freeRerolls} grátis</span>
+            <span>{t('journey.freeRolls', { count: freeRerolls })}</span>
           </div>
         )}
 
-        <div className="topbar-meta-chip tabular-nums" title="Artefatos Passivos equipados">
-          <span>Relíquias {equippedArtifactsCount}/{maxEquippedArtifacts}</span>
+        <div className="topbar-meta-chip tabular-nums" title={t('journey.relicHelp')}>
+          <span>{t('journey.relicCount', { current: equippedArtifactsCount, total: maxEquippedArtifacts })}</span>
         </div>
 
         {layerLabel && (
@@ -114,7 +116,7 @@ export const JourneyTopBar: React.FC<Props> = ({
           type="button"
           className={`topbar-btn topbar-btn-icon ${muted ? 'muted' : ''}`}
           onClick={onToggleMute}
-          aria-label={muted ? 'Reativar áudio' : 'Silenciar áudio'}
+          aria-label={t(muted ? 'journey.audioOn' : 'journey.audioOff')}
           aria-pressed={muted}
         >
           {muted ? <VolumeMuteIcon size={15} /> : <VolumeOnIcon size={15} />}
@@ -122,7 +124,7 @@ export const JourneyTopBar: React.FC<Props> = ({
 
         <button type="button" className="topbar-btn" onClick={onOpenSettings}>
           <SettingsIcon size={15} />
-          <span>Opções</span>
+          <span>{t('journey.options')}</span>
         </button>
 
         <button
@@ -130,18 +132,18 @@ export const JourneyTopBar: React.FC<Props> = ({
           className="topbar-btn"
           disabled={busy}
           onClick={onAbandon}
-          title="Reiniciar esta jornada com nova formação"
+          title={t('journey.restartTooltip')}
           data-testid="btn-journey-abandon"
         >
-          <span>Reiniciar</span>
+          <span>{t('journey.restart')}</span>
         </button>
 
         <button
           type="button"
           className="topbar-btn topbar-btn-icon"
           onClick={onBackToMenu}
-          title="Voltar ao Menu Principal"
-          aria-label="Menu Principal"
+          title={t('journey.returnToMenu')}
+          aria-label={t('journey.menu')}
           data-testid="btn-journey-menu"
         >
           <MenuIcon size={15} />

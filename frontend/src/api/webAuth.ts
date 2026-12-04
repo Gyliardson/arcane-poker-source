@@ -1,10 +1,10 @@
 import type { AuthError } from '@supabase/auth-js';
+import { PlayerMessageError } from '../i18n/playerError';
 
 export const webBuild = import.meta.env.MODE === 'web';
 export const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
 export const googleEnabled = import.meta.env.VITE_WEB_GOOGLE_ENABLED === '1';
 
-const ACCOUNT_UNAVAILABLE = 'Não foi possível acessar a conta. Tente novamente.';
 const CLOSED_SESSION_ERRORS = new Set([
   'session_expired', 'user_not_found', 'refresh_token_not_found',
 ]);
@@ -29,14 +29,14 @@ function auth() {
 
 async function session() {
   const { data, error } = await (await auth()).getSession();
-  if (error) throw new Error(ACCOUNT_UNAVAILABLE);
+  if (error) throw new PlayerMessageError('app.accountUnavailable');
   return data.session;
 }
 
 export async function accessToken() {
   const current = await session();
   if (owner && owner !== current?.user.id) {
-    throw new Error('A sessão mudou. Atualize a página para continuar.');
+    throw new PlayerMessageError('app.sessionChanged');
   }
   if (current) owner = current.user.id;
   return current?.access_token;
@@ -76,7 +76,7 @@ export async function startVisitor(captchaToken?: string) {
   const start = async () => {
     if (await accessToken()) return;
     const { data, error } = await (await auth()).signInAnonymously({ options: { captchaToken } });
-    if (error || !data.session) throw new Error('Não foi possível iniciar como visitante. Tente novamente.');
+    if (error || !data.session) throw new PlayerMessageError('app.visitorFailed');
     owner = data.session.user.id;
   };
   await (navigator.locks ? navigator.locks.request('arcane-web-visitor', start) : start());
@@ -87,14 +87,14 @@ export async function connectGoogle(anonymous: boolean) {
   const sdk = await auth();
   const credentials = { provider: 'google' as const, options: { redirectTo: `${location.origin}/`, skipBrowserRedirect: true } };
   const result = anonymous ? await sdk.linkIdentity(credentials) : await sdk.signInWithOAuth(credentials);
-  if (result.error || !result.data.url) throw new Error('Não foi possível abrir o Google. Tente novamente.');
+  if (result.error || !result.data.url) throw new PlayerMessageError('app.googleFailed');
   location.assign(result.data.url);
 }
 
 export async function signOut() {
   await accessToken();
   const { error } = await (await auth()).signOut({ scope: 'local' });
-  if (error) throw new Error('Não foi possível encerrar a sessão. Tente novamente.');
+  if (error) throw new PlayerMessageError('app.signOutFailed');
   location.replace('/');
 }
 
@@ -112,6 +112,6 @@ export function consumeOAuthError() {
   url.hash = '';
   history.replaceState(null, '', url);
   return code === 'identity_already_exists' || code === 'email_exists'
-    ? 'Esta conta Google já pertence a outro perfil. Seu progresso de visitante continua nesta sessão.'
-    : 'O Google não confirmou a operação. Você pode tentar novamente.';
+    ? 'account.googleAlreadyLinked'
+    : 'account.googleNotConfirmed';
 }
