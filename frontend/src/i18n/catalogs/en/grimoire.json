@@ -45,5 +45,6 @@
   "grimoire.build.controle": "Control",
   "grimoire.build.preparacao": "Setup",
   "grimoire.build.risco": "Risk and reward",
-  "grimoire.build.hibrida": "Hybrid"
+  "grimoire.build.hibrida": "Hybrid",
+  "grimoire.reorderHint": "Open the medallion to choose a spell, or drag the entire card to swap positions."
 }

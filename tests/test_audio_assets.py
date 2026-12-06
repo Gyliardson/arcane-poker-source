@@ -283,3 +283,16 @@ def test_goal06_2_complete_sonic_identity_and_dynamic_menu():
         assert fp.exists() and fp.read_bytes()[:4] == b"OggS"
 
 
+
+
+def test_canonical_code_license_and_audio_scope_are_aligned():
+    from hashlib import sha256
+    approved = ROOT / "LICENSES" / "PolyForm-Noncommercial-1.0.0.txt"
+    assert (ROOT / "LICENSE").read_bytes() == approved.read_bytes()
+    assert sha256(approved.read_bytes()).hexdigest() == "ffcca38841adb694b6f380647e15f17c446a4d1656fed51a1e2041d064c94cc8"
+    assert sha256((ROOT / "LICENSES" / "Arcane-Poker-MIT-Historical.txt").read_bytes()).hexdigest() == "a3158d1f44861a7c243cc33e840e2207c54f7a943db75c1ccd23c3bd1c39aaa6"
+    assert sha256((ROOT / "NOTICE").read_bytes()).hexdigest() == "facaddf53f695dc41dc21d2e8631a3fa3cb8d7a649b4808fb812dd9477328d20"
+    for path in ("docs/AUDIO_PROVENANCE_MANIFEST.json", "frontend/public/audio/manifest.json"):
+        manifest = json.loads((ROOT / path).read_text(encoding="utf-8"))
+        assert manifest["code_license"] == "PolyForm-Noncommercial-1.0.0"
+        assert manifest["code_license_scope"] == "Eligible original project code in source and compiled distributions. See LICENSING.md for scope and historical grants."

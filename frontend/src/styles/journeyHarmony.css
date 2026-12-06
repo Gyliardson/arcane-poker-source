@@ -1,0 +1,2918 @@
+/* Journey presentation loads with JourneyScreen. Shared materials live in visualHarmony.css. */
+
+/* =========================================================
+   0. PT-19 TRANSVERSAL ADAPTIVE SPATIAL COMPOSITION GRAMMAR
+   ========================================================= */
+@media (min-width: 1800px) {
+  :root {
+    --vh-stage-focused: 1440px;
+    --vh-stage-wide: 1620px;
+  }
+}
+
+@media (min-width: 2400px) {
+  :root {
+    --vh-stage-focused: 1520px;
+    --vh-stage-wide: 1740px;
+  }
+}
+
+.journey-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Fix PT-19 Topbar Alignment on desktop & ultrawide without overriding mobile wrap */
+@media (min-width: 960px) {
+  .journey-root > .run-topbar,
+  .journey-root > .journey-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding-inline: max(18px, calc((100% - var(--vh-stage-wide)) / 2));
+  }
+
+  .journey-root > .journey-topbar .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+
+  .journey-root > .journey-topbar .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+}
+
+/* Optical vertical framing (~46% visual axis) without stretching cards or crowding compact screens */
+.journey-root .journey-stage-screen {
+  flex: 1 0 auto;
+  width: min(var(--vh-stage-focused), 100%);
+  min-height: calc(100vh - 50px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  padding: clamp(14px, 3vh, 38px) 22px clamp(22px, 6.2vh, 72px);
+}
+
+.journey-root .journey-stage-screen.vh-stage-wide {
+  width: min(var(--vh-stage-wide), 100%);
+}
+
+@media (max-height: 760px), (max-width: 1120px) {
+  .journey-root .journey-stage-screen {
+    justify-content: flex-start;
+    min-height: auto;
+    padding: 10px 16px 18px;
+  }
+}
+
+/* =========================================================
+   3. JOURNEY PREP SCREEN (B.3 PARCHMENT DOSSIER + FELT ALTAR)
+   ========================================================= */
+.sanctuary-chamber-shell.prep-wartable-shell.vh-prep-workbench {
+  background-color: var(--vh-wood-mid);
+  background-image:
+    radial-gradient(ellipse at 36% 14%, rgba(168, 108, 48, 0.24) 0%, rgba(34, 21, 16, 0.88) 58%, rgba(14, 9, 8, 0.98) 100%),
+    url('../assets/pixel/textures/wood-tile.png');
+  padding: 16px 20px;
+  min-height: auto;
+  flex: 0 1 auto;
+}
+
+.vh-prep-workbench .prep-v2-grid {
+  align-items: stretch;
+  gap: 16px;
+}
+
+.vh-prep-workbench .prep-dossier-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-color: var(--vh-parchment-mid);
+  background-image:
+    radial-gradient(ellipse at 50% 14%, rgba(255, 251, 239, 0.74) 0%, rgba(232, 216, 184, 0.4) 66%, rgba(182, 154, 108, 0.48) 100%),
+    url('../assets/pixel/textures/parchment-tile.png');
+  color: var(--vh-parchment-ink);
+  border: 2px solid var(--vh-parchment-border);
+  border-radius: 5px;
+  padding: 15px 17px;
+  box-shadow: inset 0 0 26px rgba(105, 76, 34, 0.26), 0 14px 28px rgba(0, 0, 0, 0.52);
+}
+
+.vh-prep-workbench .prep-dossier-col .prep-rival-banner {
+  background: rgba(255, 250, 236, 0.58);
+  border: 1px solid rgba(116, 84, 38, 0.38);
+  box-shadow: none;
+  color: var(--vh-parchment-ink);
+}
+
+.vh-prep-workbench .prep-dossier-col .prep-rival-banner .badge-pill {
+  background: rgba(28, 20, 12, 0.9);
+  border-color: rgba(168, 124, 48, 0.65);
+  color: var(--gold-spec);
+}
+
+.vh-prep-workbench .prep-dossier-col .journey-title {
+  color: #1c1306;
+  text-shadow: none;
+}
+.vh-prep-workbench .prep-dossier-col .journey-subtitle,
+.vh-prep-workbench .prep-dossier-col .jcc-desc {
+  color: #322618;
+}
+.vh-prep-workbench .prep-dossier-col .prep-emblem-socket {
+  background: radial-gradient(circle at 38% 30%, #2b2114, #120e09);
+  border-color: #8a6729;
+}
+.vh-prep-workbench .prep-dossier-col .prep-inset-ledger {
+  background: rgba(52, 34, 15, 0.08);
+  border: 1px solid rgba(138, 103, 41, 0.38);
+  color: #24190c;
+  box-shadow: none;
+}
+.vh-prep-workbench .prep-dossier-col .prep-inset-ledger .j-block-label,
+.vh-prep-workbench .prep-dossier-col .prep-wagers-block .j-block-label {
+  color: var(--vh-parchment-eyebrow);
+}
+.vh-prep-workbench .prep-dossier-col .enemy-power-tag {
+  background: rgba(24, 18, 12, 0.9);
+  border-color: rgba(168, 124, 48, 0.6);
+  color: var(--gold-spec);
+}
+.vh-prep-workbench .prep-dossier-col .enemy-power-unknown {
+  background: rgba(52, 34, 15, 0.14);
+  border-color: rgba(116, 84, 38, 0.45);
+  color: #5c421b;
+}
+.vh-prep-workbench .prep-dossier-col .prep-wagers-block {
+  background: rgba(52, 34, 15, 0.08);
+  border: 1px solid rgba(138, 103, 41, 0.38);
+  box-shadow: none;
+}
+.vh-prep-workbench .prep-dossier-col .journey-wager-btn {
+  background: rgba(255, 250, 238, 0.72);
+  border-color: rgba(138, 103, 41, 0.44);
+  color: #211608;
+}
+.vh-prep-workbench .prep-dossier-col .journey-wager-btn:hover:not(:disabled) {
+  background: rgba(255, 249, 232, 0.96);
+  border-color: #8a5c12;
+}
+.vh-prep-workbench .prep-dossier-col .journey-wager-btn.active,
+.vh-prep-workbench .prep-dossier-col .journey-wager-btn.selected {
+  background: linear-gradient(180deg, rgba(240, 207, 123, 0.52), rgba(188, 138, 44, 0.34));
+  border-color: #8a5c12;
+  box-shadow: 0 0 0 1px #c99f49, inset 0 1px 0 rgba(255, 251, 236, 0.65);
+}
+.vh-prep-workbench .prep-dossier-col .wager-payout-pill {
+  background: rgba(24, 18, 12, 0.92);
+  border: 1px solid rgba(168, 124, 48, 0.68);
+  color: var(--gold-spec);
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+.vh-prep-workbench .prep-dossier-col .journey-relic-pill {
+  background: rgba(24, 18, 12, 0.92);
+  border-color: rgba(168, 124, 48, 0.65);
+  color: var(--gold-spec);
+}
+.vh-prep-workbench .prep-dossier-col .jwb-name,
+.vh-prep-workbench .prep-dossier-col .jwb-top strong,
+.vh-prep-workbench .prep-dossier-col .journey-wager-btn strong {
+  color: #1c1306;
+}
+.vh-prep-workbench .prep-dossier-col .jwb-desc {
+  color: #3e2f1c;
+}
+.vh-prep-workbench .prep-dossier-col .jwb-cost {
+  background: rgba(24, 18, 12, 0.9);
+  color: var(--gold-spec);
+  border-color: rgba(168, 124, 48, 0.6);
+}
+.vh-prep-workbench .prep-dossier-col .jwb-warn {
+  color: #8b1e2c;
+}
+.vh-prep-workbench .prep-dossier-col .journey-rival-specialty {
+  background: rgba(116, 84, 38, 0.13);
+  border: 1px solid rgba(116, 84, 38, 0.42);
+  border-inline-start: 3px solid #9c6e24;
+  border-radius: 4px;
+  padding: 6px 9px;
+  color: #251c11;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+.vh-prep-workbench .prep-dossier-col .journey-rival-specialty p,
+.vh-prep-workbench .prep-dossier-col .journey-rival-specialty strong {
+  color: #211608;
+}
+/* High-contrast engraved seal tags on ivory parchment (PT-08 Guardian/Counterplay legibility) */
+.vh-prep-workbench .prep-dossier-col .jrs-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  margin-right: 4px;
+  border-radius: 3px;
+  background: #24190c;
+  border: 1px solid #9c722c;
+  color: var(--gold-spec);
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.vh-prep-workbench .prep-dossier-col .jrs-tag.jrs-guardian {
+  background: #2b1342;
+  border-color: #9e5ed4;
+  color: #f3dcff;
+}
+.vh-prep-workbench .prep-dossier-col .jrs-tag.jrs-counter {
+  background: #0d3627;
+  border-color: #2c966b;
+  color: #b7fce2;
+}
+.vh-prep-workbench .prep-dossier-col .prep-cta-stack {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.vh-prep-workbench .prep-altar-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-color: var(--felt-mid);
+  background-image:
+    radial-gradient(ellipse at 50% 34%, rgba(36, 120, 97, 0.44) 0%, rgba(12, 47, 38, 0.82) 58%, rgba(5, 22, 18, 0.96) 100%),
+    url('../assets/pixel/textures/felt-tile.png');
+  border: 2px solid rgba(201, 159, 73, 0.54);
+  border-radius: 6px;
+  padding: 15px 17px;
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.48), 0 14px 28px rgba(0, 0, 0, 0.5);
+}
+
+.vh-prep-workbench .grimoire-altar-split {
+  gap: 10px;
+}
+
+.vh-prep-workbench .journey-slot-card {
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(14, 21, 35, 0.96), rgba(8, 12, 22, 0.99));
+  border-color: rgba(201, 159, 73, 0.36);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.36);
+}
+.vh-prep-workbench .journey-slot-card:hover:not(:disabled) {
+  border-color: var(--gold-bright);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(246, 222, 151, 0.28);
+}
+
+.vh-prep-workbench .prep-bottom-ledgers {
+  margin-top: auto;
+  gap: 10px;
+}
+
+.vh-prep-workbench .prep-bottom-ledgers .prep-inset-ledger {
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(14, 18, 28, 0.84), rgba(8, 12, 19, 0.94));
+  border: 1px solid rgba(201, 159, 73, 0.36);
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.42);
+  padding: 10px 12px;
+}
+
+.vh-prep-workbench .relic-empty-socket {
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(201, 159, 73, 0.12), rgba(7, 10, 18, 0.88) 76%);
+  border: 1.5px solid rgba(201, 159, 73, 0.42);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.62);
+}
+
+/* =========================================================
+   3B. JOURNEY STARTER ALTAR — CORE & POWER DRAFT (PT-04 & PT-06)
+   ========================================================= */
+.journey-draft-stage .sanctuary-chamber-shell.vh-starter-altar {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--vh-wood-mid);
+  background-image:
+    radial-gradient(ellipse 78% 48% at 50% 8%, rgba(44, 128, 98, 0.32) 0%, rgba(22, 16, 15, 0.92) 56%, rgba(11, 8, 9, 0.98) 100%),
+    url('../assets/pixel/textures/wood-tile.png');
+  padding: 16px 22px 18px;
+  gap: 12px;
+  min-height: auto;
+  flex: 0 1 auto;
+}
+
+.journey-draft-stage .sanctuary-chamber-shell.vh-starter-altar > .vh-starter-sigil-bg {
+  position: absolute;
+  right: 26px;
+  bottom: -22px;
+  width: 240px;
+  height: 240px;
+  opacity: 0.06;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.vh-starter-altar > *:not(.arena-brass-frame):not(.vh-starter-sigil-bg) {
+  position: relative;
+  z-index: 2;
+}
+
+.vh-starter-altar .chamber-hero-header {
+  padding: 10px 15px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(14, 18, 28, 0.88), rgba(9, 12, 20, 0.95));
+  border: 1.5px solid rgba(201, 159, 73, 0.44);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+
+.vh-starter-altar .draft-stepper-track {
+  position: relative;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(11, 16, 26, 0.92), rgba(7, 10, 18, 0.98));
+  border: 1px solid rgba(201, 159, 73, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.12), 0 4px 12px rgba(0, 0, 0, 0.36);
+  gap: 16px;
+}
+
+.vh-starter-altar .draft-step-node {
+  position: relative;
+  transition: color var(--anim-fast) ease, opacity var(--anim-fast) ease;
+}
+
+.vh-starter-altar .draft-step-node + .draft-step-node::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 1px;
+  margin-right: 6px;
+  background: linear-gradient(90deg, rgba(201, 159, 73, 0.25), rgba(201, 159, 73, 0.55));
+  vertical-align: middle;
+}
+
+.vh-starter-altar .draft-step-node.done + .draft-step-node::before {
+  background: linear-gradient(90deg, rgba(75, 227, 160, 0.6), rgba(246, 222, 151, 0.65));
+}
+
+.vh-starter-altar .draft-step-node.done .draft-step-diamond {
+  background: var(--cat-protection);
+  box-shadow: 0 0 8px rgba(75, 227, 160, 0.6);
+}
+
+.vh-starter-altar .draft-step-node.active .draft-step-diamond {
+  background: var(--gold-spec);
+  box-shadow: 0 0 12px rgba(246, 222, 151, 0.8);
+  animation: vhStepDiamondPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes vhStepDiamondPulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(246, 222, 151, 0.65); }
+  50% { box-shadow: 0 0 16px rgba(246, 222, 151, 0.95), 0 0 0 3px rgba(246, 222, 151, 0.22); }
+}
+
+.speed-reduced .vh-starter-altar .draft-step-node.active .draft-step-diamond,
+.reduced-motion .vh-starter-altar .draft-step-node.active .draft-step-diamond {
+  animation: none !important;
+}
+
+/* Stage 1: Core Tomes (Sculpted Parchment Crest + Obsidian Felt Power Plates) */
+.vh-starter-altar .core-tomes-grid {
+  gap: 14px;
+  align-items: stretch;
+}
+
+.journey-draft-stage .core-tome-card.vh-core-tome {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 7px;
+  background-color: var(--felt-mid);
+  background-image:
+    radial-gradient(ellipse at 50% 100%, rgba(28, 96, 76, 0.42) 0%, rgba(10, 29, 25, 0.92) 64%, rgba(6, 16, 16, 0.99) 100%),
+    url('../assets/pixel/textures/felt-tile.png');
+  border: 1.5px solid rgba(201, 159, 73, 0.54);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45), 0 14px 28px rgba(0, 0, 0, 0.52);
+  transition: transform var(--anim-fast) ease, border-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease;
+}
+
+.journey-draft-stage .core-tome-card.vh-core-tome:hover {
+  border-color: var(--gold-spec);
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.4), 0 18px 34px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(246, 222, 151, 0.35);
+}
+
+.vh-core-tome-crest {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 118px;
+  padding: 11px 13px;
+  border-radius: 5px;
+  border: 1.5px solid var(--vh-parchment-border);
+  box-shadow: inset 0 0 18px rgba(105, 76, 34, 0.22);
+  color: var(--vh-parchment-ink);
+}
+
+.vh-core-tome-crest .badge-pill {
+  background: rgba(24, 18, 12, 0.92);
+  border-color: rgba(168, 124, 48, 0.65);
+  color: var(--gold-spec);
+}
+
+.vh-core-tome-crest .core-tome-title {
+  margin: 5px 0 3px;
+  color: #1c1306;
+  text-shadow: none;
+  font-size: 1.08rem;
+}
+
+.vh-core-tome-crest .core-tome-desc {
+  margin: 0;
+  color: #362816;
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.vh-core-tome .jcc-core-powers {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.vh-core-tome .jcc-power-mini {
+  background: linear-gradient(180deg, rgba(14, 20, 34, 0.96), rgba(8, 12, 22, 0.99));
+  border: 1px solid rgba(201, 159, 73, 0.32);
+  border-radius: 5px;
+  padding: 8px 10px;
+}
+
+.vh-core-tome .jcc-mini-sigil {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 38% 30%, rgba(255, 243, 196, 0.16), #080c18 76%);
+  border: 1px solid rgba(201, 159, 73, 0.48);
+  flex-shrink: 0;
+}
+
+.vh-core-tome .core-tome-cta {
+  margin-top: auto;
+  width: 100%;
+  justify-content: center;
+}
+
+/* Stage 2: 6-Slot Grimoire Progress Dock (Emerald Felt Tray) */
+.vh-starter-altar .draft-grimoire-dock {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background-color: var(--felt-mid);
+  background-image:
+    radial-gradient(ellipse at 50% 40%, rgba(36, 120, 97, 0.36) 0%, rgba(10, 34, 28, 0.92) 68%, rgba(6, 18, 16, 0.98) 100%),
+    url('../assets/pixel/textures/felt-tile.png');
+  border: 1.5px solid rgba(75, 227, 160, 0.38);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.46);
+}
+
+.vh-starter-altar .dgd-socket {
+  background: rgba(9, 14, 24, 0.88);
+  border-radius: 5px;
+  border: 1px solid rgba(201, 159, 73, 0.28);
+  padding: 7px 9px;
+}
+
+.vh-starter-altar .dgd-socket.next-socket {
+  border: 1.5px dashed var(--gold-bright);
+  background: rgba(68, 50, 18, 0.32);
+  box-shadow: inset 0 0 12px rgba(240, 207, 123, 0.18);
+}
+
+.vh-starter-altar .dgd-socket.filled {
+  border-color: rgba(201, 159, 73, 0.48);
+}
+
+/* Stage 2: Power Draft Folios (Preserves PT-04 5-track Subgrid Alignment 100%) */
+.draft-tomes-grid {
+  gap: 14px;
+}
+
+.draft-tomes-grid .journey-draft-wrap {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.draft-tomes-grid .power-card {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  padding: 15px 16px 14px;
+  border-radius: 7px;
+  background:
+    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(201, 159, 73, 0.12) 0%, rgba(14, 20, 34, 0.96) 52%, rgba(8, 12, 22, 0.99) 100%);
+  border: 1.5px solid rgba(201, 159, 73, 0.46);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.14), 0 14px 28px rgba(0, 0, 0, 0.5);
+  transition: transform var(--anim-fast) ease, border-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease;
+}
+
+.draft-tomes-grid .power-card.cat-manipulation { border-top: 3px solid var(--cat-manipulation); }
+.draft-tomes-grid .power-card.cat-information { border-top: 3px solid var(--cat-information); }
+.draft-tomes-grid .power-card.cat-protection { border-top: 3px solid var(--cat-protection); }
+.draft-tomes-grid .power-card.cat-interference { border-top: 3px solid var(--cat-interference); }
+
+.draft-tomes-grid .power-card:hover:not(:disabled),
+.draft-tomes-grid .power-card:focus-visible {
+  border-color: var(--gold-spec);
+  transform: translateY(-3px);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.24), 0 18px 34px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(246, 222, 151, 0.45);
+}
+
+.draft-tomes-grid .power-card .role-badge {
+  justify-self: start;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(24, 34, 54, 0.95), rgba(13, 18, 32, 0.98));
+  border: 1px solid rgba(201, 159, 73, 0.48);
+  color: var(--gold-spec);
+  letter-spacing: 0.08em;
+}
+
+.draft-tomes-grid .power-card .power-medallion-wrap {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 38% 30%, rgba(255, 243, 196, 0.2), #080c18 76%);
+  border: 1.5px solid rgba(201, 159, 73, 0.62);
+  box-shadow: 0 0 16px rgba(201, 159, 73, 0.16);
+}
+
+.draft-tomes-grid .power-card .power-name {
+  font-size: 1.12rem;
+  color: var(--gold-spec);
+}
+
+.draft-tomes-grid .power-card .power-summary {
+  color: var(--text-main);
+  font-size: 0.88rem;
+  line-height: 1.42;
+}
+
+/* Warm Illuminated Parchment Rules Folio at the base of every Draft Offer */
+.draft-tomes-grid .power-card .power-rules-detail {
+  align-self: stretch;
+  margin-top: 6px;
+  padding: 11px 13px;
+  border-radius: 5px;
+  background-color: var(--vh-parchment-mid);
+  background-image:
+    radial-gradient(ellipse at 50% 10%, rgba(255, 251, 239, 0.72) 0%, rgba(232, 216, 184, 0.44) 70%, rgba(196, 170, 126, 0.46) 100%),
+    url('../assets/pixel/textures/parchment-tile.png');
+  border: 1px solid var(--vh-parchment-border);
+  border-top: 2px solid #b58839;
+  color: #23190c;
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  line-height: 1.44;
+  box-shadow: inset 0 0 16px rgba(105, 76, 34, 0.18);
+}
+
+/* Share intrinsic field rows only while offers are side by side. */
+@media (min-width: 1101px) {
+  @supports (grid-template-rows: subgrid) {
+    .draft-tomes-grid {
+      row-gap: 8px;
+    }
+
+    .draft-tomes-grid .journey-draft-wrap,
+    .draft-tomes-grid .power-card {
+      display: grid;
+      grid-row: span 5;
+      grid-template-rows: subgrid; /* badge, title/cost, traits, summary, full rule */
+    }
+
+    .draft-tomes-grid .power-card-body,
+    .draft-tomes-grid .power-content {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      row-gap: 4px;
+      align-items: start;
+    }
+
+    .draft-tomes-grid .power-card-body {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 12px;
+    }
+
+    .draft-tomes-grid .power-medallion-socket {
+      grid-row: span 3;
+    }
+  }
+}
+
+.speed-reduced .vh-core-tome,
+.reduced-motion .vh-core-tome,
+.speed-reduced .draft-tomes-grid .power-card,
+.reduced-motion .draft-tomes-grid .power-card {
+  transition: none !important;
+  transform: none !important;
+}
+
+/* =========================================================
+   3C. EXPLORATION MAP — CARTOGRAPHER'S ATLAS TABLE (PT-05)
+   ========================================================= */
+.journey-map-screen.vh-map-table {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  min-height: calc(100vh - 50px);
+  justify-content: safe center;
+  padding: clamp(12px, 2.6vh, 32px) max(18px, calc((100vw - var(--vh-stage-wide)) / 2)) clamp(18px, 5vh, 56px);
+  gap: 12px;
+  background-color: var(--vh-wood-mid);
+  background-image:
+    radial-gradient(ellipse 75% 52% at 38% 18%, rgba(30, 102, 78, 0.28) 0%, rgba(20, 14, 12, 0.9) 56%, rgba(9, 7, 8, 0.98) 100%),
+    url('../assets/pixel/textures/wood-tile.png');
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 128px 128px;
+}
+
+.journey-map-screen.vh-map-table.theme-amber {
+  background-image:
+    radial-gradient(ellipse 75% 52% at 38% 18%, rgba(132, 84, 24, 0.3) 0%, rgba(24, 16, 11, 0.9) 56%, rgba(10, 8, 9, 0.98) 100%),
+    url('../assets/pixel/textures/wood-tile.png');
+}
+
+.journey-map-screen.vh-map-table.theme-amethyst {
+  background-image:
+    radial-gradient(ellipse 75% 52% at 38% 18%, rgba(108, 46, 152, 0.3) 0%, rgba(18, 12, 24, 0.9) 56%, rgba(9, 7, 14, 0.98) 100%),
+    url('../assets/pixel/textures/wood-tile.png');
+}
+
+.vh-map-table .map-domain-header.map-ribbon-v2 {
+  position: relative;
+  padding: 10px 16px;
+  border-radius: 6px;
+  clip-path: none;
+  background: linear-gradient(180deg, rgba(16, 40, 34, 0.94) 0%, rgba(11, 18, 22, 0.97) 100%);
+  border: 1.5px solid rgba(201, 159, 73, 0.54);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 243, 196, 0.16);
+}
+
+.vh-map-table.theme-amber .map-domain-header.map-ribbon-v2 {
+  background: linear-gradient(180deg, rgba(58, 37, 15, 0.94) 0%, rgba(19, 14, 12, 0.97) 100%);
+  border-color: rgba(236, 186, 88, 0.56);
+}
+
+.vh-map-table.theme-amethyst .map-domain-header.map-ribbon-v2 {
+  background: linear-gradient(180deg, rgba(48, 22, 74, 0.94) 0%, rgba(16, 10, 24, 0.97) 100%);
+  border-color: rgba(199, 125, 255, 0.54);
+}
+
+.vh-map-table .mdh-seal-crest {
+  width: 46px;
+  height: 46px;
+  background: radial-gradient(circle at 35% 28%, rgba(240, 207, 123, 0.24), #131c1a 74%);
+  border: 2px solid var(--gold-bright);
+  box-shadow: 0 0 16px rgba(240, 207, 123, 0.24), inset 0 0 10px rgba(0, 0, 0, 0.65);
+}
+
+.vh-map-table.theme-amber .mdh-seal-crest {
+  background: radial-gradient(circle at 35% 28%, rgba(240, 190, 89, 0.3), #23160a 74%);
+}
+
+.vh-map-table.theme-amethyst .mdh-seal-crest {
+  background: radial-gradient(circle at 35% 28%, rgba(216, 139, 232, 0.28), #1b0e2a 74%);
+}
+
+.vh-map-table .map-domain-mod {
+  border-radius: 4px;
+  background: rgba(10, 14, 22, 0.88);
+  border: 1px solid rgba(201, 159, 73, 0.44);
+  padding: 5px 11px;
+}
+
+.vh-map-table .map-workspace-grid {
+  flex: 0 1 auto;
+  grid-template-columns: minmax(0, 1fr) clamp(358px, 26vw, 412px);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.vh-map-table .map-canvas-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+}
+
+@media (min-height: 920px) and (min-width: 1600px) {
+  .vh-map-table .arcane-map-canvas {
+    min-height: clamp(500px, 50vh, 660px);
+  }
+}
+
+.vh-map-table .arcane-map-canvas {
+  flex: 1 1 auto;
+  aspect-ratio: 920 / 480;
+  min-height: 492px;
+  max-height: min(640px, calc(100vh - 200px));
+  border-radius: 6px;
+  border-color: rgba(201, 159, 73, 0.58);
+  box-shadow: inset 0 0 84px rgba(0, 0, 0, 0.72), 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* PT-17 / PT-27: Living Cartographic Paths, Sparks, Multi-State Medallions & Reticle */
+.vh-map-table .map-edge-halo.traversed {
+  stroke: rgba(240, 207, 123, 0.28);
+  stroke-width: 8.5;
+}
+
+.vh-map-table .map-edge-spark {
+  stroke: #fff7d6;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 12 138;
+  opacity: 0.78;
+  filter: drop-shadow(0 0 4px rgba(255, 245, 200, 0.9));
+  animation: vhMapSparkFlow 2.6s linear infinite;
+}
+
+.vh-map-table .map-edge-spark.focused {
+  stroke-width: 2.8;
+  opacity: 0.96;
+  animation-duration: 1.75s;
+}
+
+@keyframes vhMapSparkFlow {
+  from { stroke-dashoffset: 150; }
+  to { stroke-dashoffset: 0; }
+}
+
+.vh-map-table .map-node-medallion {
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 243, 196, 0.22),
+    inset 0 0 12px rgba(0, 0, 0, 0.6);
+}
+
+.vh-map-table .map-node-btn.status-locked .map-node-medallion {
+  filter: grayscale(0.68) brightness(0.76);
+  border-color: rgba(140, 145, 165, 0.34);
+}
+
+.vh-map-table .map-node-btn.status-completed .map-node-medallion {
+  border-color: #d8ae56;
+  box-shadow: 0 0 12px rgba(201, 159, 73, 0.25), 0 4px 10px rgba(0, 0, 0, 0.65);
+}
+
+.vh-map-table .map-node-seal {
+  width: 17px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #8bf5c2 0%, #2eb87c 75%);
+  border: 1.5px solid #091713;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+/* Illuminated Gold Compass Reticle on Selected Destination */
+.vh-map-table .map-node-reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68px;
+  height: 68px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(246, 222, 151, 0.82);
+  box-shadow: 0 0 18px rgba(246, 222, 151, 0.28);
+  animation: vhReticleSpin 14s linear infinite;
+}
+
+.vh-map-table .map-node-btn.is-boss .map-node-reticle {
+  width: 82px;
+  height: 82px;
+}
+
+@keyframes vhReticleSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.vh-map-table .map-player-token {
+  filter: drop-shadow(0 0 10px rgba(246, 222, 151, 0.72)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.85));
+}
+
+.vh-map-table .map-player-token.traveling {
+  filter: drop-shadow(0 0 16px rgba(255, 246, 200, 0.98)) drop-shadow(0 0 6px rgba(75, 227, 160, 0.85));
+}
+
+.speed-reduced .vh-map-table .map-edge-spark,
+.reduced-motion .vh-map-table .map-edge-spark {
+  display: none !important;
+  animation: none !important;
+}
+
+.speed-reduced .vh-map-table .map-node-reticle,
+.reduced-motion .vh-map-table .map-node-reticle {
+  animation: none !important;
+}
+
+.vh-map-table.theme-amber .map-layer-pip.current {
+  border-color: rgba(240, 190, 89, 0.78);
+  background: rgba(74, 46, 14, 0.9);
+  box-shadow: 0 0 10px rgba(240, 190, 89, 0.28);
+}
+
+.vh-map-table.theme-amethyst .map-layer-pip.current {
+  border-color: rgba(216, 139, 232, 0.78);
+  background: rgba(54, 22, 82, 0.9);
+  box-shadow: 0 0 10px rgba(199, 125, 255, 0.28);
+}
+
+.vh-map-table .arcane-map-legend {
+  padding: 7px 14px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(24, 17, 13, 0.94), rgba(13, 10, 9, 0.98));
+  border: 1px solid rgba(201, 159, 73, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.1);
+}
+
+.vh-map-table.theme-amber .leg-dot.available {
+  background: #f0be59;
+}
+
+.vh-map-table.theme-amethyst .leg-dot.available {
+  background: #d88be8;
+}
+
+/* Warm Illuminated Parchment Cartographer's Field Dossier (HF-04 Height Harmony) */
+.vh-map-table .map-inspector-panel.dossier-v2.vh-mat-parchment {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding: 16px 17px 14px;
+  border-radius: 6px;
+  clip-path: none;
+  background-color: var(--vh-parchment-mid);
+  background-image:
+    radial-gradient(ellipse at 50% 8%, rgba(255, 250, 236, 0.78) 0%, rgba(235, 219, 188, 0.56) 62%, rgba(196, 168, 120, 0.58) 100%),
+    url('../assets/pixel/textures/parchment-tile.png');
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 96px 96px;
+  color: var(--vh-parchment-ink);
+  border: 1.5px solid var(--vh-parchment-border);
+  box-shadow: inset 0 0 28px rgba(105, 76, 34, 0.28), 0 18px 36px rgba(0, 0, 0, 0.56);
+  gap: 0;
+}
+
+.vh-map-table .mip-parchment-watermark {
+  position: absolute;
+  right: -22px;
+  bottom: 112px;
+  width: 176px;
+  height: 176px;
+  color: #7c5620;
+  opacity: 0.085;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.vh-map-table.theme-amethyst .mip-parchment-watermark {
+  color: #5b3178;
+}
+
+.vh-map-table.theme-emerald .mip-parchment-watermark {
+  color: #1f5c43;
+}
+
+.vh-map-table .mip-dossier-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 11px;
+}
+
+.vh-map-table .mip-footer-dock {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(116, 84, 38, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-medallion {
+  width: 50px;
+  height: 50px;
+  background: radial-gradient(circle at 38% 30%, #261b12 0%, #0f0b09 80%);
+  border: 2px solid #9c722c;
+  box-shadow: 0 4px 10px rgba(24, 15, 6, 0.35);
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-badges .badge-pill {
+  background: #20160d;
+  border-color: #9c722c;
+  color: var(--gold-spec);
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .map-risk-tag {
+  background: rgba(34, 24, 14, 0.88);
+  border-color: rgba(156, 114, 44, 0.7);
+  color: #f3e4c2;
+  font-weight: 700;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-title {
+  color: #1a1105;
+  text-shadow: none;
+  font-size: 1.18rem;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-sub {
+  color: #5b4120;
+  font-weight: 600;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-header {
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(116, 84, 38, 0.28);
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-lore {
+  color: #322310;
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-lore.mip-lore-chamber {
+  padding: 9px 11px;
+  border-radius: 4px;
+  background: rgba(255, 250, 236, 0.54);
+  border: 1px solid rgba(116, 84, 38, 0.28);
+  font-style: italic;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-tactical-ledger {
+  background: rgba(116, 84, 38, 0.13);
+  border: 1px solid rgba(116, 84, 38, 0.34);
+  border-left: 3px solid #9c6e24;
+  border-radius: 4px;
+  padding: 9px 11px;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-ledger-k {
+  color: #5b4120;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .risk-pip {
+  background: rgba(54, 37, 16, 0.18);
+  border-color: rgba(92, 65, 28, 0.42);
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .risk-pip.lit.risk-baixo { background: #147a51; border-color: #0d5839; }
+.vh-map-table .map-inspector-panel.vh-mat-parchment .risk-pip.lit.risk-medio { background: #b56d10; border-color: #824c08; }
+.vh-map-table .map-inspector-panel.vh-mat-parchment .risk-pip.lit.risk-alto,
+.vh-map-table .map-inspector-panel.vh-mat-parchment .risk-pip.lit.risk-extremo { background: #b02238; border-color: #7a1424; }
+.vh-map-table .map-inspector-panel.vh-mat-parchment .risk-pip.lit.risk-variavel { background: #6f2da8; border-color: #4d1b78; }
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .risk-text-baixo { color: #0e6340; }
+.vh-map-table .map-inspector-panel.vh-mat-parchment .risk-text-medio { color: #8c5008; }
+.vh-map-table .map-inspector-panel.vh-mat-parchment .risk-text-alto,
+.vh-map-table .map-inspector-panel.vh-mat-parchment .risk-text-extremo { color: #961a2c; }
+.vh-map-table .map-inspector-panel.vh-mat-parchment .risk-text-variavel { color: #5b228c; }
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-reward-val {
+  color: #1f1508;
+  font-weight: 700;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-tactical-ledger .journey-rival-specialty {
+  border-inline-start-color: #9c6e24;
+  color: #2b1d0c;
+}
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-tactical-ledger .journey-rival-specialty strong {
+  color: #6f4509;
+}
+
+/* Dark Walnut-Obsidian Specimen Card pinned onto Parchment for Crisp Sigil Contrast */
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-enemy-card {
+  background: linear-gradient(180deg, rgba(22, 16, 15, 0.96) 0%, rgba(11, 10, 14, 0.99) 100%);
+  border: 1.5px solid rgba(168, 124, 48, 0.68);
+  border-radius: 5px;
+  box-shadow: 0 6px 14px rgba(24, 15, 6, 0.28);
+  color: var(--text-main);
+  padding: 10px 11px;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-enemy-card .j-block-label {
+  color: var(--gold-spec);
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-enemy-card .jwb-desc {
+  color: var(--text-soft);
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-enemy-powers-block {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(201, 159, 73, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-enemy-powers-k {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(240, 207, 123, 0.84);
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-veiled-box {
+  background: rgba(105, 76, 34, 0.12);
+  border: 1px dashed rgba(105, 76, 34, 0.45);
+  border-radius: 4px;
+  color: #4a3518;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-alerts-box {
+  background: rgba(24, 16, 14, 0.94);
+  border: 1px solid rgba(180, 134, 58, 0.58);
+  border-radius: 4px;
+}
+
+/* Zero Empty Chasm: CTA immediately follows encounter dossier */
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-cta-area {
+  margin-top: 2px;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-travel-hint {
+  color: #5a4120;
+  font-weight: 500;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-status-note {
+  background: rgba(96, 68, 30, 0.14);
+  border: 1px solid rgba(116, 84, 38, 0.4);
+  border-radius: 4px;
+  color: #3f2d14;
+  font-weight: 600;
+}
+
+/* Recessed Emerald Felt Grimoire Formation Strip anchored cleanly at footer */
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-build-trigger {
+  margin-top: 2px;
+  padding: 10px 11px 9px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(154, 114, 46, 0.72);
+  background-color: var(--felt-mid);
+  background-image:
+    radial-gradient(ellipse at 50% 40%, rgba(36, 120, 97, 0.42) 0%, rgba(10, 34, 28, 0.94) 72%, rgba(6, 18, 16, 0.99) 100%),
+    url('../assets/pixel/textures/felt-tile.png');
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(24, 15, 6, 0.22);
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-build-trigger:hover {
+  border-color: var(--gold-spec);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(246, 222, 151, 0.45);
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-build-trigger .j-block-label {
+  color: var(--gold-spec);
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-build-edit {
+  color: #8df2c3;
+}
+
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-mini-slot {
+  border-radius: 4px;
+  background: rgba(8, 14, 24, 0.92);
+  border-color: rgba(201, 159, 73, 0.48);
+}
+
+/* Visual separation between Active 4 (3+1) and Reserve 2 inside compact Grimoire strip */
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-sigil-split .mip-mini-slot:nth-child(5) {
+  position: relative;
+  margin-left: 5px;
+}
+.vh-map-table .map-inspector-panel.vh-mat-parchment .mip-sigil-split .mip-mini-slot:nth-child(5)::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: rgba(201, 159, 73, 0.48);
+}
+
+@media (max-width: 1320px) and (max-height: 760px) {
+  .vh-map-table .arcane-map-canvas {
+    min-height: 410px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .vh-map-table .map-workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vh-map-table .arcane-map-canvas {
+    aspect-ratio: 920 / 440;
+    min-height: 310px;
+  }
+}
+
+.map-drawer-modal {
+  position: relative;
+  border-radius: 6px;
+  background-color: var(--felt-mid) !important;
+  background-image:
+    radial-gradient(ellipse at 50% 24%, rgba(36, 120, 97, 0.4) 0%, rgba(11, 34, 29, 0.92) 66%, rgba(6, 18, 16, 0.98) 100%),
+    url('../assets/pixel/textures/felt-tile.png') !important;
+  border: 1.5px solid rgba(201, 159, 73, 0.62) !important;
+}
+
+/* =========================================================
+   4. MERCHANT EMPORIUM (B.3 3-ZONE MATERIAL COUNTER)
+   ========================================================= */
+.sanctuary-chamber-shell.vh-merchant-emporium {
+  padding: 16px 20px;
+  gap: 14px;
+  min-height: auto;
+  flex: 0 1 auto;
+}
+
+.vh-merchant-host-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(16, 12, 16, 0.9), rgba(10, 8, 12, 0.96));
+  border: 1.5px solid rgba(201, 159, 73, 0.5);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+}
+
+.vh-merchant-host-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.vh-merchant-portrait-frame {
+  width: 132px;
+  height: 88px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid rgba(201, 159, 73, 0.65);
+  background: #0d090b;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.7), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.vh-merchant-portrait-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.vh-merchant-host-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.vh-merchant-host-meta .journey-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+}
+
+.vh-merchant-zones {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.vh-merchant-adaptive.layout-split {
+  grid-template-columns: minmax(0, 1.56fr) minmax(328px, 1fr);
+}
+
+.vh-merchant-adaptive.layout-single {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.vh-merchant-adaptive.layout-single .vh-merch-ledger-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.vh-merchant-adaptive.layout-single .vh-merch-ledger-entry {
+  height: 100%;
+}
+
+.vh-merchant-adaptive.layout-single .vh-merch-ledger-entry .jsc-buy-foot {
+  margin-top: auto;
+}
+
+.vh-merch-showcase-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  height: 100%;
+}
+
+.vh-merch-showcase-col > .vh-merch-zone {
+  flex: 1 0 auto;
+}
+
+.vh-merch-showcase-col .vh-merch-shelf {
+  flex: 1 0 auto;
+  align-content: stretch;
+}
+
+.vh-merch-shelf {
+  display: grid;
+  gap: 10px;
+  align-items: stretch;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+.vh-merch-shelf.count-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vh-merch-shelf.count-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vh-merch-shelf.count-3 {
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+}
+
+.vh-merch-shelf.count-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vh-merch-zone-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(8, 12, 20, 0.65);
+  border: 1px solid rgba(201, 159, 73, 0.42);
+  color: var(--gold-spec);
+}
+
+.vh-merch-zone-services .vh-merch-zone-count {
+  background: rgba(105, 76, 34, 0.16);
+  border-color: rgba(116, 84, 38, 0.44);
+  color: #4a3110;
+}
+
+.vh-merch-item .jsc-buy-foot {
+  margin-top: auto;
+}
+
+.vh-merch-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 6px;
+  min-width: 0;
+}
+
+.vh-merch-zone-powers {
+  border: 1.5px solid rgba(75, 227, 160, 0.44);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.44), 0 10px 24px rgba(0, 0, 0, 0.42);
+}
+
+.vh-merch-zone-relics {
+  border: 1.5px solid rgba(201, 159, 73, 0.54);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.56), 0 10px 24px rgba(0, 0, 0, 0.46);
+}
+
+.vh-merch-zone-services {
+  border: 2px solid var(--vh-parchment-border);
+  box-shadow:
+    inset 0 0 0 4px rgba(132, 94, 38, 0.14),
+    inset 0 0 28px rgba(105, 76, 34, 0.28),
+    0 12px 26px rgba(0, 0, 0, 0.48);
+  padding: 15px 16px;
+}
+
+.vh-merch-zone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(201, 159, 73, 0.28);
+}
+
+.vh-merch-zone-services .vh-merch-zone-head {
+  border-bottom: 1px solid rgba(116, 84, 38, 0.42);
+  padding-bottom: 9px;
+}
+
+.vh-merch-zone-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.vh-merch-zone-services .vh-merch-zone-title {
+  color: var(--vh-parchment-eyebrow);
+}
+
+.vh-merch-stack,
+.vh-merch-ledger-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 0 auto;
+}
+
+/* Powers on Emerald Felt */
+.vh-merch-power-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 12px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(13, 20, 34, 0.95), rgba(8, 12, 22, 0.98));
+  border: 1px solid rgba(201, 159, 73, 0.36);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+.vh-merch-power-card.cat-manipulation { border-left: 3px solid var(--cat-manipulation); }
+.vh-merch-power-card.cat-information { border-left: 3px solid var(--cat-information); }
+.vh-merch-power-card.cat-protection { border-left: 3px solid var(--cat-protection); }
+.vh-merch-power-card.cat-interference { border-left: 3px solid var(--cat-interference); }
+
+.vh-merch-item-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.vh-merch-medallion-ring {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 38% 30%, rgba(255, 243, 196, 0.18), #090e1a 74%);
+  border: 1.5px solid rgba(201, 159, 73, 0.56);
+}
+
+.vh-merch-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vh-merch-item-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vh-merch-item-title {
+  margin: 2px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--gold-spec);
+  line-height: 1.2;
+}
+
+.vh-merch-item-desc {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  line-height: 1.38;
+}
+
+/* Relics on Crimson Velvet */
+.vh-merch-relic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(44, 14, 24, 0.86), rgba(22, 7, 13, 0.94));
+  border: 1px solid rgba(218, 174, 88, 0.44);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+.vh-merch-relic-pedestal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vh-merch-relic-socket {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, rgba(240, 207, 123, 0.24), rgba(36, 10, 18, 0.96) 72%);
+  border: 1.5px solid rgba(218, 174, 88, 0.68);
+  box-shadow: 0 0 14px rgba(201, 159, 73, 0.22);
+}
+
+/* Services & Upgrades on Warm Ivory Parchment Ledger (HF-07 Parchment Craft) */
+.vh-merch-ledger-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 5px;
+  background:
+    linear-gradient(180deg, rgba(255, 252, 244, 0.84) 0%, rgba(246, 236, 214, 0.68) 100%);
+  border: 1px solid rgba(132, 94, 38, 0.46);
+  border-left: 3px solid #9c7228;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), 0 3px 8px rgba(72, 48, 16, 0.12);
+  color: var(--vh-parchment-ink);
+}
+
+.vh-merch-ledger-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vh-merch-ledger-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #271b10, #160f09);
+  border: 1px solid #9c722c;
+  color: var(--gold-spec);
+}
+
+.vh-merch-ledger-kicker {
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vh-parchment-eyebrow);
+}
+
+.vh-merch-ledger-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #1c1306;
+  line-height: 1.2;
+}
+
+.vh-merch-ledger-desc {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #362816;
+  line-height: 1.38;
+}
+
+.vh-merch-ledger-entry .jsc-buy-foot {
+  border-top-color: rgba(132, 94, 38, 0.3);
+  padding-top: 7px;
+}
+
+.vh-merch-ledger-entry .jsc-price {
+  color: #211506;
+}
+
+.vh-merch-ledger-entry .jsc-price svg {
+  color: #8c5c12;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.5));
+}
+
+.vh-merch-zone-services .btn:disabled {
+  background: rgba(52, 34, 15, 0.16);
+  border-color: rgba(116, 84, 38, 0.5);
+  color: #4a3314;
+  opacity: 1;
+}
+
+.vh-merch-ledger-entry .jsc-price.unaffordable {
+  color: #8f1d2c;
+}
+
+.vh-merch-ledger-entry .btn-ghost {
+  background: rgba(54, 36, 16, 0.1);
+  color: #3a2915;
+  border: 1px solid rgba(116, 84, 38, 0.42);
+}
+
+.vh-merch-item.purchased,
+.vh-merch-ledger-entry.purchased {
+  opacity: 0.6;
+}
+
+.vh-merch-sell-bar {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(22, 14, 11, 0.92), rgba(12, 8, 9, 0.97));
+  border: 1px solid rgba(201, 159, 73, 0.36);
+}
+
+/* =========================================================
+   5. NARRATIVE EVENTS (4 ARCHITECTURAL & MATERIAL FAMILIES)
+   ========================================================= */
+.sanctuary-chamber-shell.vh-event-shell {
+  padding: 16px 20px;
+  gap: 14px;
+  min-height: auto;
+  flex: 0 1 auto;
+}
+
+/* Family A: Archive — 46/54 Library Desk + Parchment Folio */
+.vh-archive-desk-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.92fr) minmax(380px, 1.08fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.vh-archive-scene-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.vh-event-diorama-frame {
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid rgba(201, 159, 73, 0.56);
+  background: #0a090d;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65), 0 10px 26px rgba(0, 0, 0, 0.48);
+}
+
+.vh-event-diorama-frame.archive {
+  aspect-ratio: 420 / 260;
+}
+
+.vh-event-diorama-frame.panoramic {
+  height: 196px;
+  width: 100%;
+}
+
+.vh-event-diorama-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.vh-event-motif-crest {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(12, 10, 16, 0.86);
+  border: 1.5px solid rgba(201, 159, 73, 0.72);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
+.vh-archive-narrative-plaque {
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(18, 12, 11, 0.92), rgba(11, 8, 9, 0.98));
+  border: 1px solid rgba(201, 159, 73, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.vh-archive-narrative-plaque .journey-title {
+  margin: 0;
+  font-size: clamp(1.32rem, 2.1vw, 1.7rem);
+}
+
+.vh-archive-folio {
+  padding: 16px 18px;
+  border-radius: 5px;
+  border: 2px solid var(--vh-parchment-border);
+  box-shadow: inset 0 0 26px rgba(105, 76, 34, 0.24), 0 12px 26px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.vh-archive-decrees-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.vh-archive-decree {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 14px 12px;
+  border-radius: 4px;
+  background: rgba(255, 250, 236, 0.74);
+  border: 1px solid rgba(132, 94, 38, 0.44);
+  color: var(--vh-parchment-ink);
+  box-shadow: 0 3px 10px rgba(68, 44, 14, 0.1);
+}
+
+.vh-archive-decree.risk-safe { border-left: 4px solid #1e7a53; }
+.vh-archive-decree.risk-cost { border-left: 4px solid #b8821f; }
+.vh-archive-decree.risk-danger { border-left: 4px solid #a62636; }
+.vh-archive-decree.risk-mystery { border-left: 4px solid #6e3aa8; }
+
+.vh-archive-decree .etc-title {
+  color: #1c1306;
+  font-size: 1.04rem;
+}
+
+.vh-archive-decree .etc-desc {
+  color: #362816;
+  font-size: 0.84rem;
+}
+
+.vh-archive-decree .badge-pill {
+  background: rgba(28, 20, 12, 0.9);
+  color: var(--gold-spec);
+  border-color: rgba(168, 124, 48, 0.55);
+}
+
+.vh-archive-decree .event-tradeoff-ledger {
+  background: rgba(54, 35, 14, 0.08);
+  border-color: rgba(132, 94, 38, 0.36);
+}
+
+.vh-archive-decree .etb-key {
+  color: #5d4017;
+}
+
+.vh-archive-decree .etb-row.gain strong {
+  color: #12583a;
+}
+
+.vh-archive-decree .etb-row.risk-danger strong {
+  color: #8f1d2c;
+}
+
+.vh-archive-decree .etb-row.risk-cost strong,
+.vh-archive-decree .etb-row.risk-safe strong {
+  color: #3a270c;
+}
+
+.vh-archive-decree .jwb-warn {
+  color: #8f1d2c;
+}
+
+/* Engraved Arcane Risk Seal & Cross-Language Aligned Choice Cards (HF-08 & HF-09) */
+.vh-event-choice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vh-risk-seal {
+  flex: none;
+  display: block;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+}
+
+.vh-risk-seal.on-parchment {
+  filter: drop-shadow(0 2px 4px rgba(58, 38, 12, 0.28));
+}
+
+.vh-event-choice-card .etc-title {
+  margin: 0;
+  line-height: 1.24;
+  letter-spacing: 0.03em;
+}
+
+.vh-event-choice-card .etc-desc {
+  margin: 0;
+  line-height: 1.42;
+}
+
+.vh-event-choice-card .etc-desc.is-empty {
+  min-height: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  padding: 0;
+  margin: 0;
+}
+
+.vh-event-choice-card .event-tradeoff-ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: rgba(6, 10, 18, 0.58);
+  border: 1px solid rgba(201, 159, 73, 0.26);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.36);
+}
+
+.vh-event-choice-card .etb-row {
+  display: grid;
+  grid-template-columns: minmax(92px, auto) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+}
+
+.vh-event-choice-card .etb-row + .etb-row {
+  padding-top: 6px;
+  border-top: 1px solid rgba(201, 159, 73, 0.16);
+}
+
+.vh-archive-decree .etb-row + .etb-row {
+  border-top-color: rgba(132, 94, 38, 0.24);
+}
+
+.vh-event-choice-card .etb-row strong {
+  text-align: right;
+  line-height: 1.32;
+}
+
+/* Families B/C/D: Panoramic Scenography Hero + Subgrid-Aligned Choice Grid */
+.vh-event-panorama-hero {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid rgba(201, 159, 73, 0.5);
+  background: rgba(10, 12, 20, 0.92);
+}
+
+.vh-event-panorama-hero .vh-event-diorama-frame.panoramic {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.vh-event-hero-overlay {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 18px;
+  background: linear-gradient(180deg, rgba(12, 14, 24, 0.96), rgba(9, 11, 18, 0.99));
+  border-top: 1px solid rgba(201, 159, 73, 0.34);
+}
+
+.vh-event-hero-overlay .journey-title {
+  margin: 2px 0 4px;
+  font-size: clamp(1.3rem, 2.2vw, 1.72rem);
+}
+
+.vh-event-hero-overlay .event-narrative-prose {
+  margin: 0;
+}
+
+.vh-event-choices-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 14px;
+  align-items: stretch;
+  flex: 0 0 auto;
+}
+.vh-event-choices-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vh-event-choices-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vh-event-choices-grid.cols-1 { grid-template-columns: 1fr; }
+
+.vh-event-choice-card:not(.vh-archive-decree) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 16px;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.1), 0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: transform var(--anim-fast) ease, border-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease;
+}
+
+.vh-event-choice-card:not(.vh-archive-decree):hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.18), 0 14px 30px rgba(0, 0, 0, 0.56);
+}
+
+/* Lock sibling choice card bands horizontally across variable copy lengths & 3 locales */
+@media (min-width: 921px) {
+  @supports (grid-template-rows: subgrid) {
+    .vh-event-choices-grid {
+      row-gap: 8px;
+      column-gap: 14px;
+    }
+
+    .vh-event-choices-grid .vh-event-choice-card:not(.vh-archive-decree) {
+      display: grid;
+      grid-row: span 5;
+      grid-template-rows: subgrid; /* head+seal, title, desc, tradeoff ledger, foot */
+      align-items: start;
+      row-gap: 8px;
+      column-gap: 0;
+    }
+
+    .vh-event-choices-grid .vh-event-choice-card .event-tradeoff-ledger {
+      margin-top: 0;
+      align-self: stretch;
+      justify-content: center;
+    }
+
+    .vh-event-choices-grid .vh-event-choice-card .etc-foot {
+      align-self: end;
+      margin-top: 0;
+      padding-top: 8px;
+    }
+  }
+}
+
+.vh-family-card-altar {
+  background:
+    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(164, 186, 224, 0.1) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(28, 33, 45, 0.96), rgba(14, 18, 26, 0.99));
+  border: 1.5px solid rgba(140, 156, 186, 0.4);
+}
+.vh-family-card-altar.risk-safe { border-top: 3px solid var(--cat-protection); }
+.vh-family-card-altar.risk-cost { border-top: 3px solid var(--gold-bright); }
+.vh-family-card-altar.risk-danger { border-top: 3px solid #f43f5e; }
+.vh-family-card-altar.risk-mystery { border-top: 3px solid #c77dff; }
+
+.vh-family-card-sanctuary {
+  background: linear-gradient(180deg, rgba(28, 22, 18, 0.95), rgba(15, 12, 11, 0.99));
+  border: 1.5px solid rgba(201, 159, 73, 0.42);
+}
+.vh-family-card-sanctuary.risk-safe {
+  background:
+    radial-gradient(ellipse 90% 44% at 50% 0%, rgba(75, 227, 160, 0.14) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(16, 46, 38, 0.94), rgba(10, 25, 22, 0.99));
+  border-color: rgba(75, 227, 160, 0.56);
+  border-top: 3px solid var(--cat-protection);
+}
+.vh-family-card-sanctuary.risk-cost {
+  border-top: 3px solid var(--gold-bright);
+}
+.vh-family-card-sanctuary.risk-danger {
+  background:
+    radial-gradient(ellipse 90% 44% at 50% 0%, rgba(244, 63, 94, 0.16) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(50, 16, 24, 0.94), rgba(24, 9, 14, 0.99));
+  border-color: rgba(244, 63, 94, 0.58);
+  border-top: 3px solid #f43f5e;
+}
+
+.vh-family-card-rift {
+  background:
+    radial-gradient(ellipse 90% 44% at 50% 0%, rgba(199, 125, 255, 0.14) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(32, 14, 38, 0.94), rgba(14, 8, 22, 0.99));
+  border: 1.5px solid rgba(199, 125, 255, 0.46);
+}
+.vh-family-card-rift.risk-safe { border-top: 3px solid var(--cat-protection); }
+.vh-family-card-rift.risk-cost { border-top: 3px solid var(--gold-bright); }
+.vh-family-card-rift.risk-danger {
+  border-color: rgba(244, 63, 94, 0.62);
+  border-top: 3px solid #f43f5e;
+}
+.vh-family-card-rift.risk-mystery { border-top: 3px solid #c77dff; }
+
+.vh-event-choice-card .etc-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vh-event-choice-card .etc-cta {
+  width: 100%;
+  justify-content: center;
+}
+
+.speed-reduced .vh-event-choice-card:not(.vh-archive-decree),
+.reduced-motion .vh-event-choice-card:not(.vh-archive-decree) {
+  transition: none !important;
+  transform: none !important;
+}
+
+/* Responsive Breakpoints for Lote 2 & PT-21 Adaptive Merchant */
+@media (max-width: 1080px) {
+  .vh-merchant-adaptive.layout-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 920px) {
+  .vh-archive-desk-grid,
+  .vh-merch-shelf.count-2,
+  .vh-merch-shelf.count-4,
+  .vh-event-choices-grid.cols-3,
+  .vh-event-choices-grid.cols-2 {
+    grid-template-columns: 1fr;
+  }
+  .vh-event-diorama-frame.panoramic {
+    height: 152px;
+  }
+  .vh-event-hero-overlay {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 500px) {
+  .vh-merchant-portrait-frame {
+    width: clamp(76px, 23vw, 110px);
+    height: auto;
+    aspect-ratio: 3 / 2;
+  }
+
+  .vh-merchant-host-meta .merchant-purse-pill {
+    flex-wrap: wrap;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* =========================================================
+   6. REWARDS — A MESA DO ESPÓLIO (4 SCULPTED ARCHETYPES)
+   ========================================================= */
+.sanctuary-chamber-shell.vh-rewards-table {
+  padding: 16px 20px;
+  gap: 15px;
+  min-height: auto;
+  flex: 0 1 auto;
+}
+
+.vh-rewards-crest-bar {
+  position: relative;
+  z-index: 2;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(16, 13, 18, 0.9), rgba(10, 9, 14, 0.96));
+  border: 1.5px solid rgba(201, 159, 73, 0.5);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.vh-spoils-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 14px;
+  align-items: stretch;
+}
+.vh-spoils-cols-2x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vh-spoils-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vh-spoils-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* PT-23 Unified Spoils Table Family: Equal Luminance & Distinct Tactile Material Inlays */
+.vh-spoil-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 12px;
+  padding: 16px 17px;
+  border-radius: 6px;
+  background-color: #13111a;
+  border: 1.5px solid rgba(201, 159, 73, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.12), 0 12px 26px rgba(0, 0, 0, 0.5);
+  transition: transform var(--anim-fast) ease, border-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease;
+}
+
+.vh-spoil-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-bright);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.2), 0 16px 32px rgba(0, 0, 0, 0.62);
+}
+
+.vh-spoil-card .rpc-badge-row {
+  flex-wrap: wrap;
+}
+
+.vh-spoil-card .rpc-info {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 820px) {
+  .vh-rewards-crest-bar .journey-header-actions .btn {
+    min-width: 0;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 500px) {
+  .vh-spoil-card .rpc-badge-row .badge-pill {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+/* Archetype 1: Spell Folio (Emerald-Obsidian Wash + School Rim) */
+.vh-spoil-power {
+  background-image:
+    radial-gradient(ellipse 88% 58% at 14% 0%, rgba(162, 108, 224, 0.2) 0%, rgba(18, 16, 28, 0.94) 56%, rgba(10, 10, 18, 0.99) 100%);
+}
+.vh-spoil-power.cat-manipulation { border-top: 3px solid var(--cat-manipulation); }
+.vh-spoil-power.cat-information { border-top: 3px solid var(--cat-information); }
+.vh-spoil-power.cat-protection { border-top: 3px solid var(--cat-protection); }
+.vh-spoil-power.cat-interference { border-top: 3px solid var(--cat-interference); }
+
+/* Archetype 2: Forged Sapphire Anvil (Slate-Cyan Wash + Cyan Rim) */
+.vh-spoil-upgrade {
+  background-image:
+    radial-gradient(ellipse 88% 58% at 14% 0%, rgba(72, 182, 232, 0.2) 0%, rgba(14, 21, 34, 0.95) 56%, rgba(9, 13, 22, 0.99) 100%);
+  border-top: 3px solid var(--cyan-bright);
+}
+
+/* Archetype 3: Velvet Reliquary (Restrained Crimson Velvet Wash + Burnished Gold Rim) */
+.vh-spoil-artifact {
+  background-image:
+    radial-gradient(ellipse 88% 58% at 14% 0%, rgba(154, 42, 68, 0.28) 0%, rgba(28, 13, 21, 0.95) 56%, rgba(14, 8, 14, 0.99) 100%);
+  border-top: 3px solid var(--gold-bright);
+}
+
+/* Archetype 4: Provisions & Recovery Seal (Warm Burnished Amber-Walnut Wash + Vellum Pedestal — zero blinding white bias) */
+.vh-spoil-fragments {
+  background-image:
+    radial-gradient(ellipse 88% 58% at 14% 0%, rgba(206, 152, 62, 0.24) 0%, rgba(26, 20, 15, 0.95) 56%, rgba(13, 11, 11, 0.99) 100%);
+  border-top: 3px solid #e6b85c;
+  color: var(--text-main);
+}
+
+.vh-spoil-pedestal {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+
+.vh-spoil-pedestal.axis-power {
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, rgba(216, 176, 255, 0.24), #0c0a18 76%);
+  border: 1.5px solid rgba(201, 159, 73, 0.62);
+}
+
+.vh-spoil-pedestal.axis-upgrade {
+  background: radial-gradient(circle at 40% 30%, rgba(126, 227, 255, 0.24), #0b1626 78%);
+  border: 1.5px solid rgba(126, 227, 255, 0.56);
+}
+
+.vh-spoil-pedestal.axis-artifact {
+  background: radial-gradient(circle at 50% 42%, rgba(240, 207, 123, 0.28), rgba(44, 11, 22, 0.96) 74%);
+  border: 1.5px solid rgba(230, 189, 102, 0.72);
+  box-shadow: 0 0 16px rgba(201, 159, 73, 0.24);
+}
+
+.vh-spoil-pedestal.axis-cache,
+.vh-spoil-pedestal.axis-fragments {
+  background-color: #e9d9b4;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(255, 251, 238, 0.85), rgba(208, 180, 126, 0.72) 82%),
+    url('../assets/pixel/textures/parchment-tile.png');
+  border: 1.5px solid #b58839;
+  box-shadow: inset 0 0 12px rgba(105, 76, 34, 0.24), 0 4px 12px rgba(0, 0, 0, 0.42);
+  color: #7c242e;
+}
+
+.vh-forge-branches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vh-forge-branch-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 3px;
+  padding: 9px 11px;
+  height: auto;
+  white-space: normal;
+}
+
+/* =========================================================
+   7. ACT COMPLETE & JOURNEY OUTCOMES (VICTORY / RETURN / DEFEAT)
+   ========================================================= */
+.sanctuary-chamber-shell.vh-act-complete,
+.sanctuary-chamber-shell.vh-end-victory,
+.sanctuary-chamber-shell.vh-end-voluntary,
+.sanctuary-chamber-shell.vh-end-defeat {
+  padding: 18px 22px;
+  gap: 15px;
+  min-height: auto;
+  flex: 0 1 auto;
+}
+
+.vh-ceremony-arch-hero {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 18px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(14, 16, 28, 0.9), rgba(9, 11, 20, 0.96));
+  border: 1.5px solid rgba(201, 159, 73, 0.56);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+}
+
+.vh-act-arch-frame {
+  width: 244px;
+  height: 126px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid rgba(201, 159, 73, 0.56);
+  background: #090c16;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.72), 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.vh-act-arch-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* PT-29 Structured Grimoire Formation Rack (Act Complete) */
+.vh-formation-rack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vh-formation-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vh-formation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.vh-formation-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(14, 18, 28, 0.92), rgba(9, 12, 20, 0.96));
+  border: 1px solid rgba(201, 159, 73, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.08);
+}
+
+.vh-formation-slot.is-adaptable {
+  border-color: rgba(75, 227, 160, 0.56);
+  background: linear-gradient(180deg, rgba(16, 36, 32, 0.94), rgba(9, 20, 20, 0.97));
+}
+
+.vh-formation-slot.is-reserve {
+  border-style: dashed;
+  border-color: rgba(201, 159, 73, 0.32);
+  background: rgba(11, 14, 22, 0.78);
+}
+
+.vh-formation-slot-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.vh-formation-slot-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vh-formation-slot-role {
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.vh-formation-slot.is-adaptable .vh-formation-slot-role {
+  color: #8af4c5;
+}
+
+/* Sculpted Relic Socket Bar (Act Complete & End Screens) */
+.vh-relics-bar,
+.vh-end-relics-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(201, 159, 73, 0.24);
+}
+
+.vh-end-relics-block {
+  padding-top: 0;
+  border-top: none;
+}
+
+.vh-relics-bar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vh-relics-empty-note {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.vh-ceremony-parchment .vh-relics-bar-head .j-block-label {
+  color: #5b4018;
+}
+
+.vh-ceremony-parchment .vh-relics-empty-note {
+  color: #6b4e24;
+}
+
+.vh-relic-sockets-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.vh-relic-socket-empty {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(201, 159, 73, 0.42);
+  background: radial-gradient(circle at 50% 45%, rgba(16, 18, 28, 0.72), rgba(7, 8, 14, 0.92));
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+}
+
+.vh-ceremony-parchment .vh-relic-socket-empty {
+  border-color: rgba(132, 94, 38, 0.48);
+  background: radial-gradient(circle at 50% 45%, rgba(132, 94, 38, 0.14), rgba(105, 76, 34, 0.24));
+  box-shadow: inset 0 1px 4px rgba(58, 38, 12, 0.26);
+}
+
+/* PT-29 Side-by-Side Initial vs Final Grimoire Evolution Ledger (End Screens) */
+.vh-end-evolution-grid {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+
+.vh-end-evolution-grid.dual-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vh-end-evolution-grid.single-col {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vh-evolution-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.vh-evolution-col > .j-block-label {
+  min-height: 2.35em;
+  display: flex;
+  align-items: flex-end;
+  line-height: 1.18;
+}
+
+.vh-evolution-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vh-evolution-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: rgba(11, 14, 24, 0.86);
+  border: 1px solid rgba(201, 159, 73, 0.26);
+}
+
+.vh-evolution-row.reserve-break {
+  margin-top: 5px;
+  position: relative;
+}
+
+.vh-evolution-row.reserve-break::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: -5px;
+  height: 1px;
+  background: rgba(201, 159, 73, 0.28);
+}
+
+.vh-evolution-row.is-reserve {
+  background: rgba(10, 13, 20, 0.66);
+  border-style: dashed;
+}
+
+.vh-evolution-row.is-evolved {
+  border-color: rgba(75, 227, 160, 0.6);
+  background: linear-gradient(90deg, rgba(17, 46, 38, 0.9), rgba(11, 17, 26, 0.9));
+}
+
+.vh-evolution-name {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vh-end-evolution-grid.dual-col .vh-evolution-col > .j-block-label {
+  min-height: 2.35em;
+  display: flex;
+  align-items: flex-end;
+}
+
+.vh-evolution-role {
+  flex-shrink: 0;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.vh-evolution-row.is-evolved .vh-end-evolution-grid.dual-col .vh-evolution-col > .j-block-label {
+  min-height: 2.35em;
+  display: flex;
+  align-items: flex-end;
+}
+
+.vh-evolution-role {
+  color: #8af4c5;
+}
+
+.vh-end-summary-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: rgba(14, 16, 26, 0.62);
+  border: 1px solid rgba(201, 159, 73, 0.24);
+  margin: 0;
+}
+
+.vh-end-summary-line .vh-shard-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.vh-ceremony-parchment .vh-end-summary-line {
+  background: rgba(255, 250, 236, 0.64);
+  border-color: rgba(132, 94, 38, 0.34);
+  color: #2c2012;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .vh-formation-grid,
+  .vh-end-evolution-grid.dual-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.vh-ceremony-arch-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vh-ceremony-laurel-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vh-ceremony-arch-copy .journey-title {
+  margin: 0;
+  font-size: clamp(1.36rem, 2.3vw, 1.85rem);
+}
+
+.vh-ceremony-arch-copy .journey-subtitle {
+  margin: 0;
+}
+
+/* HF-12 Balanced Optical Grid (50/50 alignment across Header, KPI Strip, Dual Panels & Actions) */
+.vh-ceremony-material-split {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.vh-end-balanced-grid > .ceremony-subcard {
+  justify-content: space-between;
+}
+
+.vh-end-balanced-grid .records-mini-grid {
+  margin-top: auto;
+}
+
+.ceremony-chamber-shell .ceremony-actions-bar {
+  position: relative;
+  z-index: 2;
+  gap: 14px;
+}
+
+.ceremony-chamber-shell .ceremony-actions-bar > .btn {
+  min-width: 224px;
+  justify-content: center;
+}
+
+@media (min-width: 961px) {
+  .vh-act-complete .vh-act-actions-paired {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    gap: 16px;
+  }
+
+  .vh-act-complete .vh-act-actions-paired > .btn-primary {
+    min-width: 252px;
+  }
+
+  .vh-act-complete .vh-act-actions-paired > .btn-secondary {
+    min-width: 0;
+  }
+}
+
+/* HF-11 Next Journey Travel Grimoire Folio Page */
+.ceremony-chamber-shell:has(.vh-travel-folio) {
+  padding: 14px 20px 15px;
+  gap: 10px;
+}
+
+.ceremony-chamber-shell:has(.vh-travel-folio) .vh-ceremony-arch-banner {
+  padding: 10px 16px;
+}
+
+.ceremony-chamber-shell:has(.vh-travel-folio) .ceremony-kpi-tile {
+  padding: 8px 10px;
+}
+
+.vh-travel-folio {
+  position: relative;
+  overflow: hidden;
+  padding: 13px 18px 13px !important;
+  box-shadow:
+    inset 0 0 0 4px rgba(132, 94, 38, 0.14),
+    inset 0 0 28px rgba(105, 76, 34, 0.26),
+    0 10px 24px rgba(0, 0, 0, 0.46) !important;
+}
+
+.vh-travel-watermark {
+  position: absolute;
+  right: -18px;
+  bottom: -14px;
+  width: 196px;
+  height: 196px;
+  color: #7d5418;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.vh-travel-folio.theme-next-amethyst .vh-travel-watermark {
+  color: #5b2586;
+  opacity: 0.13;
+}
+
+.vh-travel-folio.theme-next-emerald .vh-travel-watermark {
+  color: #166044;
+  opacity: 0.13;
+}
+
+.vh-travel-folio-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+}
+
+.vh-travel-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-bottom: 7px;
+  border-bottom: 1.5px solid rgba(116, 84, 38, 0.36);
+}
+
+.vh-travel-kicker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vh-travel-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b4714;
+}
+
+.vh-travel-folio.theme-next-amethyst .vh-travel-eyebrow { color: #54237a; }
+.vh-travel-folio.theme-next-emerald .vh-travel-eyebrow { color: #12583c; }
+
+.vh-travel-chapter-seal {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #3a2714, #1c1209 78%);
+  border: 1.5px solid #9c7228;
+  color: var(--gold-spec);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(58, 38, 12, 0.28);
+}
+
+.vh-travel-title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #1c1206;
+  text-shadow: none;
+  line-height: 1.18;
+}
+
+.vh-travel-subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #5b4018;
+}
+
+.vh-travel-lore {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid #9c7228;
+  background: rgba(255, 251, 240, 0.56);
+  border-radius: 0 4px 4px 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.94rem;
+  line-height: 1.42;
+  color: #2e2110;
+}
+
+.vh-travel-folio.theme-next-amethyst .vh-travel-lore { border-left-color: #6b3596; }
+.vh-travel-folio.theme-next-emerald .vh-travel-lore { border-left-color: #1a6d4b; }
+
+.vh-travel-rule-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 4px;
+  background: rgba(116, 84, 38, 0.13);
+  border: 1px solid rgba(116, 84, 38, 0.36);
+}
+
+.vh-travel-rule-kicker {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6b4714;
+}
+
+.vh-travel-rule-name {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #1e1408;
+}
+
+.vh-travel-rule-summary {
+  margin: 1px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.38;
+  color: #3a2a14;
+}
+
+.vh-travel-ledger-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vh-travel-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 11px;
+  border-radius: 4px;
+  background: rgba(255, 251, 240, 0.72);
+  border: 1px solid rgba(132, 94, 38, 0.4);
+}
+
+.vh-travel-metric-k {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5b4018;
+}
+
+.vh-travel-metric-v {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #211506;
+}
+
+.vh-travel-metric.gain {
+  border-left: 3px solid #166b47;
+}
+
+.vh-travel-metric.gain .vh-travel-metric-v {
+  color: #12583a;
+}
+
+.vh-travel-metric.warn {
+  border-left: 3px solid #961e2f;
+}
+
+.vh-travel-metric.warn .vh-travel-metric-v {
+  color: #8f1d2c;
+}
+
+.vh-travel-metric.steady {
+  border-left: 3px solid #9c7228;
+}
+
+.vh-travel-footer-notes {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid rgba(116, 84, 38, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vh-travel-provision-note {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.4;
+  color: #362714;
+}
+
+.vh-travel-retreat-note {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: rgba(84, 52, 20, 0.1);
+  border: 1px dashed rgba(116, 84, 38, 0.44);
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: #4f3514;
+}
+
+.vh-ceremony-felt {
+  border: 1.5px solid rgba(75, 227, 160, 0.44);
+  box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.44);
+}
+
+.vh-ceremony-parchment {
+  border: 2px solid var(--vh-parchment-border) !important;
+  color: var(--vh-parchment-ink);
+  box-shadow: inset 0 0 22px rgba(105, 76, 34, 0.22), 0 8px 20px rgba(0, 0, 0, 0.42);
+}
+
+.vh-ceremony-parchment .jcc-title {
+  color: #1c1306;
+  text-shadow: none;
+}
+
+.vh-ceremony-parchment .ceremony-prose,
+.vh-ceremony-parchment .jwb-desc {
+  color: #362816;
+}
+
+.vh-ceremony-parchment .journey-relic-pill {
+  background: rgba(24, 18, 12, 0.9);
+  border-color: rgba(168, 124, 48, 0.6);
+  color: var(--gold-spec);
+}
+
+.vh-ceremony-parchment .records-mini-grid > div {
+  background: rgba(255, 250, 236, 0.72);
+  border-color: rgba(132, 94, 38, 0.4);
+  color: #2c2012;
+}
+
+.vh-ceremony-parchment .records-mini-grid span {
+  color: #5b4018;
+}
+
+.vh-ceremony-parchment .records-mini-grid strong {
+  color: #1c1306;
+}
+
+.vh-end-banner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 14px 18px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(14, 15, 26, 0.88), rgba(9, 10, 18, 0.95));
+  border: 1.5px solid rgba(201, 159, 73, 0.48);
+}
+
+.vh-end-defeat .vh-end-banner {
+  border-color: rgba(212, 74, 96, 0.46);
+  background: linear-gradient(180deg, rgba(24, 16, 22, 0.9), rgba(12, 10, 15, 0.97));
+}
+
+.vh-end-defeat .ceremony-subcard {
+  background: linear-gradient(180deg, rgba(20, 16, 26, 0.92), rgba(11, 9, 16, 0.97));
+  border: 1.5px solid rgba(212, 74, 96, 0.34);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.48);
+}
+
+.vh-end-crest-medallion {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 38% 30%, rgba(240, 207, 123, 0.25), #0f1324 76%);
+  border: 1.5px solid var(--gold-bright);
+  color: var(--gold-spec);
+}
+
+.vh-end-defeat .vh-end-crest-medallion {
+  background: radial-gradient(circle at 38% 30%, rgba(244, 63, 94, 0.22), #140c12 76%);
+  border-color: rgba(244, 63, 94, 0.62);
+  color: #fda4af;
+}
+
+@media (max-width: 960px) {
+  .vh-ceremony-material-split,
+  .vh-spoils-cols-2x2,
+  .vh-spoils-cols-3,
+  .vh-spoils-cols-2,
+  .vh-forge-branches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ceremony-chamber-shell .ceremony-actions-bar > .btn {
+    min-width: 0;
+  }
+  .vh-ceremony-arch-hero {
+    flex-direction: column;
+    text-align: center;
+  }
+  .vh-ceremony-laurel-row {
+    justify-content: center;
+  }
+}
+
+/* Journey Map Subtle Atmospheric Cohesion (preserves 390px caption bounds & focus) */
+.journey-map-screen .map-domain-header {
+  border: 1.5px solid rgba(201, 159, 73, 0.46);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.journey-map-screen .map-info-panel {
+  border: 1.5px solid rgba(201, 159, 73, 0.44);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+}

@@ -23,6 +23,7 @@ test.describe('Arcane Poker — Strategic Gameplay Lab (Prototype 01)', () => {
       animation_speed: 'fast',
       reduced_motion: false,
     });
+    await apiPost('/api/lab/start', { seed: 213, opponent_policy_id: 'passive' });
     await apiPost('/api/lab/telemetry/reset');
 
     await page.goto('/');
@@ -83,7 +84,11 @@ test.describe('Arcane Poker — Strategic Gameplay Lab (Prototype 01)', () => {
     await expect(page.getByTestId('showdown-overlay')).toBeVisible({ timeout: 10000 });
     await expect(page.getByTestId('showdown-explanation')).toContainText('Regra 2+3');
 
-    // Verifica Telemetria registrada no modal
+    // Acknowledge the finished local experiment before consulting its telemetry.
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('showdown-overlay')).toBeVisible();
+    await page.getByTestId('btn-review-finished-table').click();
+    await expect(page.getByTestId('showdown-overlay')).toHaveCount(0);
     await page.getByTestId('btn-lab-telemetry').click();
     await expect(page.getByTestId('lab-telemetry-modal')).toBeVisible();
     await expect(page.getByTestId('lab-telemetry-table')).toContainText('Variante B (5F / 6C)');
@@ -107,6 +112,7 @@ test.describe('Arcane Poker — Strategic Gameplay Lab (Prototype 01)', () => {
       reduced_motion: false,
     });
 
+    await apiPost('/api/lab/start', { scenario_id: 'random_free', opponent_policy_id: 'passive' });
     await page.goto('/?view=lab');
     await expect(page.getByTestId('strategic-lab-screen')).toBeVisible();
 
@@ -219,7 +225,8 @@ test.describe('Arcane Poker — Strategic Gameplay Lab (Prototype 01)', () => {
 
     await page.route('**/api/bootstrap', (route) => route.abort());
     await page.goto('/?view=lab');
-    await expect(errorPanel).toContainText('Não foi possível comunicar');
+    await expect(errorPanel.getByRole('alert')).toHaveText('Não foi possível conectar ao jogo.');
+    await expect(retry).toBeEnabled();
     await page.unroute('**/api/bootstrap');
     await page.route('**/api/lab/catalog', (route) => route.abort());
     await retry.click();

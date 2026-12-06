@@ -1,3 +1,4 @@
+import { ModalOverlay } from './ModalOverlay';
 import { useI18n, type Translate } from '../i18n';
 import { classicEnemyName } from '../i18n/classicText';
 import { formatChronicleMessage, phaseName, powerCopy } from '../i18n/gameText';
@@ -101,6 +102,8 @@ interface Props {
   onNextHand: (reservePower?: string) => void;
   onContinueAfterMatch: () => void;
   continueMatchLabel?: string;
+  allowFinalVerdictReview?: boolean;
+  actionError?: string | null;
 }
 
 const DEFAULT_PHASE_ORDER: PhaseOrderItemDTO[] = [
@@ -189,9 +192,12 @@ export const GameTable: React.FC<Props> = ({
   onNextHand,
   onContinueAfterMatch,
   continueMatchLabel,
+  allowFinalVerdictReview = false,
+  actionError,
 }) => {
   const { t } = useI18n();
   const displayPower = (id?: string | null) => id ? t('content.power.' + id + '.name', {}, powersMap[id]?.name ?? id) : '';
+  const decisionError = actionError && <p role="alert" className="decision-error">{actionError}</p>;
   const suitName = (suit: string) => t('game.suit.' + suit);
   const [targetMode, setTargetMode] = useState<TargetMode>(null);
   const [ecoModalOpen, setEcoModalOpen] = useState<{ powerId: string; actions: ActionDTO[] } | null>(null);
@@ -199,6 +205,10 @@ export const GameTable: React.FC<Props> = ({
   const [escolhaDrawnIdx, setEscolhaDrawnIdx] = useState<number>(0);
   const [showDiscardsPopover, setShowDiscardsPopover] = useState(false);
   const [showDockRules, setShowDockRules] = useState(false);
+  const [reviewedVerdictSeq, setReviewedVerdictSeq] = useState<number | null>(null);
+  const tableFocus = useRef<HTMLDivElement>(null);
+  const chronicleTitleId = useId();
+  const reactionDetailsId = useId();
 
   const [processedSeqState, setProcessedSeqState] = useState<number>(-1);
   const [activeBeatIdx, setActiveBeatIdx] = useState<number | null>(null);
@@ -1317,18 +1327,16 @@ export const GameTable: React.FC<Props> = ({
     }
   };
 
-  // Keyboard shortcuts: Escape closes modals/targeting; P pauses/resumes; ArrowRight/N steps when paused; Space skips cleanly
+  // Keyboard shortcuts: Escape closes non-modal tabletop disclosures; P pauses/resumes; ArrowRight/N steps when paused; Space skips cleanly
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || document.querySelector('dialog:modal')) return;
       const targetEl = e.target as HTMLElement | null;
       const tag = targetEl?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
       if (e.key === 'Escape') {
-        if (ecoModalOpen) {
-          arcaneAudio.play('ui_cancel', { volume: 0.7 });
-          setEcoModalOpen(null);
-        } else if (targetMode) {
+        if (targetMode) {
           arcaneAudio.play('ui_cancel', { volume: 0.7 });
           setTargetMode(null);
         } else if (showDiscardsPopover) {
@@ -1346,7 +1354,8 @@ export const GameTable: React.FC<Props> = ({
         handleStepPlayback();
       } else if (e.key === ' ' && isPlayingBack) {
         const isEnabledButton = targetEl instanceof HTMLButtonElement && !targetEl.disabled;
-        if (!isEnabledButton && !rivalDisclosureRef.current?.contains(targetEl)) {
+        if (!isEnabledButton && !rivalDisclosureRef.current?.contains(targetEl)
+          && !targetEl?.closest('.chronicle-list')) {
           e.preventDefault();
           handleSkipPlayback();
         }
@@ -1354,7 +1363,7 @@ export const GameTable: React.FC<Props> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [ecoModalOpen, targetMode, showDiscardsPopover, rivalDisclosure, isPlayingBack, activeBeatIdx, isPlaybackPaused, queuedBeats, queuedEvents]);
+  }, [targetMode, showDiscardsPopover, rivalDisclosure, isPlayingBack, activeBeatIdx, isPlaybackPaused, queuedBeats, queuedEvents]);
 
   useLayoutEffect(() => {
     if (rivalDisclosure) rivalDisclosureRef.current?.focus({ preventScroll: true });
@@ -1730,7 +1739,8 @@ export const GameTable: React.FC<Props> = ({
   };
 
   return (
-    <div className="table-shell" style={tableMotionStyle} data-testid="game-table">
+    <div ref={tableFocus} tabIndex={-1} className="table-shell" style={tableMotionStyle} data-testid="game-table"
+      {...(import.meta.env.MODE === 'qa' && { 'data-qa-playback': isPlayingBack })}>
       <img
         src={HUD_SPRITES.candleArcane}
         width={36}
@@ -2109,7 +2119,7 @@ export const GameTable: React.FC<Props> = ({
 
           {isReactionTurn && v.pending_reaction && (
             <div className="reaction-banner anim-stage-enter" data-testid="reaction-banner">
-              <div className="reaction-banner-info">
+              <div className="reaction-banner-info" id={reactionDetailsId}>
                 <PowerSigil powerId={v.pending_reaction.power_id} size={16} />
                 <span>
                   {!(transitionDir.useTransitionPipeline && transitionDir.useSpotlightStaging) && (
@@ -2140,6 +2150,7 @@ export const GameTable: React.FC<Props> = ({
                       onAction(reaction);
                     }}
                     data-testid={index === 0 ? 'btn-react-power' : `btn-react-${reaction.power_id}`}
+                    aria-describedby={reactionDetailsId}
                     title={t('table.reactionHint')}
                   >
                     <ShieldIcon size={13} />
@@ -2154,6 +2165,7 @@ export const GameTable: React.FC<Props> = ({
                     onAction({ type: 'react_pass' });
                   }}
                   data-testid="btn-react-pass"
+                  aria-describedby={reactionDetailsId}
                   title={t('table.noReactionHint')}
                 >
                   {t('table.noReaction')}
@@ -2656,11 +2668,12 @@ export const GameTable: React.FC<Props> = ({
                   style={{ fontSize: '0.68rem', padding: '1px 7px' }}
                   onClick={() => {
                     arcaneAudio.play('ui_click', { volume: 0.65 });
-                    setShowDockRules((r) => !r);
+                    setShowDockRules(true);
                   }}
+                  aria-haspopup="dialog"
                   data-testid="btn-toggle-dock-rules"
                 >
-                  {showDockRules ? t('table.hideRules') : t('table.showRules')}
+                  {t('table.showRules')}
                 </button>
               </div>
 
@@ -2742,7 +2755,6 @@ export const GameTable: React.FC<Props> = ({
                   selected={targetMode?.powerId === pid}
                   phaseEffectHint={hint}
                   focusCapWarning={Boolean(!isPlayingBack && effSpec.grants_focus && v.me.focus >= 1)}
-                  showRulesDetail={showDockRules}
                   onClick={() => handlePowerClick(pid)}
                   testId={`power-btn-${pid}`}
                 />
@@ -2756,7 +2768,7 @@ export const GameTable: React.FC<Props> = ({
       <aside className="chronicle-panel">
         <div className="chronicle-header">
           <CodexIcon size={16} />
-          <h3 className="chronicle-title">{t('table.chronicle')}</h3>
+          <h3 id={chronicleTitleId} className="chronicle-title">{t('table.chronicle')}</h3>
         </div>
 
         {opponentAi && (
@@ -2782,7 +2794,7 @@ export const GameTable: React.FC<Props> = ({
           </div>
         )}
 
-        <div className="chronicle-list" data-testid="match-log">
+        <div className="chronicle-list" role="region" aria-labelledby={chronicleTitleId} tabIndex={0} data-testid="match-log">
           {[...visiblePublicLog].reverse().map((entry) => (
             <div
               key={entry.seq}
@@ -2853,8 +2865,34 @@ export const GameTable: React.FC<Props> = ({
             options={match.private_intel.pending_choice_cards}
             busy={busy}
             mustReplace={match.investida_v2}
+            actionError={actionError}
             onChoose={(index) => onAction({ type: 'choose_investida', secondary_index: index })}
           />
+      )}
+
+      {showDockRules && (
+        <ModalOverlay aria-labelledby="dock-rules-title" data-testid="dock-rules-dialog"
+          onDismiss={() => setShowDockRules(false)} dismissOnBackdrop>
+          <div className="modal-card">
+            <div className="dock-rules-header">
+              <h2 id="dock-rules-title" tabIndex={-1} data-dialog-focus>{t('table.showRules')}</h2>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowDockRules(false)}>
+                {t('settings.close')}
+              </button>
+            </div>
+            <div className="dock-rules-list" tabIndex={0} role="region" aria-labelledby="dock-rules-title">
+              {match.me.equipped_powers.map((pid) => {
+                const power = powersMap[pid];
+                if (!power) return null;
+                const phaseCost = power.phase_costs?.[displayPhase];
+                return (
+                  <PowerCard key={pid} power={phaseCost === undefined ? power : { ...power, base_cost: phaseCost }}
+                    currentPhase={displayPhase} showRulesDetail />
+                );
+              })}
+            </div>
+          </div>
+        </ModalOverlay>
       )}
 
       {/* === MODAL: ESCOLHA ARCANA === */}
@@ -2862,18 +2900,19 @@ export const GameTable: React.FC<Props> = ({
         match.decision_type === 'escolha_arcana' &&
         match.active_player_is_me &&
         match.private_intel.pending_choice_cards && (
-          <div className="modal-backdrop" data-testid="modal-escolha-arcana">
+          <ModalOverlay aria-labelledby="choice-decision-title" fallbackFocus={tableFocus} data-testid="modal-escolha-arcana">
             <div className="modal-card anim-modal-enter" style={{ maxWidth: 720 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                 <PowerSigil powerId="escolha_arcana" size={32} />
                 <div>
-                  <h2 style={{ margin: 0 }}>{t('table.choiceTitle')}</h2>
+                  <h2 id="choice-decision-title" tabIndex={-1} data-dialog-focus style={{ margin: 0 }}>{t('table.choiceTitle')}</h2>
                   <div style={{ fontSize: '0.84rem', color: 'var(--text-soft)' }}>
                     {t('table.choiceInstruction')}
                   </div>
                 </div>
               </div>
 
+              {decisionError}
               <div className="showdown-versus-grid" style={{ marginBottom: 4 }}>
                 <div className="showdown-side-box" style={{ background: 'rgba(13, 47, 42, 0.72)' }}>
                   <div style={{ fontSize: '0.78rem', color: 'var(--gold-bright)', fontWeight: 700, marginBottom: 10 }}>
@@ -2941,7 +2980,7 @@ export const GameTable: React.FC<Props> = ({
                 </div>
               </div>
             </div>
-          </div>
+          </ModalOverlay>
         )}
 
       {/* === MODAL: ORÁCULO === */}
@@ -2949,15 +2988,16 @@ export const GameTable: React.FC<Props> = ({
         match.decision_type === 'oraculo' &&
         match.active_player_is_me &&
         match.private_intel.pending_choice_cards && (
-          <div className="modal-backdrop" data-testid="modal-oraculo">
+          <ModalOverlay aria-labelledby="oracle-decision-title" fallbackFocus={tableFocus} data-testid="modal-oraculo">
             <div className="modal-card anim-modal-enter" style={{ textAlign: 'center' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
                 <PowerSigil powerId="oraculo" size={32} />
-                <h2 style={{ margin: 0 }}>{t('table.oracle')}</h2>
+                <h2 id="oracle-decision-title" tabIndex={-1} data-dialog-focus style={{ margin: 0 }}>{t('table.oracle')}</h2>
               </div>
               <p style={{ color: 'var(--text-soft)', marginTop: 0, fontSize: '0.9rem' }}>
                 {t('table.oracleInstruction')}
               </p>
+              {decisionError}
               <div className="showdown-board-strip" style={{ gap: 28 }}>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '0.78rem', color: 'var(--gold-bright)', marginBottom: 8, fontWeight: 700 }}>
@@ -2999,7 +3039,7 @@ export const GameTable: React.FC<Props> = ({
                 </button>
               </div>
             </div>
-          </div>
+          </ModalOverlay>
         )}
 
       {/* === MODAL: TRANSMUTAÇÃO PRECISA === */}
@@ -3007,16 +3047,16 @@ export const GameTable: React.FC<Props> = ({
         match.decision_type === 'transmutacao_scry' &&
         match.active_player_is_me &&
         match.private_intel.pending_choice_cards && (
-          <div className="modal-backdrop" data-testid="modal-transmutacao-scry">
-            <div className="modal-card anim-modal-enter" role="dialog" aria-modal="true"
-              aria-labelledby="transmutacao-scry-title" style={{ textAlign: 'center' }}>
+          <ModalOverlay aria-labelledby="precise-decision-title" fallbackFocus={tableFocus} data-testid="modal-transmutacao-scry">
+            <div className="modal-card anim-modal-enter" style={{ textAlign: 'center' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
                 <PowerSigil powerId="transmutacao" size={32} />
-                <h2 id="transmutacao-scry-title" style={{ margin: 0 }}>{t('table.preciseTitle')}</h2>
+                <h2 id="precise-decision-title" tabIndex={-1} data-dialog-focus style={{ margin: 0 }}>{t('table.preciseTitle')}</h2>
               </div>
               <p style={{ color: 'var(--text-soft)', marginTop: 0, fontSize: '0.9rem' }}>
                 {t('table.preciseInstruction')}
               </p>
+              {decisionError}
               <div className="showdown-board-strip">
                 <PlayingCard card={match.private_intel.pending_choice_cards[0]} size="lg" />
               </div>
@@ -3024,7 +3064,6 @@ export const GameTable: React.FC<Props> = ({
                 <button
                   type="button"
                   className="btn btn-primary"
-                  autoFocus
                   disabled={busy}
                   onClick={() => {
                     arcaneAudio.play('private_choice_confirm', { volume: 0.78 });
@@ -3048,14 +3087,16 @@ export const GameTable: React.FC<Props> = ({
                 </button>
               </div>
             </div>
-          </div>
+          </ModalOverlay>
         )}
 
       {/* === MODAL: ECO DO PASSADO === */}
       {ecoModalOpen && (
-        <div
-          className="modal-backdrop"
-          onClick={() => {
+        <ModalOverlay
+          aria-labelledby="echo-decision-title"
+          fallbackFocus={tableFocus}
+          dismissOnBackdrop
+          onDismiss={() => {
             arcaneAudio.play('ui_cancel', { volume: 0.7 });
             setEcoModalOpen(null);
           }}
@@ -3065,7 +3106,7 @@ export const GameTable: React.FC<Props> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
               <PowerSigil powerId={ecoModalOpen.powerId} size={32} />
               <div>
-                <h2 style={{ margin: 0 }}>
+                <h2 id="echo-decision-title" tabIndex={-1} data-dialog-focus style={{ margin: 0 }}>
                   {ecoModalOpen.powerId === 'espelho' ? t('table.mirrorEcho') : t('table.echo')}
                 </h2>
                 <div style={{ fontSize: '0.84rem', color: 'var(--text-soft)' }}>
@@ -3151,12 +3192,14 @@ export const GameTable: React.FC<Props> = ({
               {t('table.cancel')}
             </button>
           </div>
-        </div>
+        </ModalOverlay>
       )}
 
       {/* === OVERLAY: SHOWDOWN VERDICT TRIBUNAL === */}
-      {!isPlayingBack && (match.awaiting_next_hand || match.is_finished) && match.last_hand_result && (
+      {!isPlayingBack && (match.awaiting_next_hand || match.is_finished) && match.last_hand_result
+        && !(allowFinalVerdictReview && match.is_finished && reviewedVerdictSeq === sessionSeq) && (
         <ShowdownVerdictModal
+          fallbackFocus={tableFocus}
           match={match}
           handResult={match.last_hand_result}
           enemy={enemy}
@@ -3166,6 +3209,10 @@ export const GameTable: React.FC<Props> = ({
           powersMap={powersMap}
           onContinueAfterMatch={onContinueAfterMatch}
           continueMatchLabel={continueMatchLabel}
+          actionError={actionError}
+          onReviewTable={allowFinalVerdictReview && match.is_finished
+            ? () => setReviewedVerdictSeq(sessionSeq)
+            : undefined}
         />
       )}
     </div>

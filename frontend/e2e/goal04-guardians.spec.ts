@@ -213,7 +213,11 @@ test('Crônicas presents the Guardian rules and keeps a crowded rival HUD reacha
     await playerStrip.scrollIntoViewIfNeeded();
     expect(await coveredElements(playerStrip.locator('.hud-relic-pip'))).toEqual([]);
     await page.getByTestId('btn-toggle-dock-rules').click();
-    await expect(page.getByTestId('btn-toggle-dock-rules')).toHaveText('Ocultar Regras');
+    const rules = page.getByTestId('dock-rules-dialog');
+    await expect(rules).toBeVisible();
+    await expect(rules.locator('.power-rules-detail')).toHaveCount(4);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('btn-toggle-dock-rules')).toBeFocused();
   } finally {
     await request.post('/api/settings', { data: { animation_speed: 'normal', reduced_motion: false, muted: false } });
   }

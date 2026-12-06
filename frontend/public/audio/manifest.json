@@ -2,6 +2,7 @@
   "version": "0.6.2-sound",
   "generator": "scripts/build_goal06_1_audio.py (selective over scripts/build_sound_design.py)",
   "code_license": "PolyForm-Noncommercial-1.0.0",
+  "code_license_scope": "Eligible original project code in source and compiled distributions. See LICENSING.md for scope and historical grants.",
   "assets_license_note": "See docs/THIRD_PARTY_AUDIO_LICENSES.md and docs/AUDIO_PROVENANCE_MANIFEST.json",
   "total_assets": 91,
   "assets": [

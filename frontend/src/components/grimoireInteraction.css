@@ -1,0 +1,240 @@
+/* Arcane Poker — Unified Grimoire Plate & Drag/Drop Visual Grammar */
+
+[data-arrange-slot]:not(:disabled):not([aria-disabled="true"]),
+[data-arrange-slot]:not([aria-disabled="true"]) .arrange-power-trigger {
+  cursor: grab;
+  user-select: none;
+}
+
+[data-arrange-slot] img[data-power-sigil] {
+  touch-action: none;
+  cursor: grab;
+}
+
+/* Unified drag states directly on button cards (JourneyPrepScreen & Map Drawer) */
+button[data-arrange-slot][data-arrange-state="available"] {
+  border-color: rgba(240, 207, 123, 0.72);
+  border-style: dashed;
+  box-shadow: inset 0 0 18px rgba(240, 207, 123, 0.14), 0 4px 12px rgba(0, 0, 0, 0.42);
+}
+
+button[data-arrange-slot][data-arrange-state="target"] {
+  border-color: var(--gold-spec);
+  border-style: solid;
+  box-shadow:
+    0 0 0 2px rgba(246, 222, 151, 0.62),
+    inset 0 0 22px rgba(75, 227, 160, 0.22),
+    0 10px 22px rgba(0, 0, 0, 0.56);
+}
+
+button[data-arrange-slot][data-arrange-state="source"] {
+  opacity: 0.56;
+  border-style: dashed;
+  border-color: rgba(201, 159, 73, 0.55);
+}
+
+[data-arrange-slot][data-arrange-state="source"] img[data-power-sigil] {
+  cursor: grabbing;
+}
+
+[data-arrange-slot]:focus-visible {
+  outline: 2px solid var(--gold-spec);
+  outline-offset: 2px;
+}
+
+/* GrimoireSetup unified plate: remove inner box/border & lift drag/focus states to whole plate */
+.vh-grimoire-workbench .vh-plate-medallion-trigger.arrange-power-trigger {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 4px 2px 2px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: none;
+}
+
+.vh-grimoire-workbench .vh-plate-medallion-trigger.arrange-power-trigger:hover {
+  border: none;
+  box-shadow: none;
+  transform: none;
+}
+
+.vh-grimoire-workbench .vh-plate-medallion-trigger.arrange-power-trigger:focus-visible {
+  outline: none;
+}
+
+.vh-grimoire-workbench .vh-plate-medallion-trigger.arrange-power-trigger.sm {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 44px;
+  padding: 2px 0;
+  gap: 10px;
+}
+
+.vh-grimoire-workbench .vh-plate-medallion-trigger > .arrange-power-name {
+  color: var(--gold-spec);
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+  text-align: center;
+  transition: color var(--anim-fast) ease;
+}
+
+.vh-grimoire-workbench .vh-plate-medallion-trigger.sm > .arrange-power-name {
+  text-align: left;
+  font-size: 0.94rem;
+}
+
+/* Recessed circular obsidian-and-brass medallion well strictly around the sigil */
+.vh-plate-sigil-well {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 42% 32%, rgba(30, 38, 60, 0.92), #070a14 78%);
+  border: 1.5px solid rgba(201, 159, 73, 0.56);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.72), 0 4px 10px rgba(0, 0, 0, 0.46);
+  transition: border-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease, transform var(--anim-fast) ease;
+}
+
+.vh-plate-sigil-well.sm {
+  width: 42px;
+  height: 42px;
+}
+
+.vh-grimoire-workbench .grimoire-slot-card:hover .vh-plate-sigil-well,
+.vh-grimoire-workbench .grimoire-slot-card:has(.arrange-power-trigger:focus-visible) .vh-plate-sigil-well {
+  border-color: var(--gold-spec);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 0 14px rgba(240, 207, 123, 0.28);
+}
+
+/* Whole-card focus & drag state continuity for GrimoireSetup (compatible with HF-06 full-card drag) */
+.vh-grimoire-workbench .grimoire-slot-card:has(.arrange-power-trigger:focus-visible) {
+  outline: 2px solid var(--gold-spec);
+  outline-offset: 2px;
+  border-color: var(--gold-spec);
+}
+
+.vh-grimoire-workbench .grimoire-slot-card[data-arrange-state="available"] {
+  border-color: rgba(240, 207, 123, 0.74);
+  border-style: dashed;
+  box-shadow: inset 0 0 20px rgba(240, 207, 123, 0.14), 0 8px 18px rgba(0, 0, 0, 0.46);
+}
+
+.vh-grimoire-workbench .grimoire-slot-card[data-arrange-state="target"] {
+  border-color: var(--gold-spec);
+  border-style: solid;
+  box-shadow:
+    0 0 0 2px rgba(246, 222, 151, 0.66),
+    inset 0 0 24px rgba(75, 227, 160, 0.2),
+    0 12px 24px rgba(0, 0, 0, 0.6);
+  transform: none;
+}
+
+.vh-grimoire-workbench .grimoire-slot-card[data-arrange-state="source"] {
+  opacity: 0.56;
+  border-style: dashed;
+  border-color: rgba(201, 159, 73, 0.55);
+  transform: none;
+}
+
+.arrange-drag-preview:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: inherit;
+  pointer-events: none;
+}
+
+.arrange-drag-preview > :is(.grimoire-slot-card, .journey-slot-card) {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.56);
+}
+
+/* Subtle engraved drag-grip mark signaling draggable unit */
+.vh-card-grip-mark {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 3px);
+  gap: 2px;
+  opacity: 0.36;
+  flex: none;
+  margin-top: 1px;
+  transition: opacity var(--anim-fast) ease;
+}
+
+.vh-card-grip-mark i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+}
+
+.grimoire-slot-card:hover .vh-card-grip-mark,
+.journey-slot-card:hover .vh-card-grip-mark {
+  opacity: 0.82;
+}
+
+.setup-altar-split .arrange-hint {
+  margin: 0;
+}
+
+/* Equivalent consumer recessed sigil well (JourneyPrepScreen & Map Drawer) */
+.jsc-sigil-well {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 42% 32%, rgba(30, 38, 60, 0.92), #070a14 78%);
+  border: 1.5px solid rgba(201, 159, 73, 0.5);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.72), 0 3px 8px rgba(0, 0, 0, 0.42);
+  transition: border-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease;
+}
+
+.journey-slot-card:hover:not(:disabled) .jsc-sigil-well,
+.journey-slot-card.selected .jsc-sigil-well {
+  border-color: var(--gold-spec);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65), 0 0 12px rgba(240, 207, 123, 0.24);
+}
+
+.speed-reduced .vh-plate-sigil-well,
+.reduced-motion .vh-plate-sigil-well,
+.speed-reduced .jsc-sigil-well,
+.reduced-motion .jsc-sigil-well,
+.speed-reduced .vh-card-grip-mark,
+.reduced-motion .vh-card-grip-mark {
+  transition: none !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vh-plate-sigil-well,
+  .jsc-sigil-well,
+  .vh-card-grip-mark {
+    transition: none !important;
+    transform: none !important;
+  }
+}

@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ModalOverlay } from './ModalOverlay';
+import { ChoicePicker } from './ChoicePicker';
+import './readingModal.css';
 import { localeDefinitions, supportedLocales, useI18n, type Locale } from '../i18n';
 import { arcaneAudio } from '../audio/AudioEngine';
 import {
@@ -74,23 +77,15 @@ export const SettingsModal: React.FC<Props> = ({
   };
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        arcaneAudio.play('ui_cancel', { volume: 0.7 });
-        onClose();
-      }
-    };
     const onProfileChange = (e: Event) => {
       const next = (e as CustomEvent<ReadingProfileId>).detail;
       if (next) setReadingProfileId(next);
     };
-    window.addEventListener('keydown', onKeyDown);
     window.addEventListener(READING_PROFILE_EVENT, onProfileChange);
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener(READING_PROFILE_EVENT, onProfileChange);
     };
-  }, [onClose]);
+  }, []);
 
   const audioChannels = [
     {
@@ -133,16 +128,18 @@ export const SettingsModal: React.FC<Props> = ({
   const activeProfile = ORDERED_READING_PROFILES.find((p) => p.id === readingProfileId);
 
   return (
-    <div
-      className="modal-backdrop sanctuary-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
+    <ModalOverlay
+      className="sanctuary-modal-backdrop"
       aria-labelledby="settings-modal-title"
-      onClick={onClose}
+      dismissOnBackdrop
+      onDismiss={() => {
+        arcaneAudio.play('ui_cancel', { volume: 0.7 });
+        onClose();
+      }}
       data-testid="settings-modal"
     >
       <div
-        className="modal-card settings-modal-card sanctuary-modal anim-modal-enter"
+        className="modal-card settings-modal-card sanctuary-modal vh-brass-clasp reading-modal anim-modal-enter"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -152,7 +149,7 @@ export const SettingsModal: React.FC<Props> = ({
               <SettingsIcon size={20} />
             </span>
             <div>
-              <h2 id="settings-modal-title" className="sanctuary-modal-title">{t('settings.title')}</h2>
+              <h2 id="settings-modal-title" tabIndex={-1} data-dialog-focus className="sanctuary-modal-title">{t('settings.title')}</h2>
               <p className="sanctuary-modal-sub">
                 {t('settings.subtitle')}
               </p>
@@ -184,17 +181,19 @@ export const SettingsModal: React.FC<Props> = ({
           </div>
         </header>
 
-        <div className="settings-sections-stack">
+        <div className="settings-sections-stack reading-modal-scroll">
           <section className="settings-section">
-            <label className="settings-language">
+            <div className="settings-language">
               <span className="settings-section-title">{t('settings.language')}</span>
-              <select data-testid="settings-language" value={locale} disabled={languagePending}
-                onChange={(event) => void selectLanguage(event.target.value as Locale)}>
-                {supportedLocales.map((code) => (
-                  <option key={code} lang={code} value={code}>{localeDefinitions[code].name}</option>
-                ))}
-              </select>
-            </label>
+              <ChoicePicker testId="settings-language" label={t('settings.language')} value={locale}
+                disabled={languagePending} onChange={value => void selectLanguage(value as Locale)}
+                options={supportedLocales.map(code => ({
+                  id: code,
+                  lang: code,
+                  badge: code === 'pt-BR' ? 'PT' : code === 'es-419' ? 'ES' : 'EN',
+                  label: localeDefinitions[code].name,
+                }))} />
+            </div>
             {languageFailed && <p role="alert">{t('settings.languageFailure')}</p>}
           </section>
 
@@ -404,6 +403,6 @@ export const SettingsModal: React.FC<Props> = ({
           </section>}
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   );
 };

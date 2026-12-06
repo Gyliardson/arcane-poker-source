@@ -202,10 +202,12 @@ class JourneySessionManager:
         isolated: bool = False,
         snapshots: JourneySnapshots | None = None,
         records_store: ExpeditionRecordsStore | None = None,
+        local_revision_tokens: bool = False,
     ) -> None:
         self.journey_dir = Path(journey_dir)
         self.expedition_policy = expedition_policy
         self.isolated = isolated
+        self.use_revision_tokens = isolated or local_revision_tokens
         if not isolated:
             self.journey_dir.mkdir(parents=True, exist_ok=True)
         self.snapshots = snapshots if snapshots is not None else JsonJourneySnapshots(self.journey_dir)
@@ -1544,7 +1546,7 @@ class JourneySessionManager:
                 "is_experimental": False,
                 "mode": m,
                 "journey_id": None,
-                **({"revision_token": self.revision_token(m)} if self.isolated else {}),
+                **({"revision_token": self.revision_token(m)} if self.use_revision_tokens else {}),
                 "seed": None,
                 "stage": None,
                 "act_number": 1,
@@ -1633,7 +1635,7 @@ class JourneySessionManager:
             "is_experimental": False,
             "mode": run.mode,
             "journey_id": run.journey_id,
-            **({"revision_token": self.revision_token(m)} if self.isolated else {}),
+            **({"revision_token": self.revision_token(m)} if self.use_revision_tokens else {}),
             "seed": None if self.isolated else run.seed,
             "stage": run.stage.value,
             "state_revision": run.state_revision,

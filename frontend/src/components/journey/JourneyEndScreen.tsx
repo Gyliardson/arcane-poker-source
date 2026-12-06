@@ -3,7 +3,7 @@ import { useI18n } from '../../i18n';
 import { HUD_SPRITES } from '../../assets/pixelAssets';
 import type { JourneyArtifactSpec, JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
 import { localizeArcaneLabel } from '../../utils/arcaneText';
-import { CrownIcon, FlagIcon, FragmentShardIcon, MenuIcon, PlayIcon, UpgradeStarIcon } from '../ArcaneIcons';
+import { AlertIcon, CrownIcon, FlagIcon, FragmentShardIcon, MenuIcon, PlayIcon, UpgradeStarIcon } from '../ArcaneIcons';
 import { ArtifactSigil } from '../ArtifactSigil';
 import { PowerSigil } from '../PowerSigil';
 
@@ -36,11 +36,12 @@ export const JourneyEndScreen: React.FC<Props> = ({
   const duels = session.history.filter((h) => h.type === 'duel');
   const duelsWon = duels.filter((h) => h.won).length;
   const records = session.records;
+
   const endToneClass = victory
-    ? 'end-tone-victory'
+    ? 'end-tone-victory vh-end-victory vh-mat-trophy'
     : voluntary
-    ? 'end-tone-voluntary'
-    : 'end-tone-defeat';
+    ? 'end-tone-voluntary vh-end-voluntary vh-mat-wood'
+    : 'end-tone-defeat vh-end-defeat vh-mat-stone';
 
   return (
     <div
@@ -56,11 +57,21 @@ export const JourneyEndScreen: React.FC<Props> = ({
       <div className={`sanctuary-chamber-shell ceremony-chamber-shell anim-stage-enter ${endToneClass}`}>
         <div className="arena-brass-frame" aria-hidden="true" />
 
-        <header className="ceremony-banner-hero">
-          <img src={HUD_SPRITES.laurelLeft} width={16} height={32} alt="" aria-hidden="true" className="pixel-art" />
+        <header className="ceremony-banner-hero vh-end-banner">
+          {victory && (
+            <img src={HUD_SPRITES.laurelLeft} width={16} height={32} alt="" aria-hidden="true" className="pixel-art" />
+          )}
           <div className="ceremony-banner-copy">
+            <div className="vh-end-crest-medallion" aria-hidden="true">
+              {victory ? (
+                <CrownIcon size={24} />
+              ) : voluntary ? (
+                <FlagIcon size={22} />
+              ) : (
+                <AlertIcon size={22} />
+              )}
+            </div>
             <div className="journey-eyebrow">
-              {voluntary ? <FlagIcon size={15} /> : <CrownIcon size={15} />}
               <span>
                 {victory
                   ? isChronicle
@@ -68,12 +79,16 @@ export const JourneyEndScreen: React.FC<Props> = ({
                     : t('journey.end.journeyWon')
                   : voluntary
                   ? t('journey.end.expeditionExit')
-                  : isChronicle ? t('journey.end.chronicleLost') : t('journey.end.expeditionLost')}
+                  : isChronicle
+                  ? t('journey.end.chronicleLost')
+                  : t('journey.end.expeditionLost')}
               </span>
             </div>
             <h1 className="journey-title">
               {victory
-                ? reunited ? t('journey.end.board') : t('journey.end.firstSeal')
+                ? reunited
+                  ? t('journey.end.board')
+                  : t('journey.end.firstSeal')
                 : voluntary
                 ? t('journey.end.voluntary', { count: session.acts_completed ?? 0 })
                 : t('journey.end.vitalityGone')}
@@ -84,7 +99,9 @@ export const JourneyEndScreen: React.FC<Props> = ({
               </p>
             )}
           </div>
-          <img src={HUD_SPRITES.laurelRight} width={16} height={32} alt="" aria-hidden="true" className="pixel-art" />
+          {victory && (
+            <img src={HUD_SPRITES.laurelRight} width={16} height={32} alt="" aria-hidden="true" className="pixel-art" />
+          )}
         </header>
 
         <div className="ceremony-kpi-strip tabular-nums anim-stagger-1">
@@ -106,54 +123,100 @@ export const JourneyEndScreen: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="journey-prep-grid anim-stagger-2">
-          <section className="ceremony-subcard">
+        <div className="vh-ceremony-material-split vh-end-balanced-grid anim-stagger-2">
+          <section className={`ceremony-subcard ${victory ? 'vh-ceremony-felt vh-mat-felt' : ''}`}>
             <h2 className="jcc-title">{t('journey.end.progress')}</h2>
-            {initSnap && (
-              <div className="ceremony-grimoire-block">
-                <div className="j-block-label">
-                  {initSnap.core_id ? t('journey.end.openingWithCore', { core: t(`content.core.${initSnap.core_id}.name`, {}, localizeArcaneLabel(initSnap.core_id)) }) : t('journey.end.opening')}
+            {(() => {
+              const openingSet = new Set(initSnap?.grimoire ?? []);
+              const slotRoleLabel = (idx: number) =>
+                idx < 3
+                  ? t('grimoire.fixedSlot', { slot: idx + 1 })
+                  : idx === 3
+                  ? t('grimoire.adaptable')
+                  : t('grimoire.reserveSlot', { slot: idx - 3 });
+              return (
+                <div className={`vh-end-evolution-grid ${initSnap ? 'dual-col' : 'single-col'}`}>
+                  {initSnap && (
+                    <div className="vh-evolution-col">
+                      <div className="j-block-label">
+                        {initSnap.core_id
+                          ? t('journey.end.openingWithCore', { core: t(`content.core.${initSnap.core_id}.name`, {}, localizeArcaneLabel(initSnap.core_id)) })
+                          : t('journey.end.opening')}
+                      </div>
+                      <div className="vh-evolution-list">
+                        {initSnap.grimoire.map((pid, idx) => (
+                          <div
+                            key={`init-${pid}-${idx}`}
+                            className={`vh-evolution-row ${idx === 4 ? 'reserve-break' : ''} ${idx >= 4 ? 'is-reserve' : ''}`}
+                          >
+                            <PowerSigil powerId={pid} size={16} />
+                            <span className="vh-evolution-name">
+                              {t(`content.power.${pid}.name`, {}, powersMap[pid]?.name || pid)}
+                            </span>
+                            <span className="vh-evolution-role">{slotRoleLabel(idx)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <div className="vh-evolution-col">
+                    <div className="j-block-label">{t('journey.end.final', { count: build.power_collection.length })}</div>
+                    <div className="vh-evolution-list">
+                      {build.grimoire_formation.map((pid, idx) => {
+                        const isEvolved = Boolean(initSnap && !openingSet.has(pid));
+                        return (
+                          <div
+                            key={`final-${pid}-${idx}`}
+                            className={`vh-evolution-row ${idx === 4 ? 'reserve-break' : ''} ${idx >= 4 ? 'is-reserve' : ''} ${isEvolved ? 'is-evolved' : ''}`}
+                          >
+                            <PowerSigil powerId={pid} size={16} />
+                            <span className="vh-evolution-name">
+                              <span>{t(`content.power.${pid}.name`, {}, powersMap[pid]?.name || pid)}</span>
+                              {build.power_upgrades[pid] && <UpgradeStarIcon size={11} />}
+                            </span>
+                            <span className="vh-evolution-role">{slotRoleLabel(idx)}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
-                <div className="jos-pills">
-                  {initSnap.grimoire.map((pid) => (
-                    <span key={pid} className="enemy-power-tag">
-                      <PowerSigil powerId={pid} size={16} />
-                      <span>{t(`content.power.${pid}.name`, {}, powersMap[pid]?.name || pid)}</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-            <div className="ceremony-grimoire-block">
-              <div className="j-block-label">{t('journey.end.final', { count: build.power_collection.length })}</div>
-              <div className="jos-pills">
-                {build.grimoire_formation.map((pid) => (
-                  <span key={pid} className="enemy-power-tag">
-                    <PowerSigil powerId={pid} size={16} />
-                    <span>{t(`content.power.${pid}.name`, {}, powersMap[pid]?.name || pid)}</span>
-                    {build.power_upgrades[pid] && <UpgradeStarIcon size={11} />}
-                  </span>
-                ))}
-              </div>
-            </div>
+              );
+            })()}
           </section>
 
-          <section className="ceremony-subcard">
+          <section className={`ceremony-subcard ${victory || voluntary ? 'vh-ceremony-parchment vh-mat-parchment vh-brass-clasp' : 'vh-end-defeat-tablet'}`}>
             <h2 className="jcc-title">{t('journey.end.records')}</h2>
-            <div className="jos-pills">
-              {build.equipped_artifacts.length === 0 ? (
-                <span className="jwb-desc">{t('journey.noRelics')}</span>
-              ) : (
-                build.equipped_artifacts.map((aid) => (
-                  <span key={aid} className="journey-relic-pill">
+            <div className="vh-end-relics-block">
+              <div className="vh-relics-bar-head">
+                <span className="j-block-label">
+                  {t('journey.relicCount', { current: build.equipped_artifacts.length, total: build.max_equipped_artifacts })}
+                </span>
+                {build.equipped_artifacts.length === 0 && (
+                  <span className="vh-relics-empty-note">{t('journey.noRelics')}</span>
+                )}
+              </div>
+              <div className="vh-relic-sockets-row">
+                {build.equipped_artifacts.map((aid) => (
+                  <span key={aid} className="journey-relic-pill vh-relic-plaque">
                     <ArtifactSigil artifactId={aid} size={16} />
                     <span>{t(`content.artifact.${aid}.name`, {}, artifactsMap[aid]?.name || aid)}</span>
                   </span>
-                ))
-              )}
+                ))}
+                {Array.from({ length: Math.max(0, build.max_equipped_artifacts - build.equipped_artifacts.length) }).map((_, i) => (
+                  <span key={`end-empty-relic-${i}`} className="vh-relic-socket-empty" aria-hidden="true" />
+                ))}
+              </div>
             </div>
-            <div className="jwb-desc tabular-nums">
-              <FragmentShardIcon size={13} /> {t('journey.end.summary', { shards: t('journey.shards', { count: build.fragments }), power: Object.keys(build.power_upgrades).length, build: build.build_upgrades.length })}
+            <div className="jwb-desc tabular-nums vh-end-summary-line">
+              <FragmentShardIcon size={14} />
+              <span>
+                {t('journey.end.summary', {
+                  shards: t('journey.shards', { count: build.fragments }),
+                  power: Object.keys(build.power_upgrades).length,
+                  build: build.build_upgrades.length,
+                })}
+              </span>
             </div>
             {records && (
               <div className="records-mini-grid tabular-nums" data-testid="journey-personal-records">

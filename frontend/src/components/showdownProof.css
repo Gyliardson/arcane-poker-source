@@ -1,0 +1,59 @@
+
+.showdown-modal .svb-hands-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  min-width: 0;
+}
+.showdown-modal .svb-hand-chip {
+  display: grid;
+  min-width: 0;
+  gap: .18rem;
+  align-content: start;
+  padding: .4rem .5rem;
+  overflow-wrap: anywhere;
+}
+.showdown-modal .svb-hand-chip .showdown-recipe-strip {
+  justify-content: start;
+  gap: .25rem .35rem;
+  min-width: 0;
+  padding: .2rem 0 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  flex-wrap: wrap;
+}
+.showdown-modal .svb-hand-chip .recipe-group { min-width: 0; flex-wrap: wrap; }
+.showdown-modal .showdown-proof-five { display: flex; flex-wrap: wrap; gap: .3rem; }
+.showdown-modal .recipe-card-token[data-decisive] {
+  outline: 1px solid var(--gold-spec);
+  box-shadow: 0 0 0 2px var(--gold-primary);
+  font-weight: 800;
+}
+.showdown-modal .svb-reason-row { flex-wrap: wrap; }
+.showdown-modal .svb-reason-text { flex: 1 1 8rem; }
+.showdown-modal .svb-rule-trigger {
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.showdown-modal .svb-rule-trigger[aria-expanded="true"] { background-color: #172d3b; }
+.showdown-modal .svb-rule-description:not([hidden]) { animation: showdown-proof-settle 150ms ease-out both; }
+.showdown-modal .grimoire-adaptation-panel { border-color: var(--gold-dim); }
+.showdown-modal :is(.grimoire-adapt-fixed, .grimoire-adapt-name) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.showdown-modal .grimoire-adapt-summary { font-family: var(--font-ui); font-size: .72rem; line-height: 1.3; }
+.showdown-modal .grimoire-adapt-card { align-items: start; min-width: 0; }
+.showdown-modal .grimoire-adapt-card .cost-crystal { flex: none; }
+@keyframes showdown-proof-settle { from { opacity: .65; transform: translateY(-3px); } }
+.speed-fast .showdown-modal .svb-rule-description:not([hidden]) { animation-duration: 80ms; }
+.speed-reduced .showdown-modal .svb-rule-description,
+.speed-reduced .showdown-modal :is(.grimoire-adapt-card, .svb-rule-trigger) { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .showdown-modal .svb-rule-description:not([hidden]),
+  .showdown-modal :is(.grimoire-adapt-card, .svb-rule-trigger) { animation: none; transition: none; }
+}
+@media (max-width: 475px) {
+  .showdown-modal .svb-hand-chip .recipe-lbl { flex-basis: 100%; }
+  .showdown-modal .svb-hand-chip .recipe-plus { display: none; }
+}

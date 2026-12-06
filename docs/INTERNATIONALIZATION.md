@@ -23,7 +23,7 @@ O verificador compara chaves, domínios, assinaturas ICU e a versão do texto-fo
 
 O backend envia texto legado quando já faz parte do contrato. Mensagens estruturadas acrescentam chave e parâmetros ao JSON. Em caso de cabeçalho fora de sincronia entre frontend e backend, o cliente procura primeiro a mensagem do idioma escolhido, depois a fonte e, quando disponível, o texto legado. Erros usam códigos para apresentar instruções de recuperação. Detalhes técnicos ficam nos diagnósticos.
 
-Adicione metadados de apresentação depois de verificar perspectiva e visibilidade do evento. Um parâmetro só pode conter informação já autorizada naquele momento. Mantenha chaves e valores semânticos fora da identidade do save. Para uma regra com variação, indique a versão textual específica por ID. Consulte o [inventário de backend](GOAL09_2_BACKEND_AUDIT.md).
+Adicione metadados de apresentação depois de verificar perspectiva e visibilidade do evento. Um parâmetro só pode conter informação já autorizada naquele momento. Mantenha chaves e valores semânticos fora da identidade do save. Para uma regra com variação, indique a versão textual específica por ID. Consulte o inventário de backend.
 
 ## Incluir outro idioma
 

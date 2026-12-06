@@ -1,9 +1,18 @@
 import { expect, test } from '@playwright/test';
+import { chooseOption } from './choice-control';
 
 test('prepare, play, adapt every hand and resume a strategic grimoire', async ({ page, request }, testInfo) => {
   const settings = await request.post('/api/settings', { data: { animation_speed: 'reduced', reduced_motion: true, muted: true } });
   expect(settings.ok()).toBe(true);
   try {
+    const fixture = await request.post('/api/grimoire/start', { data: {
+      open_reproduction: true,
+      seed: 40,
+      opponent_policy_id: 'passive',
+      p0_powers: ['pacto_arcano', 'marca_do_destino', 'dissipacao', 'escudo_arcano', 'oraculo', 'ancora'],
+    } });
+    await expect(fixture).toBeOK();
+
     // 1. Primary Strategic Duel entry is clean (no lab selectors)
     await page.goto('/');
     await page.getByTestId('btn-play-grimoire').click();
@@ -22,10 +31,10 @@ test('prepare, play, adapt every hand and resume a strategic grimoire', async ({
     await expect(setup.or(editFormation)).toBeVisible();
     if (await editFormation.isVisible()) await editFormation.click();
     await expect(setup).toBeVisible();
-    await setup.getByLabel('Política do rival').selectOption('passive');
-    await setup.getByLabel('Fixo 1').selectOption('catalisador');
-    await setup.getByLabel('Adaptável').selectOption('escudo_arcano');
-    await setup.getByLabel('Reserva 1').selectOption('oraculo');
+    await chooseOption(page, setup.getByRole('button', { name: 'Política do rival' }), 'passive');
+    await chooseOption(page, setup.getByTestId('grimoire-power-0'), 'catalisador');
+    await chooseOption(page, setup.getByTestId('grimoire-power-3'), 'escudo_arcano');
+    await chooseOption(page, setup.getByTestId('grimoire-power-4'), 'oraculo');
     await setup.getByLabel('Reprodução aberta').check();
     await setup.getByLabel('Seed pública').fill('40');
     await page.screenshot({ path: testInfo.outputPath('preparacao.png') });
@@ -75,7 +84,7 @@ test('prepare, play, adapt every hand and resume a strategic grimoire', async ({
     await expect(dock.getByText('Escudo Arcano', { exact: true })).toBeVisible();
 
     await page.getByTestId('btn-duel-grimoire').click();
-    await expect(setup.getByLabel('Adaptável')).toHaveValue('escudo_arcano');
+    await expect(setup.getByTestId('grimoire-power-3')).toHaveAttribute('data-choice-value', 'escudo_arcano');
   } finally {
     await request.post('/api/settings', { data: { animation_speed: 'normal', reduced_motion: false, muted: false } });
   }
@@ -186,6 +195,8 @@ test('reaction keeps the four-power dock fixed', async ({ page, request }, testI
     }
     await page.getByTestId('btn-pass').click();
     await expect(page.getByTestId('reaction-banner')).toBeVisible();
+    const threat = (await page.locator('.reaction-banner-info').innerText()).trim();
+    await expect(page.getByTestId('btn-react-pass')).toHaveAccessibleDescription(threat);
     await expect(page.getByTestId('priority-horizon-rail')).toContainText('Reação Defensiva');
     await expect(page.getByText('Reação Defensiva', { exact: true })).toHaveCount(1);
     for (const [index, viewport] of viewports.entries()) {

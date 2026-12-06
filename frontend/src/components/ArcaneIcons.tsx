@@ -180,8 +180,17 @@ export const MenuIcon: React.FC<IconProps> = ({ size = 16, className }) => (
 );
 
 export const ChevronLeftIcon: React.FC<IconProps> = ({ size = 16, className }) => (
-  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="square" className={className} aria-hidden="true">
-    <polyline points="12.5 5 7.5 10 12.5 15" />
+  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <path d="M12.8 4.6L7.4 10l5.4 5.4" />
+    <polygon points="15.2,10 13.4,8.2 11.6,10 13.4,11.8" fill="currentColor" stroke="none" opacity="0.72" />
+  </svg>
+);
+
+export const ArcaneAdvanceIcon: React.FC<IconProps> = ({ size = 15, className }) => (
+  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <polygon points="5,10 7.2,7.8 9.4,10 7.2,12.2" fill="currentColor" stroke="none" opacity="0.76" />
+    <path d="M10.4 5.2L15.4 10l-5 4.8" />
+    <line x1="8.8" y1="10" x2="14.6" y2="10" />
   </svg>
 );
 
@@ -242,9 +251,11 @@ export const CardMiniIcon: React.FC<IconProps> = ({ size = 14, className }) => (
   </svg>
 );
 
+/* Arcane Compass-Dart Embark Glyph (replaces generic media-player triangle) */
 export const PlayIcon: React.FC<IconProps> = ({ size = 15, className }) => (
-  <svg width={size} height={size} viewBox="0 0 20 20" fill="currentColor" className={className} aria-hidden="true">
-    <polygon points="5.5,4 16,10 5.5,16" />
+  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
+    <polygon points="3.5,10 6.2,7.4 8.2,10 6.2,12.6" fill="currentColor" opacity="0.62" />
+    <path d="M7.6 5.2L16.4 10L7.6 14.8L9.8 10L7.6 5.2Z" fill="currentColor" stroke="currentColor" strokeWidth="0.6" strokeLinejoin="round" />
   </svg>
 );
 
@@ -287,9 +298,9 @@ export const VolumeMuteIcon: React.FC<IconProps> = ({ size = 16, className }) =>
 );
 
 export const FragmentShardIcon: React.FC<IconProps> = ({ size = 15, className }) => (
-  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
-    <polygon points="10,2 15.5,7.5 13,18 7,18 4.5,7.5" fill="rgba(240,207,123,0.28)" stroke="#f0cf7b" strokeWidth="1.6" />
-    <line x1="10" y1="2" x2="10" y2="18" stroke="#fde68a" strokeWidth="1.2" opacity="0.7" />
+  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" className={`vh-shard-icon ${className || ''}`.trim()} aria-hidden="true">
+    <polygon points="10,2 15.5,7.5 13,18 7,18 4.5,7.5" fill="currentColor" fillOpacity="0.24" stroke="currentColor" strokeWidth="1.6" />
+    <line x1="10" y1="2" x2="10" y2="18" stroke="currentColor" strokeWidth="1.2" opacity="0.72" />
   </svg>
 );
 

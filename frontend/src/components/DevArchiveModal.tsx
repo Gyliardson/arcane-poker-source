@@ -1,5 +1,6 @@
 import { useI18n } from '../i18n';
-import React, { useEffect, useState } from 'react';
+import { ModalOverlay } from './ModalOverlay';
+import React, { useState } from 'react';
 import type { BootstrapDTO } from '../types/game';
 import { CloseIcon, LabChartIcon, PlayIcon, SparkIcon, SwordCrossIcon } from './ArcaneIcons';
 
@@ -32,14 +33,6 @@ export const DevArchiveModal: React.FC<Props> = ({
   const [seedText, setSeedText] = useState('');
   const trainedCount = bootstrap.ai_models.length;
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
-
   const handleClassicStart = () => {
     const trimmed = seedText.trim();
     if (trimmed && /^\d+$/.test(trimmed)) {
@@ -51,12 +44,11 @@ export const DevArchiveModal: React.FC<Props> = ({
   };
 
   return (
-    <div
-      className="modal-backdrop sanctuary-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
+    <ModalOverlay
+      className="sanctuary-modal-backdrop"
       aria-label={t('archive.aria')}
-      onClick={onClose}
+      dismissOnBackdrop
+      onDismiss={onClose}
       data-testid="dev-archive-modal"
     >
       <div className="pixel-panel dev-archive-modal sanctuary-modal" onClick={(e) => e.stopPropagation()}>
@@ -224,6 +216,6 @@ export const DevArchiveModal: React.FC<Props> = ({
           </section>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   );
 };

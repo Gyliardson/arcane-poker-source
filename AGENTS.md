@@ -75,7 +75,7 @@ Every audio asset and Web Audio integration MUST obey [`docs/SOUND_DESIGN_GUIDEL
 - **Physical vs. Authorial Magical Identity**: use curated foley for physical tabletop objects (cards, wood, parchment, commerce), and prioritize original offline procedural synthesis (Csound 6.18 + Python/SciPy, zero runtime dependency) for phases, priority, powers, rituals, and Guardians. Keep **Arcana (magic)** strictly distinct from **coins/money**.
 - **Zero Silent Truncation & Verified Harmony**: never chop active tails via pre-resample `dur_s`, overflowing mix buffers, or short reverb pads; let musical release finish before anti-click fades (`true_peak_dbtp <= -1.0`, `loop_seam_jump < 0.02`). Treat **D Dorian (`B natural`, matching `music_duel.ogg`)** and **D Natural Minor (`Bb`)** as distinct modes; never alter approved music tracks.
 - **Preservation, A/B Alternatives & Causal Sync**: preserve explicitly approved assets bit-for-bit via selective rebuild, provide `>= 3` loudness-matched alternatives in **Arcane Audio Lab (`/?view=audiolab`)** for major artistic changes, and drive sounds strictly from `StepEventDTO[]` (`AudioEngine.ts`) without `ui_click` collision, backend delays, audio-only critical cues, or spoilers.
-- **Licensing Segregation**: follow [the source-available scope](LICENSING.md), preserve the notices for earlier MIT grants, and keep offline production tools and audio licenses separate in [the provenance manifest](docs/AUDIO_PROVENANCE_MANIFEST.json) and [the audio credits](docs/THIRD_PARTY_AUDIO_LICENSES.md).
+- **Open Licensing Segregation**: use PolyForm Noncommercial 1.0.0 for eligible original code in the canonical repository and new source/compiled distributions; preserve historical MIT grants, per-asset audio terms, offline production tool licenses and verified `CC0-1.0`/`CC-BY-3.0+` packs in [`docs/AUDIO_PROVENANCE_MANIFEST.json`](docs/AUDIO_PROVENANCE_MANIFEST.json) and [`docs/THIRD_PARTY_AUDIO_LICENSES.md`](docs/THIRD_PARTY_AUDIO_LICENSES.md). Keep root [`LICENSE`](LICENSE) byte-identical to the approved PolyForm text and preserve [`NOTICE`](NOTICE). See [`LICENSING.md`](LICENSING.md).
 
 ---
 
@@ -91,6 +91,8 @@ Every audio asset and Web Audio integration MUST obey [`docs/SOUND_DESIGN_GUIDEL
 ---
 
 ## 4. Definition of Done & Automated Regression Gates
+
+For every new player-facing interface or significant state, provide a proportionate way to reproduce it in development. Prefer a seed and ordinary game actions. Use a disposable fixture when the state is rare, expensive to reach, or important to review repeatedly. Record the functional contract and evidence at the same checkpoint. Keep development controls and data isolated from player profiles.
 
 Before considering any frontend, gameplay presentation, or documentation task complete, verify:
 

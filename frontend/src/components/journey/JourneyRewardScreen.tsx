@@ -4,7 +4,7 @@ import type { JourneyRewardOffer, JourneySessionPayloadDTO, PowerCatalogItem } f
 import { rewardBranchSummary, rewardOfferText } from './journeyContent';
 import { useI18n } from '../../i18n';
 import {
-  ChevronsRightIcon,
+  ArcaneAdvanceIcon,
   CrystalIcon,
   FragmentShardIcon,
   HeartIcon,
@@ -14,6 +14,7 @@ import {
 } from '../ArcaneIcons';
 import { ArtifactSigil } from '../ArtifactSigil';
 import { PowerSigil } from '../PowerSigil';
+import { VoucherShardsArt } from './ChamberScenography';
 
 const CATEGORY_PILL: Record<string, string> = {
   information: 'cyan',
@@ -62,31 +63,38 @@ export const JourneyRewardScreen: React.FC<Props> = ({
     !summary ||
     summary.node_id !== reward.source_node_id;
 
+  const gridColsClass =
+    reward.offers.length === 3
+      ? 'vh-spoils-cols-3'
+      : reward.offers.length <= 2
+      ? 'vh-spoils-cols-2'
+      : 'vh-spoils-cols-2x2';
+
   const renderVisual = (offer: JourneyRewardOffer) => {
     if (offer.axis === 'power' && typeof offer.payload.power_id === 'string') {
       return <PowerSigil powerId={offer.payload.power_id} size={48} />;
     }
     if (offer.axis === 'artifact' && typeof offer.payload.artifact_id === 'string') {
-      return <ArtifactSigil artifactId={offer.payload.artifact_id} size={36} />;
+      return <ArtifactSigil artifactId={offer.payload.artifact_id} size={46} />;
     }
     if (offer.axis === 'upgrade') {
       if (offer.payload.upgrade_kind === 'power' && typeof offer.payload.power_id === 'string') {
         return <PowerSigil powerId={offer.payload.power_id} size={48} />;
       }
-      return <UpgradeStarIcon size={32} />;
+      return <UpgradeStarIcon size={34} />;
     }
     if (Number(offer.payload.heal_lives || 0) > 0) {
-      return <HeartIcon size={30} filled />;
+      return <HeartIcon size={36} filled />;
     }
-    return <FragmentShardIcon size={32} />;
+    return <VoucherShardsArt size={56} />;
   };
 
   return (
     <div className="journey-stage-screen" data-testid="journey-reward-screen">
-      <div className="sanctuary-chamber-shell reward-vault-shell anim-stage-enter">
+      <div className="sanctuary-chamber-shell reward-vault-shell vh-rewards-table vh-mat-wood anim-stage-enter">
         <div className="arena-brass-frame" aria-hidden="true" />
 
-        <header className="chamber-hero-header">
+        <header className="chamber-hero-header vh-rewards-crest-bar">
           <div className="reward-laurel-title">
             <img src={HUD_SPRITES.laurelLeft} width={16} height={32} alt="" aria-hidden="true" className="pixel-art" />
             <div>
@@ -118,7 +126,12 @@ export const JourneyRewardScreen: React.FC<Props> = ({
                   )}
                   {summary.wager?.wager_id && (
                     <span className={`rps-chip ${summary.wager.won ? 'emerald' : 'crimson'}`}>
-                      {t('journey.reward.contract', { name: t(`content.wager.${summary.wager.wager_id}.name`, {}, summary.wager.name ?? ''), count: t(summary.wager.won ? 'journey.shardsGain' : 'journey.shards', { count: summary.wager.won ? summary.wager.payout_fragments : summary.wager.net_fragments }) })}
+                      {t('journey.reward.contract', {
+                        name: t(`content.wager.${summary.wager.wager_id}.name`, {}, summary.wager.name ?? ''),
+                        count: t(summary.wager.won ? 'journey.shardsGain' : 'journey.shards', {
+                          count: summary.wager.won ? summary.wager.payout_fragments : summary.wager.net_fragments,
+                        }),
+                      })}
                     </span>
                   )}
                 </div>
@@ -153,25 +166,37 @@ export const JourneyRewardScreen: React.FC<Props> = ({
               data-testid="btn-reward-skip"
             >
               <span>{t('journey.reward.skip', { gain: t('journey.shardsGain', { count: reward.skip_fragments }) })}</span>
-              <ChevronsRightIcon size={14} />
+              <ArcaneAdvanceIcon size={14} />
             </button>
           </div>
         </header>
 
-        <div className="journey-offer-grid two-by-two reward-pedestals-grid">
+        {/* Sculpted Spoils Table: 4 distinct physical object archetypes */}
+        <div className={`vh-spoils-grid ${gridColsClass}`}>
           {reward.offers.map((offer, idx) => {
             const hasBranches = Boolean(offer.branches && offer.branches.length > 1);
             const title = rewardOfferText(t, offer, powersMap, 'title', session.catalogs);
             const claim = t('journey.reward.claim');
             const linkedPower = typeof offer.payload.power_id === 'string' ? powersMap[offer.payload.power_id] : null;
+            const isParchmentVoucher = offer.axis === 'cache' || offer.axis === 'fragments';
+            const isVelvetReliquary = offer.axis === 'artifact';
+
+            const spoilMatClass = isVelvetReliquary
+              ? 'vh-spoil-artifact vh-brass-clasp'
+              : isParchmentVoucher
+              ? 'vh-spoil-fragments vh-brass-clasp'
+              : offer.axis === 'upgrade'
+              ? 'vh-spoil-upgrade vh-brass-clasp'
+              : `vh-spoil-power vh-brass-clasp cat-${linkedPower?.category ?? 'manipulation'}`;
+
             return (
-              <div
+              <article
                 key={offer.offer_id}
-                className={`reward-pedestal-card axis-${offer.axis} anim-stagger-${idx + 1}`}
+                className={`vh-spoil-card axis-${offer.axis} ${spoilMatClass} anim-stagger-${idx + 1}`}
                 data-testid={`reward-offer-${offer.axis}`}
               >
                 <div className="rpc-body">
-                  <div className={`rpc-medallion-altar axis-${offer.axis}`}>
+                  <div className={`vh-spoil-pedestal axis-${offer.axis}`}>
                     {renderVisual(offer)}
                   </div>
                   <div className="rpc-info">
@@ -192,12 +217,12 @@ export const JourneyRewardScreen: React.FC<Props> = ({
                 </div>
 
                 {hasBranches && offer.branches ? (
-                  <div className="journey-branch-buttons">
+                  <div className="journey-branch-buttons vh-forge-branches">
                     {offer.branches.map((br) => (
                       <button
                         key={br.upgrade_id}
                         type="button"
-                        className="btn btn-arcane btn-sm"
+                        className="btn btn-arcane btn-sm vh-forge-branch-btn"
                         disabled={busy}
                         onClick={() => onClaim(offer.offer_id, br.upgrade_id)}
                         data-testid={`btn-claim-branch-${br.upgrade_id}`}
@@ -219,7 +244,7 @@ export const JourneyRewardScreen: React.FC<Props> = ({
                     <span>{claim}</span>
                   </button>
                 )}
-              </div>
+              </article>
             );
           })}
         </div>

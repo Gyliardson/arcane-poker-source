@@ -15,7 +15,7 @@ from arcane_poker.config.balance import (
 )
 from arcane_poker.engine.actions import Action, PendingChoice, PendingEffect
 from arcane_poker.engine.cards import Card, verify_deck_partition
-from arcane_poker.engine.evaluator import HandEvaluation, explain_hand_comparison
+from arcane_poker.engine.evaluator import HandEvaluation, explain_hand_comparison, hand_comparison_detail
 
 
 @dataclass
@@ -91,6 +91,12 @@ class HandResult:
             "p1_eval": self.p1_eval.to_dict(),
             "scores_after": list(self.scores_after),
             "comparison_explanation": explain_hand_comparison(self.winner, self.p0_eval, self.p1_eval),
+        }
+
+    def to_player_dict(self) -> dict:
+        return {
+            **self.to_dict(),
+            "comparison_detail": hand_comparison_detail(self.winner, self.p0_eval, self.p1_eval),
         }
 
 

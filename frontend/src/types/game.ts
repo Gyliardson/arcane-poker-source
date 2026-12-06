@@ -148,6 +148,14 @@ export interface HandResultDTO {
   p1_eval: HandEvalDTO;
   scores_after: [number, number];
   comparison_explanation: string;
+  comparison_detail?: { kind: 'tie' | 'category' | 'unavailable' } | {
+    kind: 'rank';
+    metric: string;
+    winning_rank: string;
+    losing_rank: string;
+    winning_cards: number[];
+    losing_cards: number[];
+  };
   composition_mode?: 'free' | 'exact_2_plus_3';
 }
 

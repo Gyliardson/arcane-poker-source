@@ -706,6 +706,87 @@
   }
 }
 
+@media (max-width: 900px) {
+  .pm-header {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .pm-brand,
+  .pm-utils {
+    grid-column: 1;
+    justify-self: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .pm-utils {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .pm-util,
+  .pm-new-exp {
+    min-height: 44px;
+    padding-inline: 0.65em;
+  }
+
+  .pm-footer,
+  .pm-records {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 740px) {
+  .pm-root {
+    height: auto;
+    overflow: clip;
+    font-size: 0.875rem;
+  }
+
+  .pm-util {
+    font-size: 0.875rem;
+  }
+
+  .pm-chamber {
+    height: auto;
+    gap: 24px;
+    padding-inline: clamp(14px, 5vw, 26px);
+  }
+
+  .pm-title {
+    font-size: clamp(1.4rem, 7.4vw, 2.5rem);
+    letter-spacing: 0.1em;
+    white-space: normal;
+  }
+
+  .pm-portals {
+    flex-direction: column;
+    gap: 26px;
+    transform: none;
+  }
+
+  .pm-portal-slot {
+    width: min(100%, 214px);
+  }
+
+  .pm-slot-center {
+    width: min(100%, 244px);
+  }
+
+  .pm-portal-slot[data-state='idle'] {
+    transform: none;
+  }
+
+  .pm-threshold-blurb {
+    display: block;
+  }
+
+  .pm-flight-veil {
+    position: fixed;
+  }
+}
+
 /* Extra bottom breathing room only when embedded inside the Dev Menu Lab switcher */
 .ml-host .pm-chamber {
   padding-bottom: clamp(46px, 5.4vh, 62px);

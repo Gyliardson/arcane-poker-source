@@ -1,12 +1,15 @@
+import { mkdir } from 'node:fs/promises';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
-const origin = process.env.VITE_WEB_ORIGIN ?? 'https://arcane-source-ci.pages.dev';
+const origin = 'https://arcane-source-ci.pages.dev';
 const authOrigin = 'https://arcanetest.supabase.co';
 const apiOrigin = process.env.ARCANE_E2E_BASE_URL ?? 'http://127.0.0.1:8015';
 const dist = process.env.ARCANE_E2E_WEB_DIST;
+const evidence = process.env.ARCANE_B1_EVIDENCE;
+test.use({ channel: evidence ? 'msedge' : undefined });
 const authCors = { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
 const visitor = {
@@ -14,30 +17,99 @@ const visitor = {
   is_anonymous: true, user_metadata: {}, app_metadata: {},
 };
 
-test('About uses the selected language and serves the internationalization notices', async ({ page }) => {
-  if (!dist) throw new Error('Build the web profile and set ARCANE_E2E_WEB_DIST.');
-  const recorded = new Set<string>();
-  await page.route(`${origin}/**`, route => {
-    const { pathname } = new URL(route.request().url());
-    recorded.add(pathname);
-    return route.fulfill({ path: path.join(dist, pathname.slice(1)) });
+const aboutLicensing = [
+  {
+    locale: 'pt-BR', heading: 'Privacidade e progresso', historical: 'Aviso histórico da licença MIT',
+    scope: 'A licença PolyForm cobre o código próprio elegível, tanto no código-fonte quanto nas novas versões distribuídas do jogo.',
+    notice: 'Aviso obrigatório de direitos autorais', libraries: 'Licenças das bibliotecas JavaScript',
+  },
+  {
+    locale: 'en', heading: 'Privacy and progress', historical: 'Historical MIT license notice',
+    scope: 'PolyForm covers eligible original code in the source and newly distributed versions of the game.',
+    notice: 'Required copyright notice', libraries: 'JavaScript library licenses',
+  },
+  {
+    locale: 'es-419', heading: 'Privacidad y progreso', historical: 'Aviso histórico de la licencia MIT',
+    scope: 'La licencia PolyForm cubre el código propio elegible, tanto en el código fuente como en las nuevas versiones distribuidas del juego.',
+    notice: 'Aviso obligatorio de derechos de autor', libraries: 'Licencias de las bibliotecas de JavaScript',
+  },
+];
+
+for (const copy of aboutLicensing) {
+  test('About distinguishes the source distribution and historical MIT in ' + copy.locale, async ({ page }) => {
+    if (!dist) throw new Error('Build the web profile and set ARCANE_E2E_WEB_DIST.');
+    const recorded = new Set<string>();
+    await page.route(origin + '/**', route => {
+      const { pathname } = new URL(route.request().url());
+      recorded.add(pathname);
+      return route.fulfill({ path: path.join(dist, pathname.slice(1)) });
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(locale => localStorage.setItem('arcane_poker_locale', locale), copy.locale);
+    await page.goto(origin + '/about.html');
+    await expect(page.locator('html')).toHaveAttribute('lang', copy.locale);
+    await expect(page.getByRole('heading', { name: copy.heading })).toBeVisible();
+    await expect(page.getByText(copy.scope)).toBeVisible();
+
+    const documents = [
+      { label: 'PolyForm Noncommercial 1.0.0', filename: 'PolyForm-Noncommercial-1.0.0.txt',
+        digest: 'ffcca38841adb694b6f380647e15f17c446a4d1656fed51a1e2041d064c94cc8' },
+      { label: copy.historical, filename: 'MIT.txt',
+        digest: 'a3158d1f44861a7c243cc33e840e2207c54f7a943db75c1ccd23c3bd1c39aaa6' },
+      { label: copy.notice, filename: 'NOTICE.txt',
+        digest: 'facaddf53f695dc41dc21d2e8631a3fa3cb8d7a649b4808fb812dd9477328d20' },
+    ];
+    for (const { label, filename, digest } of documents) {
+      const link = page.getByRole('link', { name: label, exact: true });
+      const href = '/licenses/' + filename;
+      await expect(link).toHaveAttribute('href', href);
+      const [response] = await Promise.all([page.waitForResponse(origin + href), link.click()]);
+      expect(response.status()).toBe(200);
+      expect(createHash('sha256').update(await response.body()).digest('hex')).toBe(digest);
+      await page.goBack();
+    }
+    await expect(page.getByRole('link', { name: copy.libraries, exact: true }))
+      .toHaveAttribute('href', '/licenses/THIRD_PARTY_NOTICES.txt');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    expect([...recorded].some(name => name.startsWith('/api/'))).toBe(false);
   });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => localStorage.setItem('arcane_poker_locale', 'es-419'));
-  await page.goto(`${origin}/about.html`);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'es-419');
-  await expect(page.getByRole('heading', { name: 'Privacidad y progreso' })).toBeVisible();
-  await expect(page.getByText('Licencias de internacionalización', { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  expect([...recorded].some(name => name.startsWith('/api/'))).toBe(false);
+}
+
+test('the web build includes upstream JavaScript, audio and font notices', async ({ page }) => {
+  if (!dist) throw new Error('Build the web profile and set ARCANE_E2E_WEB_DIST.');
+  await page.route(origin + '/**', route => route.fulfill({
+    path: path.join(dist, new URL(route.request().url()).pathname.slice(1)),
+  }));
+  await page.goto(origin + '/about.html');
+
+  const combined = await readFile(path.join(dist, 'licenses', 'THIRD_PARTY_NOTICES.txt'), 'utf8');
+  const lock = JSON.parse(await readFile('package-lock.json', 'utf8')) as {
+    packages: Record<string, { dev?: boolean; version?: string; license?: string }>;
+  };
+  for (const [location, dependency] of Object.entries(lock.packages)) {
+    if (!location || dependency.dev) continue;
+    const pkg = location.slice(location.lastIndexOf('node_modules/') + 'node_modules/'.length);
+    if (pkg.startsWith('@fontsource/')) {
+      const filename = pkg.slice('@fontsource/'.length) + '-OFL.txt';
+      await expect(page.locator('a[href="/licenses/' + filename + '"]')).toHaveCount(1);
+      const terms = await readFile(path.join(dist, 'licenses', filename), 'utf8');
+      expect(terms).toContain('SIL OPEN FONT LICENSE');
+    } else {
+      expect(combined).toContain(pkg + '@' + dependency.version + ' | ' + dependency.license + ' |');
+    }
+  }
   for (const filename of [
     'intl-messageformat-BSD-3-Clause.txt', 'formatjs-icu-messageformat-parser-MIT.txt',
     'formatjs-icu-skeleton-parser-MIT.txt', 'formatjs-fast-memoize-MIT.txt',
   ]) {
-    const content = await readFile(path.join(dist, 'licenses', filename), 'utf8');
-    expect(content).toContain('Copyright');
-    await expect(page.locator(`a[href="/licenses/${filename}"]`)).toHaveCount(1);
+    await expect(page.locator('a[href="/licenses/' + filename + '"]')).toHaveCount(1);
+    expect(await readFile(path.join(dist, 'licenses', filename), 'utf8')).toContain('Copyright');
   }
+  await expect(page.locator('a[href="/licenses/third-party-audio.md"]')).toHaveCount(1);
+  const audio = await readFile(path.join(dist, 'licenses', 'third-party-audio.md'), 'utf8');
+  expect(audio).toContain('The PolyForm Noncommercial 1.0.0 grant covers eligible original code and recipes');
+  const provenance = JSON.parse(await readFile(path.join(dist, 'licenses', 'AUDIO_PROVENANCE_MANIFEST.json'), 'utf8'));
+  expect(provenance.source_packs.length).toBeGreaterThan(0);
 });
 
 test('web fonts comply with the deployed CSP and audio waits for a trusted gesture', async ({ page, request }) => {
@@ -121,7 +193,7 @@ test('bootstrap leaves a blocked cross-tab queue and can be retried', async ({ p
 
   await page.goto(`${origin}/`);
   await expect(page.getByRole('status')).toContainText('Conectando ao servidor');
-  await expect(page.getByRole('alert')).toContainText('Não foi possível comunicar com o servidor.');
+  await expect(page.getByRole('alert')).toContainText('Não foi possível conectar ao jogo.');
   expect(reads).toBe(0);
   await page.evaluate(() => window.dispatchEvent(new Event('release-test-bootstrap-lock')));
   await page.getByRole('button', { name: 'Tentar novamente' }).click();
@@ -375,3 +447,96 @@ for (const conflict of [false, true]) {
     await expect(page).toHaveURL(`${origin}/`);
   });
 }
+
+test.describe('Portal mobile on the web build', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  for (const [lang, accountName, closeName] of [
+    ['pt-BR', 'Conta', 'Fechar'], ['en', 'Account', 'Close'], ['es-419', 'Cuenta', 'Cerrar'],
+  ]) {
+    test('the real viewport receives touches and Conta restores focus in ' + lang, async ({ page, request }, info) => {
+      if (!dist) throw new Error('Build the web profile and set ARCANE_E2E_WEB_DIST.');
+      const bootstrap = await (await request.get(apiOrigin + '/api/bootstrap')).json();
+      const csp = (await readFile(path.join(dist, '_headers'), 'utf8')).match(/Content-Security-Policy: (.*)/)?.[1];
+      await page.addInitScript(preferred => localStorage.setItem('arcane_poker_locale', preferred), lang);
+      await page.route('**/*', route => route.abort());
+      await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({
+        contentType: 'application/javascript',
+        body: 'window.turnstile={render(){return "audit"},remove(){},reset(){}}',
+      }));
+      await page.route(origin + '/**', route => {
+        const { pathname } = new URL(route.request().url());
+        if (pathname === '/api/bootstrap') {
+          return route.fulfill({ json: { ...bootstrap, local_tools: false, account: 'none',
+            profile: { ...bootstrap.profile, settings: { ...bootstrap.profile.settings,
+              animation_speed: 'reduced', reduced_motion: true, muted: true } } } });
+        }
+        if (pathname === '/api/grimoire/catalog') return route.fetch({ url: apiOrigin + pathname }).then(response => route.fulfill({response}));
+        return route.fulfill({ path: path.join(dist, pathname === '/' ? 'index.html' : pathname.slice(1)),
+          headers: csp ? { 'Content-Security-Policy': csp } : {} });
+      });
+      const menu = page.getByTestId('main-menu');
+      const dialog = page.getByRole('dialog');
+      await page.goto(origin);
+      await expect(menu).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+
+      for (const trigger of [
+        page.getByTestId('btn-open-codex'),
+        page.getByTestId('btn-open-settings'),
+        page.getByRole('button', { name: accountName, exact: true }),
+        page.getByTestId('btn-play-chronicle'),
+        page.getByTestId('btn-play-expedition'),
+        page.getByTestId('btn-play-grimoire'),
+      ]) {
+        const target = await trigger.evaluate((node) => {
+          window.scrollTo(0, window.scrollY + node.getBoundingClientRect().top - 110);
+          const rect = node.getBoundingClientRect();
+          const x = (rect.left + rect.right) / 2;
+          const y = (rect.top + rect.bottom) / 2;
+          return { x, y, width: rect.width, height: rect.height, fullyInside:
+            rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight,
+            hit: node.contains(document.elementFromPoint(x, y)),
+            horizontalScroll: window.scrollX || node.closest('.pm-root')!.scrollLeft };
+        });
+        expect(target).toMatchObject({ fullyInside: true, hit: true, horizontalScroll: 0 });
+        expect(target.height).toBeGreaterThanOrEqual(44);
+        await page.touchscreen.tap(target.x, target.y);
+        await expect(dialog).toBeVisible();
+        expect(await dialog.evaluate(node => node.matches('dialog:modal') && node.contains(document.activeElement))).toBe(true);
+        await page.keyboard.press('Escape');
+        await expect(dialog).toHaveCount(0);
+        await expect(trigger).toBeFocused();
+      }
+
+      for (const [width, height] of [[390, 844], [320, 568]]) {
+        await page.setViewportSize({ width, height });
+        for (const utility of ['settings', 'codex']) {
+          const trigger = page.getByTestId('btn-open-' + utility);
+          await trigger.tap();
+          const panel = page.getByTestId(utility + '-modal');
+          const close = panel.getByRole('button', { name: closeName, exact: true });
+          await expect(close).toBeVisible();
+          const target = await close.evaluate(node => {
+            const bounds = node.getBoundingClientRect();
+            const x = bounds.left + bounds.width / 2;
+            const y = bounds.top + bounds.height / 2;
+            return { x, y, fits: bounds.left >= 0 && bounds.right <= innerWidth
+              && bounds.top >= 0 && bounds.bottom <= innerHeight,
+            hit: node.contains(document.elementFromPoint(x, y)) };
+          });
+          expect(target, utility + ' close at ' + width + 'px').toMatchObject({ fits: true, hit: true });
+          await page.touchscreen.tap(target.x, target.y);
+          await expect(panel).toHaveCount(0);
+          await expect(trigger).toBeFocused();
+        }
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+
+      await page.evaluate(() => window.scrollTo(0, 0));
+      if (evidence) await mkdir(evidence, { recursive: true });
+      const file = 'portal-touch-' + lang + '.png';
+      await page.screenshot({ path: evidence ? path.join(evidence, file) : info.outputPath(file), fullPage: true });
+    });
+  }
+});

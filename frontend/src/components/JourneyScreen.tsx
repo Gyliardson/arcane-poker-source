@@ -1,8 +1,9 @@
+import '../styles/journeyHarmony.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api, ApiConnectionError } from '../api/client';
+import { api, ApiConnectionError, syncJourneyRevision } from '../api/client';
 import { arcaneAudio, type AudioSceneId } from '../audio/AudioEngine';
 import { useI18n } from '../i18n';
-import { translatePlayerError } from '../i18n/playerError';
+import { translateConnectionError, translatePlayerError } from '../i18n/playerError';
 import type {
   ActionDTO,
   JourneyArtifactSpec,
@@ -11,7 +12,8 @@ import type {
   PowerCatalogItem,
   RunDTO,
 } from '../types/game';
-import { CloseIcon, MenuIcon, PlayIcon } from './ArcaneIcons';
+import { HUD_SPRITES } from '../assets/pixelAssets';
+import { AlertIcon, CloseIcon, PlayIcon } from './ArcaneIcons';
 import { ConnectionErrorPanel } from './ConnectionErrorPanel';
 import { GameTable } from './GameTable';
 import { JourneyActCompleteScreen } from './journey/JourneyActCompleteScreen';
@@ -20,6 +22,7 @@ import { JourneyEventScreen } from './journey/JourneyEventScreen';
 import { JourneyMapScreen } from './journey/JourneyMapScreen';
 import { JourneyMerchantScreen } from './journey/JourneyMerchantScreen';
 import { JourneyPrepScreen } from './journey/JourneyPrepScreen';
+import { JourneyRestartDialog } from './journey/JourneyRestartDialog';
 import { JourneyRewardScreen } from './journey/JourneyRewardScreen';
 import { JourneyStarterDraft } from './journey/JourneyStarterDraft';
 import { JourneyTopBar } from './journey/JourneyTopBar';
@@ -28,7 +31,6 @@ interface Props {
   mode?: JourneyMode;
   initialSeed?: number;
   forceNew?: boolean;
-  isolated?: boolean;
   animationSpeed: 'normal' | 'fast' | 'reduced';
   muted: boolean;
   onToggleMute: () => void;
@@ -52,7 +54,6 @@ export const JourneyScreen: React.FC<Props> = ({
   mode = 'expedition',
   initialSeed,
   forceNew = false,
-  isolated = false,
   animationSpeed,
   muted,
   onToggleMute,
@@ -64,16 +65,23 @@ export const JourneyScreen: React.FC<Props> = ({
   const [session, setSession] = useState<JourneySessionPayloadDTO | null>(null);
   const [sessionSeq, setSessionSeq] = useState(0);
   const [busy, setBusy] = useState(false);
+  const qaOverlay = import.meta.env.MODE === 'qa' && window.parent !== window
+    ? new URLSearchParams(location.search).get('qaOverlay') : null;
+  const [restartOpen, setRestartOpen] = useState(qaOverlay === 'restart');
   const [error, setError] = useState<{ cause: unknown; key: string } | null>(null);
   const [connectionError, setConnectionError] = useState<ApiConnectionError | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const inFlight = useRef(false);
+  const qaConnectionFailure = qaOverlay === 'connection';
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         setBusy(true);
+        if (import.meta.env.MODE === 'qa' && qaConnectionFailure && loadAttempt === 0) {
+          throw new ApiConnectionError('app.connectionError');
+        }
         const current = await api.getJourneySession(mode);
         if (cancelled) return;
         const shouldStart = !current.active || (forceNew && loadAttempt === 0);
@@ -97,7 +105,23 @@ export const JourneyScreen: React.FC<Props> = ({
     return () => {
       cancelled = true;
     };
-  }, [mode, initialSeed, forceNew, loadAttempt]);
+  }, [mode, initialSeed, forceNew, loadAttempt, qaConnectionFailure]);
+
+  useEffect(() => {
+    if (import.meta.env.MODE !== 'qa' || window.parent === window || !session) return;
+    const applySnapshot = (event: MessageEvent) => {
+      if (event.origin !== location.origin || event.source !== window.parent || inFlight.current) return;
+      const update = event.data as { type?: string; mode?: JourneyMode; snapshot?: JourneySessionPayloadDTO } | null;
+      if (update?.type !== 'arcane-qa-v1' || update.mode !== mode || !update.snapshot?.revision_token) return;
+      syncJourneyRevision(mode, update.snapshot);
+      setSession(update.snapshot);
+      setSessionSeq((seq) => seq + 1);
+      setError(null);
+      setConnectionError(null);
+    };
+    window.addEventListener('message', applySnapshot);
+    return () => window.removeEventListener('message', applySnapshot);
+  }, [mode, session]);
 
   const journeyStage = session?.active ? session.stage : null;
   const journeyDomainId = session?.act_map?.domain_id ?? null;
@@ -289,16 +313,9 @@ export const JourneyScreen: React.FC<Props> = ({
 
   if (connectionError) {
     return (
-      <div className="journey-root">
-        <div className="run-topbar">
-          <button type="button" className="topbar-btn" onClick={onBackToMenu}>
-            <MenuIcon size={15} />
-            <span>{t('journey.menu')}</span>
-          </button>
-        </div>
+      <div className="journey-root vh-threshold-only">
         <ConnectionErrorPanel
-          message={translatePlayerError(t, connectionError, 'journey.errorConnection')}
-          isolated={isolated}
+          message={translateConnectionError(t, connectionError, 'journey.errorConnection')}
           onRetry={() => {
             setSession(null);
             setBusy(true);
@@ -313,21 +330,34 @@ export const JourneyScreen: React.FC<Props> = ({
 
   if (!session || !session.active || !session.build) {
     return (
-      <div className="loading-shell" data-testid="journey-loading">
-        <div className="pixel-panel" style={{ padding: 24, textAlign: 'center' }}>
-          <h2 style={{ marginTop: 0 }}>
-            {t(error ? 'journey.errorTitle' : mode === 'chronicle' ? 'journey.loadingChronicle' : 'journey.loadingExpedition')}
-          </h2>
-          {error && <p role="alert">{translatePlayerError(t, error.cause, error.key)}</p>}
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={busy}
-            onClick={() => void runCall(() => api.startNewJourney(initialSeed, mode))}
-          >
-            <PlayIcon size={14} />
-            <span>{t(error ? 'app.retry' : 'journey.start')}</span>
-          </button>
+      <div className="journey-root vh-threshold-only" data-testid="journey-loading">
+        <div className="menu-screen vh-threshold-screen">
+          <div className="pixel-panel vh-threshold-panel vh-brass-clasp" role={error ? undefined : 'status'}>
+            <div className="vh-threshold-crest" aria-hidden="true">
+              <img src={HUD_SPRITES.candleArcane} width={36} height={104} alt="" className="pixel-art" />
+              {error && <span className="vh-threshold-alert-badge"><AlertIcon size={14} /></span>}
+            </div>
+            <h2 className="vh-threshold-title">
+              {t(error ? 'journey.errorTitle' : mode === 'chronicle' ? 'journey.loadingChronicle' : 'journey.loadingExpedition')}
+            </h2>
+            {error && <p role="alert" className="vh-threshold-msg">{translatePlayerError(t, error.cause, error.key)}</p>}
+            <div className="vh-threshold-actions">
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={busy}
+                onClick={() => void runCall(() => api.startNewJourney(initialSeed, mode))}
+              >
+                <PlayIcon size={14} />
+                <span>{t(error ? 'app.retry' : 'journey.start')}</span>
+              </button>
+              {error && (
+                <button type="button" className="btn btn-secondary" onClick={onBackToMenu}>
+                  {t('app.backToMenu')}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -342,6 +372,7 @@ export const JourneyScreen: React.FC<Props> = ({
       data-testid="journey-screen"
       data-journey-mode={mode}
       data-domain-theme={domainTheme}
+      {...(import.meta.env.MODE === 'qa' && { 'data-qa-revision': session.revision_token })}
     >
       <JourneyTopBar
         mode={mode}
@@ -358,12 +389,16 @@ export const JourneyScreen: React.FC<Props> = ({
         busy={busy}
         onToggleMute={onToggleMute}
         onOpenSettings={onOpenSettings}
-        onAbandon={() => {
-          arcaneAudio.play('card_shuffle', { volume: 0.78 });
-          void runCall(() => api.startNewJourney(undefined, mode));
-        }}
+        onAbandon={() => setRestartOpen(true)}
         onBackToMenu={onBackToMenu}
       />
+
+      {restartOpen && (
+        <JourneyRestartDialog busy={busy} onCancel={() => setRestartOpen(false)} onConfirm={() => {
+          arcaneAudio.play('card_shuffle', { volume: 0.78 });
+          void runCall(() => api.startNewJourney(undefined, mode)).finally(() => setRestartOpen(false));
+        }} />
+      )}
 
       {(stage === 'initial_core' || stage === 'initial_draft') && (
         <JourneyStarterDraft
@@ -388,6 +423,7 @@ export const JourneyScreen: React.FC<Props> = ({
           artifactsMap={artifactsMap}
           animationSpeed={animationSpeed}
           busy={busy}
+          actionError={error ? translatePlayerError(t, error.cause, error.key) : null}
           onTravel={(nodeId) => {
             arcaneAudio.play('map_travel', { volume: 0.84 });
             void runCall(() => api.travelJourneyMap(nodeId, mode));
@@ -448,6 +484,7 @@ export const JourneyScreen: React.FC<Props> = ({
           artifactsMap={artifactsMap}
           busy={busy}
           presentationMode="main"
+          actionError={error ? translatePlayerError(t, error.cause, error.key) : null}
           onAction={(action: ActionDTO) =>
             void runCall(() => api.submitJourneyAction(action, session.decision_token, mode))
           }

@@ -172,8 +172,13 @@ test.describe('Arcane Poker P01.2 — Consolidação Principal, Evolução Artí
     // Showdown 2+3 Tribunal verifies both composition recipes and official verdict
     await expect(page.getByTestId('showdown-overlay')).toBeVisible();
     await expect(page.getByTestId('showdown-explanation')).toContainText('Regra 2+3');
-    await expect(page.locator('.showdown-recipe-strip')).toHaveCount(2);
-    await expect(page.locator('.showdown-board-strip .playing-card')).toHaveCount(6);
+    for (const seat of ['me', 'opp']) {
+      await expect(page.locator(`.sp-c-seat-lane.${seat} [data-used="true"]`)).toHaveCount(2);
+    }
+    const community = page.getByTestId('showdown-community');
+    await expect(community.locator('.playing-card')).toHaveCount(6);
+    await expect(community.locator('[data-used-by-me="true"]')).toHaveCount(3);
+    await expect(community.locator('[data-used-by-rival="true"]')).toHaveCount(3);
   });
 
   test('3. Responsividade (4 resoluções) e Movimento Reduzido (0 animações) no Duelo Arcano 5F/6C', async ({

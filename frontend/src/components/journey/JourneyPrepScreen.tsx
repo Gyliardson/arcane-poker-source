@@ -1,3 +1,4 @@
+import { SCENE_SPRITES } from '../../assets/pixelAssets';
 import { useI18n } from '../../i18n';
 import React, { useState } from 'react';
 import { arcaneAudio } from '../../audio/AudioEngine';
@@ -17,6 +18,7 @@ import {
 } from '../ArcaneIcons';
 import { ArtifactSigil } from '../ArtifactSigil';
 import { PowerSigil } from '../PowerSigil';
+import { useGrimoireArrangement } from '../useGrimoireArrangement';
 import { nodeText, pendingBountyText } from './journeyContent';
 import JourneyRivalSpecialty from './JourneyRivalSpecialty';
 
@@ -51,6 +53,10 @@ export const JourneyPrepScreen: React.FC<Props> = ({
   const [selectedWagerId, setSelectedWagerId] = useState<string | null>(null);
 
   const grimoire = build.grimoire_formation;
+  const arrangement = useGrimoireArrangement(grimoire, busy, next => {
+    setSelectedSlot(null);
+    onUpdateLoadout(next, undefined);
+  });
   const collection = build.power_collection;
   const vault = build.vault_powers;
   const ownedArtifacts = build.owned_artifacts;
@@ -75,21 +81,13 @@ export const JourneyPrepScreen: React.FC<Props> = ({
       setSelectedSlot(null);
       return;
     }
-    const next = [...grimoire];
-    const tmp = next[selectedSlot];
-    next[selectedSlot] = next[idx];
-    next[idx] = tmp;
-    setSelectedSlot(null);
-    onUpdateLoadout(next, undefined);
+    arrangement.choose(idx, grimoire[selectedSlot]);
   };
 
   const handleVaultSwap = (vaultPowerId: string) => {
     if (busy) return;
     const targetIdx = selectedSlot !== null ? selectedSlot : 4;
-    const next = [...grimoire];
-    next[targetIdx] = vaultPowerId;
-    setSelectedSlot(null);
-    onUpdateLoadout(next, undefined);
+    arrangement.choose(targetIdx, vaultPowerId);
   };
 
   const handleToggleArtifact = (aid: string) => {
@@ -115,25 +113,35 @@ export const JourneyPrepScreen: React.FC<Props> = ({
     const upgName = spec?.upgrade_name && t(`content.upgrade.${spec.upgrade_id}.name`, {}, spec.upgrade_name);
     return (
       <button
-        key={`${pid}-${idx}`}
+        key={idx}
         type="button"
         disabled={busy}
         className={`journey-slot-card cat-${spec?.category ?? 'manipulation'} ${isSel ? 'selected' : ''} ${
           isSwapCandidate ? 'swap-candidate' : ''
         } ${idx === 3 ? 'slot-adapt' : idx >= 4 ? 'slot-reserve' : 'slot-fixed'}`}
-        onClick={() => handleGrimoireClick(idx)}
+        {...arrangement.slotProps(idx)}
+        aria-pressed={isSel}
+        onClick={event => { if (arrangement.acceptClick(event.detail)) handleGrimoireClick(idx); }}
+        onKeyDown={event => { if (event.key === 'Escape') setSelectedSlot(null); }}
         title={spec && t(`content.power.${spec.text_id ?? spec.id}.rules_detail`, {}, spec.rules_detail)}
         data-testid={`grimoire-slot-${idx}`}
       >
         <div className="jsc-top">
           <span className="jsc-role">{slotLabel(idx)}</span>
-          <span className="jsc-cost-chip tabular-nums" title={t('journey.prep.arcanaCost')}>
-            <CrystalIcon size={11} filled />
-            <span>{spec?.base_cost ?? 0}</span>
-          </span>
+          <div className="grimoire-slot-head-right">
+            <span className="jsc-cost-chip tabular-nums" title={t('journey.prep.arcanaCost')}>
+              <CrystalIcon size={11} filled />
+              <span>{spec?.base_cost ?? 0}</span>
+            </span>
+            <span className="vh-card-grip-mark" aria-hidden="true">
+              <i /><i /><i /><i /><i /><i />
+            </span>
+          </div>
         </div>
         <div className="jsc-main">
-          <PowerSigil powerId={pid} size={32} />
+          <span className="jsc-sigil-well">
+            <PowerSigil powerId={pid} size={32} />
+          </span>
           <div className="jsc-meta">
             <strong>
               {t(`content.power.${pid}.name`, {}, spec?.name || pid)}
@@ -153,13 +161,13 @@ export const JourneyPrepScreen: React.FC<Props> = ({
   };
 
   return (
-    <div className="journey-stage-screen" data-testid="journey-prep-screen">
-      <div className="sanctuary-chamber-shell prep-wartable-shell anim-stage-enter">
+    <div className="journey-stage-screen vh-stage-wide" data-testid="journey-prep-screen">
+      <div className="sanctuary-chamber-shell prep-wartable-shell vh-prep-workbench anim-stage-enter">
         <div className="arena-brass-frame" aria-hidden="true" />
 
         <div className="journey-prep-grid prep-v2-grid">
-          {/* Left: Rival Bounty Dossier + Wax-Sealed Risk Contracts + Battle CTA */}
-          <section className="prep-dossier-col anim-stagger-1">
+          {/* Left: Physical Ivory Parchment Rival Bounty Dossier + Wax-Sealed Risk Contracts + Battle CTA */}
+          <section className="prep-dossier-col vh-brass-clasp anim-stagger-1">
             <div className="prep-rival-banner">
               <div className="jcc-enemy-head">
                 <div className="prep-emblem-socket">
@@ -231,6 +239,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                     <button
                       key={w.wager_id}
                       type="button"
+                      aria-pressed={active}
                       disabled={busy || (!active && !w.affordable)}
                       className={`journey-wager-btn wager-slip-v2 ${active ? 'selected' : ''}`}
                       onClick={() => {
@@ -302,7 +311,8 @@ export const JourneyPrepScreen: React.FC<Props> = ({
           </section>
 
           {/* Right: Architectural 3+1+2 Grimoire Altar + Vault + Relic Sockets */}
-          <section className="prep-altar-col anim-stagger-2">
+          <section className="prep-altar-col vh-brass-clasp anim-stagger-2">
+            <img src={SCENE_SPRITES.tableSigil} alt="" aria-hidden="true" className="vh-felt-sigil-bg pixel-art" />
             <div className="prep-altar-head">
               <div>
                 <div className="journey-eyebrow">
@@ -324,7 +334,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
             </div>
 
             {/* Illuminated Split Altar: Active Combat 4 vs Reserve 2 */}
-            <div className="grimoire-altar-split" data-testid="journey-grimoire-slots">
+            <div ref={arrangement.scope} className="grimoire-altar-split" data-testid="journey-grimoire-slots">
               <div className="grimoire-zone-active">
                 <div className="grimoire-zone-label">
                   <span>{t('journey.slot.activeGroup')}</span>

@@ -116,9 +116,13 @@ function bootstrap() {
   return bootstrapPending;
 }
 
+export function syncJourneyRevision(mode: JourneyMode, payload: JourneySessionPayloadDTO) {
+  if (payload.revision_token) journeyRevisions.set(mode, payload.revision_token);
+}
+
 async function journeySession(mode: JourneyMode) {
   const payload = await request<JourneySessionPayloadDTO>(`/api/journey/session?mode=${encodeURIComponent(mode)}`, undefined, true);
-  if (payload.revision_token) journeyRevisions.set(mode, payload.revision_token);
+  syncJourneyRevision(mode, payload);
   return payload;
 }
 

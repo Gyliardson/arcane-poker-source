@@ -28,6 +28,7 @@ import './styles/map.css';
 import './styles/overhaul.css';
 import './styles/portalMenu.css';
 import './styles/consolidation.css';
+import './styles/visualHarmony.css';
 
 void getInitialLanguage().then(initial => {
   ReactDOM.createRoot(document.getElementById('root')!).render(

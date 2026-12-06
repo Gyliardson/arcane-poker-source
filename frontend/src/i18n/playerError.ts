@@ -6,6 +6,11 @@ export class PlayerMessageError extends Error {
   }
 }
 
+export function translateConnectionError(t: Translate, failure: unknown, contextKey: string): string {
+  if (failure instanceof PlayerMessageError && failure.messageKey === 'app.connectionError') return t(contextKey);
+  return translatePlayerError(t, failure, contextKey);
+}
+
 export function translatePlayerError(t: Translate, failure: unknown, fallbackKey = 'app.error'): string {
   if (failure instanceof PlayerMessageError) {
     return t(failure.messageKey, failure.messageParams, t(fallbackKey));

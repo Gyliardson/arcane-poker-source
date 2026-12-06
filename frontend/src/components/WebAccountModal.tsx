@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { AlertIcon, SparkIcon } from './ArcaneIcons';
+import { useModalDialog } from './ModalOverlay';
 import { api } from '../api/client';
 import { clearDeletedAccount, connectGoogle, googleEnabled, signOut, turnstileSiteKey } from '../api/webAuth';
 import { useI18n } from '../i18n';
@@ -38,9 +40,10 @@ function loadWidget() {
   });
 }
 
-export function WebAccountModal({ account, notice, onClose, onPlay }: {
+export function WebAccountModal({ account, notice, onClose, onPlay, restoreFocus }: {
   account: BootstrapDTO['account'];
   notice?: string | null;
+  restoreFocus?: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   onPlay?: (captchaToken: string) => Promise<void>;
 }) {
@@ -57,11 +60,7 @@ export function WebAccountModal({ account, notice, onClose, onPlay }: {
   const [confirm, setConfirm] = useState<'signout' | 'delete' | null>(null);
   const [widgetAttempt, setWidgetAttempt] = useState(0);
 
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
-  }, []);
+  useModalDialog(dialog, { restoreFocus });
 
   useEffect(() => {
     if (!verifyingVisitor || !turnstileSiteKey || !challenge.current) return;
@@ -119,14 +118,19 @@ export function WebAccountModal({ account, notice, onClose, onPlay }: {
     : error && translatePlayerError(t, error.cause, error.key);
 
   return (
-    <dialog ref={dialog} className="modal-card web-account" aria-labelledby="web-account-title"
+    <dialog ref={dialog} className="modal-card web-account vh-account-dialog vh-brass-clasp" aria-labelledby="web-account-title"
       onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
       <div className="web-account-inner">
-        <h2 id="web-account-title">{onPlay ? t('account.playAsGuest') : t('portal.account')}</h2>
+        <header className="vh-account-head">
+          <span className="sanctuary-modal-emblem" aria-hidden="true">
+            <SparkIcon size={18} />
+          </span>
+          <h2 id="web-account-title">{onPlay ? t('account.playAsGuest') : t('portal.account')}</h2>
+        </header>
         {onPlay ? (
           <>
             <p>{googleEnabled ? t('account.guestProgress') : t('account.guestProgressThisBrowser')}</p>
-            <div ref={challenge} />
+            <div ref={challenge} className="vh-account-challenge-well" />
             <button type="button" className="btn btn-primary" disabled={!token || busy}
               onClick={() => void act(() => onPlay(token))}>{t('account.continue')}</button>
             {errorText && !token && <button type="button" className="btn btn-secondary" disabled={busy}
@@ -140,8 +144,13 @@ export function WebAccountModal({ account, notice, onClose, onPlay }: {
             {account === 'registered' && <p>{t('account.signedIn')}</p>}
             {account === 'none' && <p>{googleEnabled ? t('account.choosePortalOrSignIn') : t('account.choosePortal')}</p>}
             {!googleEnabled && account !== 'registered' && <p>{t('account.googleUnavailable')}</p>}
-            {confirm === 'signout' && <p>{googleEnabled ? t('account.guestSignOutWithLink') : t('account.guestSignOut')}</p>}
-            {confirm === 'delete' && <p>{t('account.deleteConsequence')}</p>}
+            {confirm === 'signout' && <p className="vh-account-confirm-note">{googleEnabled ? t('account.guestSignOutWithLink') : t('account.guestSignOut')}</p>}
+            {confirm === 'delete' && (
+              <p className="vh-account-danger-note">
+                <AlertIcon size={15} />
+                <span>{t('account.deleteConsequence')}</span>
+              </p>
+            )}
             <div className="web-account-actions">
               {!confirm && googleEnabled && account !== 'registered' && <button type="button" className="btn btn-primary" disabled={busy}
                 onClick={() => void act(() => connectGoogle(account === 'visitor'))}>
@@ -149,9 +158,9 @@ export function WebAccountModal({ account, notice, onClose, onPlay }: {
               </button>}
               {!confirm && account !== 'none' && <button type="button" className="btn btn-secondary" disabled={busy}
                 onClick={() => account === 'visitor' ? setConfirm('signout') : void act(signOut)}>{t('account.signOut')}</button>}
-              {!confirm && account !== 'none' && <button type="button" className="btn btn-ghost" disabled={busy}
+              {!confirm && account !== 'none' && <button type="button" className="btn btn-ghost vh-account-delete-trigger" disabled={busy}
                 onClick={() => setConfirm('delete')}>{t('account.deleteAccount')}</button>}
-              {confirm && <button type="button" className="btn btn-primary" disabled={busy}
+              {confirm && <button type="button" className={`btn ${confirm === 'delete' ? 'vh-btn-crimson' : 'btn-primary'}`} disabled={busy}
                 onClick={() => void act(confirm === 'signout' ? signOut : async () => {
                   await api.deleteAccount();
                   await clearDeletedAccount();
@@ -159,7 +168,7 @@ export function WebAccountModal({ account, notice, onClose, onPlay }: {
               {confirm && <button type="button" className="btn btn-secondary" disabled={busy}
                 onClick={() => setConfirm(null)}>{t('account.cancel')}</button>}
             </div>
-            <details>
+            <details className="vh-account-details">
               <summary>{t('account.aboutWebBeta')}</summary>
               <p>{t('account.gameSummary')}</p>
               <ul>
@@ -168,9 +177,9 @@ export function WebAccountModal({ account, notice, onClose, onPlay }: {
             </details>
           </>
         )}
-        {busy && <p role="status">{t('account.awaitingConfirmation')}</p>}
-        {errorText && <p role="alert">{errorText}</p>}
-        <button type="button" className="btn btn-secondary" autoFocus disabled={busy} onClick={onClose}>{t('account.close')}</button>
+        {busy && <p role="status" className="vh-account-status">{t('account.awaitingConfirmation')}</p>}
+        {errorText && <p role="alert" className="vh-account-error">{errorText}</p>}
+        <button type="button" className="btn btn-secondary" data-dialog-focus disabled={busy} onClick={onClose}>{t('account.close')}</button>
       </div>
     </dialog>
   );

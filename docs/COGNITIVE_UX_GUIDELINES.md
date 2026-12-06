@@ -265,3 +265,52 @@ A conexão inicial ocupa a superfície de entrada até carregar ou apresentar um
 ## 22. Goal 09.2 — Texto em diferentes idiomas
 
 Uma mesma região mantém a responsabilidade por estado, ação ou evento em todos os idiomas. O cálculo de leitura recebe o texto localizado para o evento autorizado. O histórico reapresenta as mensagens a partir das chaves públicas na sequência existente. Decisões aguardam o jogador. O seletor de idioma fica em Configurações e a mesa continua aberta ao trocar. Verifique o texto em uso nos três ritmos, com áudio mudo e nos tamanhos suportados. [Guia editorial](EDITORIAL_GUIDE.md), [manutenção dos catálogos](INTERNATIONALIZATION.md).
+
+## 23. Goal 09.3 B.1 — Modalidade e leitura sob demanda
+
+Sobreposições de consulta e decisão usam modalidade nativa do navegador. O nome vem do título do painel. O fundo fica inerte, o foco de teclado entra na camada e Tab e Shift+Tab circulam pelos controles alcançáveis. Uma consulta devolve o foco ao acionador quando fecha. A decisão obrigatória, como o Showdown ou a escolha de carta, espera uma ação válida. Escape fecha somente contextos que admitem cancelamento. Quando uma decisão avança a mão e o controle anterior fica indisponível, a mesa volta a receber foco.
+
+A consulta de regras dos poderes equipados ganha uma superfície rolável própria. O dock segue como fonte para custo e disponibilidade. A confirmação de recomeço comunica a perda de progresso antes do envio, com foco inicial em Cancelar. O contrato selecionado é anunciado no próprio botão. Os estados permanecem disponíveis nos três ritmos e com áudio mudo. Gate e evidências.
+
+Uma rejeição recuperável de comando durante uma decisão bloqueante exibe o aviso localizado dentro do diálogo ativo, junto às ações. O jogador continua na mesma decisão e pode tentar de novo. Para uma resposta perdida, a recuperação consulta a sessão persistida. Handoff da Fase C.0.
+
+No seletor de medalhões do Grimório, a camada superior nomeia a posição e expõe o poder atual. O foco permanece nessa escolha e volta à mesma placa ao fechar. A confirmação da formação continua no formulário. Revisão C.3.
+
+## 24. Goal 09.3 C.4 — Consulta ao veredito e escolha inicial de poderes
+
+O Showdown mantém a faixa de comparação como ponto de consulta à regra 2+3. A explicação detalha a composição quando o jogador abre Regra. O texto segue a faixa e permanece legível até o fechamento ou o avanço. A consulta preserva as duas composições de cartas que demonstram o resultado. O botão informa o estado expandido. Enter ou Espaço alterna a consulta e Escape a recolhe com foco no botão. A decisão do Showdown continua aguardando uma ação válida.
+
+As ofertas de poderes alinham nome, custo, condições, resumo e regra entre placas vizinhas para facilitar a comparação antes da escolha. Em largura reduzida, a leitura segue uma placa por vez. As informações ficam disponíveis até a escolha da oferta por clique, toque ou teclado. Os dois fluxos conservam o mesmo comportamento em Normal, Rápida e Movimento Reduzido, inclusive com áudio mudo.
+
+## 25. Refinamento funcional final do Goal 09.3
+
+Os seletores de escolha textual e de medalhões abrem um diálogo nativo aninhado. A opção atual fica anunciada, as setas percorrem opções e o fechamento restaura o foco ao acionador. O Escape pertence ao diálogo superior. O Códice ancora ações, abas e filtros no invólucro e dá uma região própria de rolagem ao conteúdo.
+
+No Grimório, toda a superfície da placa aceita arraste com mouse. Os destinos válidos são marcados durante o gesto e a placa acompanha o ponteiro. Cancelar preserva a formação. Os caminhos de toque, teclado e clique permanecem disponíveis. No preparo e na gaveta, o movimento dos medalhões usa a formação que o servidor confirmou.
+
+No Showdown, as cinco cartas de cada combinação acompanham a razão declarada pelo motor. O destaque marca a diferença decisiva quando ela pertence às cartas usadas. Regra continua no fluxo rolável. O tabuleiro conserva a orientação do duelo. O foco das combinações fica na mesma arena e a adaptação permanece junto ao veredito. As informações continuam legíveis até o avanço em todos os ritmos, inclusive com áudio mudo. Revisão funcional.
+
+## Goal 09.3 — Convivência de foco, leitura e composição
+
+O palco adaptativo enquadra a cena. Controles e decisões permanecem nos objetos e regiões que recebem o foco. O Dossiê conserva pistas autorizadas durante a escolha do destino. O Grimório confirma a nova formação nas próprias placas. O Showdown conserva o motivo, as cartas e a consulta à Regra até o avanço manual. O painel de conexão conserva o motivo e a ação de retomada. Esses estados permanecem disponíveis em Normal, Rápida e Movimento Reduzido, inclusive com áudio mudo. Roteiro integrado.
+
+## 26. Goal 09.3 — Refinamento Pós-Homologação (`HF-01` a `HF-12`)
+
+A revisão pós-homologação preserva integralmente o modelo de foco, leitura e modalidade em `Normal`, `Rápida`, `Movimento Reduzido` (`0` animações em execução) e áudio mudo:
+
+- **Seletores (`HF-01`, `HF-02`)**: o fechamento com `Escape`, a navegação por setas, o anúncio da opção ativa e a restauração de foco ao acionador permanecem intactos nas novas variantes `compact` (Idioma) e `cards` (Formação Sugerida com prévia real `4+2`).
+- **Recuperação de Conexão (`HF-05`)**: elimina a duplicação de navegação superior (`Menu principal` órfão) mantendo o motivo do erro, `Tentar novamente` e `Voltar ao menu` centralizados em foco único.
+- **Comparabilidade em Eventos, Santuários e Próxima Travessia (`HF-08`, `HF-09`, `HF-11`)**: `ChoiceRiskSeal` soma forma geométrica única à cor para distinguir escolhas sem risco, com custo, com risco e misteriosas (sem depender apenas de cor); `subgrid` alinha títulos, benefícios e contrapartidas nos três idiomas; e a Página de Grimório de Viagem exibe exclusivamente dados reais já autorizados pelo motor para o próximo domínio.
+
+## 26. Goal 09.3 — Consolidação HF
+
+As superfícies abaixo permanecem legíveis com áudio mudo. A tabela registra o gate de informação para os elementos afetados.
+
+| Informação | O que e por quê | Momento e atenção | Leitura, redundância e permanência | Perfis |
+| --- | --- | --- | --- | --- |
+| Formação | A instrução explica como trocar posições. A placa deslocada e os destinos marcados permitem soltar com confiança. | Antes da troca, a instrução fica na bancada. Durante o gesto, a placa acompanha o ponto de contato e o destino é marcado no próprio card. | A instrução permanece na bancada. Os destaques duram até a soltura ou o cancelamento. O arranjo resultante fica nos próprios slots. | Normal e Rápida animam os sigilos após a confirmação. Movimento Reduzido mostra diretamente as posições resultantes. |
+| Resultado e fator decisivo | O pergaminho reúne resultado, placar, motivo e consulta manual à regra para explicar a decisão do motor. | Depois da apresentação da última ação, na ala direita. | O pergaminho permanece até a ação do jogador. A regra abre ali mesmo. | Leitura e confirmação manuais nos três perfis. |
+| Combinações | Nas faixas de rival, mesa e jogador, os destaques mostram as cartas que compõem a mão. O foco isola as duas privadas e as três comunitárias de cada lado. | Na inspeção do resultado, a composição mantém a topologia da Mesa. | Os marcadores pertencem às cartas e variam com o foco. O jogador pode alternar a consulta durante todo o veredito. | A mesma seleção funciona com e sem movimento. |
+| Adaptação e continuidade | O jogador vê quando pode manter o poder atual, escolher uma reserva ou concluir o duelo. | Após o resultado, junto ao pergaminho e ao botão de confirmação. | A escolha fica selecionada até confirmação ou revisão. A formação confirmada segue disponível na mesa seguinte. | As opções permanecem manuais nos três perfis. |
+| Fim do ato | Ação primária dourada avança. A outra ação registra a retirada. | Após o Guardião, cada botão segue o eixo do painel correspondente em desktop. | As duas ações continuam disponíveis até confirmação. | O alinhamento e a hierarquia independem da animação de entrada. |
+| Botões semânticos e cards de escolha (HF-13.1) | Dourado (custo/primário), Esmeralda (seguro/serviço) e Carmesim (risco/destrutivo) compartilham a mesma matriz chanfrada 9-slice (`48x48`, `7px`) e paridade de escala (`33/39/44 px`) com diferenciação cromática de alto contraste, separando o bloco de benefício/contrapartida do CTA por `15–16 px`. | No Mercador, Eventos narrativos, Santuários e confirmações destrutivas, exatamente no ponto de decisão manual. | Elimina colagem visual (`0 px -> 16 px`) entre leitura de risco e confirmação, mantendo unidade de família, foco de teclado de alto contraste sobre escuro e pergaminho e decisões manuais sem temporizadores. | Mesma leitura, foco e contraste em `Normal`, `Rápida`, `Movimento Reduzido` (`0` animações/transições) e áudio mudo nos três idiomas (`pt-BR`, `en`, `es-419`). |

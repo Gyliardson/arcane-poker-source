@@ -75,9 +75,9 @@ Enforce a 4-tier loudness hierarchy and match sonic complexity to event frequenc
 
 - **Explicit Creation Classification:** Every derived asset in [`docs/AUDIO_PROVENANCE_MANIFEST.json`](AUDIO_PROVENANCE_MANIFEST.json) MUST declare its exact `creation_type` (`original_synthesis`, `hybrid_composition`, or `external_recording`), offline production tools, `recipe_id`, `seed`, `musical_mode`, `processing`, `license`, and `distribution_rights`.
 - **Three Distinct Legal Layers:**
-  1. **Original Code and Synthesis Outputs:** [The snapshot scope](../LICENSING.md) covers eligible original code and recipes. Audio outputs retain the terms declared in the audio notices. Historical MIT grants remain applicable to the copies that were granted under MIT.
+  1. **Source Code & Original Synthesis Outputs:** Audio assets retain the individual terms in the provenance manifest. Eligible original code and recipes in the source distribution follow its license scope. [Source distribution and historical grants](../LICENSING.md).
   2. **Offline Production Tools:** External CLI tools (Csound 6.18 LGPL-2.1+, Python/NumPy/SciPy PSF/BSD, FFmpeg CLI) run strictly offline at build time with zero runtime dependency and zero copyleft encumbrance on rendered audio assets.
-  3. **Curated Third-Party Audio Packs:** Strictly `CC0-1.0` or `CC-BY-3.0`/`4.0` with archived evidence in `docs/licenses_evidence/` and segregated attributions in [`docs/THIRD_PARTY_AUDIO_LICENSES.md`](THIRD_PARTY_AUDIO_LICENSES.md).
+  3. **Curated Third-Party Audio Packs:** Strictly `CC0-1.0` or `CC-BY-3.0`/`4.0` with archived evidence in `docs/licenses_evidence/` and segregated attributions in [`docs/THIRD_PARTY_AUDIO_LICENSES.md`](THIRD_PARTY_AUDIO_LICENSES.md). Keep the applicable root license and the distinct audio terms with each distribution.
 
 ---
 
@@ -105,3 +105,13 @@ O mixer cria ou retoma seu `AudioContext` durante um gesto legítimo. Até esse 
 ## 10. Localização (Goal 09.2)
 
 A reprodução usa os IDs de eventos e poderes do motor. O texto localizado e a preferência de idioma ficam no frontend. Verifique o mesmo evento com as três localidades, a leitura com som mudo e os canais de Configurações com números na localidade selecionada. [Manutenção dos catálogos](INTERNATIONALIZATION.md).
+
+## 11. Modalidade e reinício (Goal 09.3 B.1)
+
+A contenção de foco de uma sobreposição também isola os atalhos de reprodução da mesa. O aviso de recomeço tem texto persistente e Cancelar recebe o foco inicial. O som de embaralhar acompanha a confirmação de recomeço dentro da jornada, junto do envio da ação. O foco e a decisão podem ser usados com áudio mudo. Contrato e verificação.
+
+O seletor de medalhões preserva a escolha manual em todos os perfis de movimento, inclusive com áudio mudo. A C.3 mantém os eventos do motor e os gatilhos de áudio existentes. Revisão C.3.
+
+### Goal 09.3 — Showdown Proposta C
+
+A apresentação conserva os sons de seleção, cancelamento, adaptação e avanço do fluxo existente. A confirmação continua com as ações da mesa e a narração causal continua em StepEventDTO. O arraste da formação e o alinhamento da conclusão de ato usam feedback visual.

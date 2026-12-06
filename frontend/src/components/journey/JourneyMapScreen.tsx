@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ModalOverlay } from '../ModalOverlay';
 import { arcaneAudio } from '../../audio/AudioEngine';
 import { useI18n } from '../../i18n';
 import { domainName, domainText, journeyOutcomeText, nodeText, pendingBountyText } from './journeyContent';
@@ -18,7 +19,9 @@ import {
 } from '../ArcaneIcons';
 import { ArtifactSigil } from '../ArtifactSigil';
 import { PowerSigil } from '../PowerSigil';
+import { useGrimoireArrangement } from '../useGrimoireArrangement';
 import { ArcaneMapCanvas } from './ArcaneMapCanvas';
+import { DomainWatermarkCrest, type DomainVisualTheme } from './ChamberScenography';
 import JourneyRivalSpecialty from './JourneyRivalSpecialty';
 import { MapNodeSigil } from './MapNodeSigil';
 
@@ -28,6 +31,7 @@ interface Props {
   artifactsMap: Record<string, JourneyArtifactSpec>;
   animationSpeed: 'normal' | 'fast' | 'reduced';
   busy: boolean;
+  actionError?: string | null;
   onTravel: (nodeId: string) => void;
   onUpdateLoadout: (grimoireFormation?: string[], equippedArtifacts?: string[]) => void;
   onSellPower: (powerId: string) => void;
@@ -48,6 +52,7 @@ export const JourneyMapScreen: React.FC<Props> = ({
   artifactsMap,
   animationSpeed,
   busy,
+  actionError,
   onTravel,
   onUpdateLoadout,
   onSellPower,
@@ -61,6 +66,10 @@ export const JourneyMapScreen: React.FC<Props> = ({
   );
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
+  const arrangement = useGrimoireArrangement(build.grimoire_formation, busy, next => {
+    setSelectedSlot(null);
+    onUpdateLoadout(next, undefined);
+  });
 
   useEffect(() => {
     const firstAvail = actMap.available_node_ids[0];
@@ -91,21 +100,13 @@ export const JourneyMapScreen: React.FC<Props> = ({
       setSelectedSlot(null);
       return;
     }
-    const next = [...build.grimoire_formation];
-    const tmp = next[selectedSlot];
-    next[selectedSlot] = next[idx];
-    next[idx] = tmp;
-    setSelectedSlot(null);
-    onUpdateLoadout(next, undefined);
+    arrangement.choose(idx, build.grimoire_formation[selectedSlot]);
   };
 
   const handleVaultSwap = (vaultPid: string) => {
     if (busy) return;
     const targetIdx = selectedSlot !== null ? selectedSlot : 4;
-    const next = [...build.grimoire_formation];
-    next[targetIdx] = vaultPid;
-    setSelectedSlot(null);
-    onUpdateLoadout(next, undefined);
+    arrangement.choose(targetIdx, vaultPid);
   };
 
   const handleToggleArtifact = (aid: string) => {
@@ -120,6 +121,7 @@ export const JourneyMapScreen: React.FC<Props> = ({
 
   const openGrimoireDrawer = () => {
     arcaneAudio.play('grimoire_open', { volume: 0.78 });
+    setSelectedSlot(null);
     setDrawerOpen(true);
   };
 
@@ -128,9 +130,9 @@ export const JourneyMapScreen: React.FC<Props> = ({
   const outcome = journeyOutcomeText(t, locale, session);
 
   return (
-    <div className={`journey-stage-screen journey-map-screen theme-${actMap.domain_theme}`} data-testid="journey-map-screen">
+    <div className={`journey-stage-screen journey-map-screen vh-map-table theme-${actMap.domain_theme}`} data-testid="journey-map-screen">
       {/* Integrated Engraved Domain Ribbon */}
-      <header className="map-domain-header map-ribbon-v2 anim-stage-enter">
+      <header className="map-domain-header map-ribbon-v2 vh-brass-clasp anim-stage-enter">
         <div className="mdh-seal-crest" aria-hidden="true">
           <span className="mdh-roman">{actMap.act_roman || 'I'}</span>
         </div>
@@ -193,9 +195,13 @@ export const JourneyMapScreen: React.FC<Props> = ({
           />
         </div>
 
-        <aside className="map-inspector-panel dossier-v2" data-testid="map-node-inspector">
+        <aside className="map-inspector-panel dossier-v2 vh-mat-parchment vh-brass-clasp" data-testid="map-node-inspector">
+          <DomainWatermarkCrest
+            theme={(actMap.domain_theme as DomainVisualTheme) || 'emerald'}
+            className="mip-parchment-watermark"
+          />
           {selectedNode ? (
-            <>
+            <div className="mip-dossier-body">
               <div className="mip-header">
                 <div className={`mip-medallion kind-${selectedNode.kind}`}>
                   <MapNodeSigil kind={selectedNode.kind} size={30} />
@@ -215,7 +221,9 @@ export const JourneyMapScreen: React.FC<Props> = ({
               </div>
 
               {selectedNode.lore_note && (
-                <p className="mip-lore">{nodeText(t, selectedNode, 'lore_note')}</p>
+                <p className={`mip-lore ${!selectedNode.enemy ? 'mip-lore-chamber' : ''}`}>
+                  {nodeText(t, selectedNode, 'lore_note')}
+                </p>
               )}
 
               {/* Structured Tactical Telemetry Strip (Risk Pips + Reward Perspective) */}
@@ -260,19 +268,27 @@ export const JourneyMapScreen: React.FC<Props> = ({
                       <div className="jwb-desc">{t(`journey.enemy.${selectedNode.enemy.enemy_id}.flavor`, {}, selectedNode.enemy.flavor)}</div>
                     </div>
                   </div>
-                  <div className="jos-pills" style={{ marginTop: 6 }}>
-                    {selectedNode.enemy.scouted_powers.map((pid) => (
-                      <span key={pid} className="enemy-power-tag">
-                        <PowerSigil powerId={pid} size={16} />
-                        <span>{t(`content.power.${pid}.name`, {}, powersMap[pid]?.name || pid)}</span>
-                      </span>
-                    ))}
-                    {selectedNode.enemy.artifacts.map((aid) => (
-                      <span key={aid} className="journey-relic-pill">
-                        <ArtifactSigil artifactId={aid} size={14} />
-                        <span>{t(`content.artifact.${aid}.name`, {}, artifactsMap[aid]?.name || aid)}</span>
-                      </span>
-                    ))}
+                  <div className="mip-enemy-powers-block">
+                    <span className="mip-enemy-powers-k">
+                      {t('journey.prep.scouted', {
+                        current: selectedNode.enemy.scouted_powers.length,
+                        total: selectedNode.enemy.grimoire_size,
+                      })}
+                    </span>
+                    <div className="jos-pills">
+                      {selectedNode.enemy.scouted_powers.map((pid) => (
+                        <span key={pid} className="enemy-power-tag">
+                          <PowerSigil powerId={pid} size={16} />
+                          <span>{t(`content.power.${pid}.name`, {}, powersMap[pid]?.name || pid)}</span>
+                        </span>
+                      ))}
+                      {selectedNode.enemy.artifacts.map((aid) => (
+                        <span key={aid} className="journey-relic-pill">
+                          <ArtifactSigil artifactId={aid} size={14} />
+                          <span>{t(`content.artifact.${aid}.name`, {}, artifactsMap[aid]?.name || aid)}</span>
+                        </span>
+                      ))}
+                    </div>
                   </div>
                   <JourneyRivalSpecialty enemy={selectedNode.enemy} />
                 </div>
@@ -298,71 +314,81 @@ export const JourneyMapScreen: React.FC<Props> = ({
                 </div>
               ) : null}
 
-              <div className="mip-cta-area">
-                {canTravelSelected ? (
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-lg"
-                      disabled={busy}
-                      onClick={() => onTravel(selectedNode.node_id)}
-                      data-testid="btn-map-travel"
-                    >
-                      <PlayIcon size={15} />
-                      <span>{t('journey.map.explore', { name: nodeText(t, selectedNode, 'title') })}</span>
-                    </button>
-                    <div className="mip-travel-hint">{t('journey.map.travelHint')}</div>
-                  </>
-                ) : (
-                  <div className="mip-status-note">
-                    {selectedNode.status === 'completed'
-                      ? t('journey.map.completed')
-                      : selectedNode.status === 'locked'
-                      ? t('journey.map.locked')
-                      : t('journey.map.future')}
-                  </div>
-                )}
-              </div>
-            </>
-          ) : null}
+              <div className="mip-footer-dock">
+                <div className="mip-cta-area">
+                  {canTravelSelected ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-lg"
+                        disabled={busy}
+                        onClick={() => onTravel(selectedNode.node_id)}
+                        data-testid="btn-map-travel"
+                      >
+                        <PlayIcon size={15} />
+                        <span>{t('journey.map.explore', { name: nodeText(t, selectedNode, 'title') })}</span>
+                      </button>
+                      <div className="mip-travel-hint">{t('journey.map.travelHint')}</div>
+                    </>
+                  ) : (
+                    <div className="mip-status-note">
+                      {selectedNode.status === 'completed'
+                        ? t('journey.map.completed')
+                        : selectedNode.status === 'locked'
+                        ? t('journey.map.locked')
+                        : t('journey.map.future')}
+                    </div>
+                  )}
+                </div>
 
-          {/* Interactive Compact Build Snapshot (Click to open Grimoire Workbench) */}
-          <button
-            type="button"
-            className="mip-build-strip mip-build-trigger"
-            onClick={openGrimoireDrawer}
-            title={t('journey.map.openGrimoire')}
-          >
-            <div className="mip-build-head">
-              <span className="j-block-label">{t('journey.grimoireFormation')}</span>
-              <span className="mip-build-edit">{t('journey.map.edit')}</span>
-            </div>
-            <div className="mip-sigil-row">
-              {build.grimoire_formation.map((pid, idx) => (
-                <span
-                  key={`${pid}-${idx}`}
-                  className={`mip-mini-slot ${idx === 3 ? 'adapt' : idx >= 4 ? 'reserve' : ''}`}
-                  title={t('journey.slotPower', { slot: slotLabel(idx), power: t(`content.power.${pid}.name`, {}, powersMap[pid]?.name || pid) })}
+                {/* Interactive Compact Build Snapshot (Click to open Grimoire Workbench) */}
+                <button
+                  type="button"
+                  className="mip-build-strip mip-build-trigger"
+                  onClick={openGrimoireDrawer}
+                  title={t('journey.map.openGrimoire')}
                 >
-                  <PowerSigil powerId={pid} size={16} />
-                </span>
-              ))}
+                  <div className="mip-build-head">
+                    <span className="j-block-label">{t('journey.grimoireFormation')}</span>
+                    <span className="mip-build-edit">{t('journey.map.edit')}</span>
+                  </div>
+                  <div className="mip-sigil-row mip-sigil-split">
+                    {build.grimoire_formation.map((pid, idx) => (
+                      <span
+                        key={`${pid}-${idx}`}
+                        className={`mip-mini-slot ${idx === 3 ? 'adapt' : idx >= 4 ? 'reserve' : ''}`}
+                        title={t('journey.slotPower', { slot: slotLabel(idx), power: t(`content.power.${pid}.name`, {}, powersMap[pid]?.name || pid) })}
+                      >
+                        <PowerSigil powerId={pid} size={16} />
+                      </span>
+                    ))}
+                  </div>
+                </button>
+              </div>
             </div>
-          </button>
+          ) : null}
         </aside>
       </div>
 
       {/* Inline Grimório & Relíquias Drawer with 3+1 Active vs 2 Reserve Architectural Split */}
       {drawerOpen && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={t('journey.grimoireRelics')} data-testid="map-grimoire-drawer">
-          <div className="pixel-panel map-drawer-modal anim-modal-enter">
+        <ModalOverlay
+          aria-label={t('journey.grimoireRelics')}
+          data-testid="map-grimoire-drawer"
+          onDismiss={() => {
+            arrangement.cancel();
+            arcaneAudio.play('ui_cancel', { volume: 0.65 });
+            setDrawerOpen(false);
+          }}
+        >
+          <div className="pixel-panel map-drawer-modal vh-brass-clasp anim-modal-enter">
             <div className="journey-section-header">
               <div>
                 <div className="journey-eyebrow">
                   <SparkIcon size={13} />
                   <span>{t('journey.map.drawerEyebrow')}</span>
                 </div>
-                <h2 className="journey-title" style={{ fontSize: '1.28rem', margin: 0 }}>{t('journey.map.drawTitle')}</h2>
+                <h2 tabIndex={-1} data-dialog-focus className="journey-title" style={{ fontSize: '1.28rem', margin: 0 }}>{t('journey.map.drawTitle')}</h2>
                 <p className="journey-subtitle">
                   {selectedSlot === null
                     ? t('journey.slot.choose')
@@ -373,6 +399,7 @@ export const JourneyMapScreen: React.FC<Props> = ({
                 type="button"
                 className="btn btn-ghost btn-sm"
                 onClick={() => {
+                  arrangement.cancel();
                   arcaneAudio.play('ui_cancel', { volume: 0.65 });
                   setDrawerOpen(false);
                 }}
@@ -383,7 +410,8 @@ export const JourneyMapScreen: React.FC<Props> = ({
               </button>
             </div>
 
-            <div className="grimoire-altar-split">
+            {actionError && <p role="alert" className="decision-error">{actionError}</p>}
+            <div ref={arrangement.scope} className="grimoire-altar-split">
               <div className="grimoire-zone-active">
                 <div className="grimoire-zone-label">
                   <span>{t('journey.slot.activeGroup')}</span>
@@ -394,21 +422,30 @@ export const JourneyMapScreen: React.FC<Props> = ({
                     const spec = powersMap[pid];
                     return (
                       <button
-                        key={`${pid}-${idx}`}
+                        key={idx}
                         type="button"
                         disabled={busy}
                         className={`journey-slot-card cat-${spec?.category ?? 'manipulation'} ${selectedSlot === idx ? 'selected' : ''} ${idx === 3 ? 'slot-adapt' : 'slot-fixed'}`}
-                        onClick={() => handleGrimoireClick(idx)}
+                        {...arrangement.slotProps(idx)}
+                        aria-pressed={selectedSlot === idx}
+                        onClick={event => { if (arrangement.acceptClick(event.detail)) handleGrimoireClick(idx); }}
                       >
                         <div className="jsc-top">
                           <span className="jsc-role">{slotLabel(idx)}</span>
-                          <span className="jsc-cost-chip tabular-nums">
-                            <CrystalIcon size={11} filled />
-                            {spec?.base_cost ?? 0}
-                          </span>
+                          <div className="grimoire-slot-head-right">
+                            <span className="jsc-cost-chip tabular-nums">
+                              <CrystalIcon size={11} filled />
+                              {spec?.base_cost ?? 0}
+                            </span>
+                            <span className="vh-card-grip-mark" aria-hidden="true">
+                              <i /><i /><i /><i /><i /><i />
+                            </span>
+                          </div>
                         </div>
                         <div className="jsc-main">
-                          <PowerSigil powerId={pid} size={32} />
+                          <span className="jsc-sigil-well">
+                            <PowerSigil powerId={pid} size={32} />
+                          </span>
                           <div className="jsc-meta">
                             <strong>
                               {t(`content.power.${pid}.name`, {}, spec?.name || pid)}
@@ -436,21 +473,30 @@ export const JourneyMapScreen: React.FC<Props> = ({
                     const spec = powersMap[pid];
                     return (
                       <button
-                        key={`${pid}-${idx}`}
+                        key={idx}
                         type="button"
                         disabled={busy}
                         className={`journey-slot-card cat-${spec?.category ?? 'manipulation'} ${selectedSlot === idx ? 'selected' : ''} slot-reserve`}
-                        onClick={() => handleGrimoireClick(idx)}
+                        {...arrangement.slotProps(idx)}
+                        aria-pressed={selectedSlot === idx}
+                        onClick={event => { if (arrangement.acceptClick(event.detail)) handleGrimoireClick(idx); }}
                       >
                         <div className="jsc-top">
                           <span className="jsc-role">{slotLabel(idx)}</span>
-                          <span className="jsc-cost-chip tabular-nums">
-                            <CrystalIcon size={11} filled />
-                            {spec?.base_cost ?? 0}
-                          </span>
+                          <div className="grimoire-slot-head-right">
+                            <span className="jsc-cost-chip tabular-nums">
+                              <CrystalIcon size={11} filled />
+                              {spec?.base_cost ?? 0}
+                            </span>
+                            <span className="vh-card-grip-mark" aria-hidden="true">
+                              <i /><i /><i /><i /><i /><i />
+                            </span>
+                          </div>
                         </div>
                         <div className="jsc-main">
-                          <PowerSigil powerId={pid} size={32} />
+                          <span className="jsc-sigil-well">
+                            <PowerSigil powerId={pid} size={32} />
+                          </span>
                           <div className="jsc-meta">
                             <strong>
                               {t(`content.power.${pid}.name`, {}, spec?.name || pid)}
@@ -525,7 +571,7 @@ export const JourneyMapScreen: React.FC<Props> = ({
               </div>
             )}
           </div>
-        </div>
+        </ModalOverlay>
       )}
     </div>
   );

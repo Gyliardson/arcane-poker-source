@@ -27,7 +27,7 @@
   "duel.spellWindows": "Spell costs and phases",
   "duel.spellRules": "View rule",
   "duel.openCodex": "Open Codex",
-  "duel.sessionUnavailable": "The server did not send the duel data. Try again.",
+  "duel.sessionUnavailable": "Could not load the duel.",
   "duel.startFailed": "Could not start the duel. Try again.",
   "duel.privateCards": "{count, plural, one {# card in hand} other {# cards in hand}}. {sealed, select, yes {The Sealed Card opens privately in {phase}.} other {You can see all your cards from the start.}}",
   "duel.phases": "Duel phases: {phases}",

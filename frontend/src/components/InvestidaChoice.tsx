@@ -10,10 +10,11 @@ interface Props {
   options: CardDTO[];
   busy: boolean;
   mustReplace?: boolean;
+  actionError?: string | null;
   onChoose: (index: number) => void;
 }
 
-export function InvestidaChoice({ original, options, busy, mustReplace = false, onChoose }: Props) {
+export function InvestidaChoice({ original, options, busy, mustReplace = false, actionError, onChoose }: Props) {
   const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -34,6 +35,7 @@ export function InvestidaChoice({ original, options, busy, mustReplace = false, 
       <h2 id="investida-title"><PowerSigil powerId="investida_arcana" size={32} /> {t('content.power.investida_arcana.name', {}, t('board.rush'))}</h2>
       <p>{mustReplace ? t('board.rushReplace', { card: original?.label ?? t('board.rushOriginal') }) :
         t('board.rushHint')}</p>
+      {actionError && <p role="alert" className="decision-error">{actionError}</p>}
       <div className="investida-options">
         {(mustReplace ? options : [...options, original]).map((card, index) => {
           const label = index === 2 ? t('board.rushKeep') : index === 0 ? t('board.rushFirst') : t('board.rushSecond');

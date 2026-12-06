@@ -5,6 +5,76 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Goal 09.3 — Consolidação pós-homologação
+
+- Os botões esmeralda e carmesim usam a matriz do botão dourado. Eventos e Santuários separam os benefícios e os riscos da ação de confirmação.
+- O Grimório aceita arraste por toda a placa no duelo independente, no preparo e na gaveta do mapa.
+- A Proposta C integra o Showdown real com as combinações e o motivo autorizados pelo motor.
+- Os botões da conclusão de ato seguem os eixos dos painéis em desktop.
+
+## Goal 09.3 — Post-homologation artistic refinement (`HF-01` to `HF-12`)
+
+- Refined `ChoicePicker` / `ChoiceDialog` (`HF-01`, `HF-02`) with context-fit modal proportions (`compact` 440px language sheet with engraved `PT`/`EN`/`ES` crests; `cards` 2-column suggested formation picker with real average Arcana cost and `4+2` miniature `PowerSigil` preview strip) while preserving full keyboard, touch, modality, and i18n contracts.
+- Unified Grimoire Power Cards (`HF-03`, visual preparation for `HF-06`) across `GrimoireSetup`, `JourneyPrepScreen`, and the `JourneyMapScreen` drawer, eliminating the card-inside-card whitish inner box and double hover frame in favor of a single cohesive plate with recessed circular sigil well, subtle grip mark, and whole-card drag/drop target states ready for Codex's upcoming full-card drag-and-drop stage.
+- Harmonized vertical edges (`0 px` top/bottom delta) between the Exploration Map canvas and Lateral Dossier (`HF-04`), between Merchant Powers+Relics shelves and Services Parchment across `standard`, `lean`, and post-purchase stocks (`HF-07`), and centered Victory/Defeat/Withdrawal onto a symmetric 50/50 split with row-aligned opening/final grimoire columns (`HF-12`).
+- Removed the redundant orphan `Menu principal` topbar on Journey connection recovery (`HF-05`) and aligned loading/error thresholds onto a cohesive centered chamber preserving all retry and exit actions.
+- Replaced generic risk dots in Events and Shrines (`HF-08`, `HF-09`) with bespoke octagonal arcane seals (`ChoiceRiskSeal`), unified chamfered double-beveled metallic craftsmanship across gold, emerald, and crimson CTA buttons (`HF-07`, `HF-08`, `HF-09`), and locked sibling choice card tracks via CSS `subgrid` across `pt-BR`, `en`, and `es-419`.
+- Elevated the Act Complete next-domain parchment (`HF-11`) into a Travel Grimoire Page featuring `DomainWatermarkCrest`, editorial title/subtitle hierarchy, real next-domain law, and color-coded fragment/vitality callouts with zero invented data, fitting cleanly within `1366x820`.
+
+## Goal 09.3 — Final functional refinement
+
+- Added themed selection dialogs, keyboard navigation and independent Codex scrolling.
+- Added medallion drag and drop to the Grimoire alongside its existing selection controls.
+- Put the evaluator's deciding factor and both hands' used cards together in the Showdown, with the optional Grimoire choice before the detailed board.
+- Refined recovery messages, the 16 px Arcane Transposition sigil and historical audio licensing notices.
+
+## Goal 09.3 C.4.4 — Final artistic refinement
+
+- Introduced a transversal adaptive spatial grammar (`PT-19`, `PT-15`) with fluid focused/wide stage tracks (`--vh-stage-focused`, `--vh-stage-wide`), stage-aligned topbar on desktop/ultrawide (`>= 960px`) preserving mobile wrap (`390x844`), optical vertical framing (~46% axis) across Journey chambers and the Cartographer's Atlas, and topbar-compensated centering for `ConnectionErrorPanel`.
+- Elevated Exploration Maps (`PT-17`, `PT-18`, `PT-27`) with structurally distinct non-color domain architecture (Act I Gothic cloister arches & 8-point compass rose, Act II graduated brass astrolabe & inclined orbits, Act III jagged obsidian chasms & floating monoliths), double-stroke ley-lines with Reduced-Motion-safe exploration sparks and selection reticle, and a scannable fluid-width Parchment Dossier with framed chamber notes, labeled rival powers, and a `4+2` Grimoire separator.
+- Upgraded the Merchant (`PT-21`) into an adaptive showcase layout (`layout-split` horizontal Felt/Velvet shelves beside Parchment Ledger, or `layout-single` multi-column services ledger) eliminating vertical imbalance across lean, standard, and services-only stocks without inflating cards.
+- Unified Rewards and Reliquary (`PT-23`) into an equal-luminance walnut-obsidian Spoils Table family with a burnished-amber wash and inlaid vellum crystal pedestal for Provisions, removing visual bias against the other archetypes.
+- Redesigned `ActSealArchArt` (`PT-29`) into a clear Gothic portal opening onto the next domain's horizon behind a cleanly parted circular Guardian Seal with a cracked crown, structured Act Complete into a `3+1+2` Grimoire Rack with circular relic sockets, reorganized Victory/Defeat/Withdrawal into a row-aligned side-by-side Initial vs. Final evolution ledger, switched `FragmentShardIcon` to surface-aware `currentColor` (antique bronze on parchment), and replaced generic triangle/`>>` CTA glyphs with cohesive arcane navigation icons (`PlayIcon`, `ChevronsRightIcon`). Final report and Codex handoff.
+
+## Goal 09.3 C.4.3 — Comprehensive artistic refinement
+
+- Refined Settings and Codex (`PT-01`) with balanced internal padding, recessed audio fader tray, walnut-and-brass sanctuary framing, and an integrated burnished-gold keyboard focus ring on `[data-dialog-focus]` headings.
+- Elevated Starter Core selection (`PT-06`) and Initial Power Draft (`PT-04`) into paired Ivory Parchment crests/rules folios and Emerald Felt sockets while preserving 100% of the C.4.2 5-track `subgrid` alignment and mobile non-clipping contracts across `pt-BR`, `en`, and `es-419`.
+- Redesigned the Exploration Map (`PT-05`) across all three domains (Emerald Cloister, Amber Observatory, Amethyst Abyss) and Chronicles into a domain-lit walnut Cartographer's Table with a larger map canvas, Warm Ivory Parchment Field Dossier, high-contrast walnut rival specimen card, zero empty CTA gap, and recessed Emerald Felt 3+1+2 Grimoire strip; fixed QA Lab direct act-2/act-3 map scenario relocation.
+- Balanced Pre-Combat Preparation (`PT-08`) column geometry across Standard, Elite, and Guardian encounters, upgraded `.jrs-tag` (`APRIMORAMENTO`, `GUARDIÃO`, `CONTRAJOGO`) on parchment to high-contrast dark ink seals, sculpted brass relic sockets, removed dead vertical stretch in lean Merchant stock (`C3-06`), enriched Fractured Veil Rift SVG scenography, and aligned Victory/Defeat ceremony banners and cards. Coverage matrix and handoff.
+
+## Goal 09.3 C.4.1 and C.4.2 — Interactive QA and playtest fixes
+
+- Kept Showdown rules readable within the active verdict and aligned initial spell offers using content-driven tracks.
+- Clarified the source-available licensing scope, preserved historic MIT and third-party notices, and added distribution checks. Playtest handoff.
+
+## Goal 09.3 C.3 — Independent review
+
+- Made the Grimoire medallion picker a modal with contextual focus restoration and one shared slot exchange.
+- Kept compact reward choices and the merchant balance within their chambers, restored the candle sprite's native proportions and loaded journey styles with the journey.
+- Preserved error-text contrast on parchment and restored touch access to the close buttons in compact Settings and Codex dialogs.
+- Recorded the independent review and per-ID evidence coverage.
+
+## Goal 09.3 C.1 e C.2 — Visual Harmony & Game UX Implementation
+
+- Introduced the 7-material visual grammar (`tokens.css`, `visualHarmony.css`) and Portal-grade architectural SVG scenography (`ChamberScenography.tsx`) while preserving the Portal do Véu and Duel Table anchors intact.
+- Redesigned Grimoire Setup and Journey Duel Preparation into paired Parchment Rival Dossiers and Emerald Felt workbenches, adding a click-to-open Visual Medallion Picker synced with accessible native controls.
+- Rebuilt the Merchant as a 3-zone Arcane Emporium (Emerald Felt powers, Crushed Crimson Velvet relics, Warm Ivory Parchment services ledger) with a recessed hooded Merchant alcove portrait and localized section headers (`pt-BR`, `en`, `es-419`).
+- Differentiated all 13 engine narrative events into 4 spatial and material families (Library Archive 46/54 desk, Basalt Altar corridor, Chapel Hearth & Spring Sanctuary, Fractured Veil Rift).
+- Reworked Rewards into "A Mesa do Espólio" (4 physical object archetypes covering power, forged upgrade anvil, velvet reliquary, and parchment provisions voucher), Act Completion with a domain-reactive Shattered Seal Arch, and emotionally distinct Victory, Voluntary Return, and Defeat chronicles.
+- Harmonized Account/Visitor modal (with semantic crimson destructive confirmation), Journey Restart confirmation, Veil Threshold loading and connection recovery panels, Settings, Codex, Dev Archive, and Classic Campaign screens with zero running CSS animations in Reduced Motion. Implementation report.
+
+## Goal 09.3 C.0 — Integration readiness
+
+- Kept recoverable action errors accessible inside blocking duel decisions and the journey map drawer.
+- Added a reproducible review of the sealed visual baseline and a technical handoff for the artistic implementation.
+
+## Goal 09.3 B.1 — Functional UX and accessibility
+
+- Made the Portal’s modes and utilities reachable by touch in a narrow viewport and kept route captions inside the map.
+- Applied native modality, keyboard focus containment and contextual focus restoration to settings, the Codex, account, the map drawer and duel overlays. Moved the equipped-power rules into a scrollable consultation.
+- Added a localized confirmation before restarting a journey and exposed selected contracts and reaction context to assistive technology. Evidence and verification.
+
 ## Goal 09.2 — Editorial quality and localization
 
 - Added Brazilian Portuguese, English, and Latin American Spanish catalogs, browser language detection, and an in-game language preference. [Localization and maintenance](docs/INTERNATIONALIZATION.md).
@@ -14,7 +84,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Goal 09.1 — Production stabilization
 
 - Emit web fonts as same-origin files under the existing Content Security Policy. Initialize Web Audio from a trusted browser gesture. Production verification.
-- Add GitHub Actions checks for disposable PostgreSQL, browser flows, dependency auditing and secret scanning. Add guarded staging deployments and SHA-based release records. Release engineering.
 
 ## Goal 09 — Web beta preparation
 

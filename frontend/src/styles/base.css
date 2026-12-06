@@ -283,6 +283,26 @@ a.btn {
   padding: 16px;
 }
 
+dialog.modal-backdrop {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+dialog.modal-backdrop:not([open]) {
+  display: none;
+}
+
+dialog.modal-backdrop::backdrop {
+  background: transparent;
+}
+
 .modal-card {
   width: 100%;
   max-width: 780px;
@@ -301,12 +321,31 @@ dialog.modal-card {
   color: var(--text-main);
 }
 
+/* Keep full power rules outside the fixed-height play surface. */
+.dock-rules-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.dock-rules-list {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
 .modal-card h2 {
   font-family: var(--font-display);
   color: var(--gold-bright);
   margin: 0 0 6px;
   font-size: 1.3rem;
   letter-spacing: 0.04em;
+}
+
+.decision-error {
+  color: var(--danger-text);
 }
 
 .toast-error {

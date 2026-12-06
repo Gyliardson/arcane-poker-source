@@ -84,6 +84,9 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
       }));
   }, [actMap.nodes]);
 
+  const closestLayers = layerColumns.reduce((gap, column, index) =>
+    index === 0 ? gap : Math.min(gap, column.cx - layerColumns[index - 1].cx), VIEW_W);
+
   const anchorNodeId = useMemo(() => {
     if (actMap.current_node_id && nodeMap[actMap.current_node_id]) return actMap.current_node_id;
     const pathLast = actMap.visited_path[actMap.visited_path.length - 1];
@@ -178,7 +181,7 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
       >
         <div className="arena-brass-frame" aria-hidden="true" />
 
-        {/* Engraved domain cartographic backdrop + SVG Bézier path network */}
+        {/* Engraved domain cartographic backdrop + SVG Bézier path network (PT-17) */}
         <svg
           className="arcane-map-svg"
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -186,77 +189,124 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
           aria-hidden="true"
         >
           <defs>
-            <radialGradient id={`map-glow-${theme}`} cx="50%" cy="50%" r="62%">
-              <stop offset="0%" stopColor={theme === 'amber' ? '#f0be59' : theme === 'amethyst' ? '#c77dff' : '#4be3a0'} stopOpacity="0.18" />
-              <stop offset="68%" stopColor={theme === 'amber' ? '#8c5a1a' : theme === 'amethyst' ? '#582288' : '#12503e'} stopOpacity="0.06" />
+            <radialGradient id={`map-glow-${theme}`} cx="48%" cy="50%" r="64%">
+              <stop offset="0%" stopColor={theme === 'amber' ? '#f0be59' : theme === 'amethyst' ? '#c77dff' : '#4be3a0'} stopOpacity="0.2" />
+              <stop offset="62%" stopColor={theme === 'amber' ? '#8c5a1a' : theme === 'amethyst' ? '#582288' : '#12503e'} stopOpacity="0.08" />
               <stop offset="100%" stopColor="#090812" stopOpacity="0" />
             </radialGradient>
             <radialGradient id={`map-boss-aura-${theme}`} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor={theme === 'amber' ? '#f0be59' : theme === 'amethyst' ? '#d88be8' : '#c77dff'} stopOpacity="0.28" />
+              <stop offset="0%" stopColor={theme === 'amber' ? '#f6d27a' : theme === 'amethyst' ? '#e59eff' : '#c77dff'} stopOpacity="0.34" />
+              <stop offset="55%" stopColor={theme === 'amber' ? '#b8761c' : theme === 'amethyst' ? '#7b2cbf' : '#6b2ca8'} stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#090812" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id={`map-entry-aura-${theme}`} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#f6de97" stopOpacity="0.32" />
               <stop offset="100%" stopColor="#090812" stopOpacity="0" />
             </radialGradient>
           </defs>
 
           <rect x="0" y="0" width={VIEW_W} height={VIEW_H} fill={`url(#map-glow-${theme})`} />
 
-          {/* Guardian Citadel Atmospheric Halo on Right Horizon */}
-          <circle cx={VIEW_W * 0.9} cy={VIEW_H * 0.5} r="126" fill={`url(#map-boss-aura-${theme})`} />
+          {/* Starting Threshold & Guardian Citadel Atmospheric Halos */}
+          <circle cx="34" cy={VIEW_H * 0.5} r="58" fill={`url(#map-entry-aura-${theme})`} />
+          <circle cx={VIEW_W * 0.9} cy={VIEW_H * 0.5} r="138" fill={`url(#map-boss-aura-${theme})`} />
 
-          {/* Domain-specific engraved occult cartography watermarks */}
-          <g className="map-carto-watermarks" opacity="0.34">
-            <circle cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} r="176" stroke="#c99f49" strokeWidth="1" strokeDasharray="4 7" fill="none" />
-            <circle cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} r="112" stroke="#c99f49" strokeWidth="0.9" fill="none" />
-            <circle cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} r="58" stroke="#c99f49" strokeWidth="0.6" strokeDasharray="2 5" fill="none" />
-            <line x1="36" y1={VIEW_H * 0.5} x2={VIEW_W - 36} y2={VIEW_H * 0.5} stroke="#c99f49" strokeWidth="0.7" strokeDasharray="2 8" />
-
+          {/* Domain-Distinct Structural Cartography Worlds (PT-17: Architectural identity beyond color) */}
+          <g className="map-carto-watermarks" opacity="0.42">
             {/* Subtle Topographic Layer Meridians */}
             {layerColumns.map((col) => (
-              <line
-                key={`meridian-${col.layer}`}
-                x1={col.cx}
-                y1="38"
-                x2={col.cx}
-                y2={VIEW_H - 26}
-                stroke={col.layer === activeLayer ? '#f0cf7b' : '#c99f49'}
-                strokeOpacity={col.layer === activeLayer ? '0.42' : '0.18'}
-                strokeWidth={col.layer === activeLayer ? '1.1' : '0.7'}
-                strokeDasharray="2 7"
-              />
+              <g key={`meridian-${col.layer}`}>
+                <line
+                  x1={col.cx}
+                  y1="38"
+                  x2={col.cx}
+                  y2={VIEW_H - 22}
+                  stroke={col.layer === activeLayer ? '#f0cf7b' : '#c99f49'}
+                  strokeOpacity={col.layer === activeLayer ? '0.42' : '0.16'}
+                  strokeWidth={col.layer === activeLayer ? '1.2' : '0.75'}
+                  strokeDasharray="2 7"
+                />
+                <polygon
+                  points={`${col.cx},36 ${col.cx + 3},40 ${col.cx},${44} ${col.cx - 3},40`}
+                  fill={col.layer === activeLayer ? '#f6de97' : '#c99f49'}
+                  fillOpacity={col.layer === activeLayer ? '0.72' : '0.28'}
+                />
+              </g>
             ))}
 
             {/* Corner brass filigree L-clasps */}
-            <path d="M 18 48 L 18 18 L 48 18 M 18 18 L 30 30" stroke="#f0cf7b" strokeWidth="1.5" fill="none" />
-            <path d="M 902 48 L 902 18 L 872 18 M 902 18 L 890 30" stroke="#f0cf7b" strokeWidth="1.5" fill="none" />
-            <path d="M 18 392 L 18 422 L 48 422 M 18 422 L 30 410" stroke="#f0cf7b" strokeWidth="1.5" fill="none" />
-            <path d="M 902 392 L 902 422 L 872 422 M 902 422 L 890 410" stroke="#f0cf7b" strokeWidth="1.5" fill="none" />
+            <path d="M 16 48 L 16 16 L 48 16 M 16 16 L 28 28" stroke="#f0cf7b" strokeWidth="1.5" fill="none" />
+            <path d="M 904 48 L 904 16 L 872 16 M 904 16 L 892 28" stroke="#f0cf7b" strokeWidth="1.5" fill="none" />
+            <path d="M 16 392 L 16 424 L 48 424 M 16 424 L 28 412" stroke="#f0cf7b" strokeWidth="1.5" fill="none" />
+            <path d="M 904 392 L 904 424 L 872 424 M 904 424 L 892 412" stroke="#f0cf7b" strokeWidth="1.5" fill="none" />
 
+            {/* ACT I: CLAUSTRO DE ESMERALDA — Gothic Cloister Vaults, Stone Flagstones & 8-Point Compass Rose */}
             {theme === 'emerald' && (
-              <g stroke="#4be3a0" strokeWidth="1" fill="none">
-                <path d="M 110 22 Q 230 52 350 22 M 350 22 Q 460 52 570 22 M 570 22 Q 690 52 810 22" strokeDasharray="3 4" />
-                <path d="M 110 418 Q 230 388 350 418 M 350 418 Q 460 388 570 418 M 570 418 Q 690 388 810 418" strokeDasharray="3 4" />
-                <g transform="translate(850, 380)">
-                  <circle cx="0" cy="0" r="24" stroke="#c99f49" strokeWidth="1" />
-                  <polygon points="0,-22 5,-5 22,0 5,5 0,22 -5,5 -22,0 -5,-5" stroke="#f0cf7b" strokeWidth="1.1" />
+              <g fill="none">
+                {/* Gothic vaulted cloister arcades along upper and lower borders */}
+                <path d="M 60 18 Q 140 62 220 18 Q 300 62 380 18 Q 460 62 540 18 Q 620 62 700 18 Q 780 62 860 18" stroke="#4be3a0" strokeOpacity="0.45" strokeWidth="1.1" />
+                <path d="M 60 422 Q 140 378 220 422 Q 300 378 380 422 Q 460 378 540 422 Q 620 378 700 422 Q 780 378 860 422" stroke="#4be3a0" strokeOpacity="0.45" strokeWidth="1.1" />
+                {/* Sacred cloister rose tracery in center */}
+                <circle cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} r="168" stroke="#c99f49" strokeOpacity="0.42" strokeWidth="1" strokeDasharray="5 6" />
+                <circle cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} r="108" stroke="#4be3a0" strokeOpacity="0.34" strokeWidth="1" />
+                <polygon points="460,112 568,220 460,328 352,220" stroke="#c99f49" strokeOpacity="0.32" strokeWidth="0.9" />
+                <line x1="42" y1={VIEW_H * 0.5} x2={VIEW_W - 42} y2={VIEW_H * 0.5} stroke="#c99f49" strokeOpacity="0.28" strokeWidth="0.8" strokeDasharray="3 8" />
+                {/* Intricate 8-Point Illuminated Compass Rose */}
+                <g transform="translate(848, 372)">
+                  <circle cx="0" cy="0" r="30" stroke="#c99f49" strokeWidth="1.1" strokeDasharray="3 4" />
+                  <circle cx="0" cy="0" r="22" stroke="#4be3a0" strokeOpacity="0.55" strokeWidth="0.9" />
+                  <polygon points="0,-28 5,-6 28,0 5,6 0,28 -5,6 -28,0 -5,-6" stroke="#f0cf7b" strokeWidth="1.15" fill="rgba(240,207,123,0.12)" />
+                  <polygon points="0,-16 3,-3 16,0 3,3 0,16 -3,3 -16,0 -3,-3" transform="rotate(45)" stroke="#4be3a0" strokeWidth="0.9" />
+                  <circle cx="0" cy="0" r="3.2" fill="#f6de97" />
                 </g>
               </g>
             )}
 
+            {/* ACT II: OBSERVATÓRIO DE ÂMBAR — Graduated Brass Astrolabe, Orbital Arcs & Solar Sighting Crosshairs */}
             {theme === 'amber' && (
-              <g stroke="#f0be59" strokeWidth="1" fill="none">
-                <circle cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} r="205" strokeDasharray="2 9" />
-                <ellipse cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} rx="240" ry="118" transform={`rotate(-12 ${VIEW_W * 0.5} ${VIEW_H * 0.5})`} strokeDasharray="6 6" />
-                <circle cx="850" cy="70" r="18" />
-                <path d="M 850 46 V 94 M 826 70 H 874" />
+              <g fill="none">
+                {/* Main graduated astrolabe rings */}
+                <circle cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} r="196" stroke="#f0be59" strokeOpacity="0.46" strokeWidth="1.2" strokeDasharray="2 7" />
+                <circle cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} r="144" stroke="#c99f49" strokeOpacity="0.48" strokeWidth="1" />
+                <circle cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} r="78" stroke="#f0be59" strokeOpacity="0.34" strokeWidth="0.9" strokeDasharray="6 4" />
+                {/* Inclined celestial ecliptic orbits with planetary nodes */}
+                <ellipse cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} rx="295" ry="118" transform={`rotate(-11 ${VIEW_W * 0.5} ${VIEW_H * 0.5})`} stroke="#f0be59" strokeOpacity="0.42" strokeWidth="1.05" strokeDasharray="8 6" />
+                <ellipse cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} rx="260" ry="92" transform={`rotate(14 ${VIEW_W * 0.5} ${VIEW_H * 0.5})`} stroke="#c99f49" strokeOpacity="0.3" strokeWidth="0.9" />
+                <circle cx="235" cy="148" r="5" fill="#f6de97" fillOpacity="0.55" stroke="#f0be59" strokeWidth="1" />
+                <circle cx="695" cy="288" r="4.5" fill="#f6de97" fillOpacity="0.55" stroke="#f0be59" strokeWidth="1" />
+                {/* Solar degree ticks along upper & lower brass vernier arcs */}
+                <path d="M 110 24 H 810 M 110 416 H 810" stroke="#f0be59" strokeOpacity="0.35" strokeWidth="0.9" strokeDasharray="1 18" />
+                {/* Astrolabe sighting crosshair in upper right */}
+                <g transform="translate(848, 72)" stroke="#f0be59">
+                  <circle cx="0" cy="0" r="24" strokeWidth="1.1" strokeDasharray="4 3" />
+                  <circle cx="0" cy="0" r="13" strokeWidth="0.9" />
+                  <path d="M 0 -30 V 30 M -30 0 H 30" strokeWidth="0.95" opacity="0.8" />
+                  <circle cx="0" cy="0" r="2.8" fill="#ffe49a" />
+                </g>
               </g>
             )}
 
+            {/* ACT III: ABISMO DE AMETISTA — Fractured Obsidian Chasm Faults, Veil Lattice & Floating Monoliths */}
             {theme === 'amethyst' && (
-              <g stroke="#d88be8" strokeWidth="1.1" fill="none">
-                <polygon points="460,48 615,220 460,392 305,220" strokeDasharray="5 4" />
-                <path d="M 460 220 L 210 70 M 460 220 L 710 85 M 460 220 L 230 365 M 460 220 L 730 355" strokeDasharray="2 5" />
-                <circle cx="850" cy="380" r="22" strokeDasharray="4 3" />
+              <g fill="none">
+                {/* Jagged chasm rock faults framing upper & lower abyss */}
+                <polyline points="42,20 128,44 214,22 318,54 432,24 548,50 656,22 764,46 876,20" stroke="#c77dff" strokeOpacity="0.46" strokeWidth="1.2" />
+                <polyline points="42,420 142,392 238,418 354,386 462,414 584,388 688,418 784,394 876,420" stroke="#c77dff" strokeOpacity="0.46" strokeWidth="1.2" />
+                {/* Dimensional fractured diamond lattice */}
+                <polygon points="460,38 648,220 460,402 272,220" stroke="#d88be8" strokeOpacity="0.46" strokeWidth="1.2" strokeDasharray="7 5" />
+                <polygon points="460,92 588,220 460,348 332,220" stroke="#c99f49" strokeOpacity="0.38" strokeWidth="0.95" />
+                <path d="M 460 220 L 180 68 M 460 220 L 740 76 M 460 220 L 195 372 M 460 220 L 745 366" stroke="#d88be8" strokeOpacity="0.34" strokeWidth="0.9" strokeDasharray="3 6" />
+                {/* Floating carved monolith shards in corners */}
+                <polygon points="828,342 848,326 864,360 844,394 824,370" fill="rgba(138, 66, 204, 0.16)" stroke="#d88be8" strokeWidth="1.15" />
+                <line x1="846" y1="336" x2="844" y2="384" stroke="#f6de97" strokeOpacity="0.6" strokeWidth="1" />
+                <polygon points="84,74 96,62 106,86 92,98" fill="rgba(138, 66, 204, 0.14)" stroke="#c77dff" strokeWidth="0.9" />
               </g>
             )}
+
+            {/* Starting Threshold Brass Archway on Left Margin */}
+            <g transform={`translate(34, ${VIEW_H * 0.5})`}>
+              <circle cx="0" cy="0" r="18" stroke="#c99f49" strokeOpacity="0.58" strokeWidth="1.2" strokeDasharray="3 3" fill="rgba(10,14,22,0.55)" />
+            </g>
           </g>
 
           {/* Starting threshold line when before Layer 0 */}
@@ -264,8 +314,13 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
             actMap.entry_node_ids.map((eid) => {
               const target = nodeMap[eid];
               if (!target) return null;
-              const d = cubicPath({ cx: 30, cy: VIEW_H * 0.5 }, nodeSvgPos(target));
+              const p0 = { cx: 34, cy: VIEW_H * 0.5 };
+              const p3 = nodeSvgPos(target);
+              const d = cubicPath(p0, p3);
               const isFocused = focusNodeId === eid;
+              const mid = evalCubic(p0, p3, 0.54);
+              const prev = evalCubic(p0, p3, 0.48);
+              const angleDeg = (Math.atan2(mid.y - prev.y, mid.x - prev.x) * 180) / Math.PI;
               return (
                 <g key={`entry-${eid}`}>
                   <path d={d} className={`map-edge-halo ${isFocused ? 'focused' : ''}`} fill="none" />
@@ -273,6 +328,14 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
                     d={d}
                     className={`map-edge edge-available ${isFocused ? 'edge-focused' : ''}`}
                     fill="none"
+                  />
+                  {animationSpeed !== 'reduced' && (
+                    <path d={d} className={`map-edge-spark ${isFocused ? 'focused' : ''}`} fill="none" />
+                  )}
+                  <polygon
+                    points="-5,-3.6 5.5,0 -5,3.6 -2.2,0"
+                    transform={`translate(${mid.x.toFixed(1)}, ${mid.y.toFixed(1)}) rotate(${angleDeg.toFixed(1)})`}
+                    className={`map-edge-chevron status-available ${isFocused ? 'focused' : ''}`}
                   />
                 </g>
               );
@@ -287,15 +350,19 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
             const p3 = nodeSvgPos(toNode);
             const d = cubicPath(p0, p3);
             const isFocused = Boolean(focusNodeId && (edge.from_id === focusNodeId || edge.to_id === focusNodeId));
-            const showChevron =
-              edge.status === 'available' || edge.status === 'shortcut' || edge.status === 'traversed' || isFocused;
+            const isLive = edge.status === 'available' || edge.status === 'shortcut';
+            const showChevron = isLive || edge.status === 'traversed' || isFocused;
             const mid = evalCubic(p0, p3, 0.54);
             const prev = evalCubic(p0, p3, 0.48);
             const angleDeg = (Math.atan2(mid.y - prev.y, mid.x - prev.x) * 180) / Math.PI;
             return (
               <g key={`${edge.from_id}->${edge.to_id}`}>
-                {edge.status === 'available' || edge.status === 'shortcut' || isFocused ? (
-                  <path d={d} className={`map-edge-halo ${isFocused ? 'focused' : ''}`} fill="none" />
+                {isLive || edge.status === 'traversed' || isFocused ? (
+                  <path
+                    d={d}
+                    className={`map-edge-halo ${edge.status === 'traversed' ? 'traversed' : ''} ${isFocused ? 'focused' : ''}`}
+                    fill="none"
+                  />
                 ) : null}
                 <path
                   d={d}
@@ -305,9 +372,12 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
                   fill="none"
                   data-edge-status={edge.status}
                 />
+                {(isLive || isFocused) && animationSpeed !== 'reduced' && (
+                  <path d={d} className={`map-edge-spark ${isFocused ? 'focused' : ''}`} fill="none" />
+                )}
                 {showChevron && (
                   <polygon
-                    points="-5,-4 5,0 -5,4 -2.5,0"
+                    points="-5,-3.6 5.5,0 -5,3.6 -2.2,0"
                     transform={`translate(${mid.x.toFixed(1)}, ${mid.y.toFixed(1)}) rotate(${angleDeg.toFixed(1)})`}
                     className={`map-edge-chevron status-${edge.status} ${isFocused ? 'focused' : ''}`}
                   />
@@ -336,7 +406,8 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
         </div>
 
         {/* Interactive Node Medallions positioned in identical percentage space */}
-        <div className="arcane-map-nodes-layer" role="group" aria-label={t('journey.map.group')}>
+        <div className="arcane-map-nodes-layer" role="group" aria-label={t('journey.map.group')}
+          style={{ '--map-column-gap': `${(closestLayers / VIEW_W) * 100}cqw` } as React.CSSProperties}>
           {orderedNodes.map((node, idx) => {
             const { cx, cy } = nodeSvgPos(node);
             const leftPct = (cx / VIEW_W) * 100;
@@ -356,7 +427,7 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
                 type="button"
                 disabled={busy}
                 className={`map-node-btn kind-${node.kind} status-${status} ${isSelected ? 'selected' : ''} ${isBoss ? 'is-boss' : ''}`}
-                style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+                style={{ left: `${leftPct}%`, top: `${topPct}%`, '--map-node-x': `${leftPct}cqw` } as React.CSSProperties}
                 onMouseEnter={() => setHoveredNodeId(node.node_id)}
                 onMouseLeave={() => setHoveredNodeId((prev) => (prev === node.node_id ? null : prev))}
                 onClick={() => {
@@ -377,10 +448,17 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
                 data-node-kind={node.kind}
               >
                 <span className="map-node-ring" aria-hidden="true" />
+                {isSelected && <span className="map-node-reticle" aria-hidden="true" />}
                 <span className="map-node-medallion">
                   <MapNodeSigil kind={node.kind} size={isBoss ? 34 : 26} />
                 </span>
-                {status === 'completed' && <span className="map-node-seal" aria-hidden="true" title={t('journey.map.status.completed')} />}
+                {status === 'completed' && (
+                  <span className="map-node-seal" aria-hidden="true" title={t('journey.map.status.completed')}>
+                    <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="#081612" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="2.2 6.4 4.8 9 9.8 3.2" />
+                    </svg>
+                  </span>
+                )}
                 <span className="map-node-caption">{labelText}</span>
               </button>
             );

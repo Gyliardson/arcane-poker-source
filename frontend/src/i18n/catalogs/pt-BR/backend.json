@@ -63,7 +63,7 @@
   "content.power.pressagio_unrestricted.summary": "Veja a carta do topo e ganhe até 1 Foco. Você ainda pode agir nesta fase.",
   "content.power.pressagio_unrestricted.rules_detail": "Uma vez por fase, veja em privado a carta do topo e ganhe 1 Foco se houver espaço. Você mantém a vez. A conjuração custa Arcana e fica indisponível sob Silêncio.",
   "errors.sessionExpired": "Sua sessão expirou. Volte ao menu para continuar.",
-  "errors.serverBusy": "O servidor está ocupado. Tente novamente em instantes.",
+  "errors.serverBusy": "O jogo está ocupado. Tente novamente em instantes.",
   "errors.rateLimited": "Você fez muitas tentativas seguidas. Espere um instante e tente de novo.",
   "errors.originUnavailable": "Abra o jogo pelo Portal e tente novamente.",
   "errors.invalidCommand": "Confira suas escolhas e tente novamente.",

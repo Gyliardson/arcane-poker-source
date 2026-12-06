@@ -17,7 +17,7 @@ interface Props {
   onOpenCodex: () => void;
   onOpenSettings: () => void;
   onOpenDevHub: () => void;
-  onOpenAccount?: () => void;
+  onOpenAccount?: (trigger: HTMLButtonElement) => void;
 }
 
 const PORTAL_ORDER: ReadonlyArray<{ id: PortalKind; role: 'left' | 'center' | 'right'; roman: string }> = [
@@ -264,7 +264,7 @@ export const MainMenu: React.FC<Props> = ({
               <LabChartIcon size={14} className="pm-util-icon" />
               <span>{t('portal.dev')}</span>
             </button>}
-            {onOpenAccount && <button type="button" className="pm-util" onClick={onOpenAccount}><span>{t('portal.account')}</span></button>}
+            {onOpenAccount && <button type="button" className="pm-util" onClick={(event) => onOpenAccount(event.currentTarget)}><span>{t('portal.account')}</span></button>}
           </nav>
         </header>
 
@@ -281,7 +281,10 @@ export const MainMenu: React.FC<Props> = ({
                   className={`pm-gate pm-gate-${id}${isHero ? ' pm-gate-hero' : ''}`}
                   data-testid={mode.testId}
                   disabled={busy}
-                  onClick={() => launchPortal(id, mode.onSelect)}
+                  onClick={(event) => {
+                    event.currentTarget.focus({ preventScroll: true });
+                    launchPortal(id, mode.onSelect);
+                  }}
                   onMouseEnter={() => setFocusedMode(id)}
                   onMouseLeave={() => setFocusedMode((prev) => (prev === id ? null : prev))}
                   onFocus={() => setFocusedMode(id)}

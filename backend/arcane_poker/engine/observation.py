@@ -195,7 +195,7 @@ class AuthorizedPlayerView:
             "concentrate_disabled_reason": self.concentrate_disabled_reason,
             **message_fields(self.concentrate_disabled_reason, "concentrate_disabled_reason"),
             "public_log": [{**e.to_dict(), **message_fields(e.message)} for e in self.public_log[-25:]],
-            "last_hand_result": self.last_hand_result.to_dict() if self.last_hand_result else None,
+            "last_hand_result": self.last_hand_result.to_player_dict() if self.last_hand_result else None,
         }
 
     def to_step_snapshot_dict(self) -> dict:

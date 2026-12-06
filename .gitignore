@@ -14,6 +14,8 @@ build/
 # Node / Frontend
 frontend/node_modules/
 frontend/dist/
+frontend/dist-qa/
+frontend/test-results-qa/
 frontend/test-results-web/
 frontend/test-results-isolated/
 supabase/.temp/

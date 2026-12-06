@@ -1,5 +1,6 @@
+import { ModalOverlay } from './ModalOverlay';
 import { useI18n } from '../i18n';
-import { PlayerMessageError, translatePlayerError } from '../i18n/playerError';
+import { PlayerMessageError, translateConnectionError, translatePlayerError } from '../i18n/playerError';
 import { phaseName, powerName, powerCopy } from '../i18n/gameText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiConnectionError } from '../api/client';
@@ -46,7 +47,6 @@ interface Props {
   onOpenCodex?: () => void;
   onOpenSettings: () => void;
   onSwitchMode?: (next: 'main' | 'lab' | 'powers' | 'grimoire' | 'grimoire-lab') => void;
-  isolated?: boolean;
   onBackToMenu: () => void;
 }
 
@@ -61,7 +61,6 @@ export const StrategicLabScreen: React.FC<Props> = ({
   onOpenCodex,
   onOpenSettings,
   onSwitchMode,
-  isolated = false,
   onBackToMenu,
 }) => {
   const { t, locale, formatNumber } = useI18n();
@@ -82,11 +81,13 @@ export const StrategicLabScreen: React.FC<Props> = ({
   const [failure, setFailure] = useState<{ cause: unknown } | null>(null);
   const error = failure ? translatePlayerError(t, failure.cause) : null;
   const [connectionFailure, setConnectionFailure] = useState<{ cause: unknown } | null>(null);
-  const connectionError = connectionFailure ? translatePlayerError(t, connectionFailure.cause, 'app.connectionError') : null;
+  const connectionError = connectionFailure ? translateConnectionError(t, connectionFailure.cause, 'duel.sessionUnavailable') : null;
   const inFlight = useRef(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
 
-  const [setupOpen, setSetupOpen] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(() => import.meta.env.MODE === 'qa'
+    && window.parent !== window && isGrimoireMode
+    && new URLSearchParams(location.search).get('qaOverlay') === 'grimoire-setup');
   const [rulesOpen, setRulesOpen] = useState(false);
   const [telemetryOpen, setTelemetryOpen] = useState(false);
   const [showAdvancedVariants, setShowAdvancedVariants] = useState(false);
@@ -189,20 +190,6 @@ export const StrategicLabScreen: React.FC<Props> = ({
     setSession(null);
     setLoadAttempt((attempt) => attempt + 1);
   };
-
-  useEffect(() => {
-    if (!setupOpen && !rulesOpen && !telemetryOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        arcaneAudio.play('ui_cancel', { volume: 0.65 });
-        setSetupOpen(false);
-        setRulesOpen(false);
-        setTelemetryOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [setupOpen, rulesOpen, telemetryOpen]);
 
   const runLabCall = async (fn: () => Promise<LabSessionPayloadDTO>) => {
     if (inFlight.current) return;
@@ -397,7 +384,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
   );
 
   if (connectionError) {
-    return <ConnectionErrorPanel message={connectionError} onRetry={retryConnection} onBack={onBackToMenu} isolated={isolated} />;
+    return <ConnectionErrorPanel message={connectionError} onRetry={retryConnection} onBack={onBackToMenu} />;
   }
 
   const powerSetup = (close: () => void) => powerConditions && (
@@ -683,6 +670,8 @@ export const StrategicLabScreen: React.FC<Props> = ({
         powersMap={powersMap}
         busy={busy}
         presentationMode={isMainMode ? 'main' : 'lab'}
+        allowFinalVerdictReview={!isMainMode}
+        actionError={error}
         onAction={(act: ActionDTO) => void runLabCall(() => api.submitDuelAction(surface, act, session.decision_token))}
         onNextHand={(reservePower) => {
           arcaneAudio.play('card_shuffle', { volume: 0.78 });
@@ -704,15 +693,19 @@ export const StrategicLabScreen: React.FC<Props> = ({
       {setupOpen && isPowerMode && powerSetup(() => setSetupOpen(false))}
       {setupOpen && isGrimoireMode && grimoireSetup(() => setSetupOpen(false))}
       {setupOpen && catalog && !isPowerMode && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setSetupOpen(false)}
+        <ModalOverlay
+          aria-labelledby="lab-setup-title"
+          onDismiss={() => {
+            arcaneAudio.play('ui_cancel', { volume: 0.65 });
+            setSetupOpen(false);
+          }}
+          dismissOnBackdrop
           data-testid={isMainMode ? 'duel-setup-modal' : 'lab-setup-modal'}
         >
           <div className="modal-card lab-setup-modal anim-modal-enter" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <div>
-                <h2 style={{ margin: 0 }}>
+                <h2 id="lab-setup-title" tabIndex={-1} data-dialog-focus style={{ margin: 0 }}>
                   {isMainMode ? t('lab.prepare') : t('lab.configureTrial')}
                 </h2>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -1041,19 +1034,23 @@ export const StrategicLabScreen: React.FC<Props> = ({
               </div>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
 
       {/* === MODAL: REGRAS === */}
       {rulesOpen && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setRulesOpen(false)}
+        <ModalOverlay
+          aria-labelledby="duel-rules-title"
+          onDismiss={() => {
+            arcaneAudio.play('ui_cancel', { volume: 0.65 });
+            setRulesOpen(false);
+          }}
+          dismissOnBackdrop
           data-testid={isMainMode ? 'duel-rules-modal' : 'lab-rules-modal'}
         >
           <div className="modal-card anim-modal-enter" style={{ maxWidth: 720 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <h2 style={{ margin: 0 }}>
+              <h2 id="duel-rules-title" tabIndex={-1} data-dialog-focus style={{ margin: 0 }}>
                 {isPowerMode ? t('duel.rulesPowers') : isMainMode ? t('duel.rulesTitle') : t('lab.variant.' + session.variant.variant_id + '.name', {}, session.variant.name)}
               </h2>
               <button type="button" className="btn btn-ghost btn-sm" aria-label={t('settings.close')} onClick={() => setRulesOpen(false)}>
@@ -1121,16 +1118,24 @@ export const StrategicLabScreen: React.FC<Props> = ({
               </div>
             )}
           </div>
-        </div>
+        </ModalOverlay>
       )}
 
       {/* === MODAL: TELEMETRIA COMPARATIVA (Lab Mode Only) === */}
       {!isMainMode && telemetryOpen && (
-        <div className="modal-backdrop" onClick={() => setTelemetryOpen(false)} data-testid="lab-telemetry-modal">
+        <ModalOverlay
+          aria-labelledby="lab-telemetry-title"
+          onDismiss={() => {
+            arcaneAudio.play('ui_cancel', { volume: 0.65 });
+            setTelemetryOpen(false);
+          }}
+          dismissOnBackdrop
+          data-testid="lab-telemetry-modal"
+        >
           <div className="modal-card lab-setup-modal anim-modal-enter" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <div>
-                <h2 style={{ margin: 0 }}>{t('lab.telemetryTitle')}</h2>
+                <h2 id="lab-telemetry-title" tabIndex={-1} data-dialog-focus style={{ margin: 0 }}>{t('lab.telemetryTitle')}</h2>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                   {t('lab.localRecord', { hands: telemetry?.total_hand_records ?? 0 })}
                 </div>
@@ -1209,7 +1214,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
               </button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
 
       {error && (

@@ -56,6 +56,27 @@
   --danger-border: rgba(235, 76, 104, 0.48);
   --danger-text: #fec4ce;
 
+  /* Goal 09.3 Visual Harmony — 7 Material Families (Additive Tokens) */
+  --vh-wood-hi: #3a261c;
+  --vh-wood-mid: #241712;
+  --vh-wood-deep: #130b09;
+  --vh-parchment-hi: #f8f1e0;
+  --vh-parchment-mid: #eadcc0;
+  --vh-parchment-edge: #d4be96;
+  --vh-parchment-border: #9f8356;
+  --vh-parchment-ink: #1a1f2c;
+  --vh-parchment-sub: #463a2a;
+  --vh-parchment-eyebrow: #754f16;
+  --vh-stone-hi: #253038;
+  --vh-stone-mid: #161e25;
+  --vh-stone-deep: #0c1116;
+  --vh-velvet-hi: #59182b;
+  --vh-velvet-mid: #320d1a;
+  --vh-velvet-deep: #18060d;
+  --vh-wax-emerald: #156647;
+  --vh-wax-amber: #8a5812;
+  --vh-wax-crimson: #8c192b;
+
   /* Pixel Geometry */
   --radius-xs: 2px;
   --radius-sm: 3px;
@@ -74,6 +95,10 @@
   --card-lg-h: 124px;
   --card-sm-w: 60px;
   --card-sm-h: 84px;
+
+  /* Adaptive Spatial Composition Grammar (PT-19: Standard -> Wide -> Ultrawide) */
+  --vh-stage-focused: 1340px;
+  --vh-stage-wide: 1440px;
 
   /* Choreography Motion Scale (Synchronized with config/pacingConfig.ts) */
   --anim-fast: 150ms;

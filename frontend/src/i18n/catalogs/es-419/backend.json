@@ -63,7 +63,7 @@
   "content.power.pressagio_unrestricted.summary": "Mira la carta superior y gana hasta 1 de Foco. Aún puedes actuar en esta fase.",
   "content.power.pressagio_unrestricted.rules_detail": "Una vez por fase, mira en privado la carta superior y gana 1 de Foco si tienes espacio. Conservas el turno. Usar el poder cuesta Arcana y no está disponible bajo Silencio.",
   "errors.sessionExpired": "Tu sesión venció. Vuelve al menú para continuar.",
-  "errors.serverBusy": "El servidor está ocupado. Intenta de nuevo en unos instantes.",
+  "errors.serverBusy": "El juego está ocupado. Inténtalo de nuevo en unos instantes.",
   "errors.rateLimited": "Hiciste demasiados intentos seguidos. Espera un momento y vuelve a intentarlo.",
   "errors.originUnavailable": "Abre el juego desde el Portal y vuelve a intentarlo.",
   "errors.invalidCommand": "Revisa tus elecciones y vuelve a intentarlo.",

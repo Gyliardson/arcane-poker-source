@@ -45,5 +45,6 @@
   "grimoire.build.controle": "Control",
   "grimoire.build.preparacao": "Preparación",
   "grimoire.build.risco": "Riesgo y recompensa",
-  "grimoire.build.hibrida": "Híbrida"
+  "grimoire.build.hibrida": "Híbrida",
+  "grimoire.reorderHint": "Abre el medallón para elegir un poder o arrastra la carta entera para intercambiar posiciones."
 }

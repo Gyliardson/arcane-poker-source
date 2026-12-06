@@ -63,7 +63,7 @@
   "content.power.pressagio_unrestricted.summary": "Peek at the top card and gain up to 1 Focus. You can still act this phase.",
   "content.power.pressagio_unrestricted.rules_detail": "Once per phase, look at the top card in private and gain 1 Focus if you have room. You keep your turn. Casting costs Arcana and is unavailable while silenced.",
   "errors.sessionExpired": "Your session expired. Return to the menu to continue.",
-  "errors.serverBusy": "The server is busy. Try again in a moment.",
+  "errors.serverBusy": "The game is busy. Try again in a moment.",
   "errors.rateLimited": "Too many requests in a row. Wait a moment and try again.",
   "errors.originUnavailable": "Open the game from the Portal and try again.",
   "errors.invalidCommand": "Check your choices and try again.",

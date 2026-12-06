@@ -61,6 +61,11 @@ def create_app(
         raise ValueError("ARCANE_MODE must be local, isolated or web")
     if (os.environ.get("RENDER") == "true" or os.environ.get("ARCANE_DEPLOY_ENVIRONMENT")) and mode != "web":
         raise ValueError("Hosted environments must use web mode")
+    qa_dir = None
+    if mode == "local" and os.environ.get("ARCANE_QA_ENABLED") == "1":
+        from arcane_poker.qa.runtime import session_directory
+
+        qa_dir = session_directory(root, overrides=(data_dir, checkpoint_dir, reports_dir, lab_data_dir, session_key))
     web = None
     if mode == "web":
         from arcane_poker.api.web_runtime import WEB_VERSION, WebRuntime
@@ -97,6 +102,18 @@ def create_app(
         else Path(os.environ.get("ARCANE_LAB_DATA_DIR", d_dir / "lab_p01"))
     )
 
+    if qa_dir is not None:
+        d_dir = qa_dir / "data"
+        c_dir = qa_dir / "model-checkpoints"
+        r_dir = qa_dir / "reports"
+        l_dir = qa_dir / "labs"
+        qa_dist = frontend_dist_dir or os.environ.get("ARCANE_FRONTEND_DIST") or qa_dir / "frontend"
+        f_dist = Path(qa_dist).resolve()
+        if qa_dir not in f_dist.parents:
+            raise ValueError("Arcane QA frontend must be built inside the isolated session")
+    elif web is None and (f_dist / "qa" / "index.html").is_file():
+        raise ValueError("The QA frontend is available only in a dedicated local QA instance")
+
     @asynccontextmanager
     async def isolated_lifespan(app: FastAPI):
         if web is not None:
@@ -106,14 +123,14 @@ def create_app(
             finally:
                 web.store.pool.close()
             return
-        with exclusive_writer(d_dir):
+        with exclusive_writer(qa_dir if qa_dir is not None else d_dir):
             yield
 
     app = FastAPI(
         title="Arcane Poker API", version=GAME_VERSION,
         docs_url=None if isolated else "/docs", redoc_url=None if isolated else "/redoc",
         openapi_url=None if isolated else "/openapi.json",
-        lifespan=isolated_lifespan if isolated else None,
+        lifespan=isolated_lifespan if isolated or qa_dir is not None else None,
     )
     app.add_exception_handler(HTTPException, localized_http_error)
     identity = None
@@ -135,20 +152,32 @@ def create_app(
         app.state.session = session
         lab_session = LabSessionManager(lab_dir=l_dir)
         duel_session = LabSessionManager(lab_dir=l_dir / "duel_p02")
-        journey_session = JourneySessionManager(
-            journey_dir=d_dir / "progression_p04",
-            expedition_policy=ExpeditionPolicy.load(os.environ.get("ARCANE_STRATEGIC_EXPEDITION_MANIFEST")),
-        )
+        if qa_dir is not None:
+            from arcane_poker.qa.journey import QaJourneySession
+
+            journey_session = QaJourneySession(d_dir / "progression_p04")
+        else:
+            journey_session = JourneySessionManager(
+                journey_dir=d_dir / "progression_p04",
+                expedition_policy=ExpeditionPolicy.load(os.environ.get("ARCANE_STRATEGIC_EXPEDITION_MANIFEST")),
+            )
         app.state.journey_session = journey_session
         register_lab_routes(app, lab_session, duel_session, LabSessionManager(l_dir / "powers_p03_2a"),
                             LabSessionManager(l_dir / "duel_p03"))
-        register_journey_routes(app, lambda: journey_session)
-        app.add_middleware(
-            CORSMiddleware,
-            allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-            allow_methods=["GET", "POST"],
-            allow_headers=["Content-Type", "If-Match"],
-        )
+        if qa_dir is not None:
+            from arcane_poker.qa.routes import register_qa_routes
+            from arcane_poker.qa.runtime import protect_local_instance
+
+            protect_local_instance(app)
+            register_qa_routes(app, journey_session, qa_dir)
+        else:
+            register_journey_routes(app, lambda: journey_session)
+            app.add_middleware(
+                CORSMiddleware,
+                allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+                allow_methods=["GET", "POST"],
+                allow_headers=["Content-Type", "If-Match"],
+            )
 
     @contextmanager
     def profile_session(request: Request, response: Response | None = None):

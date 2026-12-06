@@ -493,16 +493,6 @@ input[type='range']:focus-visible {
   border: 1px solid rgba(240, 207, 123, 0.24);
 }
 
-/* Expand Grimoire Setup cleanly from cramped 940px to balanced sanctuary width */
-.grimoire-setup-v2 {
-  width: min(1160px, calc(100vw - 32px)) !important;
-  max-width: 1160px !important;
-  background:
-    radial-gradient(ellipse 74% 38% at 50% 0%, rgba(26, 86, 74, 0.34) 0%, transparent 68%),
-    linear-gradient(180deg, #0c1424 0%, #070b15 100%) !important;
-  border: 1px solid rgba(240, 207, 123, 0.42) !important;
-}
-
 /* ---- 6. KNOWN BUG FIX: MERCHANT 16px VERTICAL OVERFLOW AT 1366x820 ---- */
 .merchant-chamber.sanctuary-chamber-shell {
   padding: 14px 22px 14px;

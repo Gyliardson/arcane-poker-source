@@ -8,8 +8,12 @@ const fontPackages = [
   'alfa-slab-one', 'cinzel', 'crimson-pro', 'im-fell-english', 'im-fell-english-sc', 'inter', 'jetbrains-mono',
 ];
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const web = mode === 'web';
+  const qa = mode === 'qa';
+  if (qa && (command !== 'build' || process.env.ARCANE_QA_BUILD !== '1')) {
+    throw new Error('Build QA requires the isolated local launcher.');
+  }
   const env = loadEnv(mode, process.cwd());
   const webOrigin = env.VITE_WEB_ORIGIN;
   const authOrigin = env.VITE_SUPABASE_URL;
@@ -27,6 +31,9 @@ export default defineConfig(({ mode }) => {
     // The public CSP serves fonts only from this origin, including small font subsets.
     assetsInlineLimit: (file) => /\.woff2?$/i.test(file) ? false : undefined,
     rollupOptions: { input: ['index.html', 'about.html'] },
+  } : qa ? {
+    outDir: 'dist-qa',
+    rollupOptions: { input: ['index.html', 'qa/index.html'] },
   } : undefined,
   plugins: [react(), {
     name: 'arcane-attribution',
@@ -43,12 +50,18 @@ export default defineConfig(({ mode }) => {
           ? `<h2 data-i18n="about.feedbackHeading">Feedback</h2><p><a href="mailto:${feedback}" data-i18n="about.feedbackLink">Enviar feedback por e-mail</a></p>` : '');
     },
     async generateBundle() {
+      const [rootLicense, approvedLicense] = await Promise.all([
+        readFile(new URL('../LICENSE', import.meta.url)),
+        readFile(new URL('../LICENSES/PolyForm-Noncommercial-1.0.0.txt', import.meta.url)),
+      ]);
+      if (!rootLicense.equals(approvedLicense)) throw new Error('Canonical LICENSE must match the approved PolyForm terms.');
       const notices = [
         ['PolyForm-Noncommercial-1.0.0.txt', '../LICENSE'],
-        ['MIT.txt', '../LICENSES/Arcane-Poker-MIT-Historical.txt'],
         ['NOTICE.txt', '../NOTICE'],
+        ['MIT.txt', '../LICENSES/Arcane-Poker-MIT-Historical.txt'],
         ['THIRD_PARTY_NOTICES.txt', '../THIRD_PARTY_NOTICES.txt'],
         ['third-party-audio.md', '../docs/THIRD_PARTY_AUDIO_LICENSES.md'],
+        ['AUDIO_PROVENANCE_MANIFEST.json', '../docs/AUDIO_PROVENANCE_MANIFEST.json'],
         ['intl-messageformat-BSD-3-Clause.txt', './node_modules/intl-messageformat/LICENSE.md'],
         ['formatjs-icu-messageformat-parser-MIT.txt', './node_modules/@formatjs/icu-messageformat-parser/LICENSE.md'],
         ['formatjs-icu-skeleton-parser-MIT.txt', './node_modules/@formatjs/icu-skeleton-parser/LICENSE.md'],

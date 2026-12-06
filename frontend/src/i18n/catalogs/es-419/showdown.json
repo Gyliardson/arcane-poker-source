@@ -16,7 +16,7 @@
   "showdown.comparedRanks": "El valor de las cartas decidió la mano.",
   "showdown.higherCard": "La carta {winner} le ganó a la carta {loser}.",
   "showdown.higherPair": "El par de {winner} le gana al par de {loser}.",
-  "showdown.higherSecondPair": "El par de {winner} decidió la mano frente al par de {loser}.",
+  "showdown.higherSecondPair": "El segundo par de {winner} supera al segundo par de {loser}.",
   "showdown.higherThree": "El trío de {winner} le gana al de {loser}.",
   "showdown.higherFour": "El póker de {winner} le gana al de {loser}.",
   "showdown.higherStraight": "La escalera hasta {winner} le gana a la escalera hasta {loser}.",
@@ -48,5 +48,7 @@
   "showdown.claimReward": "Ver recompensa",
   "showdown.continueJourney": "Continuar la travesía",
   "showdown.swapAndNextHand": "Cambiar a {spell} y jugar la próxima mano",
-  "showdown.nextHand": "Próxima mano"
+  "showdown.nextHand": "Próxima mano",
+  "showdown.higherKicker": "La carta de desempate {winner} supera a {loser}.",
+  "showdown.higherFullHousePair": "Con la misma tercia, el par de {winner} supera al par de {loser}."
 }

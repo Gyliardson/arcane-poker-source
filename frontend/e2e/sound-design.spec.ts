@@ -130,6 +130,7 @@ test.describe('Arcane Poker Goal 06 — Professional Sound Design & Audio Mix', 
     const newExpBtn = page.getByTestId('btn-new-expedition');
     if (await newExpBtn.isVisible().catch(() => false)) {
       await newExpBtn.click();
+      await page.getByTestId('journey-restart-dialog').getByRole('button', { name: 'Recomeçar' }).click();
     } else {
       await page.getByTestId('btn-play-expedition').click();
     }

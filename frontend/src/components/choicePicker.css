@@ -1,0 +1,429 @@
+/* Arcane Poker — Refined ChoicePicker / ChoiceDialog Family (HF-01 & HF-02) */
+
+.choice-trigger {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.4rem 0.78rem;
+  border: 1.5px solid rgba(201, 159, 73, 0.56);
+  border-radius: 5px;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(240, 207, 123, 0.14) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(25, 31, 49, 0.96) 0%, rgba(12, 16, 28, 0.99) 100%);
+  color: var(--gold-spec);
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  text-align: left;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.16), 0 4px 12px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  transition: border-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease, background var(--anim-fast) ease;
+}
+
+.choice-trigger-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.choice-trigger-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: rgba(201, 159, 73, 0.16);
+  border: 1px solid rgba(201, 159, 73, 0.52);
+  color: var(--gold-bright);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  flex: none;
+}
+
+.choice-trigger-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.choice-trigger-caret {
+  flex: none;
+  color: var(--gold-bright);
+  transition: transform var(--anim-fast) ease;
+}
+
+.choice-trigger[aria-expanded="true"] .choice-trigger-caret {
+  transform: rotate(180deg);
+}
+
+.choice-trigger[aria-expanded="true"],
+.choice-trigger:hover:not([aria-disabled="true"]) {
+  border-color: var(--gold-spec);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.24), 0 0 14px rgba(240, 207, 123, 0.2), 0 5px 14px rgba(0, 0, 0, 0.5);
+}
+
+.choice-trigger[aria-disabled="true"] {
+  opacity: 0.58;
+  cursor: default;
+}
+
+.choice-trigger:focus-visible,
+.choice-items > button:focus-visible {
+  outline: 2px solid var(--gold-spec);
+  outline-offset: 2px;
+}
+
+/* Dialog Sheet Proportions & Sanctuary Material Framing */
+.vh-medallion-picker-sheet.choice-sheet {
+  --choice-entrance: 150ms;
+  position: relative;
+  width: min(100%, 780px);
+  max-height: min(86dvh, 720px);
+  overflow: auto;
+  padding: 18px 20px 20px;
+  border-radius: 7px;
+  background-color: #111626;
+  background-image:
+    radial-gradient(ellipse 88% 36% at 50% 0%, rgba(201, 159, 73, 0.18) 0%, rgba(20, 22, 34, 0.94) 50%, rgba(9, 12, 22, 0.99) 100%),
+    url('../assets/pixel/textures/wood-tile.png');
+  border: 2px solid rgba(201, 159, 73, 0.7);
+  box-shadow:
+    0 26px 68px rgba(0, 0, 0, 0.86),
+    inset 0 1px 0 rgba(255, 243, 196, 0.2),
+    inset 0 0 28px rgba(0, 0, 0, 0.45);
+  animation: choice-settle var(--choice-entrance) ease-out both;
+}
+
+.vh-medallion-picker-sheet.choice-sheet-short {
+  max-width: 27.5rem;
+}
+
+.vh-medallion-picker-sheet.choice-sheet-cards {
+  max-width: 47rem;
+}
+
+.vh-medallion-picker-sheet.choice-sheet-medallions {
+  max-width: 50rem;
+}
+
+.choice-sheet-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(201, 159, 73, 0.3);
+}
+
+.choice-sheet-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.choice-sheet-diamond {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--gold-spec), var(--gold-primary));
+  box-shadow: 0 0 8px rgba(240, 207, 123, 0.55);
+}
+
+.choice-sheet-header h3 {
+  margin: 0;
+  color: var(--gold-spec);
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  letter-spacing: 0.055em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.choice-items {
+  align-content: start;
+}
+
+.choice-items-short {
+  display: grid;
+  gap: 8px;
+}
+
+.choice-items-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .choice-items-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Option Plates */
+.choice-items > .choice-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 46px;
+  min-width: 0;
+  padding: 10px 13px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(19, 25, 42, 0.94) 0%, rgba(11, 15, 28, 0.98) 100%);
+  border: 1.5px solid rgba(201, 159, 73, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.06), 0 4px 12px rgba(0, 0, 0, 0.34);
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--anim-fast) ease,
+    background var(--anim-fast) ease,
+    box-shadow var(--anim-fast) ease,
+    transform var(--anim-fast) ease;
+}
+
+.choice-items > .choice-option:hover:not(:disabled) {
+  border-color: var(--gold-bright);
+  background: linear-gradient(180deg, rgba(31, 39, 62, 0.96) 0%, rgba(16, 21, 38, 0.99) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.16), 0 6px 16px rgba(0, 0, 0, 0.46), 0 0 0 1px rgba(246, 222, 151, 0.24);
+  transform: translateY(-1px);
+  color: var(--gold-spec);
+}
+
+.choice-items > .choice-option.equipped {
+  border-color: rgba(75, 227, 160, 0.52);
+  background: linear-gradient(180deg, rgba(16, 48, 40, 0.86) 0%, rgba(10, 28, 25, 0.96) 100%);
+}
+
+.choice-items > .choice-option.current {
+  border-color: var(--gold-spec);
+  background:
+    radial-gradient(ellipse 80% 70% at 15% 50%, rgba(240, 207, 123, 0.2) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(64, 48, 20, 0.92) 0%, rgba(30, 22, 12, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 243, 196, 0.28),
+    0 0 0 1px rgba(246, 222, 151, 0.34),
+    0 6px 16px rgba(0, 0, 0, 0.48);
+  color: var(--gold-spec);
+}
+
+.choice-items > .choice-option[disabled] {
+  opacity: 0.48;
+  filter: grayscale(0.35);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Compact Language / Policy Crest Badge */
+.choice-crest-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 28px;
+  flex: none;
+  border-radius: 4px;
+  background: radial-gradient(circle at 38% 30%, rgba(240, 207, 123, 0.22), #0c1020 78%);
+  border: 1px solid rgba(201, 159, 73, 0.54);
+  color: var(--gold-bright);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.16);
+}
+
+.choice-option.current .choice-crest-badge {
+  border-color: var(--gold-spec);
+  background: linear-gradient(180deg, rgba(212, 165, 68, 0.4), rgba(92, 63, 18, 0.78));
+  color: #fff6dc;
+}
+
+.choice-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.choice-option-label {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.choice-sheet-medallions .choice-option-label {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.28;
+}
+
+.choice-option-meta {
+  font-family: var(--font-ui);
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+/* Engraved Selection Seal */
+.choice-seal-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 159, 73, 0.34);
+  background: rgba(8, 12, 22, 0.72);
+  color: var(--gold-spec);
+}
+
+.choice-seal-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(201, 159, 73, 0.35);
+}
+
+.choice-option:hover:not(:disabled) .choice-seal-mark:not(.active) {
+  border-color: rgba(240, 207, 123, 0.65);
+}
+
+.choice-seal-mark.active {
+  border-color: var(--gold-spec);
+  background: radial-gradient(circle at 35% 30%, #f0cf7b, #8f6219 82%);
+  color: #1a1105;
+  box-shadow: 0 0 10px rgba(240, 207, 123, 0.46);
+}
+
+/* Cards Variant (Suggested Formations in GrimoireSetup — HF-02) */
+.choice-items-cards > .choice-option {
+  align-items: stretch;
+  padding: 11px 13px;
+}
+
+.choice-card-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+}
+
+.choice-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.choice-card-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+}
+
+.choice-card-preview {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(201, 159, 73, 0.2);
+}
+
+.choice-formation-sigil {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: rgba(8, 12, 22, 0.88);
+  border: 1px solid rgba(201, 159, 73, 0.36);
+}
+
+.choice-formation-sigil.is-adapt {
+  border-color: rgba(75, 227, 160, 0.62);
+  background: rgba(12, 38, 32, 0.88);
+}
+
+.choice-formation-sigil.is-reserve {
+  border-style: dashed;
+  border-color: rgba(201, 159, 73, 0.32);
+  opacity: 0.86;
+}
+
+.choice-formation-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: rgba(201, 159, 73, 0.42);
+}
+
+/* Medallion Picker Well */
+.choice-medallion-well {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, rgba(240, 207, 123, 0.14), #080c17 78%);
+  border: 1px solid rgba(201, 159, 73, 0.45);
+}
+
+@keyframes choice-settle {
+  from {
+    opacity: 0.76;
+    transform: translateY(5px);
+  }
+}
+
+.speed-fast .choice-sheet {
+  --choice-entrance: 85ms;
+}
+
+.speed-reduced .choice-sheet,
+.reduced-motion .choice-sheet {
+  animation: none !important;
+}
+
+.speed-reduced .choice-trigger,
+.reduced-motion .choice-trigger,
+.speed-reduced .choice-trigger-caret,
+.reduced-motion .choice-trigger-caret,
+.speed-reduced .choice-items > .choice-option,
+.reduced-motion .choice-items > .choice-option {
+  transition: none !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice-sheet {
+    animation: none !important;
+  }
+  .choice-trigger,
+  .choice-trigger-caret,
+  .choice-items > .choice-option {
+    transition: none !important;
+    transform: none !important;
+  }
+}

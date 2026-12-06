@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { chooseOption } from './choice-control';
 import type { ActionDTO, JourneySessionPayloadDTO } from '../src/types/game';
 
 test.use({ locale: 'en-US' });
@@ -34,7 +35,7 @@ async function chapterOneReward(request: APIRequestContext) {
 
 async function changeLanguage(page: Page, beforeName: string, locale: string) {
   await page.getByTestId('journey-topbar').getByRole('button', { name: beforeName }).click();
-  await page.getByTestId('settings-language').selectOption(locale);
+  await chooseOption(page, page.getByTestId('settings-language'), locale);
   await expect(page.locator('html')).toHaveAttribute('lang', locale);
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('settings-language')).toHaveCount(0);
@@ -122,6 +123,16 @@ test('Chronicles shows translated merchant offers, costs and connection recovery
     await expect(serviceCard).toContainText(service.target_id === 'heal_life' ? 'Tónico de vitalidad' : 'Informe de reconocimiento');
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const balance = screen.locator('.merchant-purse-pill');
+      const contained = await balance.evaluate(node => {
+        const parent = node.closest('.vh-merchant-host-bar')!.getBoundingClientRect();
+        const bounds = node.getBoundingClientRect();
+        return bounds.left >= parent.left && bounds.right <= Math.min(parent.right, innerWidth);
+      });
+      expect(contained, 'The balance must fit its chamber header').toBe(true);
+    }
     const current = await (await request.get('/api/journey/session?mode=chronicle')).json() as JourneySessionPayloadDTO;
     expect(current.merchant).toEqual(merchant.merchant);
     expect(current.build).toEqual(merchant.build);
@@ -131,6 +142,63 @@ test('Chronicles shows translated merchant offers, costs and connection recovery
     await expect(serviceCard.getByRole('button', { name: /^Comprado\s*\(/ })).toBeDisabled();
     const after = await (await request.get('/api/journey/session?mode=chronicle')).json() as JourneySessionPayloadDTO;
     expect(after.build!.fragments).toBe(current.build!.fragments - service.price);
+  } finally {
+    await request.post('/api/settings', { data: { animation_speed: 'normal', reduced_motion: false, muted: false } });
+  }
+});
+
+test('all opening reward offers and branch text are reachable on compact screens', async ({ page, request }) => {
+  await expect(await request.post('/api/settings', {
+    data: { animation_speed: 'reduced', reduced_motion: true, muted: true },
+  })).toBeOK();
+  try {
+    const reward = await chapterOneReward(request);
+    expect(reward.reward?.offers).toHaveLength(4);
+    const upgrade = reward.reward!.offers.find(offer => (offer.branches?.length ?? 0) > 1)!;
+    const branch = upgrade.branches![1];
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/?view=chronicle');
+    await changeLanguage(page, 'Settings', 'es-419');
+    const screen = page.getByTestId('journey-reward-screen');
+    const cards = screen.locator('article');
+    await expect(cards).toHaveCount(4);
+    for (const [width, height] of [[390, 844], [320, 568], [1024, 768]]) {
+      await page.setViewportSize({ width, height });
+      const actions = screen.getByRole('button');
+      for (const action of await actions.all()) {
+        await action.scrollIntoViewIfNeeded();
+        const visiblePixels = await action.evaluate(node => {
+          const box = node.getBoundingClientRect();
+          return [0.1, 0.5, 0.9].every(fraction =>
+            node.contains(document.elementFromPoint(box.left + box.width * fraction, box.top + box.height / 2)));
+        });
+        expect(visiblePixels, await action.innerText()).toBe(true);
+      }
+      const clipped = await cards.evaluateAll(nodes => {
+        const shell = nodes[0].closest('.reward-vault-shell')!.getBoundingClientRect();
+        const bounds = { left: Math.max(0, shell.left), right: Math.min(innerWidth, shell.right) };
+        return nodes.flatMap(node => {
+          const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+          const outside: string[] = [];
+          for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+            if (!text.textContent?.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            if (Array.from(range.getClientRects()).some(rect => rect.left < bounds.left || rect.right > bounds.right)) {
+              outside.push(text.textContent.trim());
+            }
+          }
+          return outside;
+        });
+      });
+      expect(clipped, `Reward text clipping at ${width}px`).toEqual([]);
+    }
+    const pick = page.getByTestId(`btn-claim-branch-${branch.upgrade_id}`);
+    await pick.press('Enter');
+    await expect(page.getByTestId('journey-map-screen')).toBeVisible();
+    const after = await (await request.get('/api/journey/session?mode=chronicle')).json() as JourneySessionPayloadDTO;
+    const powerId = String(upgrade.payload.power_id);
+    expect(after.build!.power_upgrades[powerId]).toBe(branch.upgrade_id);
   } finally {
     await request.post('/api/settings', { data: { animation_speed: 'normal', reduced_motion: false, muted: false } });
   }

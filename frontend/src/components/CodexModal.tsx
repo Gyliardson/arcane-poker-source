@@ -1,5 +1,7 @@
 import { useI18n } from '../i18n';
-import React, { useEffect, useMemo, useState } from 'react';
+import { ModalOverlay } from './ModalOverlay';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import './readingModal.css';
 import { api } from '../api/client';
 import type { BootstrapDTO, PowerCatalogItem, PowerCategory } from '../types/game';
 import { ArchetypeEmblem, CheckIcon, CloseIcon, CodexIcon } from './ArcaneIcons';
@@ -10,23 +12,18 @@ interface Props {
   onClose: () => void;
 }
 
-type CodexTab = 'powers' | 'rules' | 'unlocks';
+const tabs = ['powers', 'rules', 'unlocks'] as const;
+type CodexTab = typeof tabs[number];
 
 const categories = ['all', 'manipulation', 'information', 'protection', 'interference'] as const;
 
 export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
   const { t } = useI18n();
   const [tab, setTab] = useState<CodexTab>('powers');
+  const tabId = useId();
+  const content = useRef<HTMLDivElement>(null);
   const [catFilter, setCatFilter] = useState<'all' | PowerCategory>('all');
   const [expandedPowers, setExpandedPowers] = useState<PowerCatalogItem[] | null>(null);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
 
   // Fetch the complete 18-power catalog used by Expedições, Crônicas e Duelo Independente
   useEffect(() => {
@@ -68,18 +65,18 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
 
   const totalCount = catalogPowers.length;
   const unlockedCount = bootstrap.unlocks.filter((u) => u.unlocked).length;
+  useEffect(() => { if (content.current) content.current.scrollTop = 0; }, [tab, catFilter]);
 
   return (
-    <div
-      className="modal-backdrop sanctuary-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
+    <ModalOverlay
+      className="sanctuary-modal-backdrop"
       aria-labelledby="codex-modal-title"
-      onClick={onClose}
+      dismissOnBackdrop
+      onDismiss={onClose}
       data-testid="codex-modal"
     >
       <div
-        className="modal-card codex-modal-card sanctuary-modal anim-modal-enter"
+        className="modal-card codex-modal-card sanctuary-modal vh-brass-clasp anim-modal-enter reading-modal"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="sanctuary-modal-header">
@@ -88,7 +85,7 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
               <CodexIcon size={20} />
             </span>
             <div>
-              <h2 id="codex-modal-title" className="sanctuary-modal-title">
+              <h2 id="codex-modal-title" tabIndex={-1} data-dialog-focus className="sanctuary-modal-title">
                 {t('codex.title', { count: totalCount })}
               </h2>
               <p className="sanctuary-modal-sub">
@@ -103,43 +100,28 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
           </button>
         </header>
 
-        {/* Clean Architectural Navigation Tabs */}
-        <div className="codex-tab-bar" role="tablist" aria-label={t('codex.sections')}>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'powers'}
-            className={`codex-tab-btn ${tab === 'powers' ? 'is-active' : ''}`}
-            onClick={() => setTab('powers')}
-          >
-            {t('codex.catalog', { count: totalCount })}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'rules'}
-            className={`codex-tab-btn ${tab === 'rules' ? 'is-active' : ''}`}
-            onClick={() => setTab('rules')}
-          >
-            {t('codex.rules')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'unlocks'}
-            className={`codex-tab-btn ${tab === 'unlocks' ? 'is-active' : ''}`}
-            onClick={() => setTab('unlocks')}
-          >
-            {t('codex.unlocks', { unlocked: unlockedCount, total: bootstrap.unlocks.length })}
-          </button>
+        <div className="codex-tab-bar" role="tablist" aria-label={t('codex.sections')} onKeyDown={event => {
+          const index = tabs.indexOf(tab);
+          const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length
+            : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length
+            : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null;
+          if (next === null) return;
+          event.preventDefault();
+          setTab(tabs[next]);
+          event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+        }}>
+          {tabs.map(key => (
+            <button key={key} type="button" role="tab" id={tabId + key} aria-controls={tabId + 'content'}
+              aria-selected={tab === key} tabIndex={tab === key ? 0 : -1}
+              className={`codex-tab-btn ${tab === key ? 'is-active' : ''}`}
+              onClick={() => setTab(key)}>
+              {key === 'powers' ? t('codex.catalog', { count: totalCount }) : key === 'rules' ? t('codex.rules')
+                : t('codex.unlocks', { unlocked: unlockedCount, total: bootstrap.unlocks.length })}
+            </button>
+          ))}
         </div>
 
         {tab === 'powers' && (
-          <>
-            <div className="codex-summary-strip">
-              {t('codex.summary')}
-            </div>
-
             <div className="codex-filter-row" role="group" aria-label={t('codex.filter')}>
               {categories.map((category) => {
                 const count =
@@ -160,7 +142,13 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
                 );
               })}
             </div>
+        )}
 
+        <div ref={content} className="reading-modal-scroll codex-scroll" role="tabpanel" id={tabId + 'content'}
+          aria-labelledby={tabId + tab} tabIndex={0}>
+        {tab === 'powers' && (
+          <>
+            <div className="codex-summary-strip">{t('codex.summary')}</div>
             <div className="cards-grid-3">
               {filteredPowers.map((p) => (
                 <PowerCard
@@ -258,7 +246,8 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
             ))}
           </div>
         )}
+        </div>
       </div>
-    </div>
+    </ModalOverlay>
   );
 };

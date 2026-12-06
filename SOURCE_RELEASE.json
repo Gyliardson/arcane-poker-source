@@ -1,8 +1,8 @@
 {
-  "manifest_sha256": "670b12f48487a7eafc16b27d9d6a54701e2ce5befbe363b479e935836ec88c78",
-  "previous_public_commit": "2095db619cb362ab3b5348805cd2a7e74bdfe075",
-  "released_at": "2026-12-04T03:00:00+00:00",
+  "manifest_sha256": "69c9c526b9931facf2817008668d76774b7f77ba48d9f786fc250a249e5a1434",
+  "previous_public_commit": "d2e1590c0730b4e1862ba7ce97e265b71a624693",
+  "released_at": "2026-12-06T19:00:55+00:00",
   "schema": 1,
-  "source_zip_sha256": "b1274b09d68ba4e64ee0a8799d37a03840196ac5afeb0065f1f1f90af74ec757",
-  "version": "0.5.3-source.2"
+  "source_zip_sha256": "478d26ebca9933baad38f0c18d9239b3de289c563219d3bd47ddafa2006db86a",
+  "version": "0.5.3-source.3"
 }

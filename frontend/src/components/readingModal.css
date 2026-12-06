@@ -1,0 +1,22 @@
+
+.sanctuary-modal.reading-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+}
+.reading-modal > :is(header, .codex-tab-bar, .codex-filter-row) { flex: none; }
+.reading-modal-scroll { min-block-size: 0; overflow: auto; overscroll-behavior: contain; padding: 3px; }
+.reading-modal-scroll:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -2px; }
+.reading-modal .codex-tab-bar { flex-wrap: wrap; }
+.reading-modal .codex-filter-row { flex-wrap: wrap; }
+@media (max-width: 600px), (max-height: 580px) {
+  .sanctuary-modal.reading-modal { padding: 12px !important; }
+  .reading-modal.codex-modal-card > .sanctuary-modal-header { flex-wrap: nowrap; gap: .35rem; margin-block-end: .35rem; padding-block-end: .35rem; }
+  .reading-modal.codex-modal-card .sanctuary-modal-title-group { flex: 1 1 auto; gap: .3rem; }
+  .reading-modal.codex-modal-card .sanctuary-modal-emblem { display: none; }
+  .reading-modal.codex-modal-card .codex-tab-bar,
+  .reading-modal.codex-modal-card .codex-filter-row { gap: .25rem; margin-block: .25rem; }
+  .reading-modal.codex-modal-card .codex-tab-btn,
+  .reading-modal.codex-modal-card .codex-filter-pill { padding: .25rem .45rem; min-block-size: 32px; }
+}

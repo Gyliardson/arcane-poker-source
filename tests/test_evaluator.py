@@ -170,3 +170,24 @@ def test_explain_hand_comparison_covers_categories_kickers_and_ties():
     msg = explain_hand_comparison(w, ev0, ev1)
     assert "Empate real" in msg and "Par de 10" in msg and "A, K, 9" in msg
 
+
+def test_revealed_comparison_identifies_second_pair_and_full_house_pair():
+    from arcane_poker.engine.evaluator import hand_comparison_detail
+
+    for winning, losing, metric in (
+        ("AH AD 9C 9D KS", "AS AC 8C 8D KH", "higherSecondPair"),
+        ("KH KD KS 9C 9D", "KC KS KH 8C 8D", "higherFullHousePair"),
+    ):
+        winner = evaluate_hand(_cards(winning))
+        loser = evaluate_hand(_cards(losing))
+        detail = hand_comparison_detail(1, loser, winner)
+        assert detail == {
+            "kind": "rank",
+            "metric": metric,
+            "winning_rank": "9",
+            "losing_rank": "8",
+            "winning_cards": [card.id for card in winner.best_five if card.rank == 9],
+            "losing_cards": [card.id for card in loser.best_five if card.rank == 8],
+        }
+        assert len(detail["winning_cards"]) == len(detail["losing_cards"]) == 2
+        assert hand_comparison_detail(-1, winner, winner) == {"kind": "tie"}

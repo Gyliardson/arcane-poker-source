@@ -27,7 +27,7 @@
   "duel.spellWindows": "Custo e fases dos poderes",
   "duel.spellRules": "Ver regra",
   "duel.openCodex": "Abrir Códice",
-  "duel.sessionUnavailable": "O servidor não enviou os dados do confronto. Tente novamente.",
+  "duel.sessionUnavailable": "Não foi possível carregar o duelo.",
   "duel.startFailed": "Não foi possível iniciar o confronto. Tente novamente.",
   "duel.privateCards": "{count, plural, one {# carta na mão} other {# cartas na mão}}. {sealed, select, yes {A Carta Selada abre privadamente em {phase}.} other {Todas ficam visíveis para você desde o início.}}",
   "duel.phases": "Fases do duelo: {phases}",

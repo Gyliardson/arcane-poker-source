@@ -1,4 +1,5 @@
 import React from 'react';
+import { SCENE_SPRITES } from '../../assets/pixelAssets';
 import type { JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
 import { useI18n } from '../../i18n';
 import { CrystalIcon, PlayIcon, SparkIcon } from '../ArcaneIcons';
@@ -29,8 +30,9 @@ export const JourneyStarterDraft: React.FC<Props> = ({
 
   return (
     <div className="journey-stage-screen journey-draft-stage" data-testid={isCoreStage ? 'journey-core-screen' : 'journey-draft-screen'}>
-      <div className="sanctuary-chamber-shell anim-stage-enter">
+      <div className="sanctuary-chamber-shell vh-starter-altar vh-brass-clasp anim-stage-enter">
         <div className="arena-brass-frame" aria-hidden="true" />
+        <img src={SCENE_SPRITES.tableSigil} alt="" aria-hidden="true" className="vh-starter-sigil-bg pixel-art" />
 
         {/* Ceremonial Header + Brass 4-Step Diamond Progress Track */}
         <header className="chamber-hero-header">
@@ -103,12 +105,12 @@ export const JourneyStarterDraft: React.FC<Props> = ({
         {isCoreStage ? (
           <div className="journey-offer-grid three-cols core-tomes-grid">
             {session.starter?.core_offers.map((core, idx) => (
-              <div
-                key={core.core_id}
-                className={`core-tome-card core-card-${core.core_id} anim-stagger-${idx + 1}`}
-                data-testid={`core-offer-${core.core_id}`}
-              >
-                <div className="core-tome-crest">
+                <div
+                  key={core.core_id}
+                  className={`core-tome-card vh-core-tome vh-brass-clasp core-card-${core.core_id} anim-stagger-${idx + 1}`}
+                  data-testid={`core-offer-${core.core_id}`}
+                >
+                  <div className="core-tome-crest vh-core-tome-crest vh-mat-parchment">
                   <span className="badge-pill gold">{t(`journey.core.${core.core_id}.playstyle`, {}, core.playstyle)}</span>
                   <h2 className="core-tome-title">{t(`content.core.${core.core_id}.name`, {}, core.name)}</h2>
                   <p className="core-tome-desc">{t(`content.core.${core.core_id}.summary`, {}, core.summary)}</p>

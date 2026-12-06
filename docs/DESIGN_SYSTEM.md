@@ -125,7 +125,7 @@ All visual effects, tabletop illumination, reading-time exposure budgets, and sy
    - **Pre-Showdown Live Table Reveal & Chronicle Synchronization:** the Chronicle sidebar filters entries strictly to `activePlaybackStep.log_seq` (zero future spoilers); before the Showdown Verdict overlay opens, opponent hole cards physically flip face-up in place on the felt.
    - **Calm Consecutive Rival Cadence:** chained rival actions separate via smooth visual closure and a non-verbal crest/horizon pulse without flashing unreadable sub-fixation text or re-firing `turn_opponent.ogg`.
 3. **Spectral Top-Deck Preview (`Presságio` / `Oráculo`):** renders private deck predictions as miniature parchment rank-and-suit cards (`deck-scry-mini-card`) anchored at the deck stack for the player, while opponent scries emit only a veiled cyan deck shimmer without exposing secrets or adding redundant deck text pills.
-4. **Local Procedural Sound Design (39 Original OGG Assets):** generated reproducibly via `scripts/generate_audio_assets.py` into `frontend/public/audio/` (MIT license, 100% offline, verified by `tests/test_audio_assets.py`), preserved intact in `v0.5.3` with persistent Master/SFX/Ambient sliders and 1-click mute.
+4. **Local Procedural Sound Design (39 Original OGG Assets):** generated reproducibly via `scripts/generate_audio_assets.py` into `frontend/public/audio/` (historical MIT grant for the recordings, 100% offline, verified by `tests/test_audio_assets.py`), preserved intact in `v0.5.3` with persistent Master/SFX/Ambient sliders and 1-click mute.
 5. **Speed & Accessibility:** Full support for `Normal`, `Rápida` (`.speed-fast`), and `Movimento Reduzido` (`.speed-reduced` + `prefers-reduced-motion: reduce`). Under `Movimento Reduzido`, 0 CSS animations run while `PriorityHorizonRail` remains statically visible and the concise turn summary stays persistently readable until the player's next action (never accelerating reading).
 
 ---
@@ -281,4 +281,83 @@ Conta usa a placa utilitária do Portal e a moldura de latão das superfícies m
 
 Configurações usa a moldura existente e indica a preferência no seletor com nomes dos idiomas na própria língua. Em largura reduzida, os nomes de fases, as cartas comunitárias e os controles podem ocupar linhas adicionais. O dock pode empilhar as placas para manter custos e motivos de indisponibilidade legíveis. Os quatro alvos desktop mantêm a mesa com o dock de combate em uma linha. [Manutenção e pseudolocalização](INTERNATIONALIZATION.md).
 
+## Goal 09.3 B.1 — Acesso funcional às âncoras
 
+Em larguras móveis, as utilidades quebram linha e os mesmos arcos do Portal passam para um percurso vertical rolável. O enquadramento desktop conserva os três arcos lado a lado. No mapa, as legendas ajustam posição e largura dentro do canvas e preservam as coordenadas dos medalhões. As regras dos poderes equipados usam a moldura existente e uma grade rolável que mantém a arena nas suas dimensões. As sobreposições preservam materiais e fundos, com foco contido pelo diálogo nativo. Comparação e regressões.
+
+## Goal 09.3 C.1 e C.2 — Harmonia Visual e Gramática de 7 Materiais
+
+Com base na direção artística aprovada na Fase B.3, as interfaces intermediárias são unificadas por uma gramática de **7 famílias materiais** (`frontend/src/styles/tokens.css`, `frontend/src/styles/visualHarmony.css`) sem uniformidade monocromática e preservando integralmente as duas âncoras (**Portal do Véu** e **Mesa de Combate**):
+
+1. **Madeira Nogueira (`--vh-wood-*`, `.vh-mat-wood`)**: moldura externa de bancadas, Empório, Mesa do Espólio e Arquivo.
+2. **Feltro Esmeralda (`--felt-*`, `.vh-mat-felt`)**: superfícies táticas de formação do grimório (`GrimoireSetup`, `JourneyPrepScreen`, gaveta do mapa, balcão de poderes do Mercador e sumário de formação).
+3. **Pergaminho e Marfim (`--vh-parchment-*`, `.vh-mat-parchment`)**: dossiês de rival, decretos selados do Arquivo, livro-razão de serviços do Empório, vale de provisões das Recompensas e crônica de recordes/travessia com tinta escura de alto contraste.
+4. **Pedra Basalto (`.vh-mat-stone`)**: câmaras minerais de Altar e crônica sóbria de Derrota.
+5. **Veludo Carmesim (`.vh-mat-velvet`)**: relicários de artefatos no Empório e na Mesa do Espólio, além da família de eventos Fenda do Véu.
+6. **Lareira e Capela (`.vh-mat-hearth`)**: ambiente acolhedor de Santuários com contraste direto entre escolhas seguras em jade e riscos em carmesim.
+7. **Câmara Monumental (`.vh-mat-trophy`)**: Conclusão de Ato com Arco do Selo Partido (`ActSealArchArt`) revelando a iluminação do próximo domínio (`emerald` -> `amber` -> `amethyst`) e Vitória da jornada.
+
+A cenografia arquitetônica (`frontend/src/components/journey/ChamberScenography.tsx`) eleva a ilustração SVG das câmaras ao padrão de molduras góticas, profundidade luminosa e isolamento de IDs do `PortalGateArt`, mantendo `0` animações CSS em execução em Movimento Reduzido e `0` strings fixas fora dos catálogos `pt-BR`, `en` e `es-419`. Ações destrutivas (`WebAccountModal`, `JourneyRestartDialog`) adotam semântica carmesim (`.vh-btn-crimson`), enquanto carregamentos e recuperação de conexão (`ConnectionErrorPanel`, `App.tsx`) usam o painel de umbral do Véu com sprite `candleArcane` em escala inteira. Relatório completo da Fase C.
+
+A C.3 mantém os materiais e as superfícies compartilhadas em `visualHarmony.css`. `journeyHarmony.css` acompanha a importação de `JourneyScreen`, com as câmaras, o mapa e suas regras responsivas. O seletor do Grimório usa o contrato de modalidade da B.1. Revisão C.3.
+
+## Goal 09.3 C.4 — Regra do Showdown e comparação de poderes
+
+A explicação de 2+3 se expande dentro da faixa de veredito, no fluxo rolável do Showdown. O botão Regra permanece ao lado do motivo. A faixa mantém a moldura recortada e o diálogo conserva a composição das mãos e do tabuleiro. A caixa do texto cresce de acordo com a tradução e a largura disponível.
+
+Na escolha inicial de poderes das jornadas, as placas da mesma fileira compartilham trilhas de altura intrínseca para etiqueta de oferta, título e custo, atributos, resumo e regra completa. A placa de maior conteúdo define a altura da fileira. Na coluna única, cada placa ocupa a própria altura. A regra permanece visível e quebra linha quando necessário. O ajuste pertence à grade de ofertas do draft em `journeyHarmony.css`. Na faixa do grimório inicial, nomes longos quebram linha e os medalhões conservam a escala nativa.
+
+## Goal 09.3 C.4.3 — Refinamento Artístico Integral
+
+A Fase C.4.3 estende a gramática de 7 materiais (`visualHarmony.css` para o shell compartilhado e `journeyHarmony.css` carregado sob demanda com `JourneyScreen`) a todas as superfícies primárias fora das duas âncoras preservadas (**Portal do Véu** e **Mesa de Combate**):
+
+- **Utilidades e Foco Arcano Integrado (`PT-01`)**: `SettingsModal` e `CodexModal` operam em câmaras de nogueira e latão com `.vh-brass-clasp`, espaçamento interno regular (`11px 18px`), bandeja rebaixada de faders e foco integrado em ouro polido sobre `[data-dialog-focus]` (sem retângulo branco nativo de largura total).
+- **Altar de Início (`PT-04` e `PT-06`)**: Tomos de Núcleo combinam brasão em pergaminho marfim alinhado horizontalmente com corpo em feltro esmeralda; ofertas do Draft Inicial emolduram as regras completas em cartões de pergaminho mantendo integralmente as 5 trilhas `subgrid` da C.4.2.
+- **Mesa Cartográfica por Domínio (`PT-05`)**: `JourneyMapScreen` unifica cabeçalho, canvas ampliado e Dossiê de Campo em Pergaminho Marfim sobre uma mesa de nogueira iluminada pelo domínio ativo (`emerald`, `amber`, `amethyst`), com placa de reconhecimento rival em nogueira/obsidiana, CTA sem lacunas vazias e faixa `Grimório 3+1+2` em feltro esmeralda.
+- **Pré-Combate e Câmaras Secundárias (`PT-08`)**: `JourneyPrepScreen` equilibra a altura do dossiê e da bancada de feltro (`align-items: stretch`), converte etiquetas `.jrs-tag` (`APRIMORAMENTO`, `GUARDIÃO`, `CONTRAJOGO`) para selos escuros de contraste AAA sobre pergaminho e esculpe encaixes circulares para relíquias; o Mercador enxuto (`C3-06`) alinha colunas pelo topo sem vazios esticados; a Fenda do Véu ganha colunatas góticas partidas e fragmentos facetados; Vitória e Derrota alinham cartões gêmeos e louros cerimoniais. Relatório e matriz C.4.3.
+
+## Goal 09.3 — Controles funcionais e continuidade
+
+Idioma, sugestões e escolhas de poder usam o painel de medalhões existente como referência de modalidade. Rival mantém brasões diretos. Códice e Configurações usam uma moldura estacionária em torno da área rolável. A escolha inicial da C.4.3 conserva a extensão de conteúdo e as trilhas intrínsecas.
+
+O Showdown aproxima as duas composições e dá prioridade ao fator decisivo. Regra permanece na superfície recortada em fluxo. O dourado sinaliza as cartas decisivas indicadas pelo motor. A troca de poderes conserva a peça visível e anima apenas os medalhões nas novas posições. Movimento Reduzido apresenta o estado final imediatamente.
+
+A versão de 48 px define a identidade de cada sigilo. Para 32 px o gerador aplica o mesmo desenho na grade de destino. Em 16 px usa variantes pixeladas próprias com contorno e contraste na escala nativa. A comparação de Transposição Arcana motivou um ajuste apenas na variante de 16 px. Evidência e integração.
+
+## Goal 09.3 C.4.4 — Composição Espacial Adaptativa e Acabamento Final
+
+A rodada final do Goal 09.3 estabelece princípios permanentes de composição adaptativa, cartografia arquitetônica, equilíbrio cromático e acabamento iconográfico reutilizáveis em futuras interfaces:
+
+- **Gramática Espacial Adaptativa (`PT-19` e `PT-15`)**: `tokens.css` e `journeyHarmony.css` definem duas larguras de medida de palco — `--vh-stage-focused` (`1340px / 1440px / 1520px`) e `--vh-stage-wide` (`1480px / 1620px / 1740px`) — que acompanham viewports amplos e ultrawide (`2560x1080` e `3440x1440`) sem esticar cards nem inflar controles. Em `>= 960px`, a barra superior (`.journey-root > .journey-topbar`) alinha suas extremidades à medida `--vh-stage-wide` via flex `space-between`, preservando a quebra responsiva em coluna única no mobile (`390px`). Câmaras e painéis de umbral (`.journey-stage-screen`, `.vh-map-table`, `.vh-threshold-screen`) adotam enquadramento óptico em torno de ~46% do eixo vertical (`justify-content: safe center` com contrapeso inferior proporcional), revertendo ao alinhamento superior em telas baixas (`<= 760px` de altura) ou estreitas (`<= 1120px`).
+- **Cartografia Estrutural por Domínio (`PT-17`, `PT-18` e `PT-27`)**: cada Ato possui linguagem arquitetônica própria no canvas SVG (`ArcaneMapCanvas.tsx`) — arcadas góticas e rosa dos ventos no Ato I, astrolábio graduado e órbitas inclinadas no Ato II, fendas cristalinas e monólitos flutuantes no Ato III — combinada a linhas ley de duplo traço, faíscas de exploração (`.map-edge-spark`) e retícula dourada (`.map-node-reticle`) que zeram ou estabilizam sob `Movimento Reduzido`. O Dossiê Lateral em pergaminho usa largura fluida (`clamp(358px, 26vw, 412px)`), caixa de nota para câmaras enxutas, seção rotulada de poderes do rival e separador visual `4+2` na faixa de Grimório.
+- **Vitrine Adaptativa do Mercador (`PT-21`)**: `JourneyMerchantScreen` reorganiza automaticamente Poderes (Feltro Esmeralda) e Relíquias (Veludo Carmesim) em prateleiras horizontais empilhadas ao lado do Livro-Razão em Pergaminho (`layout-split`) — ou expande o Livro-Razão em grade horizontal (`layout-single`) quando apenas serviços estão disponíveis — preservando paridade de altura sem espaço morto.
+- **Luminância Unificada na Mesa do Espólio (`PT-23`)**: os quatro arquétipos de Recompensas e Relicário compartilham a mesma família escura nogueira-obsidiana com lavagens de acento distintas e pedestal em pergaminho marfim exclusivo para Provisões, eliminando viés visual causado por cartões brancos dominantes.
+- **Cenografia de Travessia, Formações Estruturadas e Glifos de Navegação (`PT-29`)**: `ActSealArchArt` representa de forma inequívoca o portal gótico aberto para o horizonte do próximo domínio com o medalhão circular do Guardião partido ao meio; a Conclusão de Ato organiza poderes em rack `3+1+2` com encaixes de relíquias; as Telas Finais apresentam evolução Inicial vs. Final lado a lado com linhas sincronizadas; `FragmentShardIcon` herda `currentColor` (dourado em superfícies escuras e bronze antigo `#7c5210` em pergaminho); e `PlayIcon` / `ChevronsRightIcon` usam glifos arcanos de navegação sem alterar a iconografia de poderes. Relatório final e handoff C.4.4.
+
+## Goal 09.3 — Refinamento Artístico Pós-Homologação (`HF-01` a `HF-12`)
+
+A rodada pós-homologação consolida os acabamentos transversais de superfície, alinhamento estrutural e linguagem de botões nas câmaras da jornada e seletores temáticos sem alterar regras nem âncoras preservadas:
+
+- **Família `ChoicePicker` / `ChoiceDialog` Contextual (`HF-01`, `HF-02`)**: seletores modais adotam variantes proporcionais ao conteúdo (`compact` em `27.5rem` com selos de idioma `PT`/`EN`/`ES` e marca de verificação gravada; `cards` em `47rem` com grade em duas colunas, custo médio real de Arcana e prévia miniatura `4+2` de sigilos; `medallions` em `50rem`), resolvendo o esticamento horizontal indevido herdado de `.vh-medallion-picker-sheet`.
+- **Unidade de Placa do Grimório e Preparo para Arraste Total (`HF-03`, `HF-06`)**: `.grimoire-slot-card` e `.journey-slot-card` eliminam a caixa interna esbranquiçada e borda dupla de hover, apresentando placa única com poço circular rebaixado (`.vh-plate-sigil-well` / `.jsc-sigil-well`), marca sutil de empunhadura (`.vh-card-grip-mark`) e estados de arraste/destino promovidos ao card inteiro via `:has(...)`, mantendo intocada a autoridade funcional de `useGrimoireArrangement.ts` para a próxima etapa do Codex.
+- **Alinhamento Estrutural Exato (`HF-04`, `HF-07`, `HF-08`, `HF-09`, `HF-12`)**: Mapa + Dossiê Lateral (`.map-workspace-grid`), Mercador (`.vh-merch-showcase-col` vs. `.vh-merch-zone-services`) e Telas Finais (`.vh-ceremony-material-split` em `50/50`) operam com `0 px` de desvio entre extremidades; Eventos e Santuários travam as 5 faixas dos cartões irmãos via CSS `subgrid` (`0 px` em título, descrição, caixa de contrapartida e altura) em `pt-BR`, `en` e `es-419`.
+- **Família Unificada de Botões Metálicos e Selos Arcanos de Risco (`HF-07`, `HF-08`, `HF-09`)**: `.btn.vh-btn-emerald` e `.btn.vh-btn-crimson` compartilham a mesma geometria chanfrada em 8 pontos, duplo chanfro metálico, tipografia serifada e sombra de contato em pergaminho de `.btn-primary`; `ChoiceRiskSeal` substitui bolinhas coloridas por selos octogonais gravados (`safe`, `cost`, `danger`, `mystery`).
+- **Umbral Contextual e Página de Grimório de Viagem (`HF-05`, `HF-11`)**: a recuperação de conexão na Jornada remove a barra superior órfã redundante mantendo todas as ações de retomada e saída; a conclusão de ato transforma o painel direito em Página de Grimório de Viagem com `DomainWatermarkCrest`, lei real do próximo domínio e colunas de ganho/vitalidade sem dados inventados.
+
+## Goal 09.3 — Consolidação funcional pós-homologação
+
+A placa do Grimório inteira recebe o gesto do mouse nas três superfícies de formação. Uma cópia visual da peça segue o ponteiro e os estados de origem e destino pertencem à placa. A troca usa o movimento de sigilos previsto para o arranjo confirmado.
+
+O Showdown incorpora a Proposta C com rival em cima, mesa ao centro e jogador abaixo. O pergaminho e a adaptação dividem a ala direita de nogueira. Os marcadores de cada combinação pertencem ao tabuleiro e acompanham o seletor de foco. Nas larguras compactas as duas alas empilham.
+
+Na conclusão de ato, os centros dos botões seguem os centros das colunas do feltro e do pergaminho. A ação dourada mantém a ênfase e o corte compacto preserva as ações no fluxo. Relatório e evidências.
+
+## Goal 09.3 — HF-13 / HF-13.1: Convergência da Família de Botões Semânticos e Espaçamento dos Cards de Escolha
+
+A micro-rodada HF-13 + HF-13.1 deriva `.btn.vh-btn-emerald` e `.btn.vh-btn-crimson` (além do alias legado `.btn.btn-danger`) diretamente da **matriz estrutural e artística de `.btn-primary`** (preservado intacto como referência dourada, mantendo inalterado o inventário de 145 PNGs em `frontend/src/assets/pixel/`):
+
+- **Mesma Matriz 9-Slice 48x48 (`scripts/generate_semantic_button_frames.py` -> `frontend/src/assets/frames/frame-btn-{emerald,crimson}{,-hover}.png`)**: reaproveita diretamente `make_chamfered_frame(size=48, chamfer=4, double_bevel=False)` de `scripts/generate_pixel_assets.py` com `border: 7px solid transparent` e `border-image: url(...) 7 fill / 7px / 0px stretch`, garantindo quinas chanfradas em 45 graus idênticas às do dourado, mesma espessura de bisel, sulco interno gravado, filete interno translúcido (`alpha=190/225`), pinos especulares de quina e gradiente acetinado sem ornamentos laterais dissonantes, com paridade exata de altura e tipografia (`33 px` em `.btn-sm`, `39 px` padrão, `44 px` em `.btn-lg`, `Crimson Pro 700`).
+- **Diferenciação Cromática Controlada (`visualHarmony.css`)**:
+  - **Esmeralda (`.vh-btn-emerald`)**: paleta jade e prata verdigris (`#278562 -> #134a36`, destaque `#c6fae2`, contorno `#051912`), sombra de contato quente sobre pergaminho (`.vh-mat-parchment`) e foco de teclado de alto contraste.
+  - **Carmesim (`.vh-btn-crimson`, `.btn-danger`)**: paleta rubi e granada polida (`#a62b3f -> #5e1322`, destaque `#ffd4d0`, contorno `#1c050a`), integrada às câmaras escuras, diálogos destrutivos e pergaminho.
+- **Respiro Interno em Eventos e Santuários (`journeyHarmony.css`)**: remove a sobrescrita `gap: 0` no `subgrid` dos cards de escolha (restaurando `row-gap: 8px`) e aplica `padding-top: 8px` em `.etc-foot`, ampliando a separação entre `.event-tradeoff-ledger` e o CTA inferior de `0 px` para `16 px` nas grades de 3 colunas (`15 px` no Arquivo em pergaminho), preservando `0 px` de desvio horizontal entre títulos, descrições, blocos de benefício/contrapartida e botões em `pt-BR`, `en` e `es-419`.

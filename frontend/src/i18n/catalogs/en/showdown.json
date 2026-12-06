@@ -16,7 +16,7 @@
   "showdown.comparedRanks": "Card rank decided the hand.",
   "showdown.higherCard": "The {winner} beat the {loser}.",
   "showdown.higherPair": "The pair of {winner}s beats the pair of {loser}s.",
-  "showdown.higherSecondPair": "The pair of {winner}s decided the hand against the pair of {loser}s.",
+  "showdown.higherSecondPair": "The second pair of {winner} beats the second pair of {loser}.",
   "showdown.higherThree": "Three {winner}s beat three {loser}s.",
   "showdown.higherFour": "Four {winner}s beat four {loser}s.",
   "showdown.higherStraight": "The {winner}-high straight beats the {loser}-high straight.",
@@ -48,5 +48,7 @@
   "showdown.claimReward": "View reward",
   "showdown.continueJourney": "Continue journey",
   "showdown.swapAndNextHand": "Swap in {spell} and deal the next hand",
-  "showdown.nextHand": "Next hand"
+  "showdown.nextHand": "Next hand",
+  "showdown.higherKicker": "The {winner} kicker beats {loser}.",
+  "showdown.higherFullHousePair": "With the same three of a kind, the {winner} pair beats the {loser} pair."
 }

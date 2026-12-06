@@ -28,6 +28,7 @@ export const PowerSigil: React.FC<Props> = ({ powerId, size = 48, className }) =
       aria-hidden="true"
       className={`pixel-art ${className || ''}`.trim()}
       style={{ display: 'inline-block', objectFit: 'contain', flexShrink: 0 }}
+      data-power-sigil
       draggable={false}
     />
   );

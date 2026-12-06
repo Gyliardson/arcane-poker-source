@@ -3553,6 +3553,11 @@
   margin-top: 4px;
 }
 
+.showdown-footer-cta:has(.showdown-review) {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* --- Tables & Controls in AI Lab --- */
 .data-table {
   width: 100%;

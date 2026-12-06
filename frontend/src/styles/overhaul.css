@@ -862,6 +862,12 @@ body,
   clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, 4px 100%, 0 50%);
 }
 
+@media (max-width: 600px) {
+  .map-node-caption {
+    padding-inline: 3px;
+  }
+}
+
 /* Cartographer's Field Dossier (Right Panel) */
 .map-inspector-panel.dossier-v2 {
   position: relative;
@@ -1124,6 +1130,7 @@ body,
   border: 1px solid rgba(201, 159, 73, 0.24);
   border-top: 2px solid rgba(201, 159, 73, 0.28);
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .dgd-socket.filled.cat-information { border-top-color: var(--cat-information); }
@@ -1157,9 +1164,6 @@ body,
   font-size: 0.73rem;
   font-weight: 600;
   color: var(--text-main);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .dgd-slot-empty {
@@ -2250,44 +2254,37 @@ body,
 
 .svb-reason-text {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--text-main);
   font-weight: 500;
 }
 
-.svb-rule-details {
-  position: relative;
+.svb-rule-trigger {
   flex-shrink: 0;
-}
-
-.svb-rule-details summary {
-  cursor: pointer;
+  min-block-size: 24px;
   font-size: 0.7rem;
   font-weight: 600;
   color: var(--cyan-bright);
   padding: 1px 6px;
   border: 1px solid rgba(91, 214, 255, 0.34);
   background: rgba(10, 26, 40, 0.76);
-  list-style: none;
 }
 
-.svb-rule-details summary::-webkit-details-marker {
-  display: none;
+.svb-rule-trigger[aria-expanded="true"] {
+  border-color: var(--cyan-bright);
 }
 
-.svb-rule-details p {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 5px);
-  z-index: 30;
-  width: 280px;
+/* Keep the disclosure within the clipped verdict panel and its scroll flow. */
+.svb-rule-description {
   margin: 0;
   padding: 8px 10px;
   background: #0b1120;
   border: 1px solid var(--gold-primary);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.86);
   font-size: 0.74rem;
   line-height: 1.38;
   color: var(--text-soft);
+  overflow-wrap: anywhere;
 }
 
 /* ============================================================================

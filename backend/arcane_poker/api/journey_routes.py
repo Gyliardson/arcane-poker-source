@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from typing import Annotated, Callable, List, Optional
 
 from fastapi import APIRouter, Depends, FastAPI, Header, Query
+from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field
 
 from arcane_poker.api.player_errors import command_error, player_error
@@ -88,18 +89,23 @@ class ChooseEventRequest(BaseModel):
     mode: str = "expedition"
 
 
-def register_journey_routes(app: FastAPI, resolve_journey: Callable, *, isolated: bool = False) -> None:
+def register_journey_routes(
+    app: FastAPI, resolve_journey: Callable, *, isolated: bool = False,
+    route_class: type[APIRoute] = APIRoute, record_command: Callable[[str], None] | None = None,
+) -> None:
     Journey = Annotated[JourneySessionManager, Depends(resolve_journey, scope="function")]
     Revision = Annotated[str | None, Header(alias="If-Match", max_length=96)]
 
     @contextmanager
     def mutation(journey_session: JourneySessionManager, mode: str, revision: str | None):
         with journey_session.lock:
-            if isolated and revision != journey_session.revision_token(mode):
+            if journey_session.use_revision_tokens and revision != journey_session.revision_token(mode):
                 raise player_error(412, "errors.journeyChanged", "A jornada mudou. Tente novamente para retomar.")
             with journey_session.transaction(mode):
                 yield
-    router = APIRouter(prefix="/api/journey")
+                if record_command is not None:
+                    record_command(mode)
+    router = APIRouter(prefix="/api/journey", route_class=route_class)
 
     @router.get("/catalog")
     def catalog(journey_session: Journey):

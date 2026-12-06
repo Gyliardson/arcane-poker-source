@@ -1,8 +1,8 @@
 # Third-Party Audio Licenses, Original Synthesis & Production Tool Attributions
 
-## 1. Three-Layer Legal Segregation (Commercial Viability Preserved)
+## 1. Source, Production Tools & Audio Terms
 
-1. **Arcane Poker Source Code & Original Synthesis Recipes:** See the [source snapshot scope](../LICENSING.md) for eligible original code and recipes. The audio assets retain the individual terms and credits recorded in the provenance manifest and the [snapshot audio inventory](../LICENSES/AUDIO-SNAPSHOT.json). Earlier MIT grants and the notices that accompanied those copies continue to apply.
+1. **Arcane Poker Source Code & Original Synthesis Recipes:** The PolyForm Noncommercial 1.0.0 grant covers eligible original code and recipes in the canonical project and new source and compiled distributions. Earlier MIT grants continue to apply to the copies and components that received them. Audio assets retain the terms and attribution recorded per asset in the provenance manifest.
 2. **Offline Build-Time Production Tools (Zero Runtime Dependency):**
    - **Csound 6.18** (`LGPL-2.1-or-later`, https://github.com/csound/csound): used strictly offline to render original `.wav` masters from Arcane Poker `.csd` recipes. Not bundled in the game runtime; output audio waveforms carry no copyleft obligation.
    - **Python 3.13 / NumPy / SciPy / Matplotlib** (`PSF` / `BSD-3-Clause`): offline orchestration, DSP filtering, FFT convolution, and acoustic plotting.

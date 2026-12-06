@@ -1,11 +1,13 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api/client';
+import { HUD_SPRITES } from './assets/pixelAssets';
 import { consumeOAuthError, startVisitor, turnstileSiteKey, webBuild } from './api/webAuth';
 import { arcaneAudio } from './audio/AudioEngine';
 import { useI18n } from './i18n';
 import { translatePlayerError } from './i18n/playerError';
 import { CloseIcon } from './components/ArcaneIcons';
 import { CodexModal } from './components/CodexModal';
+import { JourneyRestartDialog } from './components/journey/JourneyRestartDialog';
 import { ConnectionErrorPanel } from './components/ConnectionErrorPanel';
 import { DraftScreen } from './components/DraftScreen';
 import { EquipScreen } from './components/EquipScreen';
@@ -81,9 +83,16 @@ function resolveInitialViewMode(): { view: ViewMode; openDev: boolean } {
 export function App() {
   const { t } = useI18n();
   const loadingMenu = (
-    <div className="menu-screen"><div className="pixel-panel" role="status">{t('app.loading')}</div></div>
+    <div className="menu-screen vh-threshold-screen">
+      <div className="pixel-panel vh-threshold-panel vh-brass-clasp" role="status">
+        <img src={HUD_SPRITES.candleArcane} width={36} height={104} alt="" aria-hidden="true" className="pixel-art" />
+        <span className="vh-threshold-msg">{t('app.loading')}</span>
+      </div>
+    </div>
   );
   const initialRoute = useMemo(() => resolveInitialViewMode(), []);
+  const qaOverlay = import.meta.env.MODE === 'qa' && window.parent !== window
+    ? new URLSearchParams(window.location.search).get('qaOverlay') : null;
   const [bootstrap, setBootstrap] = useState<BootstrapDTO | null>(null);
   const settingsSync = useRef({
     confirmed: null as UserSettingsDTO | null,
@@ -97,13 +106,15 @@ export function App() {
   const [sessionSeq, setSessionSeq] = useState(0);
   const [viewMode, setViewMode] = useState<ViewMode>(initialRoute.view);
   const [forceNewExpedition, setForceNewExpedition] = useState(false);
+  const [expeditionRestartOpen, setExpeditionRestartOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [error, setError] = useState<{ failure: unknown } | null>(null);
-  const [codexOpen, setCodexOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [codexOpen, setCodexOpen] = useState(qaOverlay === 'codex');
+  const [settingsOpen, setSettingsOpen] = useState(qaOverlay === 'settings');
   const [devHubOpen, setDevHubOpen] = useState(initialRoute.openDev);
   const [accountOpen, setAccountOpen] = useState(false);
+  const accountTrigger = useRef<HTMLButtonElement>(null);
   const [oauthNotice, setOAuthNotice] = useState<string | null>(null);
   const [visitorEntry, setVisitorEntry] = useState<{ enter: () => void } | null>(null);
   const guestSettings = useRef<Partial<UserSettingsDTO>>({});
@@ -384,7 +395,11 @@ export function App() {
     busy,
     onPlayExpedition: (forceNew = false) => {
       labOriginRef.current = fromLab;
-      openPortal(() => openJourneyMode('expedition', forceNew));
+      if (forceNew) {
+        setExpeditionRestartOpen(true);
+      } else {
+        openPortal(() => openJourneyMode('expedition'));
+      }
     },
     onPlayChronicle: () => {
       labOriginRef.current = fromLab;
@@ -409,15 +424,25 @@ export function App() {
       arcaneAudio.play('ui_click', { volume: 0.75 });
       setDevHubOpen(true);
     },
-    onOpenAccount: webBuild ? () => setAccountOpen(true) : undefined,
+    onOpenAccount: webBuild ? (trigger: HTMLButtonElement) => {
+      accountTrigger.current = trigger;
+      setAccountOpen(true);
+    } : undefined,
   });
 
   if (!bootstrap) {
-    if (error) return <ConnectionErrorPanel message={translatePlayerError(t, error.failure, 'app.connectionError')} onRetry={loadBootstrap} isolated={webBuild} />;
-    if (webBuild) return <div className="menu-screen"><div className="pixel-panel">
-      <h1>Arcane Poker</h1>
-      <p role="status">{t('app.connecting')}</p>
-    </div></div>;
+    if (error) return <ConnectionErrorPanel message={translatePlayerError(t, error.failure, 'app.connectionError')} onRetry={loadBootstrap} />;
+    if (webBuild) return (
+      <div className="menu-screen vh-threshold-screen">
+        <div className="pixel-panel vh-threshold-panel vh-brass-clasp">
+          <div className="vh-threshold-crest" aria-hidden="true">
+            <img src={HUD_SPRITES.candleArcane} width={36} height={104} alt="" className="pixel-art" />
+          </div>
+          <h1 className="vh-threshold-title">Arcane Poker</h1>
+          <p role="status" className="vh-threshold-msg">{t('app.connecting')}</p>
+        </div>
+      </div>
+    );
     return loadingMenu;
   }
 
@@ -430,9 +455,16 @@ export function App() {
     <div className={speedClass}>
       <Suspense fallback={loadingMenu}>
       {viewMode === 'menu' && <MainMenu {...buildMenuProps(false)} animationSpeed={animationSpeed} />}
+      {expeditionRestartOpen && (
+        <JourneyRestartDialog onCancel={() => setExpeditionRestartOpen(false)} onConfirm={() => {
+          setExpeditionRestartOpen(false);
+          openPortal(() => openJourneyMode('expedition', true));
+        }} />
+      )}
       {webBuild && (accountOpen || visitorEntry) && <WebAccountModal
         account={bootstrap.account}
         notice={oauthNotice}
+        restoreFocus={visitorEntry ? undefined : accountTrigger}
         onPlay={visitorEntry ? (token) => enterAsVisitor(visitorEntry.enter, token) : undefined}
         onClose={() => { setAccountOpen(false); setVisitorEntry(null); setOAuthNotice(null); }}
       />}
@@ -467,7 +499,6 @@ export function App() {
         <StrategicLabScreen
           key={viewMode}
           mode={viewMode === 'grimoire-lab' ? 'grimoire-lab' : viewMode === 'grimoire' ? 'grimoire' : 'main'}
-          isolated={!localTools}
           animationSpeed={animationSpeed}
           muted={muted}
           onToggleMute={handleToggleMute}
@@ -508,7 +539,6 @@ export function App() {
         <JourneyScreen
           key={`${viewMode}-${forceNewExpedition ? 'new' : 'res'}`}
           mode={viewMode}
-          isolated={!localTools}
           forceNew={forceNewExpedition}
           animationSpeed={animationSpeed}
           muted={muted}
@@ -557,6 +587,7 @@ export function App() {
               opponentAi={session?.opponent_ai || null}
               powersMap={powersMap}
               busy={busy}
+              actionError={error ? translatePlayerError(t, error.failure) : null}
               onAction={handleMatchAction}
               onNextHand={handleNextHand}
               onContinueAfterMatch={handleContinueAfterMatch}

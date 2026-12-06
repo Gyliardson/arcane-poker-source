@@ -1,1 +1,6 @@
+# Preserve the approved license and notice bytes across Windows and CI checkouts.
 /LICENSE -text
+/LICENSES/PolyForm-Noncommercial-1.0.0.txt -text
+/LICENSES/Arcane-Poker-MIT-Historical.txt -text
+/NOTICE text eol=lf
+/THIRD_PARTY_NOTICES.txt text eol=lf

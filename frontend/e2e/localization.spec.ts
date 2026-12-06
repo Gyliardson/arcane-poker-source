@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { chooseOption } from './choice-control';
 
 test.use({ locale: 'en-US' });
 
@@ -34,8 +35,8 @@ test('browser locale, language selection and an in-progress duel share the same 
     });
     await page.getByTestId('duel-topbar').getByRole('button', { name: 'Settings' }).click();
     const language = page.getByTestId('settings-language');
-    await expect(language).toHaveValue('en');
-    await language.selectOption('es-419');
+    await expect(language).toHaveAttribute('data-choice-value', 'en');
+    await chooseOption(page, language, 'es-419');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es-419');
     await expect(page.getByRole('dialog', { name: 'Configuración' })).toBeVisible();
     await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
@@ -104,7 +105,7 @@ test('switching language keeps a normal-speed playback paused at the authorized 
   const count = () => page.getByTestId('match-log').locator('.log-phase-tag').count();
   const before = { phase: await phase(), entries: await count() };
   await page.getByTestId('duel-topbar').getByRole('button', { name: 'Settings' }).click();
-  await page.getByTestId('settings-language').selectOption('es-419');
+  await chooseOption(page, page.getByTestId('settings-language'), 'es-419');
   await expect(page.getByRole('dialog', { name: 'Configuración' })).toBeVisible();
   await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await expect(pause).toHaveText('Reanudar');
@@ -138,7 +139,7 @@ test('expanded Showdown text fits the narrow desktop table and phone', async ({ 
     for (const [width, height] of [[1024, 768], [390, 844]]) {
       await page.setViewportSize({ width, height });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      const modal = verdict.locator('.showdown-modal');
+      const modal = verdict.getByTestId('showdown-table-mirror');
       expect(await modal.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
       await expect(verdict.getByTestId('btn-next-hand')).toBeEnabled();
     }

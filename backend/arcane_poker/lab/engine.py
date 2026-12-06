@@ -29,6 +29,7 @@ from arcane_poker.engine.actions import (
 )
 from arcane_poker.engine.cards import Card, Suit, verify_deck_partition
 from arcane_poker.engine.duel_rules import deal_arcana
+from arcane_poker.engine.evaluator import hand_comparison_detail
 from arcane_poker.engine.observation import AuthorizedDeckPrediction
 from arcane_poker.lab.evaluator_2plus3 import (
     CompositionHandEvaluation,
@@ -170,6 +171,14 @@ class LabHandResult:
             "scores_after": list(self.scores_after),
             "comparison_explanation": self.comparison_explanation,
             "composition_mode": self.composition_mode,
+        }
+
+    def to_player_dict(self) -> dict:
+        return {
+            **self.to_dict(),
+            "comparison_detail": hand_comparison_detail(
+                self.winner, self.p0_eval.evaluation, self.p1_eval.evaluation
+            ),
         }
 
 
@@ -574,7 +583,7 @@ class LabAuthorizedView:
                 {**e.to_dict(), **message_fields(e.message)}
                 for e in (self.public_log if self.config.power_condition else self.public_log[-25:])
             ],
-            "last_hand_result": self.last_hand_result.to_dict() if self.last_hand_result else None,
+            "last_hand_result": self.last_hand_result.to_player_dict() if self.last_hand_result else None,
         }
 
     def to_step_snapshot_dict(self) -> dict:

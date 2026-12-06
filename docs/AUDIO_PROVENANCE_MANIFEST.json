@@ -1,7 +1,8 @@
 {
   "schema_version": "1.1",
   "code_license": "PolyForm-Noncommercial-1.0.0",
-  "third_party_audio_note": "See LICENSING.md for original code coverage and earlier MIT grants. Source records below keep their individual licenses.",
+  "code_license_scope": "Eligible original project code in source and compiled distributions. See LICENSING.md for scope and historical grants.",
+  "third_party_audio_note": "Third-party source recordings and derived assets carry the licenses and credits listed for each item.",
   "updated_at": "2026-11-28",
   "source_packs": [
     {

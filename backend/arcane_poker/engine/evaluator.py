@@ -302,6 +302,40 @@ def describe_hand_eval_short(ev: HandEvaluation) -> str:
     return "Royal Flush"
 
 
+def hand_comparison_detail(winner: int, ev0: HandEvaluation, ev1: HandEvaluation) -> dict:
+    """Describe the decisive part of the official score for a revealed showdown."""
+    if winner == -1:
+        return {"kind": "tie"}
+    winning, losing = (ev0, ev1) if winner == 0 else (ev1, ev0)
+    if winning.category != losing.category:
+        return {"kind": "category"}
+    metrics = {
+        (HandCategory.HIGH_CARD, 0): "higherCard",
+        (HandCategory.ONE_PAIR, 0): "higherPair",
+        (HandCategory.TWO_PAIR, 0): "higherPair",
+        (HandCategory.TWO_PAIR, 1): "higherSecondPair",
+        (HandCategory.THREE_OF_A_KIND, 0): "higherThree",
+        (HandCategory.STRAIGHT, 0): "higherStraight",
+        (HandCategory.FLUSH, 0): "higherCard",
+        (HandCategory.FULL_HOUSE, 0): "higherThree",
+        (HandCategory.FULL_HOUSE, 1): "higherFullHousePair",
+        (HandCategory.FOUR_OF_A_KIND, 0): "higherFour",
+        (HandCategory.STRAIGHT_FLUSH, 0): "higherStraightFlush",
+    }
+    for index, (winning_rank, losing_rank) in enumerate(zip(winning.tiebreakers, losing.tiebreakers)):
+        if winning_rank == losing_rank:
+            continue
+        return {
+            "kind": "rank",
+            "metric": metrics.get((winning.category, index), "higherKicker"),
+            "winning_rank": RANK_SHORT_PT[winning_rank],
+            "losing_rank": RANK_SHORT_PT[losing_rank],
+            "winning_cards": [card.id for card in winning.best_five if card.rank == winning_rank],
+            "losing_cards": [card.id for card in losing.best_five if card.rank == losing_rank],
+        }
+    return {"kind": "unavailable"}
+
+
 def explain_hand_comparison(winner: int, ev0: HandEvaluation, ev1: HandEvaluation) -> str:
     """Explain in concise Portuguese why a showdown hand won or tied using official evaluator data."""
     if winner == -1:

@@ -229,6 +229,7 @@
 }
 
 .arcane-map-nodes-layer {
+  container-type: inline-size;
   position: absolute;
   inset: 0;
   z-index: 5;
@@ -349,7 +350,12 @@
   position: absolute;
   top: calc(100% + 4px);
   left: 50%;
-  transform: translateX(-50%);
+  /* The medallion keeps its route coordinate. Only the caption shifts away from an edge. */
+  transform: translateX(clamp(
+    calc(6px - var(--map-node-x)),
+    -50%,
+    calc(100cqw - 6px - var(--map-node-x) - 100%)
+  ));
   padding: 1px 6px;
   background: rgba(9, 12, 22, 0.9);
   border: 1px solid rgba(201, 159, 73, 0.34);
@@ -357,10 +363,10 @@
   font-size: 0.64rem;
   font-weight: 600;
   color: var(--text-soft);
-  white-space: nowrap;
-  max-width: 122px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  width: max-content;
+  max-width: min(122px, calc(var(--map-column-gap) - 2px), calc(100cqw - 12px));
+  white-space: normal;
+  overflow-wrap: anywhere;
   pointer-events: none;
 }
 .map-node-btn.status-available .map-node-caption,
