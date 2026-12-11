@@ -1,90 +1,52 @@
 # Arquitetura Técnica — Arcane Poker
 
-O perfil web usa Cloudflare Pages Direct Upload, FastAPI no Render e Supabase Auth/PostgreSQL. A integração, a matriz de CI e os controles de promoção por SHA estão em Engenharia de releases.
+Arcane Poker oferece Expedições, Crônicas e Duelo Independente no perfil web, com React e TypeScript no navegador e FastAPI como camada de aplicação. A edição local também oferece a Campanha Clássica e os laboratórios históricos. A topologia, o inventário de controles operacionais e a promoção por SHA estão nos guias da beta web e de engenharia de releases.
 
-## 1. Princípio Arquitetural: Única Fonte da Verdade
+## Regras e contratos
 
-Toda a lógica de regras vive exclusivamente em `backend/arcane_poker/engine/`.
+| Superfície | Autoridade no backend |
+| --- | --- |
+| Campanha Clássica e referência de 12 poderes | `engine/MatchEngine`, com avaliador 5 de 7, e `roguelike/RunManager`. O perfil local oferece `/api/run/*` e `/api/match/*`. [Regras clássicas](RULES_AND_POWERS.md). |
+| Expedições e Crônicas | `progression/` define mapa, inventário, encontros, economia e recordes. `api/journey_routes.py` expõe `/api/journey/*` e usa o motor estratégico de `lab/engine.py` nos duelos. |
+| Duelo Independente e variantes de laboratório | `lab/LabMatchEngine`, com configurações de `lab/variants.py` e catálogo em `lab/power_catalog.py`. A variante principal usa 18 poderes, cinco fases, Carta Selada e composição exata de duas cartas privadas e três comunitárias. `api/lab_routes.py` registra o Grimório público e as variantes locais. Regras do Grimório. |
+| Políticas de rivais e treino local | `ml/` usa as observações autorizadas e máscaras de ações legais de cada motor. Os leitores clássicos e estratégicos usam `weights_only=True` e validam a compatibilidade. O runtime web usa as heurísticas homologadas. [Treinamento](TRAINING.md). |
 
-- **Frontend (React + TypeScript + Vite):** recebe `AuthorizedPlayerView` serializado + eventos causais ordenados e sanitizados (`StepEventDTO[]` via `api/events.py`) que alimentam uma `PlaybackQueue` temporal (`GameTable.tsx` / `stepEventFormatters.ts`) e envia intenções de ação (`ActionDTO`). Não existe segunda implementação de regras, parsing de texto da Crônica ou acesso a cartas ocultas no cliente.
-- **Compatibilidade e Migração Não-Destrutiva:** `ModelRegistry` (`ml/model.py` / `ml/registry.py`) isola checkpoints treinados sob outra `RULES_VERSION` ou dimensão, mantendo fallback heurístico transparente; `LocalStore` preserva saves legados de `active_run.json` com backup em `data/legacy_backups/`.
-- **Treinamento RL (`ArcanePokerEnv`):** chama diretamente `MatchEngine.step()` e `MatchEngine.get_authorized_view()`, garantindo zero divergência entre simulação e jogo visual.
-- **Persistência e Replay Determinístico:** partidas em andamento são salvas como `(match_seed, starting_player, powers, modifier, action_trace)` e reconstruídas fielmente via `MatchEngine.replay_match()` ao retomar o jogo.
+O backend determina a validade da ação e calcula o estado. O navegador envia uma intenção de jogo e recebe a projeção autorizada do assento (`AuthorizedPlayerView` ou `LabAuthorizedView`) e os eventos causais `StepEventDTO[]` da fronteira em `api/events.py`. Cartas ocultas do adversário, ordem desconhecida do baralho, escolhas privadas e seeds internas ficam no servidor. Previsões autorizadas e revelações pelas regras integram a projeção do jogador.
 
-## 2. Mapa de Módulos
+A interface traduz e apresenta os eventos pelo fluxo em `GameTable.tsx`, `stepEventFormatters.ts` e `tableChoreography.ts`. `cognitiveTiming.ts` calcula a leitura e `AudioEngine.ts` sincroniza a reprodução. O estado volta da API assim que o comando termina. [Cognitive UX](COGNITIVE_UX_GUIDELINES.md) · [Sound Design](SOUND_DESIGN_GUIDELINES.md).
 
-```
-backend/arcane_poker/
-├── config/balance.py         # RULES_VERSION, custos, limites, 12 poderes, arquétipos, modificadores, unlocks
-├── engine/
-│   ├── cards.py              # Baralho 52 cartas, embaralhamento determinístico, verify_deck_partition()
-│   ├── evaluator.py          # Avaliador exato 5-de-7 Texas Hold'em + avaliador parcial para features legais
-│   ├── actions.py            # Action, PendingEffect, PendingChoice, PowerAvailability
-│   ├── state.py              # HandState, MatchState, assert_invariants()
-│   ├── observation.py        # AuthorizedPlayerView (isolamento estrito de informação oculta)
-│   └── match_engine.py       # MatchEngine autoritativo (step, legal_actions, reactions, replay)
-├── roguelike/
-│   ├── enemies.py            # 4 arquétipos, geração determinística Atos I–III e Chefes
-│   ├── grimoire.py           # Draft inicial 3 etapas, ofertas Sinergia/Versatilidade/Imprevisível, rerolls
-│   ├── events.py             # Eventos seguros entre atos (após encontros 2 e 4)
-│   ├── player_profile.py     # Observação local de tendências públicas do jogador (sem trapaça)
-│   └── run_manager.py        # Máquina de estados da run, telemetria de duração e desbloqueios permanentes
-├── persistence/store.py      # Armazenamento JSON atômico versionado (profile, active_run, match_replays)
-├── ml/
-│   ├── encoding.py           # AuthorizedPlayerView -> tensor float32 + máscara binária de 49 ações
-│   ├── env.py                # Ambiente headless de RL sobre o MatchEngine oficial
-│   ├── baselines.py          # RandomPolicy e HeuristicPolicy (rotulados explicitamente como baseline/fallback)
-│   ├── model.py              # ArcaneActorCritic (PyTorch residual MLP + Categorical mascarado)
-│   ├── ppo.py                # Maskable PPO real com GAE isolado por mão, self-play/league e checkpoint/resume
-│   ├── evaluate.py           # Avaliação pareada com seeds espelhadas e troca de assentos
-│   ├── registry.py           # Carregamento de checkpoints validados com fallback transparente
-│   └── cli.py                # Interface CLI para treinar, retomar e avaliar
-├── balance/benchmark.py      # Auditoria estatística de poderes, pares, iniciativa, modificadores e sorte vs magia
-└── api/
-    ├── events.py             # Serializador estritamente sanitizado de StepEventDTO[] causais
-    ├── schemas.py            # Schemas Pydantic
-    ├── session.py            # GameSessionManager (Run + Match + Event Sink + Legacy Guard + AI Registry)
-    └── app.py                # Servidor FastAPI + rota /api/run/migrate-legacy + build estático SPA
-```
+## Perfis de execução e dados
 
-## 3. Separação de Fontes Determinísticas
+| Perfil | Entrada e identidade | Persistência |
+| --- | --- | --- |
+| `local` | FastAPI e frontend local, com perfil único e catálogo completo de ferramentas. | JSON nos caminhos locais existentes. O leitor clássico preserva saves legados e cria backups em `data/legacy_backups/` ao migrar. |
+| `isolated` | Ensaio local das três modalidades, com cookie de visitante assinado. | Snapshots JSON sob `ARCANE_DATA_DIR/players/`, separados por proprietário. O ciclo de vida do servidor mantém um escritor por diretório. |
+| `web` | SPA em Cloudflare Pages, Function de mesma origem em `/api/*` e FastAPI no Render. Supabase Auth emite e renova a identidade de visitante ou da conta Google. | PostgreSQL no Supabase via Supavisor. `arcane_private` guarda os snapshots e conclusões. RLS aplica o UUID autorizado ao papel de runtime. |
 
-Cada fonte de aleatoriedade usa geradores `random.Random` independentes:
-1. **Baralho da mão:** derivado via SHA-256 de `(match_seed, hand_number)`.
-2. **Geração de encontros e ofertas da run:** derivado de `(run_seed, offer_rng_step)`.
-3. **Decisões estocásticas dos agentes:** `rng` dedicado separado da distribuição das cartas.
-4. **Experimentos RL:** semente própria em `PPOConfig.seed` e `base_seed` fixo nas avaliações pareadas.
+No perfil web, a Function autentica os pedidos ao backend com chave de borda, e `api/web_runtime.py` verifica origem, identidade e capacidade. `persistence/postgres.py` resolve a sessão ativa e usa lock transacional por proprietário. Uma conclusão confirmada grava o snapshot, o recorde agregado e a marca de conclusão única na mesma transação. No perfil isolado, a reconciliação idempotente repara a interrupção entre a gravação do snapshot terminal e a atualização do recorde. Configuração dos perfis locais.
 
-## 4. Garantia de Privacidade de Estado
+Jornadas e início do Grimório conferem a revisão da posição com `If-Match`. Jogada e adaptação do Duelo usam os tokens da decisão e da mão. Após perder uma resposta, o cliente consulta a posição confirmada antes de permitir outra ação. Nenhuma ação de jogo precisa ser reenviada automaticamente.
 
-`MatchEngine.get_authorized_view(state, viewer_id)` nunca expõe:
-- Cartas privadas não reveladas do oponente (exceto após `Olho Arcano` bem-sucedido ou no `Showdown`).
-- Cartas futuras não observadas do baralho (exceto previsões válidas de `Presságio`/`Oráculo`).
-- Poderes equipados não revelados do oponente (mostra apenas os de reconhecimento inicial + já ativados).
-- Cartas pendentes de `Escolha Arcana` ou `Oráculo` do adversário.
-- Sementes ou estado interno do gerador aleatório.
+## Compatibilidade e disponibilidade
 
-Essa invariante é verificada automaticamente tanto no payload JSON (`tests/test_information_hiding.py`) quanto no tensor `float32` enviado à rede neural (`tests/test_ml.py`).
+Os snapshots versionam o envelope e o formato de replay separadamente. Os motores usam fontes de aleatoriedade independentes para distribuição de cartas, ofertas e políticas. A retomada reproduz a partida pela seed e pelo contexto persistidos, junto com a trilha de ações e a posição da mão. Esses dados permanecem no armazenamento do servidor.
 
----
+Os leitores conservam `RULES_VERSION` como referência clássica e de progressão. As partidas do Grimório distinguem o perfil estratégico atual do histórico `lab-p03:4`, mantendo as regras originais de cada replay. O checkpoint de ML também valida dimensões, versão de regras e catálogo conforme seu contrato. Uma falha de leitura de modelo mantém disponível a política heurística nos fluxos que preveem fallback.
 
-## Decisões Aprovadas para Publicação Web Futura (Pré-Goal 08)
+Um slot incompatível ou corrompido preserva sua revisão e informa a recuperação de forma isolada. As outras modalidades continuam acessíveis. Substituir um slot ilegível exige a revisão observada e consentimento explícito. Storage indisponível, capacidade esgotada e revisão obsoleta têm respostas próprias. A Function preserva `Retry-After` e distingue o `503` da aplicação da sobrecarga do servidor de origem.
 
-Registradas de forma permanente para orientar evolução arquitetural sem acoplamentos indevidos (nenhuma infraestrutura externa implementada na fase atual):
+## Observabilidade
 
-- **Distribuição:** gratuita via navegador web, mantendo suporte integral à execução local offline.
-- **Endereço pretendido:** `arcanepoker.pages.dev` (sujeito à disponibilidade no momento da publicação).
-- **Frontend:** hospedagem estática em **Cloudflare Pages** (bundle Vite/React + assets offline).
-- **Backend:** preservação integral do servidor **Python / FastAPI** e do motor determinístico em `backend/arcane_poker/engine/`.
-- **Candidatos iniciais de infraestrutura:** **Render** (API FastAPI) e **Supabase** (persistência opcional e autenticação quando habilitada).
-- **Conta & Autenticação:** **login opcional** — o jogador pode jogar imediatamente sem conta obrigatória, preservando execução e saves locais.
-- **Multiplayer futuro:** escopo estritamente **1x1** (duelo direto sob a mesma arquitetura de `AuthorizedPlayerView` sem vazamento de informação oculta).
-- **Monetização:** não prioritária; o foco do produto permanece em experiência tática limpa, sem pay-to-win ou poluição visual.
+Pages gera um UUID aleatório para cada pedido e o mantém nas tentativas de bootstrap. FastAPI aceita a correlação fornecida pela borda autenticada e gera seu próprio identificador nas demais chamadas. A resposta inclui `X-Request-Id`.
 
-## Perfis e persistência por jogador (Goal 08)
+A API escreve um evento JSON por requisição, com o template da rota ou uma categoria fixa, método, status, latência, código de erro, identificador de release e versão do jogo. A telemetria mantém fora do registro o caminho bruto, a query, os cabeçalhos de autorização, IDs de proprietário, sementes e conteúdo de jogo. Os logs usam a saída padrão. A borda registra métricas nos cabeçalhos existentes, sem coletor externo.
 
-O perfil `web` do Goal 09 usa o mesmo motor e os mesmos contratos de visualização e revisão. Ele vincula cada pedido ao UUID autenticado e executa a operação em uma transação PostgreSQL por jogador. Topologia, segurança e operação web.
+O status registra o código dos cabeçalhos. Se o corpo não chega ao envio final, o evento recebe `error_code: "response_interrupted"`. Para contar respostas 200 concluídas com sucesso, filtre por `status == 200` e `error_code == null`.
 
-O runtime `local` mantém as modalidades históricas e seus caminhos de dados. O runtime `isolated` atende Expedições, Crônicas e Duelo Independente com uma identidade de visitante e snapshots privados por proprietário. A API seleciona o proprietário antes de ler qualquer recurso. Revisões condicionam os comandos de jornada. Os tokens do duelo vinculam cada comando à mão e à decisão correspondentes.
+`Server-Timing` separa a duração da borda (`arcane_edge`), o tempo somado dos pedidos à origem (`arcane_origin`), o número de tentativas (`arcane_attempts`) e o tempo de processamento até os cabeçalhos em FastAPI (`arcane_api`). A Function encaminha a métrica da API quando o identificador da resposta corresponde à requisição. Uma falha anterior à aplicação fica visível nas métricas da borda.
 
-O motor continua autoritativo e a camada HTTP entrega o estado autorizado. No perfil isolado, os sorteios da jornada e do duelo ficam no servidor. Os gerenciadores são recuperáveis a partir de snapshots versionados. A implementação JSON tem um escritor por diretório e faz reconciliação idempotente dos recordes terminais. Configuração e contratos para o Goal 09.
+`GET /api/health` indica saúde do processo. `GET /api/ready` é protegido pela borda, consulta o armazenamento web e identifica release, versão do jogo e versão de regras.
+
+## Registro histórico da publicação web
+
+O plano anterior ao Goal 08 propôs Cloudflare Pages, FastAPI, Render e Supabase, distribuição web gratuita e execução local offline. A beta implementou essa topologia para jogo individual. Multiplayer 1x1 e monetização constavam como limitações de escopo do planejamento. O guia da beta web registra a topologia implantada e as evidências de homologação.

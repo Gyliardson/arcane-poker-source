@@ -13,7 +13,8 @@ export default defineConfig({
   use: {
     locale: 'pt-BR',
     baseURL: process.env.ARCANE_E2E_BASE_URL ?? 'http://127.0.0.1:8015',
-    trace: 'retain-on-failure',
+    // Keep DOM/network snapshots and the failure screenshot without a per-frame recording.
+    trace: { mode: 'retain-on-failure', screenshots: false },
     screenshot: 'only-on-failure',
     viewport: { width: 1366, height: 820 },
   },

@@ -19,13 +19,17 @@ from arcane_poker.config.balance import ARCHETYPE_CONFIGS, RULES_VERSION, PowerI
 from arcane_poker.engine.actions import Action, ActionType, DecisionType, IllegalActionError
 from arcane_poker.lab.engine import LabAuthorizedView, LabMatchEngine, LabMatchState
 from arcane_poker.lab.policies import choose_grimoire_reserve
-from arcane_poker.lab.power_catalog import GRIMOIRE_CONDITION, power_ids, power_spec, power_text_id
+from arcane_poker.lab.power_catalog import GRIMOIRE_CONDITION, GRIMOIRE_VERSION, power_ids, power_spec, power_text_id
 from arcane_poker.lab.variants import (
     get_power_valid_phase_indices,
     get_power_valid_phase_labels,
     resolve_power_condition,
 )
 from arcane_poker.ml.strategic_encoding import Adaptation, DuelDossier
+from arcane_poker.persistence.compatibility import (
+    STRATEGIC_REPLAY_VERSION, UNVERSIONED_JOURNEY_ENGINE_RULES, UNVERSIONED_JOURNEY_RULES,
+    SnapshotProblem, SnapshotReadUnavailable, SnapshotRecovery, replay_trace, require_version, restore_rng, snapshot_object,
+)
 from arcane_poker.persistence.journey_snapshots import JourneySnapshots, JsonJourneySnapshots
 from arcane_poker.progression.artifacts import ARTIFACT_CATALOG, MAX_EQUIPPED_ARTIFACTS, ORDERED_ARTIFACT_IDS
 from arcane_poker.progression.economy import WAGER_CATALOG, compute_duel_payout, reserve_wager, settle_wager
@@ -192,6 +196,8 @@ class _ModeSlot:
     telemetry_flushed: bool = False
     terminal_recorded: bool = False
     empty_revision: str | None = None
+    recovery: SnapshotRecovery | None = None
+    loaded: bool = False
 
 
 class JourneySessionManager:
@@ -210,6 +216,7 @@ class JourneySessionManager:
         self.use_revision_tokens = isolated or local_revision_tokens
         if not isolated:
             self.journey_dir.mkdir(parents=True, exist_ok=True)
+        self.transactional_snapshots = snapshots is not None and isolated
         self.snapshots = snapshots if snapshots is not None else JsonJourneySnapshots(self.journey_dir)
         self.telemetry_file = self.journey_dir / "telemetry.jsonl"
         self.records_store = records_store if records_store is not None else ExpeditionRecordsStore(
@@ -220,15 +227,24 @@ class JourneySessionManager:
             "expedition": _ModeSlot(),
             "chronicle": _ModeSlot(),
         }
-        self._restore_from_disk("expedition")
-        self._restore_from_disk("chronicle")
+        if not isolated:
+            for mode in VALID_JOURNEY_MODES:
+                try:
+                    self._slot(mode)
+                except OSError:
+                    logger.warning("Could not read a local %s snapshot", mode)
 
     def _slot_file(self, mode: str) -> Path:
         m = _validate_mode(mode)
         return self.journey_dir / f"active_{m}.json"
 
     def _slot(self, mode: str = "expedition") -> _ModeSlot:
-        return self._slots[_validate_mode(mode)]
+        m = _validate_mode(mode)
+        slot = self._slots[m]
+        if not slot.loaded:
+            self._restore_from_disk(m)
+            slot.loaded = True
+        return slot
 
     # Backward-compatible default ("expedition") properties for single-run helpers/scripts
     @property
@@ -237,7 +253,7 @@ class JourneySessionManager:
 
     @property
     def run(self) -> Optional[JourneyRunState]:
-        return self._slots["expedition"].run
+        return self._slot().run
 
     @run.setter
     def run(self, value: Optional[JourneyRunState]) -> None:
@@ -245,7 +261,7 @@ class JourneySessionManager:
 
     @property
     def active_match(self) -> Optional[LabMatchState]:
-        return self._slots["expedition"].active_match
+        return self._slot().active_match
 
     @active_match.setter
     def active_match(self, value: Optional[LabMatchState]) -> None:
@@ -284,17 +300,23 @@ class JourneySessionManager:
             try:
                 yield
             except Exception:
-                self._slots[m] = _ModeSlot()
-                self._restore_from_disk(m)
+                if not self.transactional_snapshots:
+                    self._slots[m] = _ModeSlot()
+                    self._slot(m)
                 raise
 
     def revision_token(self, mode: str) -> str:
         m = _validate_mode(mode)
-        slot = self._slots[m]
+        slot = self._slot(m)
+        if slot.recovery:
+            return slot.recovery.revision
         if slot.run is not None:
             return f'"{slot.run.journey_id}:{slot.run.state_revision}"'
         empty = slot.empty_revision or hashlib.sha256(f"{self.journey_dir.parent.name}:{m}".encode()).hexdigest()
         return f'"{empty}"'
+
+    def snapshot_recovery(self, mode: str) -> SnapshotRecovery | None:
+        return self._slot(mode).recovery
 
     def _compile_match_modifiers(self, run: JourneyRunState) -> Tuple[SeatBuildModifiers, SeatBuildModifiers]:
         m0 = compile_seat_modifiers(
@@ -317,17 +339,23 @@ class JourneySessionManager:
     def _restore_from_disk(self, mode: str = "expedition") -> None:
         m = _validate_mode(mode)
         slot = self._slots[m]
+        raw = None
         try:
             raw = self.snapshots.read(m)
             if raw is None:
                 return
-            if raw.get("schema_version", JOURNEY_SCHEMA_VERSION) != JOURNEY_SCHEMA_VERSION:
-                raise ValueError("Unsupported journey snapshot schema")
-            if raw.get("rules_version", RULES_VERSION) != RULES_VERSION:
-                raise ValueError("Unsupported journey rules version")
-            if raw.get("empty_revision"):
-                slot.empty_revision = str(raw["empty_revision"])
+            raw = snapshot_object(raw)
+            require_version(raw.get("schema_version", 1), JOURNEY_SCHEMA_VERSION)
+            require_version(raw.get("rules_version", UNVERSIONED_JOURNEY_RULES), RULES_VERSION)
+            if "empty_revision" in raw:
+                if not isinstance(raw["empty_revision"], str) or not raw["empty_revision"] or "journey_id" in raw:
+                    raise SnapshotProblem("Invalid empty journey revision")
+                slot.empty_revision = raw["empty_revision"]
                 return
+            if raw.get("mode", m) != m:
+                raise SnapshotProblem("Snapshot belongs to another journey mode")
+            require_version(raw.get("engine_rules_version", UNVERSIONED_JOURNEY_ENGINE_RULES), GRIMOIRE_VERSION)
+            require_version(raw.get("replay_version", 1), STRATEGIC_REPLAY_VERSION)
             act_map = ActMapState.from_storage_dict(raw["act_map"])
             build = RunBuildState.from_storage_dict(raw["build"])
             core_offers = [STARTING_CORES[cid] for cid in raw.get("core_offers", []) if cid in STARTING_CORES]
@@ -385,9 +413,7 @@ class JourneySessionManager:
                 match_p0_build_upgrades=tuple(str(b) for b in raw.get("match_p0_build_upgrades", [])),
                 match_p1_artifacts=tuple(str(a) for a in raw.get("match_p1_artifacts", [])),
                 match_p1_hand1_focus=int(raw.get("match_p1_hand1_focus", 0)),
-                match_action_trace=[
-                    (int(entry[0]), dict(entry[1])) for entry in raw.get("match_action_trace", [])
-                ],
+                match_action_trace=replay_trace(raw.get("match_action_trace", [])),
                 match_hand_number=int(raw.get("match_hand_number", 1)),
                 match_opponent_rng_state=raw.get("match_opponent_rng_state"),
                 match_nonce=raw.get("match_nonce"),
@@ -398,7 +424,14 @@ class JourneySessionManager:
 
             match_state: Optional[LabMatchState] = None
             ai_rng: Optional[random.Random] = None
-            if run.stage == JourneyStage.MATCH and run.match_seed is not None:
+            if run.stage == JourneyStage.MATCH:
+                if type(run.match_seed) is not int:
+                    raise SnapshotProblem("Missing or invalid match seed")
+                if self.isolated and ("match_action_trace" not in raw or type(raw["match_hand_number"]) is not int
+                                      or type(raw["match_starting_player"]) is not int):
+                    raise SnapshotProblem("Invalid journey replay coordinates")
+                if run.match_starting_player not in (0, 1):
+                    raise SnapshotProblem("Invalid journey starting player")
                 rules = replace(resolve_power_condition(GRIMOIRE_CONDITION),
                                 transmutacao_precisa_scry_pilot=run.precise_transmutation)
                 mods = self._compile_match_modifiers(run)
@@ -416,21 +449,17 @@ class JourneySessionManager:
                     seat_modifiers=mods,
                 )
                 ai_rng = random.Random(run.match_seed ^ 0xA1B2C3)
-                if run.match_opponent_rng_state is not None:
-                    version, internal_state, gauss_next = run.match_opponent_rng_state
-                    ai_rng.setstate((version, tuple(internal_state), gauss_next))
+                restore_rng(ai_rng, run.match_opponent_rng_state)
 
             slot.run = run
             slot.active_match = match_state
             slot.ai_rng = ai_rng
             slot.telemetry_flushed = run.stage in TERMINAL_OUTCOMES
-        except Exception:
-            slot.run = None
-            slot.active_match = None
-            slot.ai_rng = None
-            if self.isolated:
-                raise OSError("Could not load journey snapshot") from None
-            logger.warning("Could not load a local journey snapshot")
+        except (ValueError, TypeError, LookupError, AttributeError, OverflowError, IllegalActionError) as exc:
+            slot.recovery = SnapshotRecovery.from_error(f"{self.journey_dir}:{m}", raw, exc)
+            logger.warning("Journey snapshot cannot be restored (%s, %s)", m, slot.recovery.kind)
+        except OSError as exc:
+            raise SnapshotReadUnavailable("Could not read journey snapshot") from exc
 
     def _persist(self, mode: str = "expedition") -> None:
         m = _validate_mode(mode)
@@ -454,6 +483,8 @@ class JourneySessionManager:
         payload = {
             "schema_version": JOURNEY_SCHEMA_VERSION,
             "rules_version": RULES_VERSION,
+            "engine_rules_version": GRIMOIRE_VERSION,
+            "replay_version": STRATEGIC_REPLAY_VERSION,
             "journey_id": run.journey_id,
             "seed": run.seed,
             "mode": run.mode,
@@ -558,7 +589,8 @@ class JourneySessionManager:
                 fh.write(json.dumps(record, ensure_ascii=False) + "\n")
             slot.telemetry_flushed = True
 
-    def get_catalog(self, *, precise_transmutation: bool = True) -> dict:
+    @staticmethod
+    def get_catalog(*, precise_transmutation: bool = True) -> dict:
         powers = []
         for pid in power_ids(GRIMOIRE_CONDITION):
             sp = power_spec(pid, GRIMOIRE_CONDITION)
@@ -598,7 +630,7 @@ class JourneySessionManager:
 
     def get_overview(self) -> dict:
         def _preview(mode: str) -> Optional[dict]:
-            run = self._slots[mode].run
+            run = self._slot(mode).run
             if run is None or run.stage in (JourneyStage.VICTORY, JourneyStage.DEFEAT, JourneyStage.VOLUNTARY_END):
                 return None
             return {
@@ -618,13 +650,20 @@ class JourneySessionManager:
         return {
             "expedition": _preview("expedition"),
             "chronicle": _preview("chronicle"),
-            "records": self.get_records(),
+            **self._embedded_records(),
         }
 
     def get_records(self) -> dict:
-        for mode in VALID_JOURNEY_MODES:
-            self._record_terminal(mode)
+        if not self.transactional_snapshots:
+            for mode in VALID_JOURNEY_MODES:
+                self._record_terminal(mode)
         return self.records_store.public_summary(include_seed=not self.isolated)
+
+    def _embedded_records(self) -> dict:
+        try:
+            return {"records": self.records_store.public_summary(include_seed=not self.isolated)}
+        except SnapshotProblem as exc:
+            return {"records": None, "records_issue": exc.kind}
 
     def start_new_journey(self, seed: Optional[int] = None, *, mode: str = "expedition") -> dict:
         m = _validate_mode(mode)
@@ -640,7 +679,8 @@ class JourneySessionManager:
                    else generate_procedural_act_map(chosen_seed, 1, private_seed=self.isolated))
         build = create_starter_build(INITIAL_FRAGMENTS)
 
-        slot = self._slots[m]
+        slot = self._slot(m)
+        slot.recovery = None
         slot.run = JourneyRunState(
             journey_id=secrets.token_hex(8),
             seed=chosen_seed,
@@ -666,7 +706,8 @@ class JourneySessionManager:
 
     def abandon_journey(self, *, mode: str = "expedition") -> dict:
         m = _validate_mode(mode)
-        slot = self._slots[m]
+        slot = self._slot(m)
+        slot.recovery = None
         slot.run = None
         slot.empty_revision = secrets.token_hex(16) if self.isolated else None
         slot.active_match = None
@@ -1539,9 +1580,10 @@ class JourneySessionManager:
 
     def build_payload(self, include_step_events: bool = False, *, mode: str = "expedition") -> dict:
         m = _validate_mode(mode)
-        slot = self._slots[m]
+        slot = self._slot(m)
         if slot.run is None:
             return {
+                **({"snapshot_issue": slot.recovery.kind} if slot.recovery else {}),
                 "active": False,
                 "is_experimental": False,
                 "mode": m,
@@ -1555,7 +1597,7 @@ class JourneySessionManager:
                 "nodes": [],
                 "match": None,
                 "powers_catalog": [],
-                "records": self.get_records(),
+                **self._embedded_records(),
             }
 
         run = slot.run
@@ -1682,6 +1724,6 @@ class JourneySessionManager:
             "fragments_earned_total": run.fragments_earned_total,
             "fragments_spent_total": run.fragments_spent_total,
             "history": list(run.history),
-            "records": self.get_records(),
+            **self._embedded_records(),
             "catalogs": self.get_catalog(precise_transmutation=run.precise_transmutation),
         }

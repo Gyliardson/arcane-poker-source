@@ -167,6 +167,7 @@ test.describe('Arcane Poker v0.5.3 — Cognitive UX, Reading Time & Information 
   test('2. Alternância permanente das 3 opções de leitura (Moderada < Confortável < Deliberada) em Configurações com persistência', async ({
     page,
   }) => {
+    await page.clock.install();
     const totals: Record<string, number> = {};
 
     for (const prof of ['moderate', 'comfortable', 'deliberate'] as const) {
@@ -189,16 +190,20 @@ test.describe('Arcane Poker v0.5.3 — Cognitive UX, Reading Time & Information 
       await page.getByTestId('power-btn-olho_arcano').click();
       await page.getByTestId('opp-card-0').click();
 
-      // Aguarda o início real do playback antes de aguardar o retorno de prioridade ao jogador
+      // Percorre todos os timers de playback para comparar os orçamentos planejados.
+      // Os cenários adjacentes cobrem exposição e agência com o relógio real.
       await expect(page.getByTestId('btn-skip-playback')).toBeVisible({ timeout: 5000 });
+      await page.clock.runFor(30_000);
       await expect(page.getByTestId('btn-skip-playback')).toBeHidden({ timeout: 30000 });
       await expect(page.getByTestId('player-zone')).toHaveClass(/zone-active-me/, { timeout: 6000 });
-      await page.waitForTimeout(240);
 
       const records = await page.evaluate(
         () => (window as any).__arcaneCognitiveTelemetry?.getRecords?.() || [],
       );
       expect(records.length).toBeGreaterThanOrEqual(6);
+      expect(records.map((record: { profileId: string }) => record.profileId)).toEqual(
+        Array(records.length).fill(prof),
+      );
       totals[prof] = records.reduce(
         (acc: number, r: { plannedLegibleMs: number }) => acc + (r.plannedLegibleMs || 0),
         0,

@@ -4,14 +4,6 @@ This file is automatically discovered and loaded by coding agents (including Goo
 
 ---
 
-## 0. Standing Operational Authorization
-
-This policy applies to the current and future Goals within the scope the owner has approved.
-
-- Proceed autonomously with routine, reversible, low-risk work that directly serves the approved Goal. Standing authorization covers files, branches, commits, and PRs; integrating validated changes into `develop`; CI, tests, builds, and staging deployments; staging services, integrations, and dedicated credentials; authorized browser sessions and tools; technical fixes and implementation decisions; documentation and evidence; and disposable test accounts and synthetic data.
-- Request explicit approval when an operation involves a production deploy, rollback, or consequential production change; significant risk to real data; irreversible action; financial cost; a material change to security, permissions, or public exposure that has yet to be approved; a significant scope or product change; or a decision requiring the owner's preference. Honor specific approvals already granted for the same action and scope.
-- Validate decisions with evidence, retain a recoverable checkpoint where useful, and keep staging accounts, data, and credentials separate from production. Continue independent work when owner intervention is required, and group non-urgent requests. Apply the repository's engineering and player-facing gates throughout.
-
 ## 1. Mandatory Pre-Implementation UX Gate
 
 Before designing, creating, or modifying **ANY** player-facing feature — including UI components, layouts, animations, notifications, temporary messages, callouts, banners, audio cues, tooltips, modals, powers, opponents, mechanics, events, menus, tutorials, or rewards — you **MUST**:
@@ -36,7 +28,7 @@ Before designing, creating, or modifying **ANY** player-facing feature — inclu
 Each region owns ONE primary informational responsibility. Never create competing simultaneous text indicators for the same state:
 
 - **Horizontal Priority Divider (`PriorityHorizonRail`)**: sole primary textual source of current priority/turn (`Sua Vez`, `Vez de <Rival>`, `Reação Defensiva`). Must remain visible across `Normal`, `Rápida`, and `Movimento Reduzido` (statically without CSS animation in Reduced Motion).
-- **Phase Stepper (`FLOP -> TURN -> RIVER`)**: sole indicator of current phase progression; accompanied only by the quiet phase-order tracker (`Ordem: 1º ... -> 2º ...`) indicating who opened the phase and whether the next normal action closes it.
+- **Phase Stepper (three classical or five strategic phases)**: sole indicator of current phase progression; accompanied only by the quiet phase-order tracker (`Ordem: 1º ... -> 2º ...`) indicating who opened the phase and whether the next normal action closes it.
 - **Primary Focal Callout (`.focal-stage-lane` / `SpellCastCallout`)**: single predictable location for the current relevant event sentence in natural Portuguese. Never split callouts unpredictably across competing zones or duplicate them with deck pills or opponent action bubbles.
 - **Cards & Deck**: localized spatial effects, persistent tactical badges (`Escudo`, `Âncora`, `Revelada`, `Vista`, `Sob Ameaça`), localized change tags (`Transmutada`, `Reescrita`, `Desorientada`, `Recuperada`, `Bloqueada`, `Prevista`), and private miniature deck predictions (`deck-scry-panel`).
 - **HUD**: persistent numeric resources and statuses (Arcana crystals/deltas, Powers `x/2`, `+Foco`, `Silenciado`, `Sua melhor mão atual`, `Descartes` popover).
@@ -81,10 +73,10 @@ Every audio asset and Web Audio integration MUST obey [`docs/SOUND_DESIGN_GUIDEL
 
 ## 3. Core Project Invariants (Never Violate Without Explicit Approval)
 
-1. **Single Authoritative Rules Engine**: `backend/arcane_poker/engine/` is the sole source of truth. Preserve `RULES_VERSION` compatibility; never alter rules, costs, RNG, or action economy during UX/visual iterations.
-2. **Strict Hidden-Information Isolation**: frontend and RL models consume ONLY viewer-sanitized `AuthorizedPlayerView` and `StepEventDTO[]`. Never expose hidden opponent cards, unseen deck order, or internal seeds.
+1. **Authoritative Backend Rules**: each ruleset has one authority. The classical rules live in `backend/arcane_poker/engine/`. The strategic duel uses `backend/arcane_poker/lab/engine.py`, with journey progression in `backend/arcane_poker/progression/`. Preserve `RULES_VERSION` and strategic replay compatibility. Never alter rules, costs, RNG, or action economy during UX/visual iterations.
+2. **Strict Hidden-Information Isolation**: frontend and RL models consume ONLY viewer-sanitized projections (`AuthorizedPlayerView` or `LabAuthorizedView`) and `StepEventDTO[]`. Never expose hidden opponent cards, unseen deck order, or internal seeds.
 3. **Zero Backend Presentation Delays**: all animation pacing and reading-time waits live strictly in the frontend playback layer. Never `sleep()` in FastAPI or engine code.
-4. **Preserve Art Direction & Offline Autonomy**: keep `Pixel Arcano Clean` (1:1 integer pixel sprites, 9-slice brass frames, offline `@fontsource/*` fonts, local OGG Web Audio assets, zero paid/external runtime APIs).
+4. **Preserve Art Direction & Offline Autonomy**: keep `Pixel Arcano Clean` (1:1 integer pixel sprites, 9-slice brass frames, offline `@fontsource/*` fonts, local OGG Web Audio assets, offline local runtime). The web profile uses the approved hosting, authentication and persistence services. Treat new external runtime dependencies as scope changes.
 5. **Zero Emojis / Emotes**: never insert emojis or informal emotes in source code, comments, UI copy, commit messages, or documentation. Use SVG icons/badges, pixel sprites, or plain text tags (`[OK]`, `[INFO]`, `[ERROR]`).
 6. **Preserve Local User Data & Checkpoints**: never overwrite or corrupt `data/` saves or PPO checkpoints. Run automated tests against isolated temporary `ARCANE_DATA_DIR` directories.
 
@@ -92,7 +84,7 @@ Every audio asset and Web Audio integration MUST obey [`docs/SOUND_DESIGN_GUIDEL
 
 ## 4. Definition of Done & Automated Regression Gates
 
-For every new player-facing interface or significant state, provide a proportionate way to reproduce it in development. Prefer a seed and ordinary game actions. Use a disposable fixture when the state is rare, expensive to reach, or important to review repeatedly. Record the functional contract and evidence at the same checkpoint. Keep development controls and data isolated from player profiles.
+For every new player-facing interface or significant state, provide a proportionate way to reproduce it in development. Prefer a seed and ordinary game actions. Use a disposable fixture when the state is rare, expensive to reach, or important to review repeatedly. Add an Arcane QA Lab entry when available and useful for the review. Record the functional contract and evidence at the same checkpoint. Keep QA controls, data and compiled entry points isolated from player profiles. QA Lab maintenance.
 
 Before considering any frontend, gameplay presentation, or documentation task complete, verify:
 
@@ -107,3 +99,7 @@ Before considering any frontend, gameplay presentation, or documentation task co
    - `e2e/artistic-evolution.spec.ts` (consolidated main 5-phase duel, Sealed Card unseal hygiene, Showdown 2+3 recipes, 4 resolutions, Reduced Motion)
    - `e2e/sound-design.spec.ts` (91-asset manifest integrity, 4-channel volume + mute persistence, multi-domain/AI Lab scenes, Reduced Motion & zero UI+SFX collision)
 5. **Living Documentation**: update `docs/COGNITIVE_UX_GUIDELINES.md`, `docs/DESIGN_SYSTEM.md`, `docs/SOUND_DESIGN_GUIDELINES.md`, `CHANGELOG.md`, and the 4-language READMEs (`README.md`, `README.pt-BR.md`, `README.ja.md`, `README.es.md`) whenever UX or audio architecture changes. Never weaken tests or guidelines merely to make a build pass.
+
+## 5. Documentation Governance
+
+Use `docs/INDEX.md` in the private repository to find current references, runbooks, ADRs and historical reports. Update the index when adding a reference, runbook, new ADR or Goal report. Record lasting architecture decisions in `docs/adr/`, and preserve existing historical paths and links. Private operational evidence stays under `docs/engineering/`. Record new captures and artifacts according to `docs/engineering/REPOSITORY_HYGIENE.md`.

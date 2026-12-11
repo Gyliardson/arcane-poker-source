@@ -1,3 +1,4 @@
+import type { AiEvaluationDTO, AiLabDTO } from '../types/aiLab';
 import type {
   ActionDTO,
   BootstrapDTO,
@@ -58,12 +59,18 @@ async function request<T>(
     }
   }
   if (!res.ok) {
-    if (bounded && res.status >= 500) throw connectionFailure();
     const body = await res.json().catch(() => null) as {
       message_key?: unknown;
       message_params?: MessageParams;
       detail?: unknown;
     } | null;
+    if (bounded && res.status >= 500) {
+      const key = body?.message_key;
+      if (key === 'errors.serverBusy' || key === 'errors.progressUnavailable' || key === 'errors.serviceUnavailable') {
+        throw new ApiConnectionError(key);
+      }
+      throw connectionFailure();
+    }
     const key = typeof body?.message_key === 'string' && body.message_key.startsWith('errors.')
       ? body.message_key : res.status === 401 ? 'errors.sessionExpired' : 'app.requestFailed';
     const Failure = bounded && (res.status === 401 || res.status === 412) ? ApiConnectionError : PlayerMessageError;
@@ -185,9 +192,9 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ choice_id, replace_power_id: replace_power_id ?? null }),
     }),
-  getAiLab: () => request<any>('/api/ai/lab'),
+  getAiLab: () => request<AiLabDTO>('/api/ai/lab'),
   runAiEval: (params: { archetype: string; opponent: string; pairs: number; seed: number }) =>
-    request<any>('/api/ai/evaluate', {
+    request<AiEvaluationDTO>('/api/ai/evaluate', {
       method: 'POST',
       body: JSON.stringify(params),
     }),
@@ -196,12 +203,12 @@ export const api = {
     duelRequest('powers', 'start', { method: 'POST', body: JSON.stringify(params) }),
   getLabCatalog: () => labRequest<LabCatalogDTO>('catalog'),
   getGrimoireCatalog: () => request<GrimoireCatalog>('/api/grimoire/catalog', undefined, true),
-  startGrimoire: async (params: GrimoireStart) => {
+  startGrimoire: async (params: GrimoireStart, replaceUnreadable = false) => {
     if (isolated && !grimoireRevision) await duelRequest('grimoire', 'session');
     return duelRequest('grimoire', 'start', {
       method: 'POST',
       headers: grimoireRevision ? { 'If-Match': grimoireRevision } : undefined,
-      body: JSON.stringify(params),
+      body: JSON.stringify({ ...params, ...(replaceUnreadable && { replace_unreadable: true }) }),
     });
   },
   getDuelSession: (surface: DuelSurface) => duelRequest(surface, 'session'),
@@ -236,8 +243,8 @@ export const api = {
   getJourneyOverview: () => request<JourneyOverviewDTO>('/api/journey/overview', undefined, true),
   getJourneyRecords: () => request<ExpeditionRecordsDTO>('/api/journey/records', undefined, true),
   getJourneySession: journeySession,
-  startNewJourney: (seed?: number, mode: JourneyMode = 'expedition') =>
-    journeyCommand('new', { seed, mode }),
+  startNewJourney: (seed?: number, mode: JourneyMode = 'expedition', replaceUnreadable = false) =>
+    journeyCommand('new', { seed, mode, ...(replaceUnreadable && { replace_unreadable: true }) }),
   abandonJourney: (mode: JourneyMode = 'expedition') =>
     journeyCommand('abandon', { mode }),
   pickJourneyCore: (core_id: string, mode: JourneyMode = 'expedition') =>

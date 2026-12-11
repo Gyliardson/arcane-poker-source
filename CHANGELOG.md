@@ -5,14 +5,47 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Goal 09.3 — Consolidação pós-homologação
+## [Unreleased]
 
-- Os botões esmeralda e carmesim usam a matriz do botão dourado. Eventos e Santuários separam os benefícios e os riscos da ação de confirmação.
+## [0.5.4]
+
+Engineering Excellence (Goal 09.4). Notas preparadas para publicação. A última versão publicada é `0.5.3`.
+
+### Added
+
+- A versão do produto tem uma fonte única e projeções verificáveis. Os manifestos de novos builds e a API distinguem a versão do produto das versões de regras.
+- A API e o proxy correlacionam requisições e registram tempos por estágio. A CI mede cobertura de linhas e ramos na execução existente com PostgreSQL descartável.
+- O processo de release registra o par Pages/API verificado, permite retomar operações interrompidas e pode reconstruir o fallback a partir de um artefato privado conferido. A distribuição de código seleciona os arquivos públicos, registra digests e prepara o SBOM e a atestação.
+
+### Security
+
+- A leitura de checkpoints clássicos usa o modo restrito do PyTorch e preserva a compatibilidade com os valores históricos de arquétipo.
+- A exclusão de conta bloqueia gravações concorrentes do titular entre instâncias e mantém a operação recuperável após falha do provedor de identidade ou reinicialização.
+
+### Fixed
+
+- O Duelo Independente retoma saves históricos do Grimório. Uma partida ilegível pode ser substituída após confirmação, com as outras modalidades acessíveis.
+- O serviço separa limites de entrada para visitantes e jogadores autenticados. O proxy preserva a indicação de sobrecarga e o prazo de nova tentativa. A exclusão de conta devolve a conexão ao banco antes da chamada ao provedor de identidade.
+
+## [0.5.3-goal09.3] - 2026-12-06
+
+### Goal 09.3 — Publicado em 2026-12-06
+
+- A beta web publicou a harmonia visual e funcional do Goal 09.3, incluindo o arraste integral do Grimório, a leitura 2+3 no Showdown e o acabamento HF-13.1.
+- A página Sobre serve a licença PolyForm Noncommercial 1.0.0, o aviso histórico MIT e os créditos de terceiros. A distribuição source-available corresponde ao snapshot `0.5.3-source.3`. [Sobre](https://arcanepoker.pages.dev/about) · [Snapshot público](https://github.com/Gyliardson/arcane-poker-source/commit/5fcf0d4871b1bc9fdd20477b5a7c3d8ed6015da9).
+
+### Goal 09.3 — HF-13.1
+
+- Os botões esmeralda e carmesim derivam da matriz chanfrada dourada. As cores indicam ação primária, opção favorável ou escolha de risco, conforme o contexto.
+- Os cards de Eventos e Santuários separam benefícios e contrapartidas da confirmação. [Design System](docs/DESIGN_SYSTEM.md).
+
+### Goal 09.3 — Consolidação pós-homologação
+
 - O Grimório aceita arraste por toda a placa no duelo independente, no preparo e na gaveta do mapa.
 - A Proposta C integra o Showdown real com as combinações e o motivo autorizados pelo motor.
 - Os botões da conclusão de ato seguem os eixos dos painéis em desktop.
 
-## Goal 09.3 — Post-homologation artistic refinement (`HF-01` to `HF-12`)
+### Goal 09.3 — Post-homologation artistic refinement (`HF-01` to `HF-12`)
 
 - Refined `ChoicePicker` / `ChoiceDialog` (`HF-01`, `HF-02`) with context-fit modal proportions (`compact` 440px language sheet with engraved `PT`/`EN`/`ES` crests; `cards` 2-column suggested formation picker with real average Arcana cost and `4+2` miniature `PowerSigil` preview strip) while preserving full keyboard, touch, modality, and i18n contracts.
 - Unified Grimoire Power Cards (`HF-03`, visual preparation for `HF-06`) across `GrimoireSetup`, `JourneyPrepScreen`, and the `JourneyMapScreen` drawer, eliminating the card-inside-card whitish inner box and double hover frame in favor of a single cohesive plate with recessed circular sigil well, subtle grip mark, and whole-card drag/drop target states ready for Codex's upcoming full-card drag-and-drop stage.
@@ -20,15 +53,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed the redundant orphan `Menu principal` topbar on Journey connection recovery (`HF-05`) and aligned loading/error thresholds onto a cohesive centered chamber preserving all retry and exit actions.
 - Replaced generic risk dots in Events and Shrines (`HF-08`, `HF-09`) with bespoke octagonal arcane seals (`ChoiceRiskSeal`), unified chamfered double-beveled metallic craftsmanship across gold, emerald, and crimson CTA buttons (`HF-07`, `HF-08`, `HF-09`), and locked sibling choice card tracks via CSS `subgrid` across `pt-BR`, `en`, and `es-419`.
 - Elevated the Act Complete next-domain parchment (`HF-11`) into a Travel Grimoire Page featuring `DomainWatermarkCrest`, editorial title/subtitle hierarchy, real next-domain law, and color-coded fragment/vitality callouts with zero invented data, fitting cleanly within `1366x820`.
+- Built three fully rendered, interactive, QA-only Showdown proposals (`HF-10`: Proposal A — Horizontal, Proposal B — Vertical, Proposal C — Livre) under `frontend/qa/showdown/` sharing identical deterministic scenarios (`canonical`, `tiebreaker`, `final_victory`, `tie`), illuminated `2+3` Rule parchment disclosure, and `0` running animations under Reduced Motion without modifying `ShowdownVerdictModal.tsx` or production bundles. Post-homologation report.
 
-## Goal 09.3 — Final functional refinement
+### Goal 09.3 — Final functional refinement
 
 - Added themed selection dialogs, keyboard navigation and independent Codex scrolling.
 - Added medallion drag and drop to the Grimoire alongside its existing selection controls.
 - Put the evaluator's deciding factor and both hands' used cards together in the Showdown, with the optional Grimoire choice before the detailed board.
 - Refined recovery messages, the 16 px Arcane Transposition sigil and historical audio licensing notices.
 
-## Goal 09.3 C.4.4 — Final artistic refinement
+### Goal 09.3 C.4.4 — Final artistic refinement
 
 - Introduced a transversal adaptive spatial grammar (`PT-19`, `PT-15`) with fluid focused/wide stage tracks (`--vh-stage-focused`, `--vh-stage-wide`), stage-aligned topbar on desktop/ultrawide (`>= 960px`) preserving mobile wrap (`390x844`), optical vertical framing (~46% axis) across Journey chambers and the Cartographer's Atlas, and topbar-compensated centering for `ConnectionErrorPanel`.
 - Elevated Exploration Maps (`PT-17`, `PT-18`, `PT-27`) with structurally distinct non-color domain architecture (Act I Gothic cloister arches & 8-point compass rose, Act II graduated brass astrolabe & inclined orbits, Act III jagged obsidian chasms & floating monoliths), double-stroke ley-lines with Reduced-Motion-safe exploration sparks and selection reticle, and a scannable fluid-width Parchment Dossier with framed chamber notes, labeled rival powers, and a `4+2` Grimoire separator.
@@ -36,26 +70,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Unified Rewards and Reliquary (`PT-23`) into an equal-luminance walnut-obsidian Spoils Table family with a burnished-amber wash and inlaid vellum crystal pedestal for Provisions, removing visual bias against the other archetypes.
 - Redesigned `ActSealArchArt` (`PT-29`) into a clear Gothic portal opening onto the next domain's horizon behind a cleanly parted circular Guardian Seal with a cracked crown, structured Act Complete into a `3+1+2` Grimoire Rack with circular relic sockets, reorganized Victory/Defeat/Withdrawal into a row-aligned side-by-side Initial vs. Final evolution ledger, switched `FragmentShardIcon` to surface-aware `currentColor` (antique bronze on parchment), and replaced generic triangle/`>>` CTA glyphs with cohesive arcane navigation icons (`PlayIcon`, `ChevronsRightIcon`). Final report and Codex handoff.
 
-## Goal 09.3 C.4.3 — Comprehensive artistic refinement
+### Goal 09.3 C.4.3 — Comprehensive artistic refinement
 
 - Refined Settings and Codex (`PT-01`) with balanced internal padding, recessed audio fader tray, walnut-and-brass sanctuary framing, and an integrated burnished-gold keyboard focus ring on `[data-dialog-focus]` headings.
 - Elevated Starter Core selection (`PT-06`) and Initial Power Draft (`PT-04`) into paired Ivory Parchment crests/rules folios and Emerald Felt sockets while preserving 100% of the C.4.2 5-track `subgrid` alignment and mobile non-clipping contracts across `pt-BR`, `en`, and `es-419`.
 - Redesigned the Exploration Map (`PT-05`) across all three domains (Emerald Cloister, Amber Observatory, Amethyst Abyss) and Chronicles into a domain-lit walnut Cartographer's Table with a larger map canvas, Warm Ivory Parchment Field Dossier, high-contrast walnut rival specimen card, zero empty CTA gap, and recessed Emerald Felt 3+1+2 Grimoire strip; fixed QA Lab direct act-2/act-3 map scenario relocation.
 - Balanced Pre-Combat Preparation (`PT-08`) column geometry across Standard, Elite, and Guardian encounters, upgraded `.jrs-tag` (`APRIMORAMENTO`, `GUARDIÃO`, `CONTRAJOGO`) on parchment to high-contrast dark ink seals, sculpted brass relic sockets, removed dead vertical stretch in lean Merchant stock (`C3-06`), enriched Fractured Veil Rift SVG scenography, and aligned Victory/Defeat ceremony banners and cards. Coverage matrix and handoff.
 
-## Goal 09.3 C.4.1 and C.4.2 — Interactive QA and playtest fixes
+### Goal 09.3 C.4.1 and C.4.2 — Interactive QA and playtest fixes
 
+- Added a disposable local QA Lab with scenario entry, legal autoplay, checkpoints and a Windows launcher.
 - Kept Showdown rules readable within the active verdict and aligned initial spell offers using content-driven tracks.
 - Clarified the source-available licensing scope, preserved historic MIT and third-party notices, and added distribution checks. Playtest handoff.
 
-## Goal 09.3 C.3 — Independent review
+### Goal 09.3 C.3 — Independent review
 
 - Made the Grimoire medallion picker a modal with contextual focus restoration and one shared slot exchange.
 - Kept compact reward choices and the merchant balance within their chambers, restored the candle sprite's native proportions and loaded journey styles with the journey.
 - Preserved error-text contrast on parchment and restored touch access to the close buttons in compact Settings and Codex dialogs.
 - Recorded the independent review and per-ID evidence coverage.
 
-## Goal 09.3 C.1 e C.2 — Visual Harmony & Game UX Implementation
+### Goal 09.3 C.1 e C.2 — Visual Harmony & Game UX Implementation
 
 - Introduced the 7-material visual grammar (`tokens.css`, `visualHarmony.css`) and Portal-grade architectural SVG scenography (`ChamberScenography.tsx`) while preserving the Portal do Véu and Duel Table anchors intact.
 - Redesigned Grimoire Setup and Journey Duel Preparation into paired Parchment Rival Dossiers and Emerald Felt workbenches, adding a click-to-open Visual Medallion Picker synced with accessible native controls.
@@ -64,47 +99,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reworked Rewards into "A Mesa do Espólio" (4 physical object archetypes covering power, forged upgrade anvil, velvet reliquary, and parchment provisions voucher), Act Completion with a domain-reactive Shattered Seal Arch, and emotionally distinct Victory, Voluntary Return, and Defeat chronicles.
 - Harmonized Account/Visitor modal (with semantic crimson destructive confirmation), Journey Restart confirmation, Veil Threshold loading and connection recovery panels, Settings, Codex, Dev Archive, and Classic Campaign screens with zero running CSS animations in Reduced Motion. Implementation report.
 
-## Goal 09.3 C.0 — Integration readiness
+### Goal 09.3 C.0 — Integration readiness
 
 - Kept recoverable action errors accessible inside blocking duel decisions and the journey map drawer.
 - Added a reproducible review of the sealed visual baseline and a technical handoff for the artistic implementation.
 
-## Goal 09.3 B.1 — Functional UX and accessibility
+### Goal 09.3 B.1 — Functional UX and accessibility
 
 - Made the Portal’s modes and utilities reachable by touch in a narrow viewport and kept route captions inside the map.
 - Applied native modality, keyboard focus containment and contextual focus restoration to settings, the Codex, account, the map drawer and duel overlays. Moved the equipped-power rules into a scrollable consultation.
 - Added a localized confirmation before restarting a journey and exposed selected contracts and reaction context to assistive technology. Evidence and verification.
 
-## Goal 09.2 — Editorial quality and localization
+### Goal 09.2 — Editorial quality and localization
 
 - Added Brazilian Portuguese, English, and Latin American Spanish catalogs, browser language detection, and an in-game language preference. [Localization and maintenance](docs/INTERNATIONALIZATION.md).
 - Revised interface, combat, rules, and journey copy. Corrected the strategic duel phase order and Sealed Card opening in the Codex. [Editorial guide](docs/EDITORIAL_GUIDE.md).
 - Added locale-neutral message keys to authorized game views and error responses. Catalog checks track coverage, ICU arguments, and source revisions. Integration evidence.
 
-## Goal 09.1 — Production stabilization
+### Goal 09.1 — Production stabilization
 
 - Emit web fonts as same-origin files under the existing Content Security Policy. Initialize Web Audio from a trusted browser gesture. Production verification.
 
-## Goal 09 — Web beta preparation
+### Goal 09 — Web beta preparation
 
 - Added a web runtime with Supabase identity, transactional PostgreSQL saves and conditional game commands. The local JSON runtime remains available.
 - Added the Portal account panel, a bounded connection screen, privacy and credits, and an HTTPS API proxy for Cloudflare Pages. The optional Google link preserves the visitor's own progress.
 - Bounded web entry across browser tabs and session recovery, added timing for the first API request, and documented the desktop recommendation in the beta information page.
 - Added a Render Free Blueprint and documented restricted deployment, quotas, deletion, backups and rollback. Web release status.
 
-## Goal 08 — Production readiness
+### Goal 08 — Production readiness
 
 - Added an isolated profile for Expeditions, Chronicles and Independent Duel, with private preferences, progress and records. Development tools stay in the local profile.
 - Added revision checks, versioned atomic snapshots, write-failure recovery and idempotent terminal records. The existing connection panel resumes the confirmed game state after an interrupted response.
 - Split the frontend bundle by screen, included distribution notices and pinned the minimal runtime. NumPy and PyTorch remain available through the optional training profile. Configuration and release handoff.
 
-## Goal 07.3 — Frontend stabilization
+### Goal 07.3 — Frontend stabilization
 
 - Kept rival relics, statuses and power indicators within the rival HUD in crowded duels. Guardian rules and observed powers share a keyboard-accessible panel below the phase band.
 - Applied preference changes immediately, saved them in the order entered, and restored the last confirmed state on a failed save.
 - Extended Chromium coverage for real hit testing, dynamic resize, a smaller viewport equivalent to browser zoom, and a delayed settings response. Audit report.
 
-## Goal 07.1 — Full Product Experience Overhaul, Macro UI Redesign & Cohesion Pass
+### Goal 07.1 — Full Product Experience Overhaul, Macro UI Redesign & Cohesion Pass
 
 - Overhauled the global meta-game atmosphere (`frontend/src/styles/overhaul.css`) to bring every non-duel screen into the candlelit dark-wood, emerald/amber/amethyst baize-felt, and cast-brass tabletop identity of the Duel Arena, with staggered entrance choreography (`anim-stagger-1..6`), tactile hover/selection feedback, and strict `0` running CSS animations under `Movimento Reduzido`.
 - Redesigned `MainMenu.tsx` from a floating box into a full-viewport brass-framed sanctuary portal with a top 3-button utility ribbon, 3 expressive Mode Portal cards (`Expedições`, `Crônicas`, `Duelo Independente`), interactive candlelit astrolabe card diorama with 4 school seals, hover-reactive ambient illumination, and an engraved bottom campaign ledger fitting all 4 desktop resolutions with `0px` vertical overflow.
@@ -116,7 +151,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Redesigned `JourneyRewardScreen`, `JourneyEventScreen`, `JourneyMerchantScreen` (balanced 4-column bazaar grid with `0px` overflow), `JourneyActCompleteScreen`, `JourneyEndScreen` (KPI strips + localized `core_id` via `arcaneText.ts`), and added live brass track fills to `SettingsModal.tsx` audio sliders.
 - Captured reproducible Before/After proof (`scripts/capture_goal07_1_audit.mjs`, `scripts/build_goal07_1_comparisons.py`, 14 comparison boards + motion video/frames in `reports/goal07_1/`) and verified `202/202` pytest, clean `npm run build` (226 modules), and `41/41` Playwright E2E checks.
 
-## Goal 07 — Product Experience, Artistic Identity & Visual Polish
+### Goal 07 — Product Experience, Artistic Identity & Visual Polish
 
 - Consolidated 9 approved-with-caveat / unrated optional Goal 06.2 audio assets as provisional production defaults (`scripts/consolidate_goal07_audio.py`, preserving `showdown_lose__v062_csound_alt.ogg`, all 10 Goal 06.1 picks, 8 definitive cues, and 5 beds bit-exact).
 - Built reproducible visual audit & asset comparison pipelines (`scripts/capture_goal07_audit.mjs`, `scripts/build_goal07_asset_sheets.py`, `scripts/build_goal07_comparisons.py`) spanning `1440x900`, `1366x820`, `1280x720`, `1024x768`, and `Reduced Motion`.
@@ -125,7 +160,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Elevated non-duel workbenches, progression screens, and ceremonies: transparent `<dialog>` 9-slice framing, redesigned `GrimoireSetup` workbench with `ArchetypeEmblem` rival dossier and recessed school-coded slots, custom brass `.audio-slider` controls in `SettingsModal`, harmonized buttons in `DevArchiveModal`, `arcaneText.ts` Portuguese label normalization, wrapped Merchant badges without overflow, Arcana cost crystals on Starting Core cards, risk-toned Event choice cards, Showdown hand vs final verdict tiers fitting cleanly at `1280x720`/`1024x768` without inner scrolling, and semantic Victory/Withdrawal/Defeat Expedition end tones.
 - Verified `202/202` pytest, clean `npm run build` (225 modules), `41/41` Playwright E2E across all 12 specs, `37/37` zero-error `after` screens, living multilingual docs, and packaged `ArcanePoker-Goal07-ProductExperiencePolish.zip` into Downloads.
 
-## Goal 06.2 — Complete Sonic Identity & Human Feedback Consolidation
+### Goal 06.2 — Complete Sonic Identity & Human Feedback Consolidation
 
 - Preserved the owner's structured Goal 06.1 feedback untouched (`docs/feedback/arcane_poker_audio_feedback_v061_original.json`), consolidated and SHA-256-locked all **10 approved Goal 06.1 picks** in `docs/AUDIO_APPROVED_SELECTIONS.json` (promoting `phase_convergencia`, `phase_river`, `power_pacto_arcano`, and `pact_recovery` to `crystalline` by byte-copy), and built a full 91-asset remediation inventory (`reports/goal06_2/INVENTARIO_REMEDIACAO.md` & `.json`).
 - Expanded the zero-truncation **Csound 6.18 + Python/SciPy** D-Dorian production pipeline across the catalog (Checkpoints 02–05), remediating **59 canonical assets** (`22` powers/resources/reactions, `14` cards/sealed/pass/grimoire/UI micro-interactions, `12` guardians/showdown/journey outcomes, `11` exploration/commerce/sanctuary/relics/forge) while preserving **all 22 locked Goal 06 assets bit-for-bit** (including 8 definitively approved foley/music/menu assets, 6 approved-with-caveat canonical assets accompanied by optional alternatives, 5 unrated ambient/music beds, and 3 unrated missing cues with optional candidates).
@@ -134,7 +169,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Upgraded **Arcane Audio Lab (`/?view=audiolab`, v0.6.2)**: fixed the legacy `preferredVariant: 'ritualistic'` default bug, added JSON feedback import with schema/ID validation, separated historical Goal 06.1 notes from pending v062 evaluation, added 9 quick filters, real playback context cards with actual game screenshots (including honest legacy alias disclosure for `ambient_arcane_table` and standby note for `ui_hover`), one-click audition over `music_duel.ogg`, and 9 contextual gameplay simulators.
 - Completed 91-asset acoustic validation, comparative waveform/RMS/spectrogram plots (`reports/goal06_2/plots/`), extended pytest + Playwright E2E regression suites, synchronized gameplay A/V captures, and an organized Downloads evaluation package.
 
-## Goal 06.1 — Original Sound Design & Acoustic Quality Remediation
+### Goal 06.1 — Original Sound Design & Acoustic Quality Remediation
 
 - Audited all 91 Goal 06 audio assets and proved exact pipeline truncations (`71/84` non-loop assets sliced pre-resample in `_load_src`, `13/84` truncated silently in `_mix_into`, `53/84` clipped by `_room_glue`'s 140 ms pad vs. 257 ms max reflection tap) plus verified the actual acoustic keys of approved music (`music_duel.ogg` in **D Dorian** `96.1%` diatonic with B natural; `music_exploration.ogg` in **C Natural Minor / Eb Major**).
 - Built a zero-truncation offline production engine (`scripts/arcane_sound_engine.py`, `scripts/build_goal06_1_audio.py`) combining **Csound 6.18** physical modal/FM/pluck/`reverbsc` synthesis with Python/SciPy dynamic mixing and full FFT chamber convolution (zero runtime dependency).
@@ -143,21 +178,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Built **Arcane Audio Lab (`/?view=audiolab`, `.\start-dev.ps1 -AudioLab`)** with 91-asset browsing/filtering/search, loudness-matched A/B playback (Current vs. Archived Goal 06 vs. 3 Candidates), independent Ambience/Music bed mixing, 5-Phase / Priority / Pacto sequence simulators, persistent owner ratings, and structured JSON feedback export.
 - Upgraded `docs/AUDIO_PROVENANCE_MANIFEST.json` (`schema_version 1.1`), `docs/THIRD_PARTY_AUDIO_LICENSES.md`, `docs/SOUND_DESIGN_GUIDELINES.md`, `AGENTS.md`, `docs/DESIGN_SYSTEM.md`, comparative waveform/RMS/spectrogram plots (`reports/goal06_1/plots/`), and comprehensive Goal 06.1 technical & human-evaluation reports (`reports/goal06_1/`).
 
-## Goal 06 — Professional Sound Design
+### Goal 06 — Professional Sound Design
 
 - Replaced the 39 pure-DSP v0.5.0 sounds with 91 layered, room-glued, Vorbis-encoded OGG assets (`manifest.json`) grounded in 21 curated `CC0-1.0` and `CC-BY-3.0` foley/instrument libraries (`docs/AUDIO_PROVENANCE_MANIFEST.json`, `docs/THIRD_PARTY_AUDIO_LICENSES.md`) plus complementary D-Dorian/D-Minor harmonic layers generated cleanly via `scripts/build_sound_design.py`, while archiving historical v0.5.0 assets in `assets/audio_legacy_v050/`.
 - Delivered distinct sonic identities across all 18 Arcane Powers, all 6 Guardians (`StepEventDTO.guardian_ability_id`), the 5 duel phases, `Carta Selada` unseal ceremony, Showdown verdict/reveal, and the full Roguelike Expedition/Chronicle progression (Map, Travel, Merchant, Sanctuary, Events, Relics, Upgrades, Wagers, Act Transitions, Victory/Defeat).
 - Upgraded `AudioEngine.ts` with a dual-bus dynamics compressor + brickwall limiter (`-1.2 dBFS`), priority voice stealing (`MAX_CONCURRENT_SFX = 16`), round-robin high-frequency foley pools preserving canonical telemetry, seamless crossfaded multi-domain ambiences (`ambient_menu`, `ambient_emerald`, `ambient_amber`, `ambient_amethyst`), an independent optional `music_volume` channel (`music_exploration`, `music_duel`) persisted in `UserSettings` & `SettingsModal`, and removal of UI+SFX click collisions on direct duel actions.
 - Codified permanent sound design governance in `docs/SOUND_DESIGN_GUIDELINES.md`, cross-linked in `AGENTS.md`, `DESIGN_SYSTEM.md`, and `COGNITIVE_UX_GUIDELINES.md`, alongside automated integrity (`tests/test_audio_assets.py`), Playwright runtime (`frontend/e2e/sound-design.spec.ts`), and before/after synchronized A/V validation (`reports/goal06/VALIDACAO_E_METRICAS.md`).
 
-## Goal 05 — Strategic Intelligence and Ecosystem Balance
+### Goal 05 — Strategic Intelligence and Ecosystem Balance
 
 - Added a local, masked PPO environment for complete strategic MD5 duels, with authorized observations, reserve choices, versioned checkpoints and reproducible CPU resume.
 - Compared the strategic pilot with the Goal 04 heuristics, random and passive opponents, and strategic checkpoints across an independent 8-policy round-robin matrix. The pilot remains available in the development CLI while Journeys use the eight heuristic styles with fallback protection.
 - Added orthogonal competence levels (`iniciante`, `tatico`, `veterano`) preserving all eight decision styles, softening the introductory Claustro curve in Chronicles and scaling Act progression in Expeditions.
 - The Journey Merchant preserves currency and free rerolls when a refresh would reveal no different offer. The reason appears in the merchant's action area.
 
-## Goal 04 — Guardians, Chronicles & Endless Challenges
+### Goal 04 — Guardians, Chronicles & Endless Challenges
 
 - Eight rival decision styles use authorized cards, Arcana, score and observed powers to adjust casting, defense and reserve swaps. Nine elites combine upgrades and artifacts with visible preparation advice.
 - Six Guardians have bounded signatures with distinct triggers and counterplay. The opponent crest shows whether the signature is available this hand.
@@ -165,7 +200,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The First Crossing now spans the Claustro, Observatório and Abismo, with four MD5 duels on the shortest winning route. Earlier Chronicle saves retain their original ending.
 - New journey saves enable the private top-or-bottom choice in Precise Transmutation. The primary launcher checks the menu, journey and laboratory routes before opening the browser.
 
-## Goal 03 — Arcane Exploration, Procedural Worlds, Chronicle I & Navigation Consolidation
+### Goal 03 — Arcane Exploration, Procedural Worlds, Chronicle I & Navigation Consolidation
 
 - **Authoritative Branching Map Engine & Procedural World Generation (`map_models.py`, `map_generator.py`, `enemies.py`)**:
   - Evolved `JourneyNode` and `JourneyStage` (`MAP`, `ACT_COMPLETE`, `VOLUNTARY_END`) with 10 node kinds (`duel`, `elite`, `boss`, `merchant`, `sanctuary`, `event`, `relic`, `preparation`, `mystery`, `challenge`), strict backend-enforced path connectivity, anti-spoiler visibility sanitization, and non-revisitable completed nodes.
@@ -179,7 +214,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Isolated `Transmutação Precisa` Pilot (`actions.py`, `variants.py`, `lab/engine.py`, `GameTable.tsx`)**:
   - Added an isolated, default-off (`transmutacao_precisa_scry_pilot = False`) candidate refinement allowing `Transmutação Precisa` to keep or send the observed top-deck card to the bottom during spell resolution (`docs/TRANSMUTACAO_PRECISA_INVESTIGATION.md`).
 
-## Goal 02 — P03 Homologation & Experimental Roguelike Progression/Economy (P04/P05)
+### Goal 02 — P03 Homologation & Experimental Roguelike Progression/Economy (P04/P05)
 
 - **P03 Strategic Duel Homologated (`backend/arcane_poker/lab/`, `MainMenu.tsx`, `StrategicLabScreen.tsx`, `ShowdownVerdictModal.tsx`)**:
   - Promoted the 6-slot (`3+1+2`) Strategic Duel with all 18 powers, Investida V2, MD5, 5 phases, Sealed Card, `2+3`, persistent Arcana, and reusable `Concentrar` to the primary clean experience (`Jogar Duelo Estratégico` / `/?view=grimoire`), separating diagnostic selectors/seeds into `/?view=grimoire-lab` while preserving Classic Campaign and historical P02/lab saves.
@@ -193,50 +228,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Decoupled expanded run power collection (max 12) from the active 6-slot duel grimoire with out-of-duel swapping, selling, 4-axis post-duel rewards, bounded anti-waste rerolls (max 2), and safe skipping (`+15 Fragmentos`).
   - Introduced `Fragmentos Arcanos` run currency distinct from in-duel `Arcana`, transparent optional Risk Contracts, between-acts Sanctuary choices, atomic Merchant buy/sell/reroll operations, and a playable 7-node experimental journey (`/?view=journey`).
 
-## P03.4 integrated playtest candidate
+### P03.4 integrated playtest candidate
 
 - The Strategic Duel offers eight suggested formations, a reproducible open-seed mode and 18 powers in a six-slot grimoire.
 - Added Investida V2 at 1 Arcana in Despertar and 2 in Revelação, with a mandatory replacement and an authorized top-deck prediction. The original Investida and isolated prices for Oráculo and Âncora remain selectable.
 - Updated rival decisions for preparation, observed threats, physical swaps, resource carryover and reserve adaptation. Added paired telemetry and a playtest guide.
 - Synchronized the Sealed Card indicator, corrected the Escolha Arcana cast count and kept the four-power dock stable during defense.
 
-## P03.2C experimental
+### P03.2C experimental
 
 - Added Transposição Arcana to complete the 18-power catalog. It swaps physical cards of the same rank during Convergência or Ascensão and costs 3 Arcana once per hand.
 - The defense prompt offers the applicable wards for one payment. The public result shows the new community card, and each player retains the predictions and reads supported by their own information.
 
-## P03.2B experimental
+### P03.2B experimental
 
 - Added Pacto Arcano, Marca do Destino and Dissipação to the Strategic Duel. The new rules profile tracks the scheduled Arcana credit, pending marks and individual removable effects in replay.
 - Added power medallions, card and Arcana indicators, and a manual effect selector. Previous grimoire saves retain their recorded catalog.
 
-## P03.3 experimental
+### P03.3 experimental
 
 - Added the Strategic Duel with a versioned six-power grimoire, four active slots, two reserves and optional adaptation between hands.
 - Added private confirmations, a two-hand lock after a swap, deterministic recovery and a rival dossier with observed-power history.
 - The Power Lab now lets players replace a power directly in its slot. The P02 duel, classic campaign and historical lab saves retain separate entry points.
 
-## P03.2A experimental
+### P03.2A experimental
 
 - Added a versioned Power Lab with playable Investida Arcana and Catalisador, a P02 control and isolated cost conditions.
 - Added viewer-scoped threat announcements, private pending choices and an explicit open-reproduction mode. The experimental save keeps its rules and resumes pending decisions.
 - Kept the P02 duel and Classic Campaign on their existing rules and save files. Added paired simulations and a physical-card specification for Transposição Arcana.
 
-## Strategic Power Design P03.1 (experimental) - 2026-11-25
+### Strategic Power Design P03.1 (experimental) - 2026-11-25
 
 - Documented the twelve powers in the five-phase duel, a proposed eighteen-power catalog, and the approved six-power grimoire with three fixed, one adaptable and two reserve slots.
 - Added reproducible P02 baselines for resource use, casting opportunities and defensive reactions by matchup. The experimental proposals are specified for review and the playable rules remain P02. Review package.
 
-## Duel Structure & Arcana Economy P02 (experimental) - 2026-11-25
+### Duel Structure & Arcana Economy P02 (experimental) - 2026-11-25
 
 - The primary Arcane Duel uses MD5. Tied hands give no wins. The duel ends drawn after eight hands if neither side reaches three wins.
 - Both sides start a duel with 4 Arcana, carry their remainder into the next hand and recover up to 3 within a capacity of 5. Concentrar is reusable and spends any active Foco in the recommended profile.
 - The main duel and variant lab have independent saves. Historical lab sessions keep their original settings. Reloading a newly dealt hand restores its opening balance and opponent RNG.
 - The lab compares MD3 and MD5, Arcana reset and carryover, and three concentration rules. The scoreboard and Arcana Conduit show the active format and effective recovery. The opponent policy accounts for future balances and risk of elimination.
 
-## Artistic Evolution P01.2 (experimental) - 2026-11-24
+### Artistic Evolution P01.2 (experimental) - 2026-11-24
 
-### Added
+#### Added
 - **Consolidated Primary 5-Phase Duel Experience & Separated Variant Lab (`App.tsx`, `MainMenu.tsx`, `StrategicLabScreen.tsx`)**:
   - Elevated the human-approved 5-phase structure (`Despertar -> Revelação -> Convergência -> Ascensão -> Destino`, 3 private cards with 1 Sealed Card opening at Convergência, 2->6 community cards, exact `2+3`, reusable powers, preserved reaction windows) to the clean primary CTA **`Jogar Duelo Arcano`** (`/?view=duel`), with a clean player-facing topbar (`Grimório`, `Regras`, `Novo Duelo`, mute, `Opções`) and zero hypothesis-comparison clutter.
   - Preserved the stable `v0.5.3` campaign (`Campanha Clássica`, saves, rules) untouched and separated all P01/P01.1 comparative variants, toggles, scenarios, and telemetry into **`Laboratório de Variantes (P01)`** (`/?view=lab`).
@@ -250,7 +285,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Permanent Artistic Governance, Future Game Design Roadmap & E2E Coverage (`AGENTS.md`, `docs/DESIGN_SYSTEM.md`, `docs/GAME_DESIGN_GUIDELINES.md`, `docs/COGNITIVE_UX_GUIDELINES.md`, `docs/ARTISTIC_EVOLUTION_P012.md`, `frontend/e2e/artistic-evolution.spec.ts`)**:
   - Incorporated permanent artistic governance principles into `AGENTS.md` and `docs/DESIGN_SYSTEM.md`, registered future roguelike Arcana economy progression and experimental variants as alternate modes in `docs/GAME_DESIGN_GUIDELINES.md` (without fixing numeric values), and added Playwright E2E regression tests (`artistic-evolution.spec.ts`).
 
-## Strategic Lab P01.1 (experimental) - 2026-11-24
+### Strategic Lab P01.1 (experimental) - 2026-11-24
 
 - Hybrid variants allow repeat casts by default. Individual and global limits can be restored independently in the lab. Original retains the v0.5.3 limits.
 - Added the Concentrar, Presságio and Transmutação scenario and a paired benchmark with a pass-only reference for each deal.

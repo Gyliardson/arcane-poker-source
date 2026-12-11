@@ -178,15 +178,20 @@ def test_terminal_record_reconciles_after_interruption(tmp_path, monkeypatch):
     assert JourneySessionManager(tmp_path).get_records()["total_expeditions_finished"] == 1
 
 
-def test_corrupt_isolated_snapshot_is_preserved(tmp_path, isolated_app):
+def test_incompatible_isolated_snapshot_is_preserved(tmp_path, isolated_app):
     client = player(isolated_app())
     start_journey(client)
     [save] = tmp_path.glob("players/*/progression_p04/active_expedition.json")
     broken = json.dumps({"schema_version": 2000}).encode()
     save.write_bytes(broken)
     restarted = TestClient(isolated_app(), base_url="https://testserver", cookies=client.cookies)
-    assert restarted.get("/api/journey/session").status_code == 503
+    recovery = restarted.get("/api/journey/session")
+    assert recovery.status_code == 200
+    assert recovery.json()["snapshot_issue"] == "incompatible_snapshot"
+    headers = {"If-Match": recovery.json()["revision_token"]}
+    assert restarted.post("/api/journey/new", headers=headers, json={}).status_code == 409
     assert save.read_bytes() == broken
+    assert restarted.post("/api/journey/new", headers=headers, json={"replace_unreadable": True}).status_code == 200
 
 
 def test_writer_lock_releases_after_shutdown(tmp_path):

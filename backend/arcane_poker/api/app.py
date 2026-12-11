@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
+import os
 from contextlib import asynccontextmanager, contextmanager
 from functools import wraps
-import logging
-import os
 from pathlib import Path
 from threading import Lock
 from typing import Optional
@@ -16,10 +15,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from arcane_poker.api.player_errors import command_error, error_payload, localized_http_error, player_error
-from arcane_poker.player_text import PlayerText
 from arcane_poker.api.journey_routes import register_journey_routes
 from arcane_poker.api.lab_routes import register_lab_routes, register_public_grimoire
+from arcane_poker.api.observability import RequestObservability
+from arcane_poker.api.player_errors import (
+    command_error,
+    error_payload,
+    localized_http_error,
+    localized_snapshot_error,
+    player_error,
+)
 from arcane_poker.api.player_sessions import PlayerSessions, PreviewIdentity
 from arcane_poker.api.request_limits import CommandBodyLimit
 from arcane_poker.api.schemas import (
@@ -35,12 +40,16 @@ from arcane_poker.api.schemas import (
 from arcane_poker.api.session import GameSessionManager
 from arcane_poker.config.balance import GAME_VERSION, RULES_VERSION
 from arcane_poker.engine import IllegalActionError
+from arcane_poker.lab.power_catalog import GRIMOIRE_VERSION
 from arcane_poker.lab.session import LabSessionManager
+from arcane_poker.persistence.compatibility import (
+    SnapshotProblem,
+    SnapshotReadUnavailable,
+)
 from arcane_poker.persistence.writer_lock import exclusive_writer
+from arcane_poker.player_text import PlayerText
 from arcane_poker.progression.journey_manager import JourneySessionManager
 from arcane_poker.progression.strategic_rival import ExpeditionPolicy
-
-logger = logging.getLogger(__name__)
 
 
 def create_app(
@@ -69,6 +78,7 @@ def create_app(
     web = None
     if mode == "web":
         from arcane_poker.api.web_runtime import WEB_VERSION, WebRuntime
+        from arcane_poker.persistence.postgres import StorageBusy
 
         web = WebRuntime()
     isolated = mode != "local"
@@ -133,6 +143,7 @@ def create_app(
         lifespan=isolated_lifespan if isolated or qa_dir is not None else None,
     )
     app.add_exception_handler(HTTPException, localized_http_error)
+    app.add_exception_handler(SnapshotProblem, localized_snapshot_error)
     identity = None
     players = None
     session = None
@@ -224,17 +235,26 @@ def create_app(
         async def invalid_request(request: Request, exc: RequestValidationError):
             return JSONResponse(error_payload(PlayerText("errors.invalidCommand", "Dados inválidos para esta ação.")), status_code=422)
 
-        @app.exception_handler(OSError)
-        async def storage_error(request: Request, exc: OSError):
-            logger.error("Could not read or write player storage (%s)", type(exc).__name__)
-            return JSONResponse(error_payload(PlayerText("errors.progressUnavailable", "Não foi possível acessar o progresso. Tente novamente.")), status_code=503)
+    @app.exception_handler(SnapshotReadUnavailable)
+    async def storage_error(request: Request, exc: OSError):
+        request.state.api_error_code = "storage_unavailable"
+        return JSONResponse(error_payload(PlayerText("errors.progressUnavailable", "Não foi possível acessar o progresso. Tente novamente.")), status_code=503)
+
+    if isolated:
+        app.add_exception_handler(OSError, storage_error)
+
+    product_versions = {
+        "game_version": GAME_VERSION,
+        "classic_rules_version": RULES_VERSION,
+        "strategic_rules_version": GRIMOIRE_VERSION,
+    }
 
     @app.get("/api/health")
     def health():
         return {
             "status": "ok",
-            "game_version": GAME_VERSION,
-            "rules_version": RULES_VERSION,
+            **product_versions,
+            "rules_version": GRIMOIRE_VERSION if web is not None else RULES_VERSION,
             "loaded_models_count": len(session.registry.list_loaded_models()) if session else 0,
             "incompatible_models_count": len(session.registry.list_incompatible_models()) if session else 0,
             **({"release": web.version, "web_version": WEB_VERSION} if web is not None else {}),
@@ -243,13 +263,21 @@ def create_app(
     @app.get("/api/bootstrap")
     def bootstrap(request: Request, response: Response):
         if web is not None:
-            with web.player(request, optional=True) as (principal, snapshots):
-                profile = web.profile(principal, snapshots)
+            # A signed-in player can reopen account controls to retry a pending deletion.
+            with web.player(request, optional=True, read_only=True) as (principal, snapshots):
+                try:
+                    profile = web.profile(principal, snapshots)
+                    profile_issue = {}
+                except SnapshotProblem as exc:
+                    # Authentication and game slots remain available while profile writes are blocked.
+                    profile = web.profile(None, None)
+                    profile_issue = {"profile_issue": exc.kind}
                 account = "none" if principal is None else "visitor" if principal.anonymous else "registered"
-                return {**profile.get_bootstrap(), "local_tools": False, "account": account,
+                return {**profile.get_bootstrap(), **product_versions, **profile_issue,
+                        "local_tools": False, "account": account,
                         "release": web.version, "web_version": WEB_VERSION}
         with profile_session(request, response) as profile:
-            return {**profile.get_bootstrap(), "local_tools": not isolated}
+            return {**profile.get_bootstrap(), **product_versions, "local_tools": not isolated}
 
     @app.post("/api/settings")
     def update_settings(req: UpdateSettingsRequest, request: Request):
@@ -262,16 +290,19 @@ def create_app(
             return profile.update_settings(**req.model_dump())
 
     if web is not None:
+        @app.exception_handler(StorageBusy)
+        async def storage_busy(request: Request, exc: StorageBusy):
+            return await localized_http_error(request, web.busy_error())
+
         @app.get("/api/ready")
         def ready():
             web.store.readiness()
-            return {"status": "ready", "release": web.version,
+            return {"status": "ready", "release": web.version, **product_versions, "rules_version": GRIMOIRE_VERSION,
                     **({"environment": web.environment} if web.environment else {})}
 
         @app.post("/api/account/delete", status_code=204)
         def delete_account(request: Request):
-            with web.player(request) as (principal, _):
-                web.identity.delete_user(principal)
+            web.delete_account(request)
             return Response(status_code=204)
 
     @local_routes.post("/api/run/new")
@@ -285,7 +316,7 @@ def create_app(
         try:
             return session.migrate_legacy_run()
         except ValueError as e:
-            raise command_error(e)
+            raise command_error(e) from None
 
     @local_routes.get("/api/replays")
     @serialize_local
@@ -311,7 +342,7 @@ def create_app(
         try:
             return session.pick_draft(req.power_id)
         except ValueError as e:
-            raise command_error(e)
+            raise command_error(e) from None
 
     @local_routes.post("/api/run/equip")
     @serialize_local
@@ -319,7 +350,7 @@ def create_app(
         try:
             return session.equip_and_start_match(req.power_ids)
         except ValueError as e:
-            raise command_error(e)
+            raise command_error(e) from None
 
     @local_routes.post("/api/match/action")
     @serialize_local
@@ -327,7 +358,7 @@ def create_app(
         try:
             return session.submit_match_action(req.model_dump())
         except (IllegalActionError, ValueError) as e:
-            raise command_error(e)
+            raise command_error(e) from None
 
     @local_routes.post("/api/match/next-hand")
     @serialize_local
@@ -335,7 +366,7 @@ def create_app(
         try:
             return session.start_next_hand()
         except (IllegalActionError, ValueError) as e:
-            raise command_error(e)
+            raise command_error(e) from None
 
     @local_routes.post("/api/match/continue")
     @serialize_local
@@ -343,7 +374,7 @@ def create_app(
         try:
             return session.continue_after_match()
         except ValueError as e:
-            raise command_error(e)
+            raise command_error(e) from None
 
     @local_routes.post("/api/run/reward/reroll")
     @serialize_local
@@ -351,7 +382,7 @@ def create_app(
         try:
             return session.reroll_reward()
         except ValueError as e:
-            raise command_error(e)
+            raise command_error(e) from None
 
     @local_routes.post("/api/run/reward/claim")
     @serialize_local
@@ -359,7 +390,7 @@ def create_app(
         try:
             return session.claim_reward(req.power_id, req.replace_power_id)
         except ValueError as e:
-            raise command_error(e)
+            raise command_error(e) from None
 
     @local_routes.post("/api/run/event/choose")
     @serialize_local
@@ -367,7 +398,7 @@ def create_app(
         try:
             return session.resolve_event(req.choice_id, req.replace_power_id)
         except ValueError as e:
-            raise command_error(e)
+            raise command_error(e) from None
 
     @local_routes.get("/api/ai/lab")
     @serialize_local
@@ -385,7 +416,7 @@ def create_app(
                 seed=req.seed,
             )
         except ValueError as e:
-            raise command_error(e)
+            raise command_error(e) from None
 
     if not isolated:
         app.include_router(local_routes)
@@ -400,6 +431,8 @@ def create_app(
     if web is None and f_dist.is_dir() and (f_dist / "index.html").is_file():
         app.mount("/", StaticFiles(directory=f_dist, html=True), name="frontend")
 
+    app.add_middleware(RequestObservability, routes=app.routes, release=web.version if web is not None else mode,
+                       trusted_edge=web.trusted_edge if web is not None else None)
     return app
 
 
@@ -409,4 +442,4 @@ if __name__ == "__main__":
     import uvicorn
 
     port = int(os.environ.get("ARCANE_PORT", "8000"))
-    uvicorn.run("arcane_poker.api.app:app", host="127.0.0.1", port=port, reload=False)
+    uvicorn.run("arcane_poker.api.app:app", host="127.0.0.1", port=port, reload=False, access_log=False)

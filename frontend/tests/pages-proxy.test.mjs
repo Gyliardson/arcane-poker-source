@@ -8,6 +8,7 @@ const env = {
   ARCANE_RENDER_ORIGIN: 'https://arcane-source-ci-fixture.onrender.com',
   ARCANE_EDGE_KEY: 'proxy-test-key-with-more-than-32-bytes',
 };
+const uuid4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 function mockScheduler(t, wait) {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'scheduler');
@@ -28,10 +29,14 @@ test('API requires the configured host and mutation origin', async () => {
     const result = await onRequest({ request, env });
     assert.equal(result.status, 403);
     assert.equal(result.headers.get('Cache-Control'), 'private, no-store');
+    assert.match(result.headers.get('X-Request-Id'), uuid4);
+    assert.match(result.headers.get('Server-Timing'), /arcane_attempts;desc="0"/);
   }
 });
 
 test('API strips browser cookies and proxy headers and injects the origin key', async (t) => {
+  const browserId = crypto.randomUUID();
+  let requestId;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url.href, `${env.ARCANE_RENDER_ORIGIN}/api/journey/starter/core?mode=expedition`);
     assert.equal(options.redirect, 'manual');
@@ -41,18 +46,28 @@ test('API strips browser cookies and proxy headers and injects the origin key', 
     assert.equal(options.headers.get('Authorization'), 'Bearer test');
     assert.equal(options.headers.get('Cookie'), null);
     assert.equal(options.headers.get('X-Forwarded-Host'), null);
-    return Response.json({ detail: 'A mesa mudou.' }, { status: 412, headers: { 'Set-Cookie': 'unexpected=1' } });
+    assert.equal(options.headers.get('X-Arcane-Client-IP'), '192.0.2.21');
+    requestId = options.headers.get('X-Request-Id');
+    assert.match(requestId, uuid4);
+    assert.notEqual(requestId, browserId);
+    return Response.json({ detail: 'A mesa mudou.' }, { status: 412, headers: {
+      'Set-Cookie': 'unexpected=1', 'X-Request-Id': requestId, 'Server-Timing': 'arcane_api;dur=1.23',
+    } });
   });
   const request = new Request(`${origin}/api/journey/starter/core?mode=expedition`, {
     method: 'POST', body: '{}', headers: {
       Origin: origin, Cookie: 'private=1', Authorization: 'Bearer test', 'If-Match': '"revision:1"',
       'X-Arcane-Edge-Key': 'browser-header', 'X-Forwarded-Host': 'other.example',
+      'X-Arcane-Client-IP': '203.0.113.6', 'CF-Connecting-IP': '192.0.2.21',
+      'X-Request-Id': browserId,
     },
   });
   const result = await onRequest({ request, env });
   assert.equal(result.status, 412);
   assert.equal(result.headers.get('Set-Cookie'), null);
   assert.equal(result.headers.get('Cache-Control'), 'private, no-store');
+  assert.equal(result.headers.get('X-Request-Id'), requestId);
+  assert.match(result.headers.get('Server-Timing'), /arcane_attempts;desc="1", arcane_api;dur=1\.23$/);
   assert.deepEqual(await result.json(), { detail: 'A mesa mudou.' });
 });
 
@@ -61,6 +76,7 @@ test('bootstrap waits through Render HTML and gateway responses without changing
   const queue = [loading, new Response('Bad gateway', { status: 502 }), Response.json({ account: 'visitor' })];
   const waits = [];
   const signals = new Set();
+  const requestIds = new Set();
   mockScheduler(t, async (delay, { signal }) => {
     waits.push(delay);
     assert.equal(loading.bodyUsed, true);
@@ -68,6 +84,7 @@ test('bootstrap waits through Render HTML and gateway responses without changing
   });
   t.mock.method(globalThis, 'fetch', async (_url, { headers, signal }) => {
     assert.equal(headers.get('Authorization'), 'Bearer test');
+    requestIds.add(headers.get('X-Request-Id'));
     signals.add(signal);
     return queue.shift();
   });
@@ -79,6 +96,7 @@ test('bootstrap waits through Render HTML and gateway responses without changing
   assert.deepEqual(await result.json(), { account: 'visitor' });
   assert.deepEqual(waits, [2_000, 4_000]);
   assert.equal(signals.size, 1);
+  assert.deepEqual([...requestIds], [result.headers.get('X-Request-Id')]);
 });
 
 test('bootstrap retries stop after five waits or when the request aborts', async (t) => {
@@ -115,7 +133,7 @@ test('only bootstrap retries an origin transport failure', async (t) => {
   const mutation = new Request(`${origin}/api/settings`, { method: 'POST', body: '{}', headers: { Origin: origin } });
   const failedMutation = await onRequest({ request: mutation, env });
   assert.equal(failedMutation.status, 503);
-  assert.equal(failedMutation.headers.get('Server-Timing'), null);
+  assert.match(failedMutation.headers.get('Server-Timing'), /desc="transport_error".*arcane_attempts;desc="1"/);
   assert.equal(calls, 1);
 
   const bootstrap = await onRequest({ request: new Request(`${origin}/api/bootstrap`), env });
@@ -145,4 +163,69 @@ test('redirects, application errors, and cold mutations never retry', async (t) 
   }
   assert.equal(fetch.mock.callCount(), 3);
   assert.equal(waits, 0);
+});
+
+test('overload and retry instructions are preserved without additional origin requests', async (t) => {
+  const retryDate = 'Wed, 09 Dec 2026 00:00:00 GMT';
+  const responses = [
+    new Response('Service Unavailable', { status: 503 }),
+    Response.json({ message_key: 'errors.serverBusy' }, { status: 503, headers: { 'Retry-After': '2' } }),
+    new Response('Rate limited', { status: 429, headers: { 'Retry-After': retryDate } }),
+    new Response('<html>Maintenance</html>', { status: 503, headers: { 'Retry-After': '120', 'Content-Type': 'text/html' } }),
+    new Response('Provider unavailable', { status: 503 }),
+  ];
+  const fetch = t.mock.method(globalThis, 'fetch', async () => responses.shift());
+  const waits = [];
+  mockScheduler(t, async (delay) => waits.push(delay));
+  for (const [status, key, retryAfter] of [
+    [503, 'errors.serverBusy', null],
+    [503, 'errors.serverBusy', '2'],
+    [429, 'errors.rateLimited', retryDate],
+    [503, 'errors.serviceUnavailable', '120'],
+    [503, 'errors.serviceUnavailable', null],
+  ]) {
+    const result = await onRequest({ request: new Request(`${origin}/api/bootstrap`), env });
+    assert.equal(result.status, status);
+    assert.equal((await result.json()).message_key, key);
+    assert.equal(result.headers.get('Retry-After'), retryAfter);
+    assert.match(result.headers.get('Server-Timing'), /arcane_attempts;desc="1"/);
+  }
+  assert.equal(fetch.mock.callCount(), 5);
+  assert.deepEqual(waits, []);
+});
+
+test('readiness and empty responses expose only correlated, numeric API timing', async (t) => {
+  const responses = [
+    (id) => Response.json({ status: 'ready' }, { headers: {
+      'X-Request-Id': id, 'Server-Timing': 'arcane_api;dur=6.00',
+    } }),
+    () => Response.json({ status: 'ready' }, { headers: {
+      'X-Request-Id': crypto.randomUUID(), 'Server-Timing': 'arcane_api;dur=3.21',
+    } }),
+    (id) => new Response(null, { status: 204, headers: {
+      'X-Request-Id': id, 'Server-Timing': 'arcane_api;dur=0.25, private;desc="private-marker"',
+      'Set-Cookie': 'private-cookie-marker',
+    } }),
+  ];
+  const requestIds = [];
+  t.mock.method(globalThis, 'fetch', async (_url, { headers }) => {
+    const requestId = headers.get('X-Request-Id');
+    requestIds.push(requestId);
+    return responses.shift()(requestId);
+  });
+  const requests = [
+    new Request(`${origin}/api/ready`),
+    new Request(`${origin}/api/ready`),
+    new Request(`${origin}/api/account/delete`, { method: 'POST', headers: { Origin: origin } }),
+  ];
+  for (const [index, request] of requests.entries()) {
+    const result = await onRequest({ request, env });
+    assert.equal(result.status, index < 2 ? 200 : 204);
+    assert.equal(result.headers.get('X-Request-Id'), requestIds[index]);
+    assert.equal(result.headers.get('Set-Cookie'), null);
+    const timing = result.headers.get('Server-Timing');
+    if (index === 0) assert.match(timing, /arcane_api;dur=6\.00$/);
+    else assert.doesNotMatch(timing, /arcane_api|private-marker/);
+  }
+  assert.equal(new Set(requestIds).size, 3);
 });

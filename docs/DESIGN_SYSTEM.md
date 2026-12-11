@@ -343,6 +343,7 @@ A rodada pós-homologação consolida os acabamentos transversais de superfície
 - **Alinhamento Estrutural Exato (`HF-04`, `HF-07`, `HF-08`, `HF-09`, `HF-12`)**: Mapa + Dossiê Lateral (`.map-workspace-grid`), Mercador (`.vh-merch-showcase-col` vs. `.vh-merch-zone-services`) e Telas Finais (`.vh-ceremony-material-split` em `50/50`) operam com `0 px` de desvio entre extremidades; Eventos e Santuários travam as 5 faixas dos cartões irmãos via CSS `subgrid` (`0 px` em título, descrição, caixa de contrapartida e altura) em `pt-BR`, `en` e `es-419`.
 - **Família Unificada de Botões Metálicos e Selos Arcanos de Risco (`HF-07`, `HF-08`, `HF-09`)**: `.btn.vh-btn-emerald` e `.btn.vh-btn-crimson` compartilham a mesma geometria chanfrada em 8 pontos, duplo chanfro metálico, tipografia serifada e sombra de contato em pergaminho de `.btn-primary`; `ChoiceRiskSeal` substitui bolinhas coloridas por selos octogonais gravados (`safe`, `cost`, `danger`, `mystery`).
 - **Umbral Contextual e Página de Grimório de Viagem (`HF-05`, `HF-11`)**: a recuperação de conexão na Jornada remove a barra superior órfã redundante mantendo todas as ações de retomada e saída; a conclusão de ato transforma o painel direito em Página de Grimório de Viagem com `DomainWatermarkCrest`, lei real do próximo domínio e colunas de ganho/vitalidade sem dados inventados.
+- **Propostas Isoladas de Showdown (`HF-10`)**: três propostas totalmente renderizadas (`Proposta A — Horizontal`, `Proposta B — Vertical` e `Proposta C — Livre`) residem exclusivamente sob `frontend/qa/showdown/` (`0 bytes` no bundle de produção) para decisão do proprietário antes de qualquer substituição do `ShowdownVerdictModal.tsx`. Relatório pós-homologação.
 
 ## Goal 09.3 — Consolidação funcional pós-homologação
 
@@ -361,3 +362,9 @@ A micro-rodada HF-13 + HF-13.1 deriva `.btn.vh-btn-emerald` e `.btn.vh-btn-crims
   - **Esmeralda (`.vh-btn-emerald`)**: paleta jade e prata verdigris (`#278562 -> #134a36`, destaque `#c6fae2`, contorno `#051912`), sombra de contato quente sobre pergaminho (`.vh-mat-parchment`) e foco de teclado de alto contraste.
   - **Carmesim (`.vh-btn-crimson`, `.btn-danger`)**: paleta rubi e granada polida (`#a62b3f -> #5e1322`, destaque `#ffd4d0`, contorno `#1c050a`), integrada às câmaras escuras, diálogos destrutivos e pergaminho.
 - **Respiro Interno em Eventos e Santuários (`journeyHarmony.css`)**: remove a sobrescrita `gap: 0` no `subgrid` dos cards de escolha (restaurando `row-gap: 8px`) e aplica `padding-top: 8px` em `.etc-foot`, ampliando a separação entre `.event-tradeoff-ledger` e o CTA inferior de `0 px` para `16 px` nas grades de 3 colunas (`15 px` no Arquivo em pergaminho), preservando `0 px` de desvio horizontal entre títulos, descrições, blocos de benefício/contrapartida e botões em `pt-BR`, `en` e `es-419`.
+- **Estúdio Isolado em QA Lab (`frontend/qa/buttons/`)**: permite inspeção lado a lado de Dourado, Esmeralda e Carmesim em todos os 5 estados, 5 superfícies materiais e 3 escalas (`/?buttons=1`), com `0` bytes no bundle de produção (`check-no-qa.mjs`) e `0` animações em execução sob `Movimento Reduzido`.
+
+
+## Recuperação de progresso salvo
+
+A Jornada usa o painel de entrada existente, com retorno ao menu ao lado da ação carmesim de substituição. O Grimório mantém a formação e o dossiê visíveis, com o aviso persistente junto à ação carmesim. A mesma composição permanece disponível nos três modos de movimento. Configurações e o rodapé do portal mostram indisponibilidade junto ao dado afetado.

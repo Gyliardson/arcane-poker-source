@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../api/client';
+import type { AiEvaluationDTO, AiLabDTO } from '../types/aiLab';
 import { ChevronLeftIcon, LabChartIcon, PlayIcon } from './ArcaneIcons';
 import { PowerSigil } from './PowerSigil';
 
@@ -8,10 +9,10 @@ interface Props {
 }
 
 export const AiLabScreen: React.FC<Props> = ({ onBack }) => {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<AiLabDTO | null>(null);
   const [loading, setLoading] = useState(true);
   const [evalRunning, setEvalRunning] = useState(false);
-  const [liveEval, setLiveEval] = useState<any>(null);
+  const [liveEval, setLiveEval] = useState<AiEvaluationDTO | null>(null);
   const [evalArch, setEvalArch] = useState('general');
   const [evalOpp, setEvalOpp] = useState('random');
 
@@ -38,7 +39,7 @@ export const AiLabScreen: React.FC<Props> = ({ onBack }) => {
   };
 
   const gen = data?.training_summary?.general_model;
-  const evalHist: any[] = gen?.eval_history || [];
+  const evalHist = gen?.eval_history || [];
 
   return (
     <div className="stage-container anim-stage-enter" data-testid="ai-lab-screen">
@@ -94,7 +95,7 @@ export const AiLabScreen: React.FC<Props> = ({ onBack }) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.loaded_models.map((m: any) => (
+                  {data.loaded_models.map((m) => (
                     <tr key={m.policy_id}>
                       <td><strong>{m.display_name}</strong></td>
                       <td>{m.archetype}</td>
@@ -117,7 +118,7 @@ export const AiLabScreen: React.FC<Props> = ({ onBack }) => {
                   Checkpoints isolados por incompatibilidade semântica ({data.incompatible_models.length}):
                 </strong>
                 <ul style={{ margin: '6px 0 0', paddingLeft: 18, color: 'var(--text-soft)' }}>
-                  {data.incompatible_models.map((im: any) => (
+                  {data.incompatible_models.map((im) => (
                     <li key={im.filename}>
                       <code>{im.filename}</code> &mdash; {im.reason}
                     </li>
@@ -127,7 +128,7 @@ export const AiLabScreen: React.FC<Props> = ({ onBack }) => {
             )}
           </section>
 
-          {evalHist.length >= 2 && (
+          {gen && evalHist.length >= 2 && (
             <section className="pixel-panel">
               <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--gold-bright)', marginTop: 0, fontSize: '1.1rem' }}>
                 Curva de Aprendizado Real &mdash; {gen.display_name}
@@ -188,7 +189,7 @@ export const AiLabScreen: React.FC<Props> = ({ onBack }) => {
                   Checkpoints isolados por incompatibilidade semântica ({data.incompatible_models.length}):
                 </strong>
                 <ul style={{ margin: '6px 0 0', paddingLeft: 18, color: 'var(--text-soft)' }}>
-                  {data.incompatible_models.map((im: any) => (
+                  {data.incompatible_models.map((im) => (
                     <li key={im.filename}>
                       <code>{im.filename}</code> &mdash; {im.reason}
                     </li>
@@ -247,7 +248,7 @@ export const AiLabScreen: React.FC<Props> = ({ onBack }) => {
                   Checkpoints isolados por incompatibilidade semântica ({data.incompatible_models.length}):
                 </strong>
                 <ul style={{ margin: '6px 0 0', paddingLeft: 18, color: 'var(--text-soft)' }}>
-                  {data.incompatible_models.map((im: any) => (
+                  {data.incompatible_models.map((im) => (
                     <li key={im.filename}>
                       <code>{im.filename}</code> &mdash; {im.reason}
                     </li>
@@ -285,7 +286,7 @@ export const AiLabScreen: React.FC<Props> = ({ onBack }) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.balance_report.power_metrics.map((pm: any) => (
+                  {data.balance_report.power_metrics.map((pm) => (
                     <tr key={pm.power_id}>
                       <td>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
@@ -311,7 +312,7 @@ export const AiLabScreen: React.FC<Props> = ({ onBack }) => {
                   Checkpoints isolados por incompatibilidade semântica ({data.incompatible_models.length}):
                 </strong>
                 <ul style={{ margin: '6px 0 0', paddingLeft: 18, color: 'var(--text-soft)' }}>
-                  {data.incompatible_models.map((im: any) => (
+                  {data.incompatible_models.map((im) => (
                     <li key={im.filename}>
                       <code>{im.filename}</code> &mdash; {im.reason}
                     </li>

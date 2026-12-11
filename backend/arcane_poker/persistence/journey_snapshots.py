@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from typing import Protocol
 
+from arcane_poker.persistence.compatibility import SnapshotProblem, snapshot_object
 from arcane_poker.persistence.json_files import write_json_atomic
 
 
@@ -28,12 +29,13 @@ class JsonJourneySnapshots:
 
     def read(self, mode: str) -> dict | None:
         try:
-            data = json.loads(self.path(mode).read_text(encoding="utf-8"))
+            source = self.path(mode).read_bytes()
         except FileNotFoundError:
             return None
-        if not isinstance(data, dict):
-            raise ValueError("Invalid journey snapshot")
-        return data
+        try:
+            return snapshot_object(json.loads(source.decode("utf-8")))
+        except ValueError as exc:
+            raise SnapshotProblem("Invalid journey snapshot", source=source) from exc
 
     def write(self, mode: str, payload: dict) -> None:
         write_json_atomic(self.path(mode), payload)

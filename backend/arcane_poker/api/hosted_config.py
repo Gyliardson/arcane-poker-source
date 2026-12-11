@@ -25,14 +25,14 @@ def validate_hosted_identity(environment: str, origin: str, auth_url: str, proje
         raise ValueError("Supabase Auth URL does not match the hosted project")
 
 
-def validate_hosted_database(dsn: str, project: str, *, migration: bool = False) -> None:
+def validate_hosted_database(dsn: str, project: str, *, migration: bool = False, deletion: bool = False) -> None:
     try:
         connection = conninfo_to_dict(dsn)
     except (ProgrammingError, ValueError):
         raise ValueError("Hosted database connection string is invalid") from None
     host = connection.get("host", "")
     user = connection.get("user", "")
-    role = "postgres" if migration else "arcane_runtime"
+    role = "postgres" if migration else "arcane_account_executor" if deletion else "arcane_runtime"
     expected_port = "5432" if migration else "6543"
     direct = host == f"db.{project}.supabase.co" and user == role and connection.get("port") == "5432"
     pooled = (

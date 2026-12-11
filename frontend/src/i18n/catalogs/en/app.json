@@ -11,5 +11,11 @@
   "app.signOutFailed": "Could not sign out. Try again.",
   "app.retry": "Try again",
   "app.backToMenu": "Back to menu",
-  "app.closeNotice": "Dismiss message"
+  "app.closeNotice": "Dismiss message",
+  "recovery.title": "Saved progress unavailable",
+  "recovery.replaceJourney": "Replace journey",
+  "recovery.replaceDuel": "Replace duel",
+  "recovery.replacement": "Replacing this game will discard its saved progress.",
+  "recovery.recordsUnavailable": "Records unavailable.",
+  "recovery.profileUnavailable": "Saved preferences are unavailable. The game uses default settings."
 }

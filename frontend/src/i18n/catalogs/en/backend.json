@@ -403,5 +403,8 @@
   "errors.wagerUnavailable": "This wager is unavailable. Choose another.",
   "errors.noLegacyCampaign": "There’s no older campaign to import.",
   "errors.noCampaign": "There’s no campaign in progress.",
-  "errors.noLabSession": "There’s no lab session in progress."
+  "errors.noLabSession": "There’s no lab session in progress.",
+  "errors.serviceUnavailable": "The server is unavailable. Try again in a moment.",
+  "errors.snapshotIncompatible": "This progress was saved in an incompatible version.",
+  "errors.snapshotCorrupt": "This saved progress could not be read."
 }

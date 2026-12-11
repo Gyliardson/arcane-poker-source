@@ -2,15 +2,11 @@
 
 # Arcane Poker
 
+[![Version](https://img.shields.io/badge/version-0.5.4-f0cf7b?style=flat-square)](CHANGELOG.md)
+
 [Juega Arcane Poker](https://arcanepoker.pages.dev/), un roguelike de póquer táctico para una sola persona. Prepara tu grimorio para un Duelo, recorre los tres actos de Crónicas o explora las rutas de Expediciones. La Arcana activa poderes y reacciones defensivas. El showdown explica qué dos cartas privadas y tres comunitarias decidieron la mano.
 
-### Capturas del juego
-
-Las imágenes corresponden a una compilación local anterior. El Portal muestra el menú de desarrollo.
-
-![Portal de Arcane Poker](reports/goal07_2b/captures/menu_1366x820.png)
-
-[Showdown y comparación de manos](reports/goal07_2b/captures/showdown_1024x768.png)
+![Portal de Arcane Poker](frontend/web-assets/arcane-poker-share.png)
 
 Juega en portugués de Brasil, inglés o español de Latinoamérica. Cambia de idioma en **Configuración > Idioma**, incluso durante un duelo. [Guía de internacionalización](docs/INTERNATIONALIZATION.md).
 

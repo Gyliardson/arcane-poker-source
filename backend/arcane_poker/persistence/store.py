@@ -7,6 +7,8 @@ import shutil
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from arcane_poker.persistence.compatibility import SnapshotProblem, require_version, snapshot_object
 from typing import Any, Dict, List, Optional
 
 from arcane_poker.config.balance import RULES_VERSION
@@ -123,9 +125,15 @@ class SnapshotProfileStore:
 
     def load_profile(self, *, strict: bool = False) -> PersistentProfile:
         payload = self.snapshots.read("profile") if self.snapshots is not None else None
-        if payload is not None and strict and payload.get("schema_version") != SCHEMA_VERSION:
-            raise OSError("Unsupported profile schema")
-        return PersistentProfile.from_dict(payload) if payload is not None else PersistentProfile()
+        if payload is None:
+            return PersistentProfile()
+        payload = snapshot_object(payload)
+        if strict:
+            require_version(payload.get("schema_version"), SCHEMA_VERSION)
+        try:
+            return PersistentProfile.from_dict(payload)
+        except (ValueError, TypeError, AttributeError, OverflowError) as exc:
+            raise SnapshotProblem("Invalid profile data") from exc
 
     def save_profile(self, profile: PersistentProfile) -> None:
         if self.snapshots is None:

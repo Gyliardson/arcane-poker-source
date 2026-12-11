@@ -1,0 +1,91 @@
+name: Public source release evidence
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: source-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'Gyliardson/arcane-poker-source' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Rebuild exact reviewed source assets
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 scripts/public_source_artifacts.py --commit "$GITHUB_SHA" --tag "$RELEASE_TAG" --output "$RUNNER_TEMP/source-release"
+      - name: Generate SPDX inventory from the source archive
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        env:
+          SYFT_JAVASCRIPT_INCLUDE_DEV_DEPENDENCIES: 'true'
+        with:
+          file: ${{ runner.temp }}/source-release/source.zip
+          format: spdx-json
+          syft-version: v1.57.2
+          output-file: ${{ runner.temp }}/source-release/source.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+          dependency-snapshot: false
+      - name: Check SPDX inventory
+        run: |
+          jq -e '
+            .spdxVersion == "SPDX-2.3" and
+            ([.packages[].externalRefs[]?.referenceLocator] |
+              any(startswith("pkg:npm/")) and any(startswith("pkg:pypi/")))
+          ' "$RUNNER_TEMP/source-release/source.spdx.json" >/dev/null
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source-release
+          path: ${{ runner.temp }}/source-release/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+
+  attest:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: source-release
+          path: ${{ runner.temp }}/source-release/
+      - name: Check downloaded assets against the tagged commit
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 scripts/public_source_artifacts.py --commit "$GITHUB_SHA" --tag "$RELEASE_TAG" --output "$RUNNER_TEMP/verify"
+          for name in source.zip SOURCE_MANIFEST.json SOURCE_RELEASE.json; do
+            cmp "$RUNNER_TEMP/verify/$name" "$RUNNER_TEMP/source-release/$name"
+          done
+      - name: Attest source ZIP provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/source-release/source.zip
+      - name: Attest source ZIP SPDX inventory
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/source-release/source.zip
+          sbom-path: ${{ runner.temp }}/source-release/source.spdx.json

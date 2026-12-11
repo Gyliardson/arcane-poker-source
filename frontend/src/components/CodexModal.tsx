@@ -1,6 +1,7 @@
 import { useI18n } from '../i18n';
 import { ModalOverlay } from './ModalOverlay';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { version as productVersion } from '../../package.json';
 import './readingModal.css';
 import { api } from '../api/client';
 import type { BootstrapDTO, PowerCatalogItem, PowerCategory } from '../types/game';
@@ -89,7 +90,7 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
                 {t('codex.title', { count: totalCount })}
               </h2>
               <p className="sanctuary-modal-sub">
-                {t('codex.subtitle', { version: bootstrap.game_version || '0.5.3', rules: bootstrap.rules_version })}
+                {t('codex.subtitle', { version: bootstrap.game_version || productVersion, rules: bootstrap.rules_version })}
               </p>
             </div>
           </div>

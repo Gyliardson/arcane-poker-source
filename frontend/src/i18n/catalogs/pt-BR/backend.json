@@ -403,5 +403,8 @@
   "errors.wagerUnavailable": "Esta aposta não está disponível. Escolha outra.",
   "errors.noLegacyCampaign": "Não há campanha antiga para importar.",
   "errors.noCampaign": "Não há campanha em andamento.",
-  "errors.noLabSession": "Não há sessão de laboratório em andamento."
+  "errors.noLabSession": "Não há sessão de laboratório em andamento.",
+  "errors.serviceUnavailable": "O servidor está indisponível. Tente novamente em instantes.",
+  "errors.snapshotIncompatible": "Este progresso foi salvo em uma versão incompatível.",
+  "errors.snapshotCorrupt": "Os dados deste progresso não puderam ser lidos."
 }

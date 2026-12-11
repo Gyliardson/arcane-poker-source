@@ -4,18 +4,46 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from uuid import UUID
 
-from psycopg import Connection, Error
+from psycopg import Connection, Error, connect
 from psycopg.errors import LockNotAvailable
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool, PoolTimeout, TooManyRequests
 
+# Real journey IDs are hexadecimal. This reserved claim shares the same owner RLS,
+# creation timestamp, and auth.users cascade as journey completion claims.
+ACCOUNT_DELETION_PROTOCOL = "arcane-account-deletion-v1"
 
-class PlayerBusy(OSError):
-    """Another request owns the player's transaction."""
+
+class StorageBusy(OSError):
+    """The player lock or database pool has no capacity for this request."""
 
 
 class InactiveSession(Exception):
     """The signed session was revoked after the access token was issued."""
+
+
+class PostgresAccountDeleter:
+    """One authorized transaction on the restricted deletion connection."""
+
+    def __init__(self, dsn: str) -> None:
+        self.dsn = dsn
+
+    def delete(self, owner_id: str, session_id: str) -> None:
+        try:
+            with connect(self.dsn, prepare_threshold=None, connect_timeout=4) as conn:
+                conn.execute("set transaction isolation level read committed")
+                conn.execute("set local statement_timeout = '4s'")
+                conn.execute("set local lock_timeout = '750ms'")
+                conn.execute("set local idle_in_transaction_session_timeout = '5s'")
+                result = conn.execute(
+                    "select arcane_private.delete_account(%s, %s)", (UUID(owner_id), UUID(session_id)),
+                ).fetchone()
+                if result != (True,):
+                    raise InactiveSession
+        except LockNotAvailable as exc:
+            raise StorageBusy("Account deletion is busy") from exc
+        except Error as exc:
+            raise OSError("Could not delete the account in PostgreSQL") from exc
 
 
 class PostgresPlayerSnapshots:
@@ -45,6 +73,8 @@ class PostgresPlayerSnapshots:
         )
 
     def claim_completion(self, journey_id: str) -> bool:
+        if journey_id == ACCOUNT_DELETION_PROTOCOL:
+            raise ValueError("Reserved operation claim")
         return self.conn.execute(
             """insert into arcane_private.journey_completion (owner_id, journey_id) values (%s, %s)
                on conflict do nothing""",
@@ -61,11 +91,15 @@ class PostgresPlayerStore:
         )
 
     @contextmanager
-    def player(self, owner_id: str, session_id: str) -> Iterator[PostgresPlayerSnapshots]:
-        owner = UUID(owner_id)
+    def _active_connection(self, owner: UUID, session_id: str, *, read_only: bool = False) -> Iterator[Connection]:
         lock_key = int.from_bytes(owner.bytes[:8], byteorder="big", signed=True)
         try:
             with self.pool.connection() as conn:
+                # Statements after the owner lock must see the preceding transaction commit.
+                if read_only:
+                    conn.execute("set transaction isolation level read committed read only")
+                else:
+                    conn.execute("set transaction isolation level read committed")
                 conn.execute("set local statement_timeout = '4s'")
                 conn.execute("set local idle_in_transaction_session_timeout = '12s'")
                 conn.execute("set local lock_timeout = '750ms'")
@@ -76,16 +110,32 @@ class PostgresPlayerStore:
                 ).fetchone()
                 if not active or not active[0]:
                     raise InactiveSession
-                yield PostgresPlayerSnapshots(conn, owner)
-        except LockNotAvailable as exc:
-            raise PlayerBusy("Concurrent player request") from exc
-        except (Error, PoolTimeout, TooManyRequests) as exc:
+                yield conn
+        except (LockNotAvailable, PoolTimeout, TooManyRequests) as exc:
+            raise StorageBusy("Player storage is busy") from exc
+        except Error as exc:
             raise OSError("Could not access PostgreSQL player storage") from exc
+
+    @contextmanager
+    def player(
+        self, owner_id: str, session_id: str, *, read_only: bool = False,
+    ) -> Iterator[PostgresPlayerSnapshots]:
+        owner = UUID(owner_id)
+        with self._active_connection(owner, session_id, read_only=read_only) as conn:
+            if not read_only and conn.execute(
+                "select 1 from arcane_private.journey_completion where owner_id = %s and journey_id = %s",
+                (owner, ACCOUNT_DELETION_PROTOCOL),
+            ).fetchone():
+                raise StorageBusy("Account deletion is pending")
+            yield PostgresPlayerSnapshots(conn, owner)
 
     def readiness(self) -> None:
         try:
             with self.pool.connection() as conn:
                 conn.execute("select 1 from arcane_private.player_state limit 0")
+                conn.execute("select 1 from arcane_private.journey_completion limit 0")
                 conn.execute("select arcane_private.active_session(null)")
-        except (Error, PoolTimeout, TooManyRequests) as exc:
+        except (PoolTimeout, TooManyRequests) as exc:
+            raise StorageBusy("Player storage is busy") from exc
+        except Error as exc:
             raise OSError("PostgreSQL player storage is unavailable") from exc

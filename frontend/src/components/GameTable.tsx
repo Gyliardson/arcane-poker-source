@@ -40,9 +40,6 @@ import {
   buildCognitiveSpecForEvent,
   formatHandEvalDisplay,
   formatStepEvent,
-  PHASE_LIST,
-  PHASE_NAMES,
-  SUIT_NAMES,
   type EventPillState,
 } from '../utils/stepEventFormatters';
 import {

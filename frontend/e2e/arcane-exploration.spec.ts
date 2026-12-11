@@ -1,43 +1,32 @@
 import { expect, test, type Page } from '@playwright/test';
 
 async function playCurrentDuelThroughUI(page: Page) {
-  await expect(page.getByTestId('game-table')).toBeVisible();
+  const table = page.getByTestId('game-table');
+  await expect(table).toBeVisible();
+
+  const duelResult = page.locator(
+    '[data-testid="journey-reward-screen"]:visible, [data-testid="journey-act-complete-screen"]:visible, ' +
+      '[data-testid="journey-victory-screen"]:visible, [data-testid="journey-defeat-screen"]:visible',
+  );
   const verdict = page.getByTestId('showdown-overlay');
-  const continueBtn = verdict.getByTestId('btn-continue-after-match');
+  const verdictAction = verdict.locator(
+    '[data-testid="btn-next-hand"]:visible:enabled, [data-testid="btn-continue-after-match"]:visible:enabled',
+  );
+  const passAction = table.locator(
+    '[data-testid="btn-react-pass"]:visible:enabled, [data-testid="btn-pass"]:visible:enabled',
+  );
 
   for (let guard = 0; guard < 260; guard++) {
-    if (
-      (await page.getByTestId('journey-reward-screen').isVisible().catch(() => false)) ||
-      (await page.getByTestId('journey-act-complete-screen').isVisible().catch(() => false)) ||
-      (await page.getByTestId('journey-victory-screen').isVisible().catch(() => false)) ||
-      (await page.getByTestId('journey-defeat-screen').isVisible().catch(() => false))
-    ) {
-      break;
+    await expect(duelResult.or(verdictAction).or(passAction).first()).toBeVisible();
+    if (await duelResult.isVisible()) return;
+    if (await verdict.isVisible()) {
+      await verdictAction.click();
+    } else {
+      await passAction.click();
     }
-    if (await verdict.isVisible().catch(() => false)) {
-      if (await continueBtn.isVisible().catch(() => false)) {
-        await continueBtn.click();
-        await page.waitForTimeout(100);
-        break;
-      }
-      await verdict.getByTestId('btn-next-hand').click();
-      await page.waitForTimeout(70);
-      continue;
-    }
-    const reactPass = page.getByTestId('btn-react-pass');
-    if (await reactPass.isVisible().catch(() => false)) {
-      await reactPass.click();
-      await page.waitForTimeout(50);
-      continue;
-    }
-    const passBtn = page.getByTestId('btn-pass');
-    if (await passBtn.isEnabled().catch(() => false)) {
-      await passBtn.click();
-      await page.waitForTimeout(50);
-      continue;
-    }
-    await page.waitForTimeout(50);
   }
+
+  throw new Error('Chronicle duel remained open after 260 player decisions');
 }
 
 test.describe('Arcane Poker Goal 03 — Exploração Arcana, Crônicas, Expedições e Consolidação', () => {

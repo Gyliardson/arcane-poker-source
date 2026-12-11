@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiConnectionError, syncJourneyRevision } from '../api/client';
 import { arcaneAudio, type AudioSceneId } from '../audio/AudioEngine';
 import { useI18n } from '../i18n';
-import { translateConnectionError, translatePlayerError } from '../i18n/playerError';
+import { snapshotIssueKey, translateConnectionError, translatePlayerError } from '../i18n/playerError';
 import type {
   ActionDTO,
   JourneyArtifactSpec,
@@ -84,7 +84,7 @@ export const JourneyScreen: React.FC<Props> = ({
         }
         const current = await api.getJourneySession(mode);
         if (cancelled) return;
-        const shouldStart = !current.active || (forceNew && loadAttempt === 0);
+        const shouldStart = !current.snapshot_issue && (!current.active || (forceNew && loadAttempt === 0));
         const next = shouldStart ? await api.startNewJourney(initialSeed, mode) : current;
         if (cancelled) return;
         setSession(next);
@@ -324,6 +324,31 @@ export const JourneyScreen: React.FC<Props> = ({
           }}
           onBack={onBackToMenu}
         />
+      </div>
+    );
+  }
+
+  if (session?.snapshot_issue) {
+    return (
+      <div className="journey-root vh-threshold-only">
+        <div className="menu-screen vh-threshold-screen">
+          <div className="pixel-panel vh-threshold-panel vh-brass-clasp">
+            <h2 className="vh-threshold-title">{t('recovery.title')}</h2>
+            <p className="vh-threshold-msg" role="status" id="journey-save-issue">
+              {t(snapshotIssueKey(session.snapshot_issue))} {t('recovery.replacement')}
+            </p>
+            {error && <p role="alert" className="vh-threshold-msg">{translatePlayerError(t, error.cause, error.key)}</p>}
+            <div className="vh-threshold-actions">
+              <button type="button" className="btn btn-secondary" disabled={busy} onClick={onBackToMenu}>
+                {t('app.backToMenu')}
+              </button>
+              <button type="button" className="btn vh-btn-crimson" disabled={busy} aria-describedby="journey-save-issue"
+                onClick={() => void runCall(() => api.startNewJourney(undefined, mode, true))}>
+                {t('recovery.replaceJourney')}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }

@@ -403,10 +403,11 @@ export const StrategicLabScreen: React.FC<Props> = ({
     />
   );
   const grimoireSetup = (close: () => void) => grimoireCatalog && (
-    <GrimoireSetup catalog={grimoireCatalog} config={session?.config} busy={busy} error={error} labMode={isGrimoireLab}
+    <GrimoireSetup catalog={grimoireCatalog} config={session?.config} busy={busy} error={error}
+      snapshotIssue={session?.snapshot_issue} labMode={isGrimoireLab}
       onClose={close} onControl={() => onSwitchMode?.('powers')}
       onStart={(options) => void runLabCall(async () => {
-        const started = await api.startGrimoire(options);
+        const started = await api.startGrimoire(options, Boolean(session?.snapshot_issue));
         setSetupOpen(false);
         return started;
       })} />

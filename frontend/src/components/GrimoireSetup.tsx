@@ -1,6 +1,8 @@
 import { useI18n } from '../i18n';
+import { snapshotIssueKey } from '../i18n/playerError';
+import type { SnapshotIssue } from '../types/game';
 import { powerCopy, powerName } from '../i18n/gameText';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { SCENE_SPRITES } from '../assets/pixelAssets';
 import type { GrimoireCatalog, GrimoireStart, LabSessionConfigDTO, PowerCatalogItem } from '../types/game';
 import { ArchetypeEmblem, CrystalIcon, SparkIcon, SwordCrossIcon } from './ArcaneIcons';
@@ -138,11 +140,12 @@ export function PowerSlotPicker({ slots, powers, onChange, busy = false }: {
   );
 }
 
-export function GrimoireSetup({ catalog, config, busy, error, labMode = false, onClose, onControl, onStart }: {
+export function GrimoireSetup({ catalog, config, busy, error, snapshotIssue, labMode = false, onClose, onControl, onStart }: {
   catalog: GrimoireCatalog;
   config?: LabSessionConfigDTO | null;
   busy: boolean;
   error: string | null;
+  snapshotIssue?: SnapshotIssue;
   labMode?: boolean;
   onClose: () => void;
   onControl: () => void;
@@ -264,10 +267,16 @@ export function GrimoireSetup({ catalog, config, busy, error, labMode = false, o
           </div>
 
           <div className="vh-dossier-cta">
+            {snapshotIssue && (
+              <p id="grimoire-save-issue" className="decision-error" role="status">
+                {t(snapshotIssueKey(snapshotIssue))} {t('recovery.replacement')}
+              </p>
+            )}
             {error && <p role="alert" className="decision-error">{error}</p>}
-            <button type="submit" className="btn btn-primary" disabled={busy || !validSeed}>
+            <button type="submit" className={snapshotIssue ? 'btn vh-btn-crimson' : 'btn btn-primary'}
+              aria-describedby={snapshotIssue ? 'grimoire-save-issue' : undefined} disabled={busy || !validSeed}>
               <SwordCrossIcon size={15} />
-              <span>{t('grimoire.start')}</span>
+              <span>{t(snapshotIssue ? 'recovery.replaceDuel' : 'grimoire.start')}</span>
             </button>
             <button type="button" className="btn btn-secondary" disabled={busy} onClick={onClose}>
               {config ? t('grimoire.backToTable') : t('grimoire.mainMenu')}

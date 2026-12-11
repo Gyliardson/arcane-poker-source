@@ -35,8 +35,10 @@ def test_hosted_origin_and_auth_project_are_bound(environment, origin, project):
 def test_hosted_database_needs_the_right_role_project_and_tls():
     base = "host=source-snapshot.pooler.supabase.com dbname=postgres password=fixture sslmode=verify-full"
     runtime = f"{base} port=6543 user=arcane_runtime.{STAGING_PROJECT}"
+    deletion = f"{base} port=6543 user=arcane_account_executor.{STAGING_PROJECT}"
     admin = f"{base} port=5432 user=postgres.{STAGING_PROJECT}"
     validate_hosted_database(runtime, STAGING_PROJECT)
+    validate_hosted_database(deletion, STAGING_PROJECT, deletion=True)
     validate_hosted_database(admin, STAGING_PROJECT, migration=True)
     for dsn in (runtime.replace(STAGING_PROJECT, PRODUCTION_PROJECT), admin,
                 runtime + " hostaddr=127.0.0.1", runtime + " service=unsafe",
@@ -45,6 +47,9 @@ def test_hosted_database_needs_the_right_role_project_and_tls():
             validate_hosted_database(dsn, STAGING_PROJECT)
     with pytest.raises(ValueError, match="role, project, or TLS"):
         validate_hosted_database(runtime, STAGING_PROJECT, migration=True)
+    for dsn in (runtime, deletion.replace(STAGING_PROJECT, PRODUCTION_PROJECT)):
+        with pytest.raises(ValueError, match="role, project, or TLS"):
+            validate_hosted_database(dsn, STAGING_PROJECT, deletion=True)
 
 
 def test_render_cannot_start_local_tools(monkeypatch):

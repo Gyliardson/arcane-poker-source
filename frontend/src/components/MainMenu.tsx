@@ -1,5 +1,6 @@
 import { useI18n } from '../i18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { version as productVersion } from '../../package.json';
 import type { BootstrapDTO, JourneyOverviewDTO } from '../types/game';
 import { AmbientParticles } from './AmbientParticles';
 import { ChevronsRightIcon, CodexIcon, LabChartIcon, SettingsIcon } from './ArcaneIcons';
@@ -327,9 +328,11 @@ export const MainMenu: React.FC<Props> = ({
         {/* Quiet Floor Inscription: Contextual Prompt + Personal Records */}
         <footer className="pm-footer">
           <div className="pm-whisper" aria-live="polite">
-            {bootstrap.web_version ? t('portal.webVersion', { version: bootstrap.web_version }) : t('portal.localVersion', { version: bootstrap.game_version || '0.5.3' })}
+            {bootstrap.web_version ? t('portal.webVersion', { version: bootstrap.web_version }) : t('portal.localVersion', { version: bootstrap.game_version || productVersion })}
           </div>
-          <div className="pm-records" role="group" aria-label={recordsAria} data-testid="menu-records-strip">
+          {journeyOverview?.records_issue ? (
+            <div className="pm-records" role="status">{t('recovery.recordsUnavailable')}</div>
+          ) : <div className="pm-records" role="group" aria-label={recordsAria} data-testid="menu-records-strip">
             <span>{t('portal.duelCount', { count: duelsWon })}</span>
             <i aria-hidden="true" />
             <span>{bestActs > 0 ? t('portal.bestAct', { act: bestActs }) : t('portal.noRecord')}</span>
@@ -341,7 +344,7 @@ export const MainMenu: React.FC<Props> = ({
                 <span>{t('portal.chronicleCount', { count: chroniclesDone })}</span>
               </>
             )}
-          </div>
+          </div>}
         </footer>
       </div>
 

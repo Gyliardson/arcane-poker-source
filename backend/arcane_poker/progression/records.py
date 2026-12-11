@@ -7,13 +7,17 @@ import time
 from pathlib import Path
 from typing import List
 
+from arcane_poker.persistence.compatibility import SnapshotProblem, require_version, snapshot_object
 from arcane_poker.persistence.json_files import write_json_atomic
 from arcane_poker.persistence.journey_snapshots import PlayerSnapshots
 
 
+RECORDS_SCHEMA_VERSION = 1
+
+
 def _default_records() -> dict:
     return {
-        "schema_version": 1,
+        "schema_version": RECORDS_SCHEMA_VERSION,
         "recorded_journey_ids": [],
         "latest_journey_ids": {},
         "total_expeditions_finished": 0,
@@ -46,16 +50,26 @@ class ExpeditionRecordsStore:
             )
             if raw is None:
                 return _default_records()
-            if self.strict and raw.get("schema_version") != 1:
-                raise ValueError("Unsupported records schema")
+            raw = snapshot_object(raw)
             base = _default_records()
+            if self.strict:
+                require_version(raw.get("schema_version"), RECORDS_SCHEMA_VERSION)
+                for field, default in base.items():
+                    if field in raw and type(raw[field]) is not type(default):
+                        raise SnapshotProblem("Invalid records field")
+                if any(not isinstance(entry, dict) for entry in raw.get("recent_runs", [])):
+                    raise SnapshotProblem("Invalid recent run record")
             base.update({k: v for k, v in raw.items() if k in base})
             return base
         except FileNotFoundError:
             return _default_records()
-        except (OSError, ValueError, AttributeError):
+        except (OSError, SnapshotProblem):
             if self.strict:
-                raise OSError("Could not load journey records") from None
+                raise
+            return _default_records()
+        except ValueError as exc:
+            if self.strict:
+                raise SnapshotProblem("Invalid records data") from exc
             return _default_records()
 
     def record_completion(

@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api/client';
 import { HUD_SPRITES } from './assets/pixelAssets';
 import { consumeOAuthError, startVisitor, turnstileSiteKey, webBuild } from './api/webAuth';
@@ -656,6 +656,7 @@ export function App() {
       {settingsOpen && (
         <SettingsModal
           settings={bootstrap.profile.settings}
+          profileIssue={Boolean(bootstrap.profile_issue)}
           incompatibleModels={bootstrap.incompatible_ai_models}
           localTools={localTools}
           onUpdate={handleUpdateSettings}

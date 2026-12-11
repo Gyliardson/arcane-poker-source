@@ -74,6 +74,37 @@ def test_blood_bridge_at_collection_limit_quotes_its_actual_fallback():
     assert build.fragments == 130
 
 
+@pytest.mark.parametrize(
+    ("seed", "won", "fragments", "rival_focus"),
+    [(0, False, 10, 1), (1, True, 15, 0)],
+    ids=["sealed-loss", "sealed-win"],
+)
+def test_blind_oracle_hides_its_result_until_confirmation(seed, won, fragments, rival_focus):
+    build = _build()
+    oracle = generate_catalog_event(
+        "camara_do_oraculo_cego", build, rng=random.Random(seed),
+        lives=2, max_lives=3, node_id="event",
+    )
+    choice_id = "roleta_cega"
+    stored = next(choice for choice in oracle["choices"] if choice["choice_id"] == choice_id)
+    public = next(
+        choice for choice in public_event_state(oracle, build)["choices"]
+        if choice["choice_id"] == choice_id
+    )
+    assert public["payload"] == {"kind": "mystery_oracle"}
+    assert stored["payload"]["won"] is won
+    power = P(stored["payload"]["power_id"])
+    assert power not in build.inventory.collection
+
+    result = apply_catalog_event_choice(build, oracle, choice_id, lives=2, max_lives=3)
+    assert result["result"]["fragments"] == fragments
+    assert build.fragments == 80 + fragments
+    assert result["pending_rival_focus_delta"] == rival_focus
+    assert result["result"].get("power_id") == (power.value if won else None)
+    assert (power in build.inventory.collection) is won
+    assert oracle["chosen_id"] == choice_id
+
+
 def test_all_journey_event_ids_and_choices_have_catalog_entries():
     build = _build()
     common = {"rng": random.Random(23), "lives": 2, "max_lives": 3, "node_id": "event"}

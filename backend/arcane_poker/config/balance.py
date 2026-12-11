@@ -11,7 +11,8 @@ from enum import Enum
 from typing import FrozenSet, Tuple
 
 RULES_VERSION = "1.1.0"
-GAME_VERSION = "0.5.3"
+# Synchronized from the root VERSION file by scripts/sync_product_version.py.
+GAME_VERSION = "0.5.4"
 
 
 class Phase(str, Enum):

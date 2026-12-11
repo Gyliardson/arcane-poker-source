@@ -11,5 +11,11 @@
   "app.signOutFailed": "No se pudo cerrar sesión. Inténtalo de nuevo.",
   "app.retry": "Reintentar",
   "app.backToMenu": "Volver al menú",
-  "app.closeNotice": "Cerrar aviso"
+  "app.closeNotice": "Cerrar aviso",
+  "recovery.title": "Progreso guardado no disponible",
+  "recovery.replaceJourney": "Reemplazar travesía",
+  "recovery.replaceDuel": "Reemplazar duelo",
+  "recovery.replacement": "Si reemplazas esta partida, perderás su progreso guardado.",
+  "recovery.recordsUnavailable": "Marcas personales no disponibles.",
+  "recovery.profileUnavailable": "Las preferencias guardadas no están disponibles. El juego usa la configuración predeterminada."
 }

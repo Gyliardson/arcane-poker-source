@@ -4,9 +4,10 @@ import copy
 import random
 
 import numpy as np
+import pytest
 import torch
 
-from arcane_poker.config.balance import ALL_POWER_IDS, PowerId
+from arcane_poker.config.balance import ALL_POWER_IDS, ArchetypeId, PowerId
 from arcane_poker.engine import MatchEngine
 from arcane_poker.ml import (
     ACTION_SPACE_SIZE,
@@ -14,6 +15,7 @@ from arcane_poker.ml import (
     ArcanePokerEnv,
     HeuristicPolicy,
     MaskablePPOTrainer,
+    ModelRegistry,
     NeuralPolicy,
     PPOConfig,
     RandomPolicy,
@@ -21,6 +23,15 @@ from arcane_poker.ml import (
     encode_observation,
     evaluate_policy_pair,
 )
+from arcane_poker.ml.model import (
+    CheckpointReadError,
+    IncompatibleCheckpointError,
+    validate_checkpoint_compatibility,
+)
+
+
+class CheckpointNotes:
+    """Benign metadata type outside the supported checkpoint format."""
 
 
 def test_observation_bounds_and_zero_hidden_info_leakage_in_tensor():
@@ -109,9 +120,28 @@ def test_ppo_real_weight_update_checkpoint_resume_and_reproducible_eval(tmp_path
     ev2 = evaluate_policy_pair(loaded_pol, RandomPolicy(), num_pairs=6, base_seed=5555)
     assert ev1.to_dict() == ev2.to_dict()
 
-    # Verify resume training from checkpoint increments updates and episodes cleanly
-    resumed = MaskablePPOTrainer.resume_from_checkpoint(ckpt_path, additional_updates=1)
+    # Keep older exports without an explicit power order readable.
+    legacy_checkpoint = tmp_path / "legacy.pt"
+    legacy_payload = torch.load(ckpt_path, map_location="cpu", weights_only=True)
+    legacy_payload["metadata"].pop("trained_powers")
+    torch.save(legacy_payload, legacy_checkpoint)
+    historical = NeuralPolicy.load_checkpoint(legacy_checkpoint)
+    torch.testing.assert_close(historical.model.state_dict(), loaded_pol.model.state_dict(), rtol=0, atol=0)
+
+    warm_start = MaskablePPOTrainer(cfg, tmp_path, init_from_checkpoint=legacy_checkpoint)
+    torch.testing.assert_close(warm_start.model.state_dict(), loaded_pol.model.state_dict(), rtol=0, atol=0)
+    assert not warm_start.optimizer.state_dict()["state"]
+
+    # Verify resume restores optimizer state and continues the run.
+    resumed = MaskablePPOTrainer.resume_from_checkpoint(legacy_checkpoint, additional_updates=1)
     assert resumed.updates_completed == 2
+    assert resumed.eval_history == trainer.eval_history
+    torch.testing.assert_close(
+        resumed.optimizer.state_dict()["state"],
+        trainer.optimizer.state_dict()["state"],
+        rtol=0,
+        atol=0,
+    )
     rep2 = resumed.train(verbose=False)
     assert rep2["updates_completed"] == 3
     assert rep2["total_env_steps"] == 384
@@ -134,18 +164,16 @@ def test_ppo_real_weight_update_checkpoint_resume_and_reproducible_eval(tmp_path
     assert state.winner in (0, 1)
 
 
-def test_incompatible_checkpoint_isolation_and_fallback(tmp_path):
-    import pytest
-    from arcane_poker.config.balance import ArchetypeId
-    from arcane_poker.ml import ModelRegistry
-    from arcane_poker.ml.model import IncompatibleCheckpointError, validate_checkpoint_compatibility
-
-    trainer = MaskablePPOTrainer(PPOConfig(experiment_name="legacy_test", total_updates=1, rollout_steps=64, minibatch_size=32), checkpoint_dir=tmp_path)
+def test_incompatible_checkpoint_isolation_and_fallback(tmp_path, monkeypatch):
+    config = PPOConfig(experiment_name="legacy_test", archetype=ArchetypeId.ALQUIMISTA, hidden_dim=16)
+    trainer = MaskablePPOTrainer(config, checkpoint_dir=tmp_path)
     ckpt_file = tmp_path / "general_final.pt"
     trainer.save_checkpoint(ckpt_file)
 
     # Tamper checkpoint metadata to simulate legacy v1.0.0 rules_version
-    payload = torch.load(ckpt_file, map_location="cpu", weights_only=False)
+    payload = torch.load(ckpt_file, map_location="cpu", weights_only=True)
+    assert payload["metadata"]["archetype"] == ArchetypeId.ALQUIMISTA.value
+    assert payload["metadata"]["config"]["archetype"] == ArchetypeId.ALQUIMISTA.value
     payload["metadata"]["rules_version"] = "1.0.0"
     torch.save(payload, ckpt_file)
 
@@ -159,8 +187,18 @@ def test_incompatible_checkpoint_isolation_and_fallback(tmp_path):
     with pytest.raises(IncompatibleCheckpointError):
         MaskablePPOTrainer.resume_from_checkpoint(ckpt_file, additional_updates=1)
 
-    # ModelRegistry MUST isolate incompatible checkpoints cleanly and fall back to HeuristicPolicy
+    reads = []
+    load = torch.load
+
+    def record_load(path, **kwargs):
+        reads.append((path, kwargs["weights_only"]))
+        return load(path, **kwargs)
+
+    monkeypatch.setattr(torch, "load", record_load)
+
+    # The registry reports the original checkpoint's metadata from a single restricted read.
     reg = ModelRegistry(checkpoint_dir=tmp_path)
+    assert reads == [(ckpt_file, True)]
     assert reg.list_loaded_models() == []
     incompat = reg.list_incompatible_models()
     assert len(incompat) == 1
@@ -168,3 +206,59 @@ def test_incompatible_checkpoint_isolation_and_fallback(tmp_path):
     pol = reg.get_opponent_policy(ArchetypeId.ALQUIMISTA, mode="auto")
     assert pol.policy_kind == "heuristic_fallback"
 
+
+def test_classic_checkpoint_accepts_historical_archetype_members(tmp_path):
+    archetype = ArchetypeId.ALQUIMISTA
+    config = PPOConfig(experiment_name="legacy_archetype", archetype=archetype, hidden_dim=16)
+    trainer = MaskablePPOTrainer(config, checkpoint_dir=tmp_path)
+    checkpoint = tmp_path / "legacy_archetype_final.pt"
+    trainer.save_checkpoint(checkpoint)
+    payload = torch.load(checkpoint, map_location="cpu", weights_only=True)
+    assert type(payload["metadata"]["archetype"]) is str
+    assert type(payload["metadata"]["config"]["archetype"]) is str
+
+    # Before normalization the classic writer passed both enum members to torch.save.
+    payload["metadata"]["archetype"] = archetype
+    payload["metadata"]["config"]["archetype"] = archetype
+    torch.save(payload, checkpoint)
+    # PyTorch stores these globals in a set whose iteration order can change.
+    safe_globals_before = set(torch.serialization.get_safe_globals())
+
+    policy = NeuralPolicy.load_checkpoint(checkpoint)
+    assert type(policy.metadata["archetype"]) is str
+    assert policy.metadata["archetype"] == archetype.value
+    assert MaskablePPOTrainer.resume_from_checkpoint(checkpoint).config.archetype == archetype.value
+    registry = ModelRegistry(tmp_path)
+    assert registry.get_opponent_policy(archetype).policy_kind == "trained_rl"
+    assert registry.list_incompatible_models() == []
+    assert set(torch.serialization.get_safe_globals()) == safe_globals_before
+
+
+@pytest.mark.parametrize("invalid_format", ["custom_object", "non_mapping", "empty"])
+def test_unreadable_checkpoint_is_rejected_by_all_classic_loaders(
+    tmp_path, monkeypatch, caplog, invalid_format,
+):
+    checkpoint = tmp_path / "invalid_final.pt"
+    if invalid_format == "empty":
+        checkpoint.touch()
+    else:
+        payload = {"metadata": CheckpointNotes()} if invalid_format == "custom_object" else []
+        torch.save(payload, checkpoint)
+
+    # PyTorch's setting for implicit loads must not relax the reader.
+    monkeypatch.delenv("TORCH_FORCE_WEIGHTS_ONLY_LOAD", raising=False)
+    monkeypatch.setenv("TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD", "1")
+    config = PPOConfig(hidden_dim=16)
+    with pytest.raises(CheckpointReadError, match=checkpoint.name):
+        NeuralPolicy.load_checkpoint(checkpoint)
+    with pytest.raises(CheckpointReadError, match=checkpoint.name):
+        MaskablePPOTrainer(config, tmp_path, init_from_checkpoint=checkpoint)
+    with pytest.raises(CheckpointReadError, match=checkpoint.name):
+        MaskablePPOTrainer.resume_from_checkpoint(checkpoint)
+
+    registry = ModelRegistry(tmp_path)
+    assert registry.list_loaded_models() == []
+    assert registry.list_incompatible_models()[0]["filename"] == checkpoint.name
+    assert registry.get_opponent_policy(ArchetypeId.ALQUIMISTA).policy_kind == "heuristic_fallback"
+    assert "CheckpointReadError" in caplog.text
+    assert checkpoint.name in caplog.text

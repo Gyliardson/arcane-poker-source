@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, Dict, List, Optional
 
 from arcane_poker.config.balance import RULES_VERSION, ArchetypeId
 from arcane_poker.ml.baselines import HeuristicPolicy, PolicyBase, RandomPolicy
+
 if TYPE_CHECKING:
     from arcane_poker.ml.model import NeuralPolicy
+
+logger = logging.getLogger(__name__)
 
 
 class ModelRegistry:
@@ -41,9 +45,9 @@ class ModelRegistry:
         if not (final or latest):
             return
         try:
-            import torch
             from arcane_poker.ml.model import IncompatibleCheckpointError, NeuralPolicy
-        except (ImportError, OSError):
+        except (ImportError, OSError) as exc:
+            logger.warning("Carregamento de checkpoints indisponível (%s).", type(exc).__name__)
             return
 
         def _try_load(ckpt: Path, allow_existing: bool = False) -> None:
@@ -53,14 +57,8 @@ class ModelRegistry:
                 if allow_existing or arch_key not in self._policies:
                     self._policies[arch_key] = pol
             except IncompatibleCheckpointError as exc:
-                meta = {}
-                cfg = {}
-                try:
-                    raw = torch.load(ckpt, map_location="cpu", weights_only=False)
-                    meta = raw.get("metadata") or {}
-                    cfg = raw.get("model_config") or {}
-                except Exception:
-                    pass
+                meta = exc.metadata
+                cfg = exc.model_config
                 self._incompatible_models.append({
                     "filename": ckpt.name,
                     "policy_id": meta.get("policy_id", ckpt.stem),
@@ -73,6 +71,7 @@ class ModelRegistry:
                     "reason": str(exc),
                 })
             except Exception as exc:
+                logger.warning("Falha ao ler checkpoint %s (%s).", ckpt.name, type(exc).__name__)
                 self._incompatible_models.append({
                     "filename": ckpt.name,
                     "policy_id": ckpt.stem,

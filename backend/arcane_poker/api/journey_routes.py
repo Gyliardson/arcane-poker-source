@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, FastAPI, Header, Query
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field
 
-from arcane_poker.api.player_errors import command_error, player_error
+from arcane_poker.api.player_errors import command_error, player_error, require_recovery_confirmation
 from arcane_poker.engine import IllegalActionError
 from arcane_poker.progression.journey_manager import JourneySessionManager
 
@@ -16,9 +16,12 @@ class JourneyModeRequest(BaseModel):
     mode: str = "expedition"
 
 
-class JourneyNewRequest(BaseModel):
+class JourneyRecoveryRequest(JourneyModeRequest):
+    replace_unreadable: bool = False
+
+
+class JourneyNewRequest(JourneyRecoveryRequest):
     seed: Optional[int] = Field(default=None, ge=0, le=2**53 - 1)
-    mode: str = "expedition"
 
 
 class StarterCoreRequest(BaseModel):
@@ -97,10 +100,12 @@ def register_journey_routes(
     Revision = Annotated[str | None, Header(alias="If-Match", max_length=96)]
 
     @contextmanager
-    def mutation(journey_session: JourneySessionManager, mode: str, revision: str | None):
+    def mutation(journey_session: JourneySessionManager, mode: str, revision: str | None, *, replace_unreadable=False):
         with journey_session.lock:
             if journey_session.use_revision_tokens and revision != journey_session.revision_token(mode):
                 raise player_error(412, "errors.journeyChanged", "A jornada mudou. Tente novamente para retomar.")
+            if isolated:
+                require_recovery_confirmation(journey_session.snapshot_recovery(mode), replace_unreadable)
             with journey_session.transaction(mode):
                 yield
                 if record_command is not None:
@@ -135,16 +140,16 @@ def register_journey_routes(
             raise player_error(400, "errors.serverDeterminesDraw", "O sorteio é definido pelo servidor.")
         mode = req.mode if req else "expedition"
         try:
-            with mutation(journey_session, mode, revision):
+            with mutation(journey_session, mode, revision, replace_unreadable=bool(req and req.replace_unreadable)):
                 return journey_session.start_new_journey(seed=req.seed if req else None, mode=mode)
         except ValueError as e:
             raise command_error(e) from e
 
     @router.post("/abandon")
-    def abandon_journey(journey_session: Journey, req: Optional[JourneyModeRequest] = None, revision: Revision = None):
+    def abandon_journey(journey_session: Journey, req: Optional[JourneyRecoveryRequest] = None, revision: Revision = None):
         mode = req.mode if req else "expedition"
         try:
-            with mutation(journey_session, mode, revision):
+            with mutation(journey_session, mode, revision, replace_unreadable=bool(req and req.replace_unreadable)):
                 return journey_session.abandon_journey(mode=mode)
         except ValueError as e:
             raise command_error(e) from e

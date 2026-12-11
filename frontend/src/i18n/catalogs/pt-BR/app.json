@@ -11,5 +11,11 @@
   "app.signOutFailed": "Não foi possível sair da conta. Tente novamente.",
   "app.retry": "Tentar novamente",
   "app.backToMenu": "Voltar ao menu",
-  "app.closeNotice": "Fechar aviso"
+  "app.closeNotice": "Fechar aviso",
+  "recovery.title": "Progresso indisponível",
+  "recovery.replaceJourney": "Substituir jornada",
+  "recovery.replaceDuel": "Substituir duelo",
+  "recovery.replacement": "Ao substituir, você perde o progresso salvo desta partida.",
+  "recovery.recordsUnavailable": "Recordes indisponíveis.",
+  "recovery.profileUnavailable": "Preferências salvas indisponíveis. O jogo usa os valores padrão."
 }

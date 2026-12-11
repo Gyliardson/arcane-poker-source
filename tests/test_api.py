@@ -1,8 +1,11 @@
 """FastAPI integration tests covering full run lifecycle, match play, persistence resume, and AI Lab."""
 
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from arcane_poker.api.app import create_app
+from scripts.sync_product_version import read_version
 
 
 def test_full_api_run_flow_and_resume(tmp_path):
@@ -21,7 +24,7 @@ def test_full_api_run_flow_and_resume(tmp_path):
     boot = client.get("/api/bootstrap").json()
     assert len(boot["powers"]) == 12
     assert boot["has_active_run"] is False
-    assert boot["game_version"] == "0.5.3"
+    assert boot["game_version"] == read_version(Path(__file__).resolve().parents[1])
     assert boot["rules_version"] == "1.1.0"
     assert boot["profile"]["settings"]["master_volume"] == 0.85
     assert boot["profile"]["settings"]["sfx_volume"] == 0.9

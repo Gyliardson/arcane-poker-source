@@ -24,6 +24,7 @@ import {
 
 interface Props {
   settings: UserSettingsDTO;
+  profileIssue?: boolean;
   incompatibleModels?: IncompatibleModelNoticeDTO[];
   localTools?: boolean;
   onUpdate: (patch: Partial<UserSettingsDTO>) => Promise<boolean>;
@@ -33,6 +34,7 @@ interface Props {
 export const SettingsModal: React.FC<Props> = ({
   settings,
   incompatibleModels = [],
+  profileIssue = false,
   localTools = true,
   onUpdate,
   onClose,
@@ -180,6 +182,7 @@ export const SettingsModal: React.FC<Props> = ({
             </button>
           </div>
         </header>
+        {profileIssue && <p className="decision-error" role="status">{t('recovery.profileUnavailable')}</p>}
 
         <div className="settings-sections-stack reading-modal-scroll">
           <section className="settings-section">

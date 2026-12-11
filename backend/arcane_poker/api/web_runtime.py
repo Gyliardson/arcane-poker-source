@@ -1,34 +1,50 @@
 """Production-only identity, origin verification and player data bindings."""
 
-from contextlib import contextmanager
+import os
+import re
 from collections import OrderedDict
+from contextlib import contextmanager
 from dataclasses import dataclass
 from hmac import compare_digest
-import os
+from ipaddress import ip_address, ip_network
 from pathlib import Path
-import re
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 from time import monotonic
-from urllib.error import HTTPError, URLError
-from urllib.request import HTTPRedirectHandler, Request as ProviderRequest, build_opener
+from urllib.request import HTTPRedirectHandler
 from uuid import UUID
 
-from fastapi import Request
-from fastapi.responses import JSONResponse
 import jwt
+from fastapi import HTTPException, Request
+from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import Headers
 
-from arcane_poker.api.player_errors import error_payload, player_error
-from arcane_poker.player_text import PlayerText
-from arcane_poker.api.hosted_config import validate_hosted_database, validate_hosted_identity
+from arcane_poker.api.hosted_config import (
+    validate_hosted_database,
+    validate_hosted_identity,
+)
+from arcane_poker.api.player_errors import (
+    error_payload,
+    localized_http_error,
+    player_error,
+)
 from arcane_poker.api.session import GameSessionManager
+from arcane_poker.config.balance import GAME_VERSION
 from arcane_poker.lab.session import LabSessionManager
-from arcane_poker.persistence.postgres import InactiveSession, PostgresPlayerStore
+from arcane_poker.persistence.postgres import (
+    InactiveSession,
+    PostgresAccountDeleter,
+    PostgresPlayerStore,
+)
 from arcane_poker.persistence.store import SnapshotProfileStore
+from arcane_poker.player_text import PlayerText
 from arcane_poker.progression.journey_manager import JourneySessionManager
 from arcane_poker.progression.records import ExpeditionRecordsStore
 
 SESSION_EXPIRED = "Sua sessão expirou. Volte ao menu para continuar."
-WEB_VERSION = "0.5.3-web.beta.1"
+# Keep the portal's web label for clients that predate game_version and release.
+WEB_CHANNEL = "web.beta.1"
+WEB_VERSION = f"{GAME_VERSION}-{WEB_CHANNEL}"
 
 
 class RateLimit:
@@ -64,11 +80,9 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 class SupabaseIdentity:
-    def __init__(self, url: str, admin_key: str) -> None:
+    def __init__(self, url: str) -> None:
         self.issuer = f"{url}/auth/v1"
         self.keys = jwt.PyJWKClient(f"{self.issuer}/.well-known/jwks.json", lifespan=300, timeout=3)
-        self.admin_key = admin_key
-        self.admin_http = build_opener(NoRedirect)
         self.key_fetch_lock = Lock()
 
     def principal(self, request: Request) -> Principal | None:
@@ -104,20 +118,6 @@ class SupabaseIdentity:
         principal = self.principal(request)
         return principal.owner if principal is not None else None
 
-    def delete_user(self, principal: Principal) -> None:
-        req = ProviderRequest(
-            f"{self.issuer}/admin/users/{principal.owner}", method="DELETE",
-            headers={"apikey": self.admin_key},
-        )
-        try:
-            with self.admin_http.open(req, timeout=5):
-                pass
-        except HTTPError as exc:
-            if exc.code != 404:
-                raise OSError("Could not remove Supabase identity") from exc
-        except (URLError, TimeoutError) as exc:
-            raise OSError("Could not remove Supabase identity") from exc
-
 
 class WebRuntime:
     def __init__(self) -> None:
@@ -130,61 +130,135 @@ class WebRuntime:
         url = os.environ["ARCANE_SUPABASE_URL"]
         if not re.fullmatch(r"https://[a-z0-9]+\.supabase\.co", url):
             raise ValueError("ARCANE_SUPABASE_URL must be a Supabase project URL")
-        admin_key = os.environ["ARCANE_SUPABASE_SECRET_KEY"]
-        if not admin_key.startswith("sb_secret_"):
-            raise ValueError("ARCANE_SUPABASE_SECRET_KEY must be a server secret key")
         dsn = os.environ["ARCANE_DATABASE_URL"]
+        deletion_dsn = os.environ["ARCANE_ACCOUNT_DELETE_DATABASE_URL"]
         self.environment = os.environ.get("ARCANE_DEPLOY_ENVIRONMENT")
         project = os.environ.get("ARCANE_EXPECTED_SUPABASE_REF", "")
         if os.environ.get("RENDER") == "true" or self.environment:
             validate_hosted_identity(self.environment or "", self.origin, url, project)
             validate_hosted_database(dsn, project)
+            validate_hosted_database(deletion_dsn, project, deletion=True)
             if os.environ.get("PGHOSTADDR") or os.environ.get("PGSERVICE"):
                 raise ValueError("Hosted database cannot use libpq endpoint overrides")
-        self.identity = SupabaseIdentity(url, admin_key)
+        self.identity = SupabaseIdentity(url)
         self.store = PostgresPlayerStore(dsn)
+        self.account_deleter = PostgresAccountDeleter(deletion_dsn)
         self.version = os.environ.get("RENDER_GIT_COMMIT", "local-web")
+        self.guest_origin_limit = RateLimit(rate=4, burst=12, capacity=1024)
+        self.bearer_origin_limit = RateLimit(rate=16, burst=48, capacity=1024)
+        self.guest_limit = RateLimit(rate=8, burst=24, capacity=1)
+        self.verification_limit = RateLimit(rate=80, burst=120, capacity=1)
         self.service_limit = RateLimit(rate=24, burst=64, capacity=1)
         self.player_limit = RateLimit(rate=8, burst=28, capacity=1024)
+        self._deletion_capacity = BoundedSemaphore(2)
+
+    def trusted_edge(self, headers: Headers) -> bool:
+        edge = headers.getlist("x-arcane-edge-key")
+        return len(edge) == 1 and compare_digest(edge[0].encode(), self.edge_key)
 
     async def protect(self, request: Request, call_next):
         if request.url.path == "/api/health" and request.method == "GET":
             return await call_next(request)
-        edge = request.headers.getlist("x-arcane-edge-key")
-        if len(edge) != 1 or not compare_digest(edge[0].encode(), self.edge_key):
+        if not self.trusted_edge(request.headers):
             return self._denied()
         origin = request.headers.getlist("origin")
         if (origin and origin != [self.origin]) or (request.method == "POST" and origin != [self.origin]):
             return self._denied()
         if request.headers.get("sec-fetch-site") == "cross-site":
             return self._denied()
-        if not self.service_limit.allow("service"):
-            return JSONResponse(error_payload(PlayerText("errors.serverBusy", "Servidor ocupado. Tente novamente em instantes.")), status_code=503,
-                                headers={"Cache-Control": "private, no-store", "Retry-After": "2"})
-        response = await call_next(request)
+        try:
+            request.state.principal = await self.admit(request)
+        except HTTPException as exc:
+            response = await localized_http_error(request, exc)
+        except OSError:
+            request.state.api_error_code = "identity_unavailable"
+            response = JSONResponse(
+                error_payload(PlayerText("errors.serviceUnavailable", "O servidor está indisponível. Tente novamente.")),
+                status_code=503,
+            )
+        else:
+            response = await call_next(request)
         response.headers["Cache-Control"] = "private, no-store"
         return response
+
+    @staticmethod
+    def client_network(request: Request) -> str | None:
+        # The Pages worker supplies this header after the edge key has been checked.
+        values = request.headers.getlist("x-arcane-client-ip")
+        if len(values) != 1:
+            return None
+        try:
+            address = ip_address(values[0])
+        except ValueError:
+            return None
+        if address.version == 6:
+            if address.ipv4_mapped:
+                return str(address.ipv4_mapped)
+            return str(ip_network((address, 64), strict=False))
+        return str(address)
+
+    async def admit(self, request: Request) -> Principal | None:
+        bearer = "authorization" in request.headers
+        network = self.client_network(request)
+        origin_limit = self.bearer_origin_limit if bearer else self.guest_origin_limit
+        if network and not origin_limit.allow(network):
+            raise self._rate_limited()
+        if not bearer:
+            if not self.guest_limit.allow("guest"):
+                raise self.busy_error()
+            return None
+        if not self.verification_limit.allow("jwt"):
+            raise self.busy_error()
+        principal = await run_in_threadpool(self.identity.principal, request)
+        if principal is None:
+            raise player_error(401, "errors.sessionExpired", SESSION_EXPIRED)
+        if not self.player_limit.allow(principal.owner):
+            raise self._rate_limited()
+        if not self.service_limit.allow("player"):
+            raise self.busy_error()
+        return principal
+
+    @staticmethod
+    def _rate_limited():
+        return player_error(429, "errors.rateLimited", "Muitos pedidos seguidos. Aguarde um instante e tente novamente.",
+                            headers={"Retry-After": "2"})
+
+    @staticmethod
+    def busy_error():
+        return player_error(503, "errors.serverBusy", "Servidor ocupado. Tente novamente em instantes.",
+                            headers={"Retry-After": "2"})
 
     @staticmethod
     def _denied():
         return JSONResponse(error_payload(PlayerText("errors.originUnavailable", "Origem indisponível.")), status_code=403, headers={"Cache-Control": "no-store"})
 
     @contextmanager
-    def player(self, request: Request, *, optional: bool = False):
-        principal = self.identity.principal(request)
+    def player(self, request: Request, *, optional: bool = False, read_only: bool = False):
+        principal = request.state.principal
         if principal is None:
             if optional:
                 yield None, None
                 return
             raise player_error(401, "errors.sessionExpired", SESSION_EXPIRED)
-        if not self.player_limit.allow(principal.owner):
-            raise player_error(429, "errors.rateLimited", "Muitos pedidos seguidos. Aguarde um instante e tente novamente.",
-                                headers={"Retry-After": "2"})
         try:
-            with self.store.player(principal.owner, principal.session_id) as snapshots:
+            with self.store.player(principal.owner, principal.session_id, read_only=read_only) as snapshots:
                 yield principal, snapshots
         except InactiveSession:
             raise player_error(401, "errors.sessionExpired", SESSION_EXPIRED) from None
+
+    def delete_account(self, request: Request) -> None:
+        principal = request.state.principal
+        if principal is None:
+            raise player_error(401, "errors.sessionExpired", SESSION_EXPIRED)
+        if not self._deletion_capacity.acquire(blocking=False):
+            raise self.busy_error()
+        try:
+            try:
+                self.account_deleter.delete(principal.owner, principal.session_id)
+            except InactiveSession:
+                raise player_error(401, "errors.sessionExpired", SESSION_EXPIRED) from None
+        finally:
+            self._deletion_capacity.release()
 
     @staticmethod
     def profile(principal, snapshots):

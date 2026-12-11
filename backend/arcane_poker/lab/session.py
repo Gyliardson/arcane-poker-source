@@ -9,7 +9,7 @@ import random
 import secrets
 import time
 from contextlib import contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from threading import RLock
 from typing import Any, Dict, List, Optional, Sequence
@@ -22,7 +22,7 @@ from arcane_poker.lab.engine import LabMatchEngine, LabMatchState
 from arcane_poker.lab.grimoire import FORMATION_SIZE
 from arcane_poker.lab.grimoire_builds import BUILDS
 from arcane_poker.lab.power_catalog import (
-    CONDITIONS, GRIMOIRE, GRIMOIRE_CONDITION, GRIMOIRE_PILOTS, GRIMOIRE_VERSION, GRIMOIRE_VERSIONS, INVESTIDA,
+    CONDITIONS, GRIMOIRE, GRIMOIRE_CONDITION, GRIMOIRE_LEGACY_CD2, GRIMOIRE_PILOTS, GRIMOIRE_VERSION, GRIMOIRE_VERSIONS, INVESTIDA,
     P03_2A_VERSION, PLANNED_POWERS, power_condition, power_ids, power_spec, power_text_id,
 )
 from arcane_poker.lab.policies import choose_grimoire_reserve, describe_lab_policy, get_lab_policy
@@ -38,6 +38,11 @@ from arcane_poker.lab.variants import (
 )
 
 
+from arcane_poker.persistence.compatibility import (
+    GRIMOIRE_SNAPSHOT_VERSION, LEGACY_GRIMOIRE_RULES_VERSION, STRATEGIC_REPLAY_VERSION,
+    IncompatibleSnapshot, SnapshotProblem, SnapshotReadUnavailable, SnapshotRecovery,
+    replay_trace, require_version, restore_rng, snapshot_object,
+)
 from arcane_poker.persistence.json_files import write_json_atomic as _atomic_write_json
 from arcane_poker.persistence.journey_snapshots import JourneySnapshots
 
@@ -120,12 +125,11 @@ class LabSessionConfig:
     def resolve_rules(self) -> LabRuleConfig:
         if self.power_condition is not None or self.rules_version is not None:
             if self.power_condition is None:
-                raise ValueError("Versão da sessão de poderes indisponível.")
+                raise SnapshotProblem("Missing power condition")
+            if self.power_condition == GRIMOIRE_CONDITION and self.rules_version == LEGACY_GRIMOIRE_RULES_VERSION:
+                return resolve_power_condition(GRIMOIRE_LEGACY_CD2)
             rules = resolve_power_condition(self.power_condition)
-            if self.power_condition == GRIMOIRE_CONDITION and self.rules_version == "lab-p03:4":
-                return replace(rules, adaptation_min_hands=2)
-            if self.rules_version != rules.rules_version:
-                raise ValueError("Versão da sessão de poderes indisponível.")
+            require_version(self.rules_version, rules.rules_version)
             return rules
         return resolve_variant_config(
             self.variant_id,
@@ -177,23 +181,52 @@ class LabSessionManager:
         self._match_nonce: Optional[str] = None
         self._current_hand_start_ts: Optional[float] = None
         self._recorded_hand_count: int = 0
-        self._restore_from_disk()
+        self.snapshot_recovery: SnapshotRecovery | None = None
+        self._loaded = False
+        if not isolated:
+            try:
+                self.load_snapshot()
+            except OSError:
+                logger.warning("Could not read a local duel snapshot")
+
+    def load_snapshot(self) -> None:
+        if not self._loaded:
+            self._restore_from_disk()
+            self._loaded = True
 
     def _restore_from_disk(self) -> None:
+        raw = None
+        self.snapshot_recovery = None
         try:
             if self.snapshots is not None:
                 raw = self.snapshots.read("grimoire")
                 if raw is None:
                     return
             else:
-                if not self.active_file.exists():
+                try:
+                    source = self.active_file.read_bytes()
+                except FileNotFoundError:
                     return
-                raw = json.loads(self.active_file.read_text(encoding="utf-8"))
-            cfg = LabSessionConfig.from_dict(raw["config"])
+                try:
+                    raw = json.loads(source.decode("utf-8"))
+                except ValueError as exc:
+                    raise SnapshotProblem("Invalid duel snapshot", source=source) from exc
+            raw = snapshot_object(raw)
+            require_version(raw.get("schema_version", 1), GRIMOIRE_SNAPSHOT_VERSION)
+            require_version(raw.get("replay_version", 1), STRATEGIC_REPLAY_VERSION)
+            cfg = LabSessionConfig.from_dict(snapshot_object(raw["config"]))
             rule_cfg = cfg.resolve_rules()
-            if self.isolated and (cfg.power_condition != GRIMOIRE_CONDITION or cfg.open_reproduction
-                                  or raw.get("rules_version") != rule_cfg.rules_version):
-                raise ValueError("Unsupported standalone duel snapshot")
+            if self.isolated:
+                if type(raw["config"]["seed"]) is not int or type(raw["hand_number"]) is not int:
+                    raise SnapshotProblem("Invalid duel replay coordinates")
+                if type(raw["starting_player"]) is not int or raw["starting_player"] not in (0, 1):
+                    raise SnapshotProblem("Invalid duel starting player")
+                if cfg.power_condition != GRIMOIRE_CONDITION or cfg.open_reproduction:
+                    raise IncompatibleSnapshot("Unsupported standalone duel configuration")
+                # The original v4 writer recorded rules only inside config.
+                outer_version = raw.get("rules_version", LEGACY_GRIMOIRE_RULES_VERSION
+                                        if cfg.rules_version == LEGACY_GRIMOIRE_RULES_VERSION else None)
+                require_version(outer_version, rule_cfg.rules_version)
             p1_pow = tuple(PowerId(p) for p in raw["p1_powers"])
             replayed = LabMatchEngine.replay_match(
                 config=rule_cfg,
@@ -204,25 +237,22 @@ class LabSessionManager:
                 scenario_id=cfg.scenario_id,
                 p0_initial_scouted_powers=() if cfg.power_condition else (cfg.p0_powers[0],),
                 p1_initial_scouted_powers=(p1_pow[0],) if rule_cfg.uses_grimoire or not cfg.power_condition else (),
-                action_trace=raw.get("action_trace", []),
+                action_trace=replay_trace(raw["action_trace"] if self.isolated else raw.get("action_trace", [])),
                 hand_number=raw.get("hand_number"),
             )
             rng = random.Random(cfg.seed ^ 0xA1B2C3)
-            if raw.get("opponent_rng_state") is not None:
-                version, internal_state, gauss_next = raw["opponent_rng_state"]
-                rng.setstate((version, tuple(internal_state), gauss_next))
+            restore_rng(rng, raw.get("opponent_rng_state"))
             self._match_nonce = raw.get("match_nonce") or (secrets.token_hex(16) if cfg.power_condition else None)
             self.session_config = cfg
             self.active_match = replayed
             self._ai_rng = rng
             self._current_hand_start_ts = raw.get("hand_started_at")
             self._recorded_hand_count = len(replayed.hand_telemetry_records)
-        except Exception:
-            self.session_config = None
-            self.active_match = None
-            if self.isolated:
-                raise OSError("Could not load standalone duel snapshot") from None
-            logger.warning("Could not load a local duel snapshot")
+        except (ValueError, TypeError, LookupError, AttributeError, OverflowError, IllegalActionError) as exc:
+            self.snapshot_recovery = SnapshotRecovery.from_error(str(self.lab_dir), raw, exc)
+            logger.warning("Duel snapshot cannot be restored (%s)", self.snapshot_recovery.kind)
+        except OSError as exc:
+            raise SnapshotReadUnavailable("Could not read duel snapshot") from exc
 
     def _persist(self) -> None:
         if self.session_config is None or self.active_match is None:
@@ -232,6 +262,8 @@ class LabSessionManager:
                 self.active_file.unlink()
             return
         payload = {
+            "schema_version": GRIMOIRE_SNAPSHOT_VERSION,
+            "replay_version": STRATEGIC_REPLAY_VERSION,
             "config": self.session_config.to_dict(),
             "rules_version": self.active_match.config.rules_version,
             **({"match_nonce": self._match_nonce} if self.session_config.power_condition else {}),
@@ -246,6 +278,7 @@ class LabSessionManager:
             self.snapshots.write("grimoire", payload)
         else:
             _atomic_write_json(self.active_file, payload)
+        self.snapshot_recovery = None
 
     @contextmanager
     def power_transaction(self):
@@ -254,10 +287,12 @@ class LabSessionManager:
             try:
                 yield
             except Exception:
-                self.active_match = None
-                self.session_config = None
-                self._last_step_events = []
-                self._restore_from_disk()
+                if self.snapshots is None:
+                    self.active_match = None
+                    self.session_config = None
+                    self._last_step_events = []
+                    self._loaded = False
+                    self.load_snapshot()
                 raise
 
     def decision_token(self) -> Optional[str]:
@@ -267,6 +302,9 @@ class LabSessionManager:
         return hashlib.sha256(revision.encode()).hexdigest()
 
     def revision_token(self) -> str:
+        self.load_snapshot()
+        if self.snapshot_recovery:
+            return self.snapshot_recovery.revision
         current = self.decision_token() or hashlib.sha256(f"{self.lab_dir.parent.name}:grimoire".encode()).hexdigest()
         return f'"{current}"'
 
@@ -379,6 +417,7 @@ class LabSessionManager:
         }
 
     def start_session(self, req: Dict[str, Any]) -> dict:
+        self.load_snapshot()
         condition = req.get("power_condition")
         experimental_rules = resolve_power_condition(condition) if condition is not None else None
         uses_grimoire = experimental_rules is not None and experimental_rules.uses_grimoire
@@ -647,9 +686,11 @@ class LabSessionManager:
         return out
 
     def build_payload(self, include_step_events: bool = False) -> dict:
+        self.load_snapshot()
         if self.active_match is None or self.session_config is None:
             return {
                 "active": False,
+                **({"snapshot_issue": self.snapshot_recovery.kind} if self.isolated and self.snapshot_recovery else {}),
                 **({"revision_token": self.revision_token()} if self.isolated else {}),
                 "config": None,
                 "variant": None,

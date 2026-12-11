@@ -5,7 +5,7 @@ from typing import Annotated, Callable, List, Optional
 from fastapi import APIRouter, Depends, FastAPI, Header
 from pydantic import BaseModel, Field, StrictBool
 
-from arcane_poker.api.player_errors import command_error, player_error
+from arcane_poker.api.player_errors import command_error, player_error, require_recovery_confirmation
 from arcane_poker.engine import IllegalActionError
 from arcane_poker.engine.duel_rules import (
     ConcentrateMode,
@@ -47,6 +47,7 @@ class PowerLabStartRequest(BaseModel):
 
 
 class GrimoireStartRequest(BaseModel):
+    replace_unreadable: bool = False
     power_condition: str = GRIMOIRE_CONDITION
     p0_powers: Optional[List[str]] = Field(default=None, min_length=6, max_length=6)
     opponent_archetype: Optional[str] = None
@@ -90,6 +91,9 @@ def _match_routes(resolve_session: Callable, *, powers: bool = False, grimoire: 
     def action(session: Match, req: LabActionRequest):
         try:
             with (session.power_transaction() if powers else session.lock):
+                session.load_snapshot()
+                if session.isolated:
+                    require_recovery_confirmation(session.snapshot_recovery, False)
                 if powers:
                     if session.isolated and req.decision_token != session.decision_token():
                         raise player_error(412, "errors.tableChanged", "A mesa mudou. Tente novamente para retomar.")
@@ -103,6 +107,9 @@ def _match_routes(resolve_session: Callable, *, powers: bool = False, grimoire: 
     def next_hand(session: Match, req: Optional[NextHandRequest] = None):
         try:
             with (session.power_transaction() if powers else session.lock):
+                session.load_snapshot()
+                if session.isolated:
+                    require_recovery_confirmation(session.snapshot_recovery, False)
                 if grimoire and req:
                     if session.isolated and session.active_match and req.hand_number != session.active_match.hand_number:
                         raise player_error(412, "errors.tableChanged", "A mesa mudou. Tente novamente para retomar.")
@@ -135,9 +142,10 @@ def register_public_grimoire(app: FastAPI, resolve_session: Callable) -> None:
         with session.lock:
             if revision != session.revision_token():
                 raise player_error(412, "errors.tableChanged", "A mesa mudou. Reconecte para continuar.")
+            require_recovery_confirmation(session.snapshot_recovery, req.replace_unreadable)
             try:
                 with session.power_transaction():
-                    return session.start_session(req.model_dump())
+                    return session.start_session(req.model_dump(exclude={"replace_unreadable"}))
             except ValueError as e:
                 raise player_error(400, "errors.duelFormationUnavailable", "Formação ou rival indisponível para este duelo.") from e
 

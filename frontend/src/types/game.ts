@@ -580,13 +580,18 @@ export interface UserSettingsDTO {
   muted?: boolean;
 }
 
+export type SnapshotIssue = 'incompatible_snapshot' | 'corrupt_snapshot';
+
 export interface BootstrapDTO {
+  profile_issue?: SnapshotIssue;
   local_tools?: boolean;
   account?: 'none' | 'visitor' | 'registered';
   release?: string;
   web_version?: string;
   game_version?: string;
   rules_version: string;
+  classic_rules_version?: string;
+  strategic_rules_version?: string;
   balance: {
     starting_arcana: number;
     max_arcana: number;
@@ -729,6 +734,7 @@ export interface LabSessionConfigDTO {
 }
 
 export interface LabSessionPayloadDTO {
+  snapshot_issue?: SnapshotIssue;
   revision_token?: string;
   active: boolean;
   decision_token?: string;
@@ -959,7 +965,8 @@ export interface JourneyActivePreviewDTO {
 export interface JourneyOverviewDTO {
   expedition: JourneyActivePreviewDTO | null;
   chronicle: JourneyActivePreviewDTO | null;
-  records: ExpeditionRecordsDTO;
+  records: ExpeditionRecordsDTO | null;
+  records_issue?: SnapshotIssue;
 }
 
 export interface JourneyBuildStateDTO {
@@ -1056,6 +1063,8 @@ export interface JourneyConditionalBountyDTO {
 }
 
 export interface JourneySessionPayloadDTO {
+  snapshot_issue?: SnapshotIssue;
+  records_issue?: SnapshotIssue;
   revision_token?: string;
   chronicle_stages?: number | null;
   chronicle_passage?: { id?: number; domain: string; text: string } | null;
@@ -1178,7 +1187,7 @@ export interface JourneySessionPayloadDTO {
   fragments_earned_total: number;
   fragments_spent_total: number;
   history: any[];
-  records?: ExpeditionRecordsDTO;
+  records?: ExpeditionRecordsDTO | null;
   catalogs?: {
     powers: (Pick<PowerCatalogItem, 'id' | 'text_id' | 'name' | 'category' | 'base_cost' | 'summary' | 'rules_detail' | 'grants_focus' | 'is_reactive'> & {
       upgrades: JourneyPowerUpgradeSpec[];

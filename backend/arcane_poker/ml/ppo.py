@@ -6,20 +6,25 @@ import copy
 import json
 import random
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 import torch
 
-from arcane_poker.config.balance import ALL_POWER_IDS, RULES_VERSION, ArchetypeId, PowerId
+from arcane_poker.config.balance import ALL_POWER_IDS, RULES_VERSION, ArchetypeId
 from arcane_poker.ml.baselines import HeuristicPolicy, PolicyBase, RandomPolicy
 from arcane_poker.ml.encoding import ACTION_SPACE_SIZE, OBS_DIM
 from arcane_poker.ml.env import ArcanePokerEnv
 from arcane_poker.ml.evaluate import evaluate_policy_pair
-from arcane_poker.ml.model import ArcaneActorCritic, IncompatibleCheckpointError, NeuralPolicy, validate_checkpoint_compatibility
-
+from arcane_poker.ml.model import (
+    ArcaneActorCritic,
+    IncompatibleCheckpointError,
+    NeuralPolicy,
+    read_classic_checkpoint,
+    validate_checkpoint_compatibility,
+)
 from arcane_poker.ml.ppo_core import generalized_advantage, update_ppo
 
 
@@ -100,7 +105,7 @@ class MaskablePPOTrainer:
         )
 
     def _load_weights_only(self, ckpt_path: Path) -> None:
-        payload = torch.load(ckpt_path, map_location=self.device, weights_only=False)
+        payload = read_classic_checkpoint(ckpt_path, map_location=self.device)
         self.model.load_state_dict(payload["model_state_dict"])
 
     def _snapshot_self_play(self) -> None:
@@ -136,10 +141,13 @@ class MaskablePPOTrainer:
 
     def build_metadata(self) -> Dict[str, Any]:
         latest_eval = self.eval_history[-1] if self.eval_history else None
+        config = asdict(self.config)
+        if isinstance(self.config.archetype, ArchetypeId):
+            config["archetype"] = self.config.archetype.value
         return {
             "policy_id": self.config.experiment_name,
             "display_name": self.config.display_name,
-            "archetype": self.config.archetype or "general",
+            "archetype": config["archetype"] or "general",
             "algorithm": "Maskable PPO (PyTorch)",
             "rules_version": RULES_VERSION,
             "trained_powers": [p.value for p in ALL_POWER_IDS],
@@ -148,7 +156,7 @@ class MaskablePPOTrainer:
             "total_env_steps": self.total_env_steps,
             "total_train_seconds": round(self.total_train_seconds, 2),
             "latest_eval": latest_eval,
-            "config": asdict(self.config),
+            "config": config,
         }
 
     def save_checkpoint(self, filename: Optional[str] = None) -> Path:
@@ -180,7 +188,7 @@ class MaskablePPOTrainer:
         cls, checkpoint_path: Path | str, additional_updates: int = 10
     ) -> "MaskablePPOTrainer":
         path = Path(checkpoint_path)
-        payload = torch.load(path, map_location="cpu", weights_only=False)
+        payload = read_classic_checkpoint(path)
         ok, reason = validate_checkpoint_compatibility(payload)
         if not ok:
             raise IncompatibleCheckpointError(reason or f"Checkpoint incompatível para retomada: {path.name}")

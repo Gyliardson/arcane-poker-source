@@ -73,7 +73,7 @@ export default defineConfig(({ command, mode }) => {
         this.emitFile({ type: 'asset', fileName: 'licenses/' + name, source });
       }));
       if (web) {
-        const share = await readFile(new URL('../reports/goal07_2b/captures/menu_1366x820.png', import.meta.url));
+        const share = await readFile(new URL('./web-assets/arcane-poker-share.png', import.meta.url));
         this.emitFile({ type: 'asset', fileName: 'arcane-poker-share.png', source: share });
         const csp = [
           "default-src 'self'", `script-src 'self'${turnstileOrigin}`, "style-src 'self' 'unsafe-inline'",

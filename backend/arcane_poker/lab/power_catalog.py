@@ -7,6 +7,7 @@ from arcane_poker.config.balance import ALL_POWER_IDS, POWER_SPECS, PowerCategor
 
 P03_2A_VERSION = "lab-p03.2a:1"
 GRIMOIRE_CONDITION = "grimorio-estrategico"
+GRIMOIRE_VERSION = "lab-p03:5"
 GRIMOIRE_V1_CONTROL = "grimorio-cartas"
 GRIMOIRE_LEGACY_CD2 = "grimorio-legado-cd2"
 GRIMOIRE_PILOTS = {
@@ -23,9 +24,8 @@ GRIMOIRE_VERSIONS = {
     GRIMOIRE_LEGACY_CD2: "lab-p03:4",
     "grimorio-oraculo2": "lab-p03:4",
     "grimorio-ancora1": "lab-p03:4",
-    GRIMOIRE_CONDITION: "lab-p03:5",
+    GRIMOIRE_CONDITION: GRIMOIRE_VERSION,
 }
-GRIMOIRE_VERSION = GRIMOIRE_VERSIONS[GRIMOIRE_CONDITION]
 INVESTIDA = PowerId.INVESTIDA_ARCANA
 CATALISADOR = PowerId.CATALISADOR
 PACTO = PowerId.PACTO_ARCANO

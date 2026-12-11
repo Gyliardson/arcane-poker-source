@@ -115,3 +115,8 @@ O seletor de medalhões preserva a escolha manual em todos os perfis de moviment
 ### Goal 09.3 — Showdown Proposta C
 
 A apresentação conserva os sons de seleção, cancelamento, adaptação e avanço do fluxo existente. A confirmação continua com as ações da mesa e a narração causal continua em StepEventDTO. O arraste da formação e o alinhamento da conclusão de ato usam feedback visual.
+
+
+### Recuperação de progresso salvo
+
+O motivo e a confirmação da substituição ficam no painel da modalidade. A compreensão e a ação funcionam com o som mudo. Sons de jogo voltam a seguir os eventos confirmados quando uma partida está disponível.

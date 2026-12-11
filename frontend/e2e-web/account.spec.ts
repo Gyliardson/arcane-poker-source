@@ -10,6 +10,10 @@ const apiOrigin = process.env.ARCANE_E2E_BASE_URL ?? 'http://127.0.0.1:8015';
 const dist = process.env.ARCANE_E2E_WEB_DIST;
 const evidence = process.env.ARCANE_B1_EVIDENCE;
 test.use({ channel: evidence ? 'msedge' : undefined });
+test.beforeEach(async ({ context }) => {
+  // Page routes serve the build and provider fixtures. Block requests outside those fixtures.
+  await context.route('**/*', (route) => route.abort('blockedbyclient'));
+});
 const authCors = { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
 const visitor = {
@@ -171,16 +175,24 @@ test('web fonts comply with the deployed CSP and audio waits for a trusted gestu
   expect(autoplayWarnings).toEqual([]);
 });
 
-test('bootstrap leaves a blocked cross-tab queue and can be retried', async ({ page, request }) => {
+test('bootstrap leaves a blocked cross-tab queue and can be retried', async ({ context, page, request }) => {
   if (!dist) throw new Error('Build the web profile and set ARCANE_E2E_WEB_DIST.');
   const bootstrap = await (await request.get(`${apiOrigin}/api/bootstrap`)).json();
   let reads = 0;
   await page.addInitScript(() => {
     const timeout = AbortSignal.timeout.bind(AbortSignal);
-    AbortSignal.timeout = (milliseconds) => timeout(milliseconds === 95_000 ? 500 : milliseconds);
-    void navigator.locks.request('arcane-bootstrap', () => new Promise<void>((release) => {
-      window.addEventListener('release-test-bootstrap-lock', () => release(), { once: true });
-    }));
+    const firstBootstrapDeadline = new AbortController();
+    let firstBootstrap = true;
+    AbortSignal.timeout = (milliseconds) => {
+      if (milliseconds === 95_000 && firstBootstrap) {
+        firstBootstrap = false;
+        return firstBootstrapDeadline.signal;
+      }
+      return timeout(milliseconds);
+    };
+    window.addEventListener('expire-test-bootstrap-deadline', () => {
+      firstBootstrapDeadline.abort(new DOMException('Test bootstrap deadline expired', 'TimeoutError'));
+    }, { once: true });
   });
   await page.route(`${origin}/**`, (route) => {
     const { pathname } = new URL(route.request().url());
@@ -191,11 +203,29 @@ test('bootstrap leaves a blocked cross-tab queue and can be retried', async ({ p
     return route.fulfill({ path: path.join(dist, pathname === '/' ? 'index.html' : pathname.slice(1)) });
   });
 
-  await page.goto(`${origin}/`);
-  await expect(page.getByRole('status')).toContainText('Conectando ao servidor');
-  await expect(page.getByRole('alert')).toContainText('Não foi possível conectar ao jogo.');
-  expect(reads).toBe(0);
-  await page.evaluate(() => window.dispatchEvent(new Event('release-test-bootstrap-lock')));
+  const holder = await context.newPage();
+  try {
+    const lockOrigin = `${origin}/bootstrap-lock-test`;
+    await holder.route(lockOrigin, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }));
+    await holder.goto(lockOrigin);
+    await holder.evaluate(() => new Promise<void>((acquired) => {
+      void navigator.locks.request('arcane-bootstrap', () => new Promise<void>(() => acquired()));
+    }));
+
+    await page.goto(`${origin}/`);
+    await expect(page.getByRole('status')).toContainText('Conectando ao servidor');
+    const queued = () => page.evaluate(async () => (await navigator.locks.query()).pending
+      ?.filter((lock) => lock.name === 'arcane-bootstrap').length ?? 0);
+    await expect.poll(queued).toBe(1);
+    await page.evaluate(() => window.dispatchEvent(new Event('expire-test-bootstrap-deadline')));
+    await expect(page.getByRole('alert')).toContainText('Não foi possível conectar ao jogo.');
+    await expect.poll(queued).toBe(0);
+    expect(reads).toBe(0);
+  } finally {
+    await holder.close();
+  }
+  await expect.poll(() => page.evaluate(async () => (await navigator.locks.query()).held
+    ?.some((lock) => lock.name === 'arcane-bootstrap') ?? false)).toBe(false);
   await page.getByRole('button', { name: 'Tentar novamente' }).click();
   await expect(page.getByTestId('main-menu')).toBeVisible();
   expect(reads).toBe(1);

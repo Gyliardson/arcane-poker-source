@@ -10,10 +10,13 @@ These checks prevent silent regressions in future changes by enforcing:
 
 from __future__ import annotations
 
+import json
 import re
+import tomllib
 from pathlib import Path
 
 from arcane_poker.config.balance import GAME_VERSION, RULES_VERSION
+from scripts.sync_product_version import read_version
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FRONTEND_SRC = REPO_ROOT / "frontend" / "src"
@@ -27,11 +30,11 @@ def _strip_allowed_card_suits(text: str) -> str:
 
 def test_rules_version_preserved_and_candidate_version_synced():
     assert RULES_VERSION == "1.1.0"
-    assert GAME_VERSION == "0.5.3"
-    pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    pkg_json = (REPO_ROOT / "frontend" / "package.json").read_text(encoding="utf-8")
-    assert 'version = "0.5.3"' in pyproject
-    assert '"version": "0.5.3"' in pkg_json
+    version = read_version(REPO_ROOT)
+    assert GAME_VERSION == version
+    pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    package = json.loads((REPO_ROOT / "frontend" / "package.json").read_bytes())
+    assert pyproject["project"]["version"] == package["version"] == version
 
 
 def test_agents_md_governance_and_antigravity_budget():

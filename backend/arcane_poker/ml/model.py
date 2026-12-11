@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import pickle
 import random
 from pathlib import Path
+from threading import Lock
 from typing import Any, Dict, Optional, Sequence, Tuple
 
 import numpy as np
@@ -11,21 +13,72 @@ import torch
 import torch.nn as nn
 from torch.distributions import Categorical
 
-from arcane_poker.config.balance import ALL_POWER_IDS, RULES_VERSION
+from arcane_poker.config.balance import ALL_POWER_IDS, RULES_VERSION, ArchetypeId
 from arcane_poker.engine.actions import Action
 from arcane_poker.engine.observation import AuthorizedPlayerView
 from arcane_poker.ml.baselines import PolicyBase
-from arcane_poker.ml.encoding import ACTION_SPACE_SIZE, OBS_DIM, build_action_map_and_mask, encode_observation
+from arcane_poker.ml.encoding import (
+    ACTION_SPACE_SIZE,
+    OBS_DIM,
+    build_action_map_and_mask,
+    encode_observation,
+)
+
+
+class CheckpointReadError(ValueError):
+    """A classic checkpoint could not be decoded in restricted mode."""
 
 
 class IncompatibleCheckpointError(ValueError):
     """Raised when a saved checkpoint does not match the current rules/encoding contract."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        metadata: Optional[Dict[str, Any]] = None,
+        model_config: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        super().__init__(message)
+        self.metadata = metadata or {}
+        self.model_config = model_config or {}
+
+
+_classic_checkpoint_load_lock = Lock()
+_legacy_archetype_values = frozenset(archetype.value for archetype in ArchetypeId)
+
+
+def _read_legacy_archetype(value: str) -> str:
+    if type(value) is not str or value not in _legacy_archetype_values:
+        raise ValueError("Invalid archetype in classic checkpoint")
+    return value
+
+
+def read_classic_checkpoint(
+    path: Path, map_location: str | torch.device = "cpu",
+) -> Dict[str, Any]:
+    """Load tensors and primitive data using PyTorch's restricted reader."""
+    # PyTorch scopes the alias on a process-wide set. Serialize classic loads so
+    # an overlapping load cannot remove the converter before its peer finishes.
+    legacy_archetype = (_read_legacy_archetype, "arcane_poker.config.balance.ArchetypeId")
+    try:
+        with _classic_checkpoint_load_lock, torch.serialization.safe_globals([legacy_archetype]):
+            payload = torch.load(path, map_location=map_location, weights_only=True)
+    except (pickle.UnpicklingError, EOFError, RuntimeError, ValueError, IndexError, TypeError) as exc:
+        raise CheckpointReadError(
+            f"Checkpoint corrompido ou com formato não aceito: {path.name}."
+        ) from exc
+    if not isinstance(payload, dict):
+        raise CheckpointReadError(f"Estrutura do checkpoint inválida: {path.name}.")
+    return payload
 
 
 def validate_checkpoint_compatibility(payload: Dict[str, Any]) -> Tuple[bool, Optional[str]]:
     """Validate structural AND semantic compatibility of a PPO checkpoint against live engine rules."""
     cfg = payload.get("model_config") or {}
     meta = payload.get("metadata") or {}
+    if not isinstance(cfg, dict) or not isinstance(meta, dict):
+        return False, "Configuração ou metadados do checkpoint inválidos."
     ckpt_obs = cfg.get("obs_dim")
     ckpt_act = cfg.get("action_dim")
     if ckpt_obs != OBS_DIM or ckpt_act != ACTION_SPACE_SIZE:
@@ -175,19 +228,25 @@ class NeuralPolicy(PolicyBase):
         require_compatible: bool = True,
     ) -> "NeuralPolicy":
         path = Path(checkpoint_path)
-        payload = torch.load(path, map_location=device, weights_only=False)
+        payload = read_classic_checkpoint(path, map_location=device)
+        cfg = payload.get("model_config")
+        meta = payload.get("metadata", {})
+        if not isinstance(cfg, dict) or not isinstance(meta, dict):
+            raise CheckpointReadError(f"Configuração ou metadados do checkpoint inválidos: {path.name}.")
         if require_compatible:
             ok, reason = validate_checkpoint_compatibility(payload)
             if not ok:
-                raise IncompatibleCheckpointError(reason or f"Checkpoint incompatível: {path.name}")
-        cfg = payload["model_config"]
+                raise IncompatibleCheckpointError(
+                    reason or f"Checkpoint incompatível: {path.name}",
+                    metadata=meta,
+                    model_config=cfg,
+                )
         model = ArcaneActorCritic(
             obs_dim=int(cfg["obs_dim"]),
             action_dim=int(cfg["action_dim"]),
             hidden_dim=int(cfg["hidden_dim"]),
         )
         model.load_state_dict(payload["model_state_dict"])
-        meta = payload.get("metadata", {})
         policy_id = meta.get("policy_id", path.stem)
         display_name = meta.get("display_name", f"Política PPO ({policy_id})")
         return cls(model=model, policy_id=policy_id, display_name=display_name, metadata=meta, device=device)

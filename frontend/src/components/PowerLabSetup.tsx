@@ -1,6 +1,6 @@
 import { useI18n } from '../i18n';
 import { powerName, powerCopy } from '../i18n/gameText';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { LabSessionConfigDTO, PowerLabConditionDTO, PowerLabStart } from '../types/game';
 import { PowerSlotPicker } from './GrimoireSetup';
 
