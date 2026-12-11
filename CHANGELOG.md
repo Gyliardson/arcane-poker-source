@@ -7,9 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.4]
+## [0.5.4] - 2026-12-11
 
-Engineering Excellence (Goal 09.4). Notas preparadas para publicação. A última versão publicada é `0.5.3`.
+Engineering Excellence (Goal 09.4).
 
 ### Added
 
@@ -20,7 +20,7 @@ Engineering Excellence (Goal 09.4). Notas preparadas para publicação. A últim
 ### Security
 
 - A leitura de checkpoints clássicos usa o modo restrito do PyTorch e preserva a compatibilidade com os valores históricos de arquétipo.
-- A exclusão de conta bloqueia gravações concorrentes do titular entre instâncias e mantém a operação recuperável após falha do provedor de identidade ou reinicialização.
+- A exclusão de conta usa uma transação com executor dedicado, bloqueia gravações concorrentes do titular entre instâncias e permite recuperar o resultado após perda de resposta ou reinicialização.
 
 ### Fixed
 

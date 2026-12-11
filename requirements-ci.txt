@@ -19,6 +19,6 @@ pluggy==1.7.0
 Pygments==2.21.0
 pytest==9.2.0
 ruff==0.17.6
-setuptools==78.1.0
+setuptools==84.1.0
 sortedcontainers==2.4.0
 sympy==1.14.0
