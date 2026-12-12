@@ -1373,6 +1373,18 @@ export function compilePlaybackSequence(
         });
       }
 
+      const openingEvent = events[0];
+      if (
+        speed === 'normal' &&
+        transitionDir.useSpotlightStaging &&
+        openingEvent.kind === 'pass' &&
+        openingEvent.actor_is_me === true
+      ) {
+        // The persistent rail and phase order convey the returned priority when controls
+        // re-enable. Finishing playback still gives the handoff its cue and pulse.
+        return out;
+      }
+
       const isPhaseOpener =
         lastEv.kind === 'phase_advance' ||
         lastEv.kind === 'sealed_reveal' ||

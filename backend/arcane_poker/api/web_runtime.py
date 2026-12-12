@@ -38,7 +38,10 @@ from arcane_poker.persistence.postgres import (
 )
 from arcane_poker.persistence.store import SnapshotProfileStore
 from arcane_poker.player_text import PlayerText
-from arcane_poker.progression.journey_manager import JourneySessionManager
+from arcane_poker.progression.journey_manager import (
+    JourneySessionManager,
+    ValidatedJourneyPreviews,
+)
 from arcane_poker.progression.records import ExpeditionRecordsStore
 
 SESSION_EXPIRED = "Sua sessão expirou. Volte ao menu para continuar."
@@ -142,6 +145,7 @@ class WebRuntime:
                 raise ValueError("Hosted database cannot use libpq endpoint overrides")
         self.identity = SupabaseIdentity(url)
         self.store = PostgresPlayerStore(dsn)
+        self.journey_previews = ValidatedJourneyPreviews()
         self.account_deleter = PostgresAccountDeleter(deletion_dsn)
         self.version = os.environ.get("RENDER_GIT_COMMIT", "local-web")
         self.guest_origin_limit = RateLimit(rate=4, burst=12, capacity=1024)
@@ -269,7 +273,10 @@ class WebRuntime:
         with self.player(request) as (principal, snapshots):
             path = Path(principal.owner) / "progression_p04"
             records = ExpeditionRecordsStore(path / "expedition_records.json", strict=True, snapshots=snapshots)
-            yield JourneySessionManager(path, isolated=True, snapshots=snapshots, records_store=records)
+            yield JourneySessionManager(
+                path, isolated=True, snapshots=snapshots, records_store=records,
+                validated_previews=self.journey_previews,
+            )
 
     def grimoire(self, request: Request):
         with self.player(request) as (principal, snapshots):

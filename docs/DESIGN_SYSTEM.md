@@ -368,3 +368,7 @@ A micro-rodada HF-13 + HF-13.1 deriva `.btn.vh-btn-emerald` e `.btn.vh-btn-crims
 ## Recuperação de progresso salvo
 
 A Jornada usa o painel de entrada existente, com retorno ao menu ao lado da ação carmesim de substituição. O Grimório mantém a formação e o dossiê visíveis, com o aviso persistente junto à ação carmesim. A mesma composição permanece disponível nos três modos de movimento. Configurações e o rodapé do portal mostram indisponibilidade junto ao dado afetado.
+
+## Goal 09.5 — Retorno ordinário da prioridade
+
+O fim de um Passar que devolve a vez em Normal na direção Spotlight coordena o pulso no trilho com o retorno dos controles. A leitura da ordem da fase usa o rastreador persistente. O encerramento assume a mesma posição de mesa que as demais decisões ordinárias, com a hierarquia, os materiais e as transições causais do duelo.

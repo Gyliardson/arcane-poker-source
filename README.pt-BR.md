@@ -2,7 +2,7 @@
 
 # Arcane Poker
 
-[![Version](https://img.shields.io/badge/version-0.5.4-f0cf7b?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.5-f0cf7b?style=flat-square)](CHANGELOG.md)
 
 [Jogue Arcane Poker](https://arcanepoker.pages.dev/), um roguelike de pôquer tático para uma pessoa. Monte um grimório e jogue um Duelo, acompanhe os três atos de Crônicas ou explore as rotas ramificadas de Expedições. A Arcana alimenta poderes e reações defensivas. No showdown, o jogo explica quais duas cartas privadas e três comunitárias decidiram a mão.
 

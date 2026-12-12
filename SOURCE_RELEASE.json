@@ -1,9 +1,9 @@
 {
-  "game_version": "0.5.4",
-  "manifest_sha256": "6cd2fd446e2278059d1f2796b9fdf241722b5c83158216895bd9a5ece75805d1",
-  "previous_public_commit": "90d0cc442faf0a474a2b7c7b2cfd6f158bcb3db2",
-  "released_at": "2026-12-11T23:17:58+00:00",
+  "game_version": "0.5.5",
+  "manifest_sha256": "d9a79051f8b00c78719cafb4c9b89f02d208af4d08ecd4759f9ca705112a475c",
+  "previous_public_commit": "83312184e072a2cba8ec06870ba9d9c64840a34f",
+  "released_at": "2026-12-12T19:48:25+00:00",
   "schema": 1,
-  "source_zip_sha256": "c650fab9fba481740125e902cab7fbfa724405c0dcc3bf002e527a3c429d3f8b",
-  "version": "0.5.4-source.2"
+  "source_zip_sha256": "f60b20440b5c097582b8afac663cb6da3c4e8540dd3a8a9176151b9e6121fc9f",
+  "version": "0.5.5-source.1"
 }

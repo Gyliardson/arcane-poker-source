@@ -27,6 +27,7 @@ from arcane_poker.api.app import create_app
 from arcane_poker.api import web_runtime
 from arcane_poker.api.observability import request_logger
 from arcane_poker.api.web_runtime import SupabaseIdentity
+from arcane_poker.lab.engine import LabMatchEngine
 from arcane_poker.persistence.postgres import (
     PostgresAccountDeleter,
     PostgresPlayerSnapshots,
@@ -405,6 +406,77 @@ def test_web_profile_and_records_errors_are_scoped(web, monkeypatch):
         assert failed.status_code == 503 and failed.json()["message_key"] == "errors.progressUnavailable"
         assert client.get("/api/journey/session?mode=expedition", headers=auth).status_code == 200
         assert client.get("/api/journey/catalog", headers=auth).status_code == 200
+
+
+def test_web_overview_reuses_only_the_same_validated_duel_snapshot(web, monkeypatch):
+    admin, player, start, _ = web
+    owner, session, auth = player()
+    other_owner, _, other = player()
+    snapshot = fixture_snapshot("chronicle-v5")
+    write_snapshot(admin, owner, "chronicle", snapshot)
+    write_snapshot(admin, other_owner, "chronicle", snapshot)
+    replay = LabMatchEngine.replay_match
+    replay_count = 0
+
+    def count_replay(cls, **kwargs):
+        nonlocal replay_count
+        replay_count += 1
+        return replay(**kwargs)
+
+    monkeypatch.setattr(LabMatchEngine, "replay_match", classmethod(count_replay))
+    with start() as client:
+        route = "/api/journey/overview"
+        overview = client.get(route, headers=auth).json()
+        assert overview["chronicle"]["journey_id"] == snapshot["journey_id"]
+        assert overview["chronicle"]["seed"] is None and overview["expedition"] is None
+        assert client.get(route, headers=auth).json() == overview
+        assert replay_count == 1
+
+        # Even identical bytes need their own validation under a different owner.
+        assert client.get(route, headers=other).json() == overview
+        assert replay_count == 2
+        assert client.get("/api/journey/session?mode=chronicle", headers=auth).json()["active"]
+        assert replay_count == 3
+
+        # The preview must disappear if unprojected state corrupts the replay.
+        damaged = fixture_snapshot("chronicle-v5")
+        damaged["match_action_trace"][0] = [0, {"type": "invalid-action"}]
+        write_snapshot(admin, owner, "chronicle", damaged)
+        assert client.get(route, headers=auth).json()["chronicle"] is None
+        assert replay_count == 4
+        unusable = client.get("/api/journey/session?mode=chronicle", headers=auth).json()
+        assert unusable["snapshot_issue"] == "corrupt_snapshot"
+        assert read_snapshot(admin, owner, "chronicle") == damaged
+
+        write_snapshot(admin, owner, "chronicle", snapshot)
+        assert client.get(route, headers=auth).json() == overview
+        admin.execute("delete from auth.sessions where id = %s", (session,))
+        assert client.get(route, headers=auth).status_code == 401
+
+    with start() as restarted:
+        assert restarted.get(route, headers=other).json() == overview
+        assert replay_count == 6
+
+
+def test_player_transaction_groups_local_timeouts_without_leaking_them(web):
+    _, player, _, dsn = web
+    owner, session, _ = player()
+    store = PostgresPlayerStore(dsn, pool_size=1)
+    with store.pool:
+        for read_only, expected in ((False, "off"), (True, "on")):
+            with store.player(str(owner), str(session), read_only=read_only) as snapshots:
+                assert snapshots.conn.execute(
+                    """select current_setting('statement_timeout'),
+                              current_setting('idle_in_transaction_session_timeout'),
+                              current_setting('lock_timeout'),
+                              current_setting('transaction_read_only')"""
+                ).fetchone() == ("4s", "12s", "750ms", expected)
+            with store.pool.connection() as db:
+                assert db.execute(
+                    """select current_setting('statement_timeout'),
+                              current_setting('idle_in_transaction_session_timeout'),
+                              current_setting('lock_timeout')"""
+                ).fetchone() == ("0", "0", "0")
 
 
 def test_web_admission_keeps_guest_and_player_capacity_separate(web, token_factory, monkeypatch):

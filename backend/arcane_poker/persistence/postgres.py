@@ -100,9 +100,11 @@ class PostgresPlayerStore:
                     conn.execute("set transaction isolation level read committed read only")
                 else:
                     conn.execute("set transaction isolation level read committed")
-                conn.execute("set local statement_timeout = '4s'")
-                conn.execute("set local idle_in_transaction_session_timeout = '12s'")
-                conn.execute("set local lock_timeout = '750ms'")
+                conn.execute(
+                    """select set_config('statement_timeout', '4s', true),
+                              set_config('idle_in_transaction_session_timeout', '12s', true),
+                              set_config('lock_timeout', '750ms', true)"""
+                )
                 conn.execute("select pg_advisory_xact_lock(%s)", (lock_key,))
                 conn.execute("select set_config('arcane.owner_id', %s, true)", (str(owner),))
                 active = conn.execute(

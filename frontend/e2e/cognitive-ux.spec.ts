@@ -48,6 +48,51 @@ async function startOwnerPlaytestScenario(
 }
 
 test.describe('Arcane Poker v0.5.3 — Cognitive UX, Reading Time & Information Architecture', () => {
+  test('Passar entrega a prioridade junto do controle após a fase e a revelação', async ({ page, request }) => {
+    await expect(await request.post('/api/settings', {
+      data: { animation_speed: 'normal', reduced_motion: false, muted: false },
+    })).toBeOK();
+    await expect(await request.post('/api/grimoire/start', {
+      data: {
+        seed: 40,
+        open_reproduction: true,
+        opponent_policy_id: 'passive',
+        p0_powers: ['pacto_arcano', 'marca_do_destino', 'dissipacao', 'escudo_arcano', 'oraculo', 'ancora'],
+      },
+    })).toBeOK();
+
+    await page.goto('/');
+    await page.getByTestId('btn-play-grimoire').click();
+    const pass = page.getByTestId('btn-pass');
+    const proceedAfterPass = async () => {
+      await pass.click();
+      await expect(page.getByTestId('btn-skip-playback')).toBeVisible();
+      await expect(pass).toBeEnabled({ timeout: 20_000 });
+    };
+    const handoffCount = () => page.evaluate(() =>
+      (window as any).__arcaneAudio.getState().playedLog.filter((record: { cue: string }) => record.cue === 'turn_yours').length,
+    );
+    await proceedAfterPass();
+    await expect.poll(handoffCount).toBeGreaterThan(0);
+    await page.evaluate(() => {
+      (window as any).__arcaneCognitiveTelemetry.clear();
+      (window as any).__arcaneAudio.clearLog();
+    });
+
+    await proceedAfterPass();
+    const exposedBeats = await page.evaluate(() =>
+      (window as any).__arcaneCognitiveTelemetry.getRecords().map(
+        ({ beatPhase, eventKind }: { beatPhase: string; eventKind: string }) => ({ beatPhase, eventKind }),
+      ),
+    );
+    expect(exposedBeats).toContainEqual(expect.objectContaining({ eventKind: 'phase_advance' }));
+    expect(exposedBeats).toContainEqual(expect.objectContaining({ eventKind: 'sealed_reveal' }));
+    expect(exposedBeats).not.toContainEqual(expect.objectContaining({ beatPhase: 'turn_to_me' }));
+    await expect(page.getByTestId('priority-horizon-rail')).toHaveCount(1);
+    await expect(page.getByTestId('priority-horizon-rail')).toContainText('Sua Vez');
+    await expect.poll(handoffCount).toBe(1);
+  });
+
   test('1. Cenário real do vídeo (Seed #6247496): fonte única de prioridade, zero jargão interno e exposição legível instrumentada', async ({
     page,
   }) => {

@@ -120,3 +120,7 @@ A apresentação conserva os sons de seleção, cancelamento, adaptação e avan
 ### Recuperação de progresso salvo
 
 O motivo e a confirmação da substituição ficam no painel da modalidade. A compreensão e a ação funcionam com o som mudo. Sons de jogo voltam a seguir os eventos confirmados quando uma partida está disponível.
+
+### Goal 09.5 — Som de devolução da vez
+
+Depois de um Passar ordinário em Normal na direção Spotlight, a devolução da prioridade e a disponibilidade dos controles chegam juntas. O mesmo gatilho causal reproduz `turn_yours` uma vez e a faixa de prioridade mantém a informação legível com som mudo. O gesto legítimo continua a iniciar ou retomar o `AudioContext`, conforme a seção de beta web.

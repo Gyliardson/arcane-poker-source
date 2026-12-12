@@ -8,6 +8,7 @@ import logging
 import random
 import secrets
 import time
+from collections import OrderedDict
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -200,6 +201,28 @@ class _ModeSlot:
     loaded: bool = False
 
 
+class ValidatedJourneyPreviews:
+    """Remember opaque fingerprints of successfully restored portal snapshots."""
+
+    def __init__(self) -> None:
+        self._lock = RLock()
+        self._digests: OrderedDict[bytes, None] = OrderedDict()
+
+    def contains(self, digest: bytes) -> bool:
+        with self._lock:
+            if digest not in self._digests:
+                return False
+            self._digests.move_to_end(digest)
+            return True
+
+    def remember(self, digest: bytes) -> None:
+        with self._lock:
+            self._digests[digest] = None
+            self._digests.move_to_end(digest)
+            if len(self._digests) > 256:
+                self._digests.popitem(last=False)
+
+
 class JourneySessionManager:
     """Manages isolated concurrent Expedition & Chronicle runs under data/progression_p04."""
 
@@ -209,6 +232,7 @@ class JourneySessionManager:
         snapshots: JourneySnapshots | None = None,
         records_store: ExpeditionRecordsStore | None = None,
         local_revision_tokens: bool = False,
+        validated_previews: ValidatedJourneyPreviews | None = None,
     ) -> None:
         self.journey_dir = Path(journey_dir)
         self.expedition_policy = expedition_policy
@@ -218,6 +242,7 @@ class JourneySessionManager:
             self.journey_dir.mkdir(parents=True, exist_ok=True)
         self.transactional_snapshots = snapshots is not None and isolated
         self.snapshots = snapshots if snapshots is not None else JsonJourneySnapshots(self.journey_dir)
+        self.validated_previews = validated_previews
         self.telemetry_file = self.journey_dir / "telemetry.jsonl"
         self.records_store = records_store if records_store is not None else ExpeditionRecordsStore(
             self.journey_dir / "expedition_records.json", strict=isolated,
@@ -336,7 +361,7 @@ class JourneySessionManager:
         condition = node.encounter_condition if node else None
         return with_encounter_condition(m0, condition), with_encounter_condition(m1, condition)
 
-    def _restore_from_disk(self, mode: str = "expedition") -> None:
+    def _restore_from_disk(self, mode: str = "expedition", *, preview_only: bool = False) -> JourneyRunState | None:
         m = _validate_mode(mode)
         slot = self._slots[m]
         raw = None
@@ -432,6 +457,14 @@ class JourneySessionManager:
                     raise SnapshotProblem("Invalid journey replay coordinates")
                 if run.match_starting_player not in (0, 1):
                     raise SnapshotProblem("Invalid journey starting player")
+                previews = self.validated_previews if preview_only else None
+                if previews is not None:
+                    # The complete persisted snapshot, authenticated owner and slot must match
+                    # a successful replay in this process. Commands always restore the duel.
+                    canonical = json.dumps((str(self.journey_dir), m, raw), sort_keys=True, separators=(",", ":"))
+                    digest = hashlib.sha256(canonical.encode("utf-8")).digest()
+                    if previews.contains(digest):
+                        return run
                 rules = replace(resolve_power_condition(GRIMOIRE_CONDITION),
                                 transmutacao_precisa_scry_pilot=run.precise_transmutation)
                 mods = self._compile_match_modifiers(run)
@@ -450,7 +483,11 @@ class JourneySessionManager:
                 )
                 ai_rng = random.Random(run.match_seed ^ 0xA1B2C3)
                 restore_rng(ai_rng, run.match_opponent_rng_state)
+                if previews is not None:
+                    previews.remember(digest)
 
+            if preview_only:
+                return run
             slot.run = run
             slot.active_match = match_state
             slot.ai_rng = ai_rng
@@ -460,6 +497,7 @@ class JourneySessionManager:
             logger.warning("Journey snapshot cannot be restored (%s, %s)", m, slot.recovery.kind)
         except OSError as exc:
             raise SnapshotReadUnavailable("Could not read journey snapshot") from exc
+        return None
 
     def _persist(self, mode: str = "expedition") -> None:
         m = _validate_mode(mode)
@@ -630,7 +668,10 @@ class JourneySessionManager:
 
     def get_overview(self) -> dict:
         def _preview(mode: str) -> Optional[dict]:
-            run = self._slot(mode).run
+            if self.validated_previews is not None and not self._slots[mode].loaded:
+                run = self._restore_from_disk(mode, preview_only=True)
+            else:
+                run = self._slot(mode).run
             if run is None or run.stage in (JourneyStage.VICTORY, JourneyStage.DEFEAT, JourneyStage.VOLUNTARY_END):
                 return None
             return {

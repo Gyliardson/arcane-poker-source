@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.5]
+
+Performance & Runtime Optimization (Goal 09.5).
+
+### Changed
+
+- O Portal reaproveita a validação de prévias de snapshots idênticos no mesmo processo. A configuração de transação PostgreSQL usa duas trocas a menos.
+- Em Passar de rotina no modo Normal, a mesa devolve o controle na transferência da prioridade ao trilho persistente, com leitura e efeitos anteriores preservados.
+
+### Limitações conhecidas
+
+- A primeira entrada ainda pode aguardar a retomada da API hospedada. A fluidez fora das sessões observadas depende das condições de navegação e hospedagem.
+
 ## [0.5.4] - 2026-12-11
 
 Engineering Excellence (Goal 09.4).
