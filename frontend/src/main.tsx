@@ -18,7 +18,10 @@ import '@fontsource/im-fell-english/latin-400-italic.css';
 import '@fontsource/im-fell-english-sc/latin-400.css';
 import '@fontsource/alfa-slab-one/latin-400.css';
 import App from './App';
+import { ConnectionErrorPanel } from './components/ConnectionErrorPanel';
 import { getInitialLanguage, I18nProvider } from './i18n';
+import startup from './i18n/catalogs/en/app.json';
+import { readLocalePreference } from './i18n/locale';
 import './styles/tokens.css';
 import './styles/animations.css';
 import './styles/base.css';
@@ -30,12 +33,19 @@ import './styles/portalMenu.css';
 import './styles/consolidation.css';
 import './styles/visualHarmony.css';
 
+const root = ReactDOM.createRoot(document.getElementById('root')!);
 void getInitialLanguage().then(initial => {
-  ReactDOM.createRoot(document.getElementById('root')!).render(
+  root.render(
     <React.StrictMode>
       <I18nProvider initial={initial}>
         <App />
       </I18nProvider>
     </React.StrictMode>
+  );
+}, () => {
+  root.render(
+    <I18nProvider initial={{ locale: 'en', catalog: startup, preference: readLocalePreference(), languageFailed: true }}>
+      <ConnectionErrorPanel message={startup['app.languageStartFailed']} onRetry={() => location.reload()} />
+    </I18nProvider>,
   );
 });

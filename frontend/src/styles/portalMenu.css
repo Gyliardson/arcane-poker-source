@@ -282,6 +282,22 @@
   color: var(--pm-gold);
 }
 
+.pm-util-separator {
+  display: inline-block;
+  flex: 0 0 1px;
+  height: 13px;
+  background: rgba(240, 207, 123, 0.28);
+  margin-inline: -0.2em;
+}
+
+.pm-util-feedback {
+  text-decoration: none;
+}
+
+.pm-util-feedback .pm-util-icon {
+  color: #f0cf7b;
+}
+
 .pm-util:hover,
 .pm-util:focus-visible {
   color: #fff6dc;

@@ -149,9 +149,13 @@ def create_app(
     session = None
     local_lock = Lock()
     if web is not None:
+        from arcane_poker.api.feedback_routes import register_feedback_routes
+
         app.add_middleware(CommandBodyLimit, limit=16 * 1024)
         register_journey_routes(app, web.journey, isolated=True)
         register_public_grimoire(app, web.grimoire)
+        if web.feedback.enabled:
+            register_feedback_routes(app, web)
     elif isolated:
         app.add_middleware(CommandBodyLimit, limit=16 * 1024)
         identity = PreviewIdentity(session_key or os.environ.get("ARCANE_SESSION_KEY", ""), secure=secure_cookie)
@@ -296,7 +300,10 @@ def create_app(
 
         @app.get("/api/ready")
         def ready():
-            web.store.readiness()
+            if web.feedback.enabled:
+                web.store.readiness(feedback=True)
+            else:
+                web.store.readiness()
             return {"status": "ready", "release": web.version, **product_versions, "rules_version": GRIMOIRE_VERSION,
                     **({"environment": web.environment} if web.environment else {})}
 

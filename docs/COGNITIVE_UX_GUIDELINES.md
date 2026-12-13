@@ -266,6 +266,12 @@ A conexão inicial ocupa a superfície de entrada até carregar ou apresentar um
 
 Uma mesma região mantém a responsabilidade por estado, ação ou evento em todos os idiomas. O cálculo de leitura recebe o texto localizado para o evento autorizado. O histórico reapresenta as mensagens a partir das chaves públicas na sequência existente. Decisões aguardam o jogador. O seletor de idioma fica em Configurações e a mesa continua aberta ao trocar. Verifique o texto em uso nos três ritmos, com áudio mudo e nos tamanhos suportados. [Guia editorial](EDITORIAL_GUIDE.md), [manutenção dos catálogos](INTERNATIONALIZATION.md).
 
+Em Automático, o seletor indica a preferência ativa. Uma falha de catálogo usa inglês, preserva a escolha e apresenta um aviso persistente em Configurações, junto ao controle. O idioma aplicado orienta o título e a leitura assistiva da página. Gate WB-08.
+
+Se os catálogos de partida estiverem indisponíveis, o painel de entrada oferece uma nova tentativa. Durante uma partida aberta, o seletor conserva o idioma legível e mantém o aviso junto ao controle.
+
+A barra superior do Portal reúne a entrada de Feedback com as outras utilidades. O Altar da Mensagem mantém rótulos, privacidade e contexto junto aos campos. As falhas ficam na região de resultado até a próxima ação e o recibo permanece até o jogador sair ou iniciar outro relato. O rascunho e a identidade da tentativa persistem na aba durante a recuperação. O pulso de espera fica estático com Movimento Reduzido. A leitura independe de áudio. Gate WB-03.
+
 ## 23. Goal 09.3 B.1 — Modalidade e leitura sob demanda
 
 Sobreposições de consulta e decisão usam modalidade nativa do navegador. O nome vem do título do painel. O fundo fica inerte, o foco de teclado entra na camada e Tab e Shift+Tab circulam pelos controles alcançáveis. Uma consulta devolve o foco ao acionador quando fecha. A decisão obrigatória, como o Showdown ou a escolha de carta, espera uma ação válida. Escape fecha somente contextos que admitem cancelamento. Quando uma decisão avança a mão e o controle anterior fica indisponível, a mesa volta a receber foco.
@@ -328,3 +334,9 @@ As superfícies abaixo permanecem legíveis com áudio mudo. A tabela registra o
 ## Goal 09.5 — Devolução da vez depois de Passar
 
 Em Normal na direção Spotlight, quando Passar devolve uma decisão ordinária ao jogador, a mesa conclui os eventos legíveis e habilita os controles junto da devolução da prioridade. A vez e a ordem da fase ficam disponíveis no trilho e no rastreador existentes. O pulso e o som de devolução seguem o evento causal. As janelas de reação, as escolhas de cartas e o Showdown conservam sua apresentação e confirmação manual. Rápida e Movimento Reduzido conservam seu fluxo.
+
+## Goal 09.6 — Conta e navegação institucional
+
+O Altar do Selo apresenta o vínculo atual e as ações disponíveis no momento em que o jogador abre Conta ou confirma a entrada em uma modalidade. A identidade e seus canais ficam no diálogo, e a modalidade escolhida aparece na entrada associada ao Portal. A exclusão de conta exige decisão explícita e mantém o foco inicial na ação segura. Os caminhos de Sobre, Créditos e Licenças ficam disponíveis na própria navegação, com o documento completo acessível pelo seu destino. O jogador controla o tempo de leitura dessas superfícies. As decisões e informações permanecem disponíveis em Normal, Rápida e Movimento Reduzido, inclusive com áudio mudo. Verificação e roteiro de homologação.
+
+No Altar da Mensagem, o link junto à nota de privacidade abre o aviso completo no idioma ativo antes do envio. Sobre oferece o mesmo destino para consulta posterior. O aviso reúne dados, finalidade, retenção e canais de direitos em texto estático, com navegação por teclado, âncoras e tempo de leitura livre nos três modos, mesmo com áudio mudo e JavaScript desativado.

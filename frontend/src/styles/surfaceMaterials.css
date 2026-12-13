@@ -1,0 +1,25 @@
+.vh-mat-felt {
+  background-color: var(--felt-mid);
+  background-image:
+    radial-gradient(ellipse at 50% 34%, rgba(36, 120, 97, 0.44) 0%, rgba(12, 47, 38, 0.82) 58%, rgba(5, 22, 18, 0.96) 100%),
+    url('../assets/pixel/textures/felt-tile.png');
+}
+
+.vh-brass-clasp {
+  position: relative;
+}
+
+.vh-brass-clasp::before,
+.vh-brass-clasp::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: rgba(214, 170, 82, 0.72);
+  border-style: solid;
+  z-index: 1;
+}
+
+.vh-brass-clasp::before { top: 6px; left: 6px; border-width: 2px 0 0 2px; }
+.vh-brass-clasp::after { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; }

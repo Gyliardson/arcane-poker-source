@@ -1,4 +1,6 @@
 {
+  "app.languageStartFailed": "Could not load the game language. Reload to try again.",
+  "app.title": "Arcane Poker — Duel Grimoire",
   "app.loading": "Loading the game…",
   "app.connecting": "Connecting to the server. The first connection can take about a minute.",
   "app.connectionError": "Could not connect to the game.",

@@ -8,7 +8,7 @@ const PRIVATE_HEADERS = {
   'X-Frame-Options': 'DENY',
 };
 
-const failure = (status, detail) => Response.json({ detail }, { status, headers: PRIVATE_HEADERS });
+const failure = (status, detail, message_key) => Response.json({ detail, message_key }, { status, headers: PRIVATE_HEADERS });
 const unavailable = (headers = PRIVATE_HEADERS) => Response.json({
   detail: 'O servidor está indisponível. Tente novamente em instantes.',
   message_key: 'errors.serviceUnavailable',
@@ -58,6 +58,32 @@ async function isPlainOverload(response) {
   }
 }
 
+async function boundedFeedbackBody(stream, signal) {
+  if (!stream) return new Uint8Array(0);
+  const reader = stream.getReader();
+  const abort = () => { void reader.cancel().catch(() => {}); };
+  signal.addEventListener('abort', abort, { once: true });
+  const bytes = new Uint8Array(MAX_COMMAND_SIZE);
+  let offset = 0;
+  try {
+    for (;;) {
+      signal.throwIfAborted();
+      const { value, done } = await reader.read();
+      signal.throwIfAborted();
+      if (done) return bytes.subarray(0, offset);
+      if (offset + value.byteLength > bytes.byteLength) {
+        await reader.cancel();
+        return null;
+      }
+      bytes.set(value, offset);
+      offset += value.byteLength;
+    }
+  } finally {
+    signal.removeEventListener('abort', abort);
+    reader.releaseLock();
+  }
+}
+
 export async function onRequest({ request, env }) {
   const requestId = crypto.randomUUID();
   const startedAt = performance.now();
@@ -89,7 +115,12 @@ export async function onRequest({ request, env }) {
     return finish(failure(403, 'Origem indisponível.'), 'rejected');
   }
   if (Number(request.headers.get('Content-Length')) > MAX_COMMAND_SIZE) {
-    return finish(failure(413, 'O pedido excede o tamanho permitido.'), 'rejected');
+    return finish(failure(413, 'O pedido excede o tamanho permitido.', 'errors.commandTooLarge'), 'rejected');
+  }
+  const feedback = url.pathname === '/api/feedback';
+  const feedbackStatus = url.pathname === '/api/feedback/status';
+  if ((feedback && request.method !== 'POST') || (feedbackStatus && request.method !== 'GET')) {
+    return finish(failure(405, 'Método indisponível.', 'errors.feedbackUnavailable'), 'rejected');
   }
   if (!/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(env.ARCANE_RENDER_ORIGIN ?? '')
     || !/^[\x21-\x7e]{32,}$/.test(env.ARCANE_EDGE_KEY ?? '')) {
@@ -112,13 +143,22 @@ export async function onRequest({ request, env }) {
 
   const bootstrap = request.method === 'GET' && url.pathname === '/api/bootstrap';
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(bootstrap ? 70_000 : 12_000)]);
-  const options = {
-    method: request.method, headers, body: request.body, redirect: 'manual', cache: 'no-store',
-    signal,
-    ...(request.body && { duplex: 'half' }),
-  };
-
   try {
+    let body = request.body;
+    if (feedback) {
+      const media = headers.get('Content-Type') ?? '';
+      const encoding = request.headers.get('Content-Encoding');
+      if (!/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(media) ||
+          (encoding && encoding !== 'identity')) {
+        return finish(failure(415, 'Formato de envio inválido.', 'errors.feedbackMedia'), 'rejected');
+      }
+      body = await boundedFeedbackBody(body, signal);
+      if (!body) return finish(failure(413, 'O pedido excede o tamanho permitido.', 'errors.commandTooLarge'), 'rejected');
+    }
+    const options = {
+      method: request.method, headers, body, redirect: 'manual', cache: 'no-store', signal,
+      ...(body instanceof ReadableStream && { duplex: 'half' }),
+    };
     for (;;) {
       signal.throwIfAborted();
       const attemptStartedAt = performance.now();

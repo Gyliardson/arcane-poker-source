@@ -72,14 +72,40 @@ export async function renewRejectedSession(rejectedToken: string, deadline?: Abo
   location.replace('/');
 }
 
+function withVisitorLock<T>(start: () => Promise<T>, signal?: AbortSignal) {
+  return navigator.locks ? navigator.locks.request('arcane-web-visitor', { signal }, start) : start();
+}
+
+async function createVisitor(captchaToken?: string) {
+  const { data, error } = await (await auth()).signInAnonymously({ options: { captchaToken } });
+  if (error || !data.session) throw new PlayerMessageError('app.visitorFailed');
+  return data.session;
+}
+
 export async function startVisitor(captchaToken?: string) {
-  const start = async () => {
+  await withVisitorLock(async () => {
     if (await accessToken()) return;
-    const { data, error } = await (await auth()).signInAnonymously({ options: { captchaToken } });
-    if (error || !data.session) throw new PlayerMessageError('app.visitorFailed');
-    owner = data.session.user.id;
-  };
-  await (navigator.locks ? navigator.locks.request('arcane-web-visitor', start) : start());
+    owner = (await createVisitor(captchaToken)).user.id;
+  });
+}
+
+export async function feedbackSession(rejected?: { owner: string; token: string }) {
+  let current = await session();
+  if (rejected && current?.user.id === rejected.owner && current.access_token === rejected.token) {
+    const { data, error } = await (await auth()).refreshSession();
+    if (error && !isClosedSession(error)) throw new PlayerMessageError('app.accountUnavailable');
+    current = data.session;
+  }
+  return current ? { owner: current.user.id, token: current.access_token } : null;
+}
+
+export function startFeedbackVisitor(captchaToken: string) {
+  return withVisitorLock(async () => {
+    const current = await session();
+    if (current && current.user.is_anonymous !== true) throw new PlayerMessageError('app.sessionChanged');
+    const visitor = current ?? await createVisitor(captchaToken);
+    return { owner: visitor.user.id, token: visitor.access_token };
+  }, AbortSignal.timeout(15_000));
 }
 
 export async function connectGoogle(anonymous: boolean) {

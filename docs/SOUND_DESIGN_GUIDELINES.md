@@ -104,6 +104,10 @@ O mixer cria ou retoma seu `AudioContext` durante um gesto legítimo. Até esse 
 
 ## 10. Localização (Goal 09.2)
 
+Na fundação de idioma do Goal 09.6, a escolha Automático e a recuperação de catálogo são legíveis com áudio mudo. A reapresentação do idioma usa os mesmos eventos e tempos de áudio da mesa. Contrato WB-08.
+
+Os estados de Feedback permanecem disponíveis em texto. A página mantém envio, verificação, erro e recibo legíveis com áudio mudo. Gate WB-03.
+
 A reprodução usa os IDs de eventos e poderes do motor. O texto localizado e a preferência de idioma ficam no frontend. Verifique o mesmo evento com as três localidades, a leitura com som mudo e os canais de Configurações com números na localidade selecionada. [Manutenção dos catálogos](INTERNATIONALIZATION.md).
 
 ## 11. Modalidade e reinício (Goal 09.3 B.1)
@@ -124,3 +128,7 @@ O motivo e a confirmação da substituição ficam no painel da modalidade. A co
 ### Goal 09.5 — Som de devolução da vez
 
 Depois de um Passar ordinário em Normal na direção Spotlight, a devolução da prioridade e a disponibilidade dos controles chegam juntas. O mesmo gatilho causal reproduz `turn_yours` uma vez e a faixa de prioridade mantém a informação legível com som mudo. O gesto legítimo continua a iniciar ou retomar o `AudioContext`, conforme a seção de beta web.
+
+### Goal 09.6 — Conta e fólios
+
+Os estados de identidade, confirmação e navegação institucional são comunicados por texto, foco e controles. A leitura e as decisões podem ser concluídas com áudio mudo, e a entrada em jogo usa o gesto legítimo e o fluxo causal existentes.

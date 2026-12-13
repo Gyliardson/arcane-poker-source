@@ -1,4 +1,5 @@
 {
+  "settings.languageRetry": "Could not load the selected language. The interface kept its current language. Retry or reload the page.",
   "settings.title": "Settings",
   "settings.saving": "Saving…",
   "settings.saved": "Saved automatically",
@@ -34,7 +35,8 @@
   "settings.aiRandom": "Random",
   "settings.language": "Language",
   "settings.subtitle": "Changes take effect and save as you make them.",
-  "settings.languageFailure": "The language could not be loaded. Select it to try again.",
+  "settings.languageAutomatic": "Automatic",
+  "settings.languageFailure": "The selected language could not load. English is active. Select the language again or reload to retry.",
   "settings.audioDescription": "Adjust effects, ambience, and music separately.",
   "settings.aiDesc": "Auto uses the trained model for each archetype when available.",
   "settings.mutedHelp": "Turn sound back on to adjust individual channels.",

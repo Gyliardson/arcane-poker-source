@@ -1,19 +1,18 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { loadInitialLocale, persistLocale, type DisplayLocale, type Locale } from './locale';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { loadLanguage, persistLocale, readLocalePreference, type DisplayLocale, type LocalePreference } from './locale';
 import { createTranslator, type Catalog, type Translate } from './translate';
 
-export { localeDefinitions, supportedLocales, type Locale } from './locale';
+export { localeDefinitions, supportedLocales, type Locale, type LocalePreference } from './locale';
 export type { MessageParams, Translate } from './translate';
 
 const imports = import.meta.glob<Catalog>('./catalogs/*/index.ts', { import: 'default' });
-const catalogs = new Map<Locale, Promise<Catalog>>();
+const catalogs = new Map<string, Promise<Catalog>>();
 
-function loadCatalog(locale: DisplayLocale): Promise<Catalog> {
+async function loadCatalog(locale: DisplayLocale): Promise<Catalog> {
   if (locale === 'en-XA') return loadCatalog('pt-BR');
   const cached = catalogs.get(locale);
   if (cached) return cached;
-  const load = imports[`./catalogs/${locale}/index.ts`];
-  const pending = load().catch(error => {
+  const pending = imports[`./catalogs/${locale}/index.ts`]().catch(error => {
     catalogs.delete(locale);
     throw error;
   });
@@ -21,42 +20,59 @@ function loadCatalog(locale: DisplayLocale): Promise<Catalog> {
   return pending;
 }
 
+const loadEnglish = () => loadCatalog('en');
+
 interface I18n {
   locale: DisplayLocale;
+  preference: LocalePreference;
+  languageFailed: boolean;
   t: Translate;
-  changeLocale(locale: Locale): Promise<boolean>;
+  changeLocale(preference: LocalePreference): Promise<void>;
   formatNumber(value: number, options?: Intl.NumberFormatOptions): string;
 }
 
 const I18nContext = createContext<I18n | null>(null);
 
 export async function getInitialLanguage() {
-  const [initial, source] = await Promise.all([
-    loadInitialLocale<Catalog | null>(loadCatalog, null),
-    loadCatalog('pt-BR').catch((): Catalog => ({})),
-  ]);
-  return { locale: initial.locale, catalog: initial.catalog ?? source, source };
+  const preference = readLocalePreference();
+  return { preference, ...await loadLanguage(preference, loadCatalog, loadEnglish, true) };
 }
 
 export function I18nProvider({ initial, children }: { initial: Awaited<ReturnType<typeof getInitialLanguage>>; children: ReactNode }) {
-  const { source } = initial;
-  const [{ locale, catalog }, setLanguage] = useState({ locale: initial.locale, catalog: initial.catalog });
-  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
+  const [{ locale, catalog, preference, languageFailed }, setLanguage] = useState(initial);
+  const revision = useRef(0);
+  const fallbackRequested = useRef(false);
+  const [english, setEnglish] = useState<Catalog | undefined>(initial.locale === 'en' ? initial.catalog : undefined);
+  const t = useMemo(() => createTranslator(locale, catalog, english, () => {
+    if (fallbackRequested.current) return;
+    fallbackRequested.current = true;
+    void loadEnglish().then(setEnglish, () => undefined);
+  }), [catalog, english, locale]);
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = t('app.title');
+  }, [locale, t]);
   const i18n = useMemo<I18n>(() => ({
     locale,
-    t: createTranslator(locale, catalog, source),
+    preference,
+    languageFailed,
+    t,
     async changeLocale(requested) {
-      try {
-        const nextCatalog = await loadCatalog(requested);
-        setLanguage({ locale: requested, catalog: nextCatalog });
-      } catch {
-        return false;
-      }
+      const nextRevision = ++revision.current;
       persistLocale(requested);
-      return true;
+      try {
+        const next = await loadLanguage(requested, loadCatalog, loadEnglish);
+        if (nextRevision !== revision.current) return;
+        if (next.locale === 'en') setEnglish(next.catalog);
+        setLanguage({ preference: requested, ...next });
+      } catch {
+        if (nextRevision === revision.current) {
+          setLanguage(current => ({ ...current, preference: requested, languageFailed: true }));
+        }
+      }
     },
     formatNumber: (value, options) => new Intl.NumberFormat(locale === 'en-XA' ? 'pt-BR' : locale, options).format(value),
-  }), [catalog, locale, source]);
+  }), [languageFailed, locale, preference, t]);
   return <I18nContext.Provider value={i18n}>{children}</I18nContext.Provider>;
 }
 

@@ -1,4 +1,9 @@
 {
+  "errors.feedbackUnavailable": "O envio de feedback está indisponível.",
+  "errors.feedbackRateLimited": "Aguarde antes de tentar enviar novamente.",
+  "errors.feedbackInvalidField": "Revise os dados do relato.",
+  "errors.feedbackConflict": "O identificador já pertence a outro relato.",
+  "errors.feedbackMedia": "Formato de envio inválido.",
   "content.power.transmutacao.name": "Transmutação",
   "content.power.transmutacao.summary": "Troque uma carta da mão pela do topo do baralho.",
   "content.power.transmutacao.rules_detail": "Escolha uma carta da sua mão. Envie-a ao seu descarte privado e compre a carta do topo. Foco reduz o custo em 1 Arcana.",

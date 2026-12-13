@@ -216,10 +216,17 @@ test.describe('Arcane Poker — Fluxo E2E Real (Frontend + Backend)', () => {
 
   test('2. Run completa do início ao encerramento (Vitória ou Derrota) + Laboratório de IA', async ({
     page,
+    request,
   }) => {
     test.setTimeout(180_000);
+    // Use the same fast playback as the preceding flow when this test runs on its own.
+    const settings = await request.post('/api/settings', {
+      data: { animation_speed: 'fast', reduced_motion: false },
+    });
+    expect(settings.ok()).toBe(true);
     await page.goto('/');
     await expect(page.getByTestId('main-menu')).toBeVisible();
+    await expect(page.locator('.speed-fast')).toBeVisible();
 
     // Inspect AI Lab & run real on-demand paired evaluation
     await page.getByTestId('btn-open-dev-hub').click();

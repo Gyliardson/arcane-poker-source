@@ -1,35 +1,39 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en" class="institutional-page">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <title data-i18n="about.title">Privacidade e créditos | Arcane Poker</title>
-    <link rel="stylesheet" href="/src/styles/webAbout.css" />
+    <title data-i18n="about.title">Privacy and credits | Arcane Poker</title>
+    <!-- ARCANE_FAVICON -->
     <script type="module" src="/src/about.ts"></script>
   </head>
   <body>
-    <main>
-      <a href="/" data-i18n="about.back">Voltar ao Portal do Véu</a>
-      <h1 data-i18n="about.heading">Arcane Poker · Beta web</h1>
-      <p data-i18n="about.game">Arcane Poker é um jogo tático de cartas sem apostas nem dinheiro real.</p>
-      <p data-i18n="about.desktopRecommendation">Recomendamos jogar em um computador. Ainda estamos avaliando partidas completas em celulares.</p>
-      <h2 data-i18n="about.privacyHeading">Privacidade e progresso</h2>
-      <p data-i18n="about.visitorPrivacy">Quando você joga como visitante, o Supabase cria um identificador aleatório. O navegador guarda sua sessão para que você possa retomar o jogo. Ao vincular sua conta do Google, você pode acessar o mesmo progresso em outros dispositivos. O Supabase recebe os dados de identidade que o Google compartilha durante a entrada, como o endereço de e-mail.</p>
-      <p data-i18n="about.servicePrivacy">Guardamos suas preferências, jornadas, duelos e recordes no seu perfil. A Cloudflare entrega a página e protege a entrada. A Render executa o jogo. O Supabase guarda os dados de identidade e progresso. Esses serviços podem tratar informações de conexão para operar o jogo e manter a segurança.</p>
-      <h2 data-i18n="about.retentionHeading">Retenção e exclusão</h2>
-      <p data-i18n="about.retention">Durante a beta, você pode acessar seu progresso enquanto sua conta existir. Se você joga como visitante, sair da sessão ou apagar os dados do navegador pode fazer você perder o acesso ao progresso. Para remover a conta e os dados do jogo, abra Conta e selecione Excluir conta e dados. Cópias de recuperação protegidas podem guardar dados por até 30 dias.</p>
-      <h2 data-i18n="about.creditsHeading">Créditos e licenças</h2>
-      <p data-i18n="about.credits">Arcane Poker foi criado por Gyliardson. O jogo usa arte e sons sintetizados originais, fontes de licença aberta e gravações de terceiros.</p>
-      <p data-i18n="about.sourceLicenseScope">A licença PolyForm cobre o código próprio elegível, tanto no código-fonte quanto nas novas versões distribuídas do jogo. As concessões MIT anteriores continuam válidas para as cópias e os componentes que as receberam.</p>
+    <div id="institution"></div>
+    <noscript>
+    <main class="institutional-fallback">
+      <a href="/" data-i18n="about.back">Back to the Veil Portal</a>
+      <h1 data-i18n="about.heading">Arcane Poker · Web beta</h1>
+      <p data-i18n="about.game">Arcane Poker is a tactical card game without betting or real money.</p>
+      <p data-i18n="about.desktopRecommendation">We recommend playing on a computer. We’re still testing full matches on phones.</p>
+      <h2 id="c22-privacy" data-i18n="about.privacyHeading">Privacy and progress</h2>
+      <p data-i18n="about.visitorPrivacy">When you play as a guest, Supabase creates a random ID. Your browser stores your session so you can pick up where you left off. If you link your Google Account, you can access the same progress on other devices. Supabase receives the identity data Google shares at sign-in, such as your email address.</p>
+      <p data-i18n="about.servicePrivacy">We store your preferences, journeys, duels, and records in your profile. Cloudflare serves the page and protects entry to the game. Render runs the game. Supabase stores identity and progress data. These services may process connection information to operate and protect the game.</p>
+      <p><a href="/feedback-privacy#en" data-i18n="about.feedbackPrivacy">Feedback privacy notice</a></p>
+      <h2 id="c22-retention" data-i18n="about.retentionHeading">Data retention and deletion</h2>
+      <p data-i18n="about.retention">During the beta, you can access your progress as long as your account exists. If you play as a guest, signing out or clearing your browser data can make that progress inaccessible. To remove your account and game data, open Account and select Delete account and data. Protected recovery copies may retain data for up to 30 days.</p>
+      <h2 id="c22-credits" data-i18n="about.creditsHeading">Credits and licenses</h2>
+      <p><a href="/credits.html">Credits</a> · <a href="/licenses/">All licenses</a></p>
+      <p data-i18n="about.credits">Arcane Poker was created by Gyliardson. The game uses original artwork and synthesized sounds, openly licensed fonts, and third-party recordings.</p>
+      <p data-i18n="about.sourceLicenseScope">PolyForm covers eligible original code in the source and newly distributed versions of the game. Prior MIT grants still apply to the copies and components that received them.</p>
       <ul>
         <li><a href="/licenses/PolyForm-Noncommercial-1.0.0.txt" data-i18n="about.codeLicense">PolyForm Noncommercial 1.0.0</a></li>
-        <li><a href="/licenses/NOTICE.txt" data-i18n="about.rightsNotice">Aviso obrigatório de direitos autorais</a></li>
-        <li><a href="/licenses/MIT.txt" data-i18n="about.historicalMit">Aviso histórico da licença MIT</a></li>
-        <li><a href="/licenses/THIRD_PARTY_NOTICES.txt" data-i18n="about.javascriptLicenses">Licenças das bibliotecas JavaScript</a></li>
-        <li><a href="/licenses/third-party-audio.md" data-i18n="about.audioCredits">Créditos de áudio</a></li>
+        <li><a href="/licenses/NOTICE.txt" data-i18n="about.rightsNotice">Required copyright notice</a></li>
+        <li><a href="/licenses/MIT.txt" data-i18n="about.historicalMit">Historical MIT license notice</a></li>
+        <li><a href="/licenses/THIRD_PARTY_NOTICES.txt" data-i18n="about.javascriptLicenses">JavaScript library licenses</a></li>
+        <li><a href="/licenses/third-party-audio.md" data-i18n="about.audioCredits">Audio credits</a></li>
         <li><details>
-          <summary data-i18n="about.runtimeLicenses">Licenças de internacionalização</summary>
+          <summary data-i18n="about.runtimeLicenses">Internationalization licenses</summary>
           <ul>
             <li><a href="/licenses/intl-messageformat-BSD-3-Clause.txt">intl-messageformat</a></li>
             <li><a href="/licenses/formatjs-icu-messageformat-parser-MIT.txt">@formatjs/icu-messageformat-parser</a></li>
@@ -38,7 +42,7 @@
           </ul>
         </details></li>
         <li>
-          <span data-i18n="about.fontLicenses">Licenças das fontes</span>
+          <span data-i18n="about.fontLicenses">Font licenses</span>
           <ul>
             <li><a href="/licenses/alfa-slab-one-OFL.txt">Alfa Slab One</a></li>
             <li><a href="/licenses/cinzel-OFL.txt">Cinzel</a></li>
@@ -50,7 +54,10 @@
           </ul>
         </li>
       </ul>
-      <!-- ARCANE_FEEDBACK -->
+      <h2 id="c22-feedback" data-i18n="about.feedbackHeading">Feedback</h2>
+      <p><a href="/feedback?from=about" data-i18n="about.feedbackForm">Send feedback</a></p>
+      <!-- ARCANE_LEGACY_FEEDBACK_LINK -->
     </main>
+    </noscript>
   </body>
 </html>

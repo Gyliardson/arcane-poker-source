@@ -119,9 +119,9 @@ class PostgresPlayerStore:
             raise OSError("Could not access PostgreSQL player storage") from exc
 
     @contextmanager
-    def player(
+    def player_connection(
         self, owner_id: str, session_id: str, *, read_only: bool = False,
-    ) -> Iterator[PostgresPlayerSnapshots]:
+    ) -> Iterator[Connection]:
         owner = UUID(owner_id)
         with self._active_connection(owner, session_id, read_only=read_only) as conn:
             if not read_only and conn.execute(
@@ -129,14 +129,24 @@ class PostgresPlayerStore:
                 (owner, ACCOUNT_DELETION_PROTOCOL),
             ).fetchone():
                 raise StorageBusy("Account deletion is pending")
-            yield PostgresPlayerSnapshots(conn, owner)
+            yield conn
 
-    def readiness(self) -> None:
+    @contextmanager
+    def player(
+        self, owner_id: str, session_id: str, *, read_only: bool = False,
+    ) -> Iterator[PostgresPlayerSnapshots]:
+        with self.player_connection(owner_id, session_id, read_only=read_only) as conn:
+            yield PostgresPlayerSnapshots(conn, UUID(owner_id))
+
+    def readiness(self, *, feedback: bool = False) -> None:
         try:
             with self.pool.connection() as conn:
                 conn.execute("select 1 from arcane_private.player_state limit 0")
                 conn.execute("select 1 from arcane_private.journey_completion limit 0")
                 conn.execute("select arcane_private.active_session(null)")
+                if feedback:
+                    conn.execute("select receipt_id from arcane_private.feedback_submission limit 0")
+                    conn.execute("select accepted from arcane_private.feedback_daily_budget limit 0")
         except (PoolTimeout, TooManyRequests) as exc:
             raise StorageBusy("Player storage is busy") from exc
         except Error as exc:

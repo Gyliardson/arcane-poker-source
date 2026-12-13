@@ -67,10 +67,9 @@ for (const copy of aboutLicensing) {
       const link = page.getByRole('link', { name: label, exact: true });
       const href = '/licenses/' + filename;
       await expect(link).toHaveAttribute('href', href);
-      const [response] = await Promise.all([page.waitForResponse(origin + href), link.click()]);
-      expect(response.status()).toBe(200);
-      expect(createHash('sha256').update(await response.body()).digest('hex')).toBe(digest);
-      await page.goBack();
+      await expect(link).toHaveAttribute('target', '_blank');
+      const original = await readFile(path.join(dist, href.slice(1)));
+      expect(createHash('sha256').update(original).digest('hex')).toBe(digest);
     }
     await expect(page.getByRole('link', { name: copy.libraries, exact: true }))
       .toHaveAttribute('href', '/licenses/THIRD_PARTY_NOTICES.txt');
@@ -109,7 +108,7 @@ test('the web build includes upstream JavaScript, audio and font notices', async
     await expect(page.locator('a[href="/licenses/' + filename + '"]')).toHaveCount(1);
     expect(await readFile(path.join(dist, 'licenses', filename), 'utf8')).toContain('Copyright');
   }
-  await expect(page.locator('a[href="/licenses/third-party-audio.md"]')).toHaveCount(1);
+  await expect(page.locator('.c22-original-title[href="/licenses/third-party-audio.md"]')).toHaveCount(1);
   const audio = await readFile(path.join(dist, 'licenses', 'third-party-audio.md'), 'utf8');
   expect(audio).toContain('The PolyForm Noncommercial 1.0.0 grant covers eligible original code and recipes');
   const provenance = JSON.parse(await readFile(path.join(dist, 'licenses', 'AUDIO_PROVENANCE_MANIFEST.json'), 'utf8'));
@@ -271,17 +270,43 @@ test('the web build creates a visitor on play, resumes the session and confirms 
     return route.fulfill({ status: 204, headers: authCors });
   });
   await page.route('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', (route) => route.fulfill({
-    contentType: 'application/javascript', body: `window.turnstile={render(e,o){o.callback('test-challenge');return 'id'},remove(){},reset(){}}`,
+    contentType: 'application/javascript', body: `window.turnstile={
+      render(element, options) {
+        const size = options.size || 'normal';
+        const widget = document.createElement('iframe');
+        widget.title = 'Turnstile fixture';
+        widget.dataset.fixtureSize = size;
+        widget.width = size === 'compact' ? '150' : '300';
+        widget.height = size === 'compact' ? '140' : '65';
+        widget.style.cssText = 'border:0;background:#20252b;flex-shrink:0';
+        element.appendChild(widget);
+        options.callback('test-challenge');
+        return 'turnstile-fixture';
+      },
+      remove() { document.querySelector('iframe[data-fixture-size]')?.remove(); },
+      reset() {},
+    }`,
   }));
 
   await page.goto(`${origin}/?view=audiolab`);
   await expect(page.getByTestId('main-menu')).toBeVisible();
   await expect(page.getByTestId('btn-open-dev-hub')).toHaveCount(0);
+  await page.setViewportSize({ width: 1366, height: 820 });
   await page.getByRole('button', { name: 'Conta', exact: true }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Entrar com o Google' })).toBeVisible();
-  await page.getByText('Sobre a beta web').click();
+  const account = page.getByRole('dialog', { name: 'Conta' });
+  await expect(account).toBeVisible();
+  await expect(account.getByRole('button', { name: 'Entrar com o Google' })).toBeVisible();
+  const sessionTab = account.getByRole('tab', { name: 'Sessão e ações' });
+  const channelsTab = account.getByRole('tab', { name: 'Beta, privacidade e feedback' });
+  await sessionTab.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(channelsTab).toBeFocused();
+  await expect(page.getByText('Sobre a beta web')).toBeVisible();
   await expect(page.getByText('Jogue pôquer tático, sem apostas nem dinheiro real.')).toBeVisible();
+  await expect(account.getByRole('link', { name: /Privacidade e créditos/ })).toHaveAttribute('href', '/about.html');
+  await expect(account.getByRole('link', { name: /Feedback/ })).toHaveAttribute('href', '/feedback?from=account');
+  await page.keyboard.press('Home');
+  await expect(sessionTab).toBeFocused();
   for (const [width, height] of [[1440, 900], [1366, 820], [1280, 720], [1024, 768]]) {
     await page.setViewportSize({ width, height });
     const bounds = await page.getByRole('dialog').boundingBox();
@@ -295,17 +320,51 @@ test('the web build creates a visitor on play, resumes the session and confirms 
   expect(visitors).toBe(0);
   await page.getByTestId('btn-play-grimoire').click();
   await expect(page.getByRole('heading', { name: 'Jogar como visitante' })).toBeVisible();
+  await expect(page.getByTestId('web-account-destination')).toContainText('Duelo Independente');
+  const widget = page.locator('iframe[title="Turnstile fixture"]');
+  await expect(widget).toHaveAttribute('data-fixture-size', 'normal');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(widget).toHaveAttribute('data-fixture-size', 'compact');
+  expect(await widget.evaluate((node) => {
+    const widgetBounds = node.getBoundingClientRect();
+    const wellBounds = node.parentElement!.getBoundingClientRect();
+    return widgetBounds.left >= wellBounds.left && widgetBounds.right <= wellBounds.right;
+  })).toBe(true);
+  await page.screenshot({ path: info.outputPath('conta-visitante-turnstile-320x568.png') });
   expect(visitors).toBe(0);
   await page.getByRole('button', { name: 'Continuar', exact: true }).click();
   await expect(page).toHaveURL(`${origin}/?view=grimoire`);
   expect(visitors).toBe(1);
 
+  await page.setViewportSize({ width: 1366, height: 820 });
   await page.goto(`${origin}/`);
   await page.getByRole('button', { name: 'Conta', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Vincular conta do Google' })).toBeVisible();
   expect(visitors).toBe(1);
+  await page.screenshot({ path: info.outputPath('conta-visitante-desktop-1366x820.png') });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: info.outputPath('conta-visitante-mobile-390x844.png') });
+  await page.setViewportSize({ width: 1366, height: 820 });
+  await channelsTab.click();
+  await page.screenshot({ path: info.outputPath('conta-canais-desktop-1366x820.png') });
+  await sessionTab.click();
+  await page.getByRole('button', { name: 'Sair da conta', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Cancelar', exact: true })).toBeFocused();
+  await expect(channelsTab).toBeDisabled();
+  await page.keyboard.press('Shift+Tab');
+  await expect(sessionTab).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(sessionTab).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: 'Confirmar saída' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Sair da conta', exact: true })).toBeFocused();
+  await page.getByRole('button', { name: 'Excluir conta e dados' }).click();
+  await expect(page.getByRole('button', { name: 'Cancelar', exact: true })).toBeFocused();
+  await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Excluir conta e dados' })).toBeFocused();
   await page.getByRole('button', { name: 'Excluir conta e dados' }).click();
   expect(deletes).toBe(0);
+  await page.screenshot({ path: info.outputPath('conta-exclusao-desktop-1366x820.png') });
   await page.getByRole('button', { name: 'Confirmar exclusão' }).click();
   await expect(page.getByTestId('main-menu')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -560,6 +619,30 @@ test.describe('Portal mobile on the web build', () => {
           await expect(panel).toHaveCount(0);
           await expect(trigger).toBeFocused();
         }
+        // Verify consolidated Account modal fits cleanly with >= 44px touch Close and 0 running animations in Reduced Motion
+        const accTrigger = page.getByRole('button', { name: accountName, exact: true });
+        await accTrigger.tap();
+        const accDialog = page.getByTestId('web-account-modal');
+        await expect(accDialog).toBeVisible();
+        const accMetrics = await accDialog.evaluate((node) => {
+          const rect = node.getBoundingClientRect();
+          const closeBtn = node.querySelector('[data-dialog-focus]') as HTMLElement | null;
+          const closeRect = closeBtn?.getBoundingClientRect();
+          const runningAnims = node.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length;
+          return {
+            overflowX: node.scrollWidth - node.clientWidth,
+            fitsX: rect.left >= -1 && rect.right <= innerWidth + 1,
+            closeHeight: closeRect ? Math.round(closeRect.height) : 0,
+            runningAnims,
+          };
+        });
+        expect(accMetrics.overflowX, 'account overflow at ' + width + 'px').toBeLessThanOrEqual(1);
+        expect(accMetrics.fitsX, 'account fitsX at ' + width + 'px').toBe(true);
+        expect(accMetrics.closeHeight, 'account close height at ' + width + 'px').toBeGreaterThanOrEqual(44);
+        expect(accMetrics.runningAnims, 'account reduced motion at ' + width + 'px').toBe(0);
+        await accDialog.getByRole('button', { name: closeName, exact: true }).tap();
+        await expect(accDialog).toHaveCount(0);
+        await expect(accTrigger).toBeFocused();
       }
       await page.setViewportSize({ width: 390, height: 844 });
 

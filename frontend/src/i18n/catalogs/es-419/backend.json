@@ -1,4 +1,9 @@
 {
+  "errors.feedbackUnavailable": "El envío de comentarios no está disponible.",
+  "errors.feedbackRateLimited": "Espera antes de reintentar el envío.",
+  "errors.feedbackInvalidField": "Revisa los datos del reporte.",
+  "errors.feedbackConflict": "La referencia ya pertenece a otro reporte.",
+  "errors.feedbackMedia": "Formato de envío no admitido.",
   "content.power.transmutacao.name": "Transmutación",
   "content.power.transmutacao.summary": "Cambia una carta de tu mano por la carta superior del mazo.",
   "content.power.transmutacao.rules_detail": "Elige una carta de tu mano. Envíala a tu descarte privado y roba la carta superior. El Foco reduce el costo en 1 Arcana.",

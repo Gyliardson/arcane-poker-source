@@ -1,4 +1,5 @@
 {
+  "account.privacyCredits": "Privacy and credits",
   "account.playAsGuest": "Play as a guest",
   "account.guestProgress": "You can pick up where you left off in this browser. To play on another device, link your Google Account.",
   "account.guestProgressThisBrowser": "You can pick up where you left off in this browser.",
@@ -28,5 +29,21 @@
   "account.googleNotConfirmed": "Google didn’t confirm the request. Try again.",
   "account.aboutWebBeta": "About the web beta",
   "account.gameSummary": "Play tactical poker with no betting or real money.",
-  "account.privacyCreditsFeedback": "Privacy, credits, and feedback"
+  "account.privacyCreditsFeedback": "Privacy, credits, and feedback",
+  "account.badgeNone": "No session",
+  "account.badgeVisitor": "Guest",
+  "account.badgeRegistered": "Google Account",
+  "account.badgeEntry": "Guest entry",
+  "account.tabSession": "Session & actions",
+  "account.tabAboutFeedback": "Beta, privacy & feedback",
+  "account.destinationPrefix": "Selected destination:",
+  "account.prerequisiteHint": "Complete the check above to enable Continue.",
+  "account.prerequisiteReady": "Verification complete. Ready to enter the portal.",
+  "account.verificationExpired": "Verification expired. Complete it again to continue.",
+  "account.confirmSignOutHeading": "Confirm sign-out",
+  "account.confirmDeleteHeading": "Permanent action",
+  "account.channelsAria": "Web Beta & Channels",
+  "account.privacyCreditsDesc": "Data policy, retention, licenses, and credits",
+  "account.feedbackDesc": "Send a bug report, suggestion, or opinion",
+  "account.closeDialogAria": "Close account dialog"
 }

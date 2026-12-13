@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { api } from './api/client';
 import { HUD_SPRITES } from './assets/pixelAssets';
 import { consumeOAuthError, startVisitor, turnstileSiteKey, webBuild } from './api/webAuth';
+import { rememberWebReducedMotion } from './config/webMotion';
 import { arcaneAudio } from './audio/AudioEngine';
 import { useI18n } from './i18n';
 import { translatePlayerError } from './i18n/playerError';
@@ -13,6 +14,7 @@ import { DraftScreen } from './components/DraftScreen';
 import { EquipScreen } from './components/EquipScreen';
 import { EventScreen } from './components/EventScreen';
 import { MainMenu } from './components/MainMenu';
+import type { PortalKind } from './components/menu/PortalGateArt';
 import { RewardScreen } from './components/RewardScreen';
 import { RunEndScreen } from './components/RunEndScreen';
 import { RunTopBar } from './components/RunTopBar';
@@ -116,7 +118,7 @@ export function App() {
   const [accountOpen, setAccountOpen] = useState(false);
   const accountTrigger = useRef<HTMLButtonElement>(null);
   const [oauthNotice, setOAuthNotice] = useState<string | null>(null);
-  const [visitorEntry, setVisitorEntry] = useState<{ enter: () => void } | null>(null);
+  const [visitorEntry, setVisitorEntry] = useState<{ enter: () => void; portal?: PortalKind } | null>(null);
   const guestSettings = useRef<Partial<UserSettingsDTO>>({});
   /** Goal 07.2A: remembers whether a mode was opened from the art-direction lab so Back returns there. */
   const labOriginRef = useRef(false);
@@ -357,14 +359,14 @@ export function App() {
     enter();
   };
 
-  const openPortal = (enter: () => void) => {
+  const openPortal = (enter: () => void, portal?: PortalKind) => {
     if (bootstrap?.account !== 'none') {
       enter();
       return;
     }
     arcaneAudio.unlock();
     if (turnstileSiteKey) {
-      setVisitorEntry({ enter });
+      setVisitorEntry({ enter, portal });
       return;
     }
     if (busyRef.current) return;
@@ -387,6 +389,10 @@ export function App() {
 
   const speedClass =
     animationSpeed === 'reduced' ? 'speed-reduced' : animationSpeed === 'fast' ? 'speed-fast' : '';
+  const motionReady = bootstrap !== null;
+  useEffect(() => {
+    if (webBuild && motionReady) rememberWebReducedMotion(animationSpeed === 'reduced');
+  }, [animationSpeed, motionReady]);
 
   /** Same callbacks for the official menu and the Goal 07.2A lab; `fromLab` decides where Back returns. */
   const buildMenuProps = (fromLab: boolean) => ({
@@ -398,19 +404,19 @@ export function App() {
       if (forceNew) {
         setExpeditionRestartOpen(true);
       } else {
-        openPortal(() => openJourneyMode('expedition'));
+        openPortal(() => openJourneyMode('expedition'), 'expedition');
       }
     },
     onPlayChronicle: () => {
       labOriginRef.current = fromLab;
-      openPortal(() => openJourneyMode('chronicle', false));
+      openPortal(() => openJourneyMode('chronicle', false), 'chronicle');
     },
     onPlayGrimoire: () => {
       labOriginRef.current = fromLab;
       openPortal(() => {
         arcaneAudio.unlock();
         handleSwitchDuelMode('grimoire');
-      });
+      }, 'duel');
     },
     onOpenCodex: () => {
       arcaneAudio.play('ui_click', { volume: 0.75 });
@@ -458,13 +464,14 @@ export function App() {
       {expeditionRestartOpen && (
         <JourneyRestartDialog onCancel={() => setExpeditionRestartOpen(false)} onConfirm={() => {
           setExpeditionRestartOpen(false);
-          openPortal(() => openJourneyMode('expedition', true));
+          openPortal(() => openJourneyMode('expedition', true), 'expedition');
         }} />
       )}
       {webBuild && (accountOpen || visitorEntry) && <WebAccountModal
         account={bootstrap.account}
         notice={oauthNotice}
         restoreFocus={visitorEntry ? undefined : accountTrigger}
+        destinationPortal={visitorEntry?.portal}
         onPlay={visitorEntry ? (token) => enterAsVisitor(visitorEntry.enter, token) : undefined}
         onClose={() => { setAccountOpen(false); setVisitorEntry(null); setOAuthNotice(null); }}
       />}

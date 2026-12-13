@@ -226,7 +226,7 @@ export const MainMenu: React.FC<Props> = ({
       <div className="pm-vignette" aria-hidden="true" />
 
       <div className="pm-chamber">
-        {/* Top Sanctuary Header: Monumental Carved Title + Strictly 3 Utility Buttons */}
+        {/* Portal title, game utilities and web channels */}
         <header className="pm-header">
           <div className="pm-brand">
             <span className="pm-eyebrow">{t('portal.domains')}</span>
@@ -265,7 +265,21 @@ export const MainMenu: React.FC<Props> = ({
               <LabChartIcon size={14} className="pm-util-icon" />
               <span>{t('portal.dev')}</span>
             </button>}
-            {onOpenAccount && <button type="button" className="pm-util" onClick={(event) => onOpenAccount(event.currentTarget)}><span>{t('portal.account')}</span></button>}
+            {onOpenAccount && <>
+              <span className="pm-util-separator" aria-hidden="true" />
+              <button type="button" className="pm-util" onClick={(event) => onOpenAccount(event.currentTarget)}>
+                <span>{t('portal.account')}</span>
+              </button>
+              <a className="pm-util pm-util-feedback" href="/feedback?from=portal" title={t('portal.feedbackHint')}>
+                <svg className="pm-util-icon" width="14" height="14" viewBox="0 0 20 20" fill="none"
+                  stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M16.5 3.5c-4.2.4-7.8 2.9-9.8 6.8l-1.7 4.7 4.7-1.7c3.9-2 6.4-5.6 6.8-9.8z" fill="currentColor" fillOpacity="0.14" />
+                  <path d="M5 15l5.5-5.5" />
+                  <line x1="3.5" y1="16.5" x2="13" y2="16.5" opacity="0.65" />
+                </svg>
+                <span>{t('portal.feedback')}</span>
+              </a>
+            </>}
           </nav>
         </header>
 

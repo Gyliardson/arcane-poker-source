@@ -22,7 +22,7 @@ _UUID4 = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 _RENDER_SHA = re.compile(r"[0-9a-f]{40}")
 _METHODS = frozenset({"CONNECT", "DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT", "TRACE"})
 _ERROR_CODES = {status.value: status.name.lower() for status in HTTPStatus if status.value >= 400}
-_APP_ERRORS = frozenset({"capacity_exhausted", "identity_unavailable", "storage_unavailable"})
+_APP_ERRORS = frozenset({"capacity_exhausted", "identity_unavailable", "storage_unavailable", "feedback_storage_unavailable"})
 
 request_logger = logging.getLogger("arcane_poker.api.requests")
 request_logger.setLevel(logging.INFO)

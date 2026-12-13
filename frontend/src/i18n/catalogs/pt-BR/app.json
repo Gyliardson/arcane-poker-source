@@ -1,4 +1,6 @@
 {
+  "app.languageStartFailed": "Não foi possível carregar o idioma do jogo. Recarregue para tentar novamente.",
+  "app.title": "Arcane Poker — Grimório de Duelos",
   "app.loading": "Carregando o jogo…",
   "app.connecting": "Conectando ao servidor. A primeira conexão pode levar cerca de um minuto.",
   "app.connectionError": "Não foi possível conectar ao jogo.",

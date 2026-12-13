@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { ChoicePicker } from './ChoicePicker';
 import './readingModal.css';
-import { localeDefinitions, supportedLocales, useI18n, type Locale } from '../i18n';
+import { localeDefinitions, supportedLocales, useI18n, type LocalePreference } from '../i18n';
 import { arcaneAudio } from '../audio/AudioEngine';
 import {
   ORDERED_READING_PROFILES,
@@ -39,9 +39,8 @@ export const SettingsModal: React.FC<Props> = ({
   onUpdate,
   onClose,
 }) => {
-  const { t, locale, changeLocale, formatNumber } = useI18n();
+  const { t, locale, preference, languageFailed, changeLocale, formatNumber } = useI18n();
   const [languagePending, setLanguagePending] = useState(false);
-  const [languageFailed, setLanguageFailed] = useState(false);
   const masterVol = settings.master_volume ?? 0.85;
   const sfxVol = settings.sfx_volume ?? 0.90;
   const ambVol = settings.ambient_volume ?? 0.35;
@@ -54,13 +53,14 @@ export const SettingsModal: React.FC<Props> = ({
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'failed'>('saved');
   const noticeRevision = useRef(0);
 
-  const selectLanguage = async (next: Locale) => {
+  const selectLanguage = async (next: LocalePreference) => {
     setLanguagePending(true);
-    setLanguageFailed(false);
-    const changed = await changeLocale(next);
-    if (changed) setSavedNotice(null);
-    setLanguageFailed(!changed);
-    setLanguagePending(false);
+    try {
+      await changeLocale(next);
+      setSavedNotice(null);
+    } finally {
+      setLanguagePending(false);
+    }
   };
 
   const showFeedback = (label: string) => {
@@ -188,16 +188,21 @@ export const SettingsModal: React.FC<Props> = ({
           <section className="settings-section">
             <div className="settings-language">
               <span className="settings-section-title">{t('settings.language')}</span>
-              <ChoicePicker testId="settings-language" label={t('settings.language')} value={locale}
-                disabled={languagePending} onChange={value => void selectLanguage(value as Locale)}
-                options={supportedLocales.map(code => ({
-                  id: code,
-                  lang: code,
-                  badge: code === 'pt-BR' ? 'PT' : code === 'es-419' ? 'ES' : 'EN',
-                  label: localeDefinitions[code].name,
-                }))} />
+              <ChoicePicker testId="settings-language" label={t('settings.language')} value={preference}
+                disabled={languagePending} onChange={value => void selectLanguage(value as LocalePreference)}
+                options={[
+                  { id: 'auto', label: t('settings.languageAutomatic') },
+                  ...supportedLocales.map(code => ({
+                    id: code,
+                    lang: code,
+                    badge: code === 'pt-BR' ? 'PT' : code === 'es-419' ? 'ES' : 'EN',
+                    label: localeDefinitions[code].name,
+                  })),
+                ]} />
             </div>
-            {languageFailed && <p role="alert">{t('settings.languageFailure')}</p>}
+            {languageFailed && !languagePending && (
+              <p role="alert">{t(locale === 'en' ? 'settings.languageFailure' : 'settings.languageRetry')}</p>
+            )}
           </section>
 
           {/* Category 1: Audio & Soundscape */}

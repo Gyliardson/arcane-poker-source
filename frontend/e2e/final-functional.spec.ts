@@ -44,7 +44,7 @@ test('language picker keeps its parent modal and supports confirmation and cance
   await language.press('Enter');
   const options = page.locator('.choice-sheet');
   const selected = options.getByRole('button', { pressed: true });
-  await expect(selected).toHaveAttribute('lang', 'pt-BR');
+  await expect(selected).toHaveAttribute('data-choice-value', 'auto');
   await selected.press('End');
   await expect(options.locator('[lang="es-419"]')).toBeFocused();
   await page.keyboard.press('Escape');

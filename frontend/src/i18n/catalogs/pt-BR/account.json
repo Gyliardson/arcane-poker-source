@@ -1,4 +1,5 @@
 {
+  "account.privacyCredits": "Privacidade e créditos",
   "account.playAsGuest": "Jogar como visitante",
   "account.guestProgress": "Você pode retomar seu progresso neste navegador. Para jogar em outro dispositivo, vincule sua conta do Google.",
   "account.guestProgressThisBrowser": "Você pode retomar seu progresso neste navegador.",
@@ -28,5 +29,21 @@
   "account.googleNotConfirmed": "O Google não confirmou a operação. Tente novamente.",
   "account.aboutWebBeta": "Sobre a beta web",
   "account.gameSummary": "Jogue pôquer tático, sem apostas nem dinheiro real.",
-  "account.privacyCreditsFeedback": "Privacidade, créditos e feedback"
+  "account.privacyCreditsFeedback": "Privacidade, créditos e feedback",
+  "account.badgeNone": "Sem sessão",
+  "account.badgeVisitor": "Visitante",
+  "account.badgeRegistered": "Conta Google",
+  "account.badgeEntry": "Entrada de visitante",
+  "account.tabSession": "Sessão e ações",
+  "account.tabAboutFeedback": "Beta, privacidade e feedback",
+  "account.destinationPrefix": "Destino escolhido:",
+  "account.prerequisiteHint": "Conclua a verificação acima para habilitar Continuar.",
+  "account.prerequisiteReady": "Verificação concluída. Você pode entrar no portal.",
+  "account.verificationExpired": "A verificação expirou. Conclua novamente para continuar.",
+  "account.confirmSignOutHeading": "Confirmar saída",
+  "account.confirmDeleteHeading": "Ação permanente",
+  "account.channelsAria": "Beta Web e Canais",
+  "account.privacyCreditsDesc": "Política de dados, retenção, licenças e créditos",
+  "account.feedbackDesc": "Enviar relato de bug, sugestão ou opinião",
+  "account.closeDialogAria": "Fechar diálogo de conta"
 }

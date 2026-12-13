@@ -1,4 +1,6 @@
 {
+  "portal.feedback": "Feedback",
+  "portal.feedbackHint": "Send a private report about the game.",
   "portal.resumeExpedition": "Resume Expedition",
   "portal.expedition": "Expeditions",
   "portal.expeditionTag": "Journey through the domains",

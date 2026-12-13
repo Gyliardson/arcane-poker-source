@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { parse } from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -8,7 +10,16 @@ const fontPackages = [
   'alfa-slab-one', 'cinzel', 'crimson-pro', 'im-fell-english', 'im-fell-english-sc', 'inter', 'jetbrains-mono',
 ];
 
-export default defineConfig(({ command, mode }) => {
+const faviconFiles = [
+  { file: 'favicon.svg', rel: 'icon', type: 'image/svg+xml', sizes: 'any' },
+  ...[16, 32, 48, 64].map(size => ({
+    file: `favicon-${size}x${size}.png`, rel: 'icon', type: 'image/png', sizes: `${size}x${size}`,
+  })),
+  { file: 'favicon.ico', rel: 'icon', type: 'image/vnd.microsoft.icon', sizes: '16x16 32x32 48x48 64x64' },
+  { file: 'apple-touch-icon.png', rel: 'apple-touch-icon', type: 'image/png', sizes: '180x180' },
+];
+
+export default defineConfig(async ({ command, mode }) => {
   const web = mode === 'web';
   const qa = mode === 'qa';
   if (qa && (command !== 'build' || process.env.ARCANE_QA_BUILD !== '1')) {
@@ -26,11 +37,22 @@ export default defineConfig(({ command, mode }) => {
     throw new Error('Web build requires a Pages origin, Supabase project URL and publishable key. Check the feedback email if set.');
   }
 
+  const favicons = await Promise.all(faviconFiles.map(async icon => {
+    if (!web || command !== 'build') return { ...icon, href: `/${icon.file}` };
+    const source = await readFile(new URL(`./public/${icon.file}`, import.meta.url));
+    const { name, ext } = parse(icon.file);
+    const hash = createHash('sha256').update(source).digest('hex').slice(0, 16);
+    return { ...icon, href: `/assets/${name}.${hash}${ext}`, source };
+  }));
+  const faviconLinks = favicons.map(({ rel, type, sizes, href }) =>
+    `<link rel="${rel}" type="${type}" sizes="${sizes}" href="${href}" />`,
+  ).join('\n    ');
+
   return {
   build: web ? {
     // The public CSP serves fonts only from this origin, including small font subsets.
     assetsInlineLimit: (file) => /\.woff2?$/i.test(file) ? false : undefined,
-    rollupOptions: { input: ['index.html', 'about.html'] },
+    rollupOptions: { input: ['index.html', 'about.html', 'feedback.html', 'feedback-privacy.html', 'credits.html', 'licenses/index.html'] },
   } : qa ? {
     outDir: 'dist-qa',
     rollupOptions: { input: ['index.html', 'qa/index.html'] },
@@ -38,6 +60,7 @@ export default defineConfig(({ command, mode }) => {
   plugins: [react(), {
     name: 'arcane-attribution',
     transformIndexHtml(html) {
+      html = html.replace('<!-- ARCANE_FAVICON -->', faviconLinks);
       if (!web) return html;
       const metadata = [
         ['og:url', `${webOrigin}/`],
@@ -46,8 +69,8 @@ export default defineConfig(({ command, mode }) => {
       ].map(([key, value]) => `<meta property="${key}" content="${value}" />`).join('\n    ');
       return html
         .replace('<!-- ARCANE_WEB_META -->', metadata)
-        .replace('<!-- ARCANE_FEEDBACK -->', feedback
-          ? `<h2 data-i18n="about.feedbackHeading">Feedback</h2><p><a href="mailto:${feedback}" data-i18n="about.feedbackLink">Enviar feedback por e-mail</a></p>` : '');
+        .replace('<!-- ARCANE_LEGACY_FEEDBACK_LINK -->', feedback
+          ? `<p><a href="mailto:${feedback}" data-i18n="about.feedbackLink">Send feedback by email</a></p>` : '');
     },
     async generateBundle() {
       const [rootLicense, approvedLicense] = await Promise.all([
@@ -73,6 +96,9 @@ export default defineConfig(({ command, mode }) => {
         this.emitFile({ type: 'asset', fileName: 'licenses/' + name, source });
       }));
       if (web) {
+        for (const { href, source } of favicons) {
+          if (source) this.emitFile({ type: 'asset', fileName: href.slice(1), source });
+        }
         const share = await readFile(new URL('./web-assets/arcane-poker-share.png', import.meta.url));
         this.emitFile({ type: 'asset', fileName: 'arcane-poker-share.png', source: share });
         const csp = [
@@ -94,6 +120,7 @@ export default defineConfig(({ command, mode }) => {
   Cache-Control: no-store
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+${faviconFiles.map(({ file }) => `/${file}\n  Cache-Control: no-cache`).join('\n')}
 ` });
       }
     },

@@ -3,6 +3,8 @@
  * Portal do Veu (MainMenu) and Duel Arena (GameTable) remain protected anchors.
  */
 
+@import './surfaceMaterials.css';
+
 /* =========================================================
    1. SHARED MATERIAL FAMILIES (7 TACTILE SURFACES)
    ========================================================= */
@@ -11,13 +13,6 @@
   background-image:
     radial-gradient(ellipse at 36% 14%, rgba(168, 108, 48, 0.24) 0%, rgba(34, 21, 16, 0.88) 58%, rgba(14, 9, 8, 0.98) 100%),
     url('../assets/pixel/textures/wood-tile.png');
-}
-
-.vh-mat-felt {
-  background-color: var(--felt-mid);
-  background-image:
-    radial-gradient(ellipse at 50% 34%, rgba(36, 120, 97, 0.44) 0%, rgba(12, 47, 38, 0.82) 58%, rgba(5, 22, 18, 0.96) 100%),
-    url('../assets/pixel/textures/felt-tile.png');
 }
 
 .vh-mat-parchment {
@@ -55,24 +50,6 @@
     radial-gradient(ellipse at 50% 10%, rgba(240, 198, 102, 0.22) 0%, rgba(22, 34, 36, 0.72) 45%, rgba(11, 10, 18, 0.98) 85%),
     url('../assets/pixel/textures/wood-tile.png');
 }
-
-/* Shared Brass Corner Clasps Ornament */
-.vh-brass-clasp {
-  position: relative;
-}
-.vh-brass-clasp::before,
-.vh-brass-clasp::after {
-  content: '';
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  pointer-events: none;
-  border-color: rgba(214, 170, 82, 0.72);
-  border-style: solid;
-  z-index: 1;
-}
-.vh-brass-clasp::before { top: 6px; left: 6px; border-width: 2px 0 0 2px; }
-.vh-brass-clasp::after { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; }
 
 .vh-mat-parchment.vh-brass-clasp::before,
 .vh-mat-parchment.vh-brass-clasp::after {

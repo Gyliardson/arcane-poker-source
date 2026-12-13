@@ -1,4 +1,6 @@
 {
+  "portal.feedback": "Comentarios",
+  "portal.feedbackHint": "Enviar un reporte privado sobre el juego.",
   "portal.resumeExpedition": "Continuar expedición",
   "portal.expedition": "Expediciones",
   "portal.expeditionTag": "Viaje por los dominios",

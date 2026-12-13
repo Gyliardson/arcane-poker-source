@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0]
+
+### Added
+
+- Added a private feedback flow for bugs, suggestions and opinions, with guest verification and a receipt. Intake starts closed. Goal 09.6 B1.
+- Added the feedback privacy notice in Portuguese, English and Spanish, with the institutional email and direct access from Feedback and About.
+- Added Credits and a contextual HTML license reader with direct links to complete legal documents and their original files. Goal 09.6.
+
+### Changed
+
+- Game, Account, and About share the browser language preference. Settings offers Automatic and remembers explicit choices through catalog failures, with English as the fallback. Goal 09.6 Phase A.
+- The Portal loads the English game catalog on demand for other languages and offers a retry if the catalogs fail to load.
+- Account uses the Altar do Selo. About and Credits use the approved institutional folios.
+- Feedback uses the Altar da Mensagem. Its Portal link is in the upper utility bar beside Account.
+- Every web entry uses the original detailed Arcane Poker crest as its favicon. Icon URLs change only when the corresponding image changes, so returning tabs can pick up the current crest even after an older version was cached.
+
 ## [0.5.5]
 
 Performance & Runtime Optimization (Goal 09.5).

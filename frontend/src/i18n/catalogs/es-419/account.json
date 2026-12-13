@@ -1,4 +1,5 @@
 {
+  "account.privacyCredits": "Privacidad y créditos",
   "account.playAsGuest": "Jugar como visitante",
   "account.guestProgress": "Puedes retomar el juego en este navegador. Para jugar en otro dispositivo, vincula tu Cuenta de Google.",
   "account.guestProgressThisBrowser": "Puedes retomar el juego en este navegador.",
@@ -28,5 +29,21 @@
   "account.googleNotConfirmed": "Google no confirmó la operación. Inténtalo de nuevo.",
   "account.aboutWebBeta": "Sobre la beta web",
   "account.gameSummary": "Juega póker táctico sin apuestas ni dinero real.",
-  "account.privacyCreditsFeedback": "Privacidad, créditos y comentarios"
+  "account.privacyCreditsFeedback": "Privacidad, créditos y comentarios",
+  "account.badgeNone": "Sin sesión",
+  "account.badgeVisitor": "Visitante",
+  "account.badgeRegistered": "Cuenta de Google",
+  "account.badgeEntry": "Entrada de visitante",
+  "account.tabSession": "Sesión y acciones",
+  "account.tabAboutFeedback": "Beta, privacidad y comentarios",
+  "account.destinationPrefix": "Destino elegido:",
+  "account.prerequisiteHint": "Completa la verificación para habilitar Continuar.",
+  "account.prerequisiteReady": "Verificación lista. Ya puedes entrar al portal.",
+  "account.verificationExpired": "La verificación venció. Complétala otra vez para continuar.",
+  "account.confirmSignOutHeading": "Confirmar cierre",
+  "account.confirmDeleteHeading": "Acción permanente",
+  "account.channelsAria": "Beta Web y Canales",
+  "account.privacyCreditsDesc": "Política de datos, retención, licencias y créditos",
+  "account.feedbackDesc": "Enviar un error, sugerencia u opinión",
+  "account.closeDialogAria": "Cerrar diálogo de cuenta"
 }

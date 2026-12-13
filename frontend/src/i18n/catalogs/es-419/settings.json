@@ -1,4 +1,5 @@
 {
+  "settings.languageRetry": "No se pudo cargar el idioma elegido. La interfaz conserva el idioma actual. Reintenta o recarga la página.",
   "settings.title": "Configuración",
   "settings.saving": "Guardando…",
   "settings.saved": "Guardado automáticamente",
@@ -34,7 +35,8 @@
   "settings.aiRandom": "Aleatoria",
   "settings.language": "Idioma",
   "settings.subtitle": "Los cambios se aplican y guardan al momento.",
-  "settings.languageFailure": "No se pudo cargar el idioma. Selecciónalo para volver a intentarlo.",
+  "settings.languageAutomatic": "Automático",
+  "settings.languageFailure": "No se pudo cargar el idioma elegido. La interfaz está en inglés. Vuelve a seleccionar el idioma o recarga la página.",
   "settings.audioDescription": "Ajusta los efectos, el ambiente y la música por separado.",
   "settings.aiDesc": "El modo automático usa el modelo entrenado de cada arquetipo cuando está disponible.",
   "settings.mutedHelp": "Reactiva el sonido para ajustar cada canal.",

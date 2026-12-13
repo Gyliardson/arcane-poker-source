@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <!-- ARCANE_FAVICON -->
+    <title data-i18n="feedback.pageTitle">Feedback | Arcane Poker</title>
+    <script type="module" src="/src/feedback.ts"></script>
+  </head>
+  <body class="feedback-page">
+    <div class="feedback-sanctuary">
+      <svg class="feedback-vault-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <g fill="none" stroke="rgba(240, 207, 123, 0.14)" stroke-width="1.2">
+          <circle cx="720" cy="240" r="210" />
+          <circle cx="720" cy="240" r="300" stroke-dasharray="3 10" />
+          <path d="M180 900 V310 C180 120 420 20 720 -30 C1020 20 1260 120 1260 310 V900" />
+        </g>
+      </svg>
+      <div class="feedback-top-return">
+        <a href="/" class="feedback-return-link">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M8.5 3L4.5 7L8.5 11" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" />
+            <path d="M5 7H11.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" opacity="0.7" />
+          </svg>
+          <span data-i18n="feedback.back">Back to the Veil Portal</span>
+        </a>
+      </div>
+
+      <main id="feedback-altar" class="feedback-altar vh-brass-clasp" data-tone="neutral">
+        <header class="feedback-crown">
+          <svg class="feedback-crown-svg" viewBox="0 0 380 96" fill="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="feedback-crown-halo" cx="50%" cy="62%" r="52%">
+                <stop offset="0%" stop-color="var(--crown-glow)" stop-opacity="0.32" />
+                <stop offset="60%" stop-color="var(--crown-glow)" stop-opacity="0.07" />
+                <stop offset="100%" stop-color="var(--crown-glow)" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="feedback-crown-vault" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--crown-inner)" />
+                <stop offset="100%" stop-color="#090d19" />
+              </linearGradient>
+              <radialGradient id="feedback-crown-seal" cx="50%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="var(--crown-seal-light)" />
+                <stop offset="100%" stop-color="var(--crown-seal-dark)" />
+              </radialGradient>
+            </defs>
+
+            <ellipse cx="190" cy="60" rx="164" ry="42" fill="url(#feedback-crown-halo)" />
+            <g stroke="var(--crown-line)">
+              <path d="M18 82H136M244 82H362" stroke-opacity="0.34" />
+              <path d="M42 88H128M252 88H338" stroke-opacity="0.16" />
+              <path d="M142 90V52c0-20 18-36 48-45 30 9 48 25 48 45v38"
+                    fill="url(#feedback-crown-vault)" stroke-width="1.5" stroke-opacity="0.82" />
+              <path d="M150 90V54c0-16 14-29 40-37 26 8 40 21 40 37v36" stroke-opacity="0.34" />
+              <polygon points="190,2 195.5,8.5 190,15 184.5,8.5" fill="var(--crown-gem)" />
+            </g>
+            <g fill="var(--crown-line)" fill-opacity="0.52">
+              <polygon points="28,82 32,78 36,82 32,86" />
+              <polygon points="344,82 348,78 352,82 348,86" />
+            </g>
+            <g transform="translate(166, 33)">
+              <polygon points="24,2.5 39,9 45.5,24 39,39 24,45.5 9,39 2.5,24 9,9"
+                       fill="url(#feedback-crown-seal)" stroke="var(--crown-line)" stroke-width="1.65" />
+              <polygon points="24,6.5 36.2,11.8 41.5,24 36.2,36.2 24,41.5 11.8,36.2 6.5,24 11.8,11.8"
+                       stroke="var(--crown-line)" stroke-opacity="0.36" />
+              <g class="feedback-crown-quill" stroke="var(--crown-gem)" stroke-width="1.65" stroke-linejoin="round">
+                <path d="M31.5 15.5c-4.5.5-8.4 3.2-10.5 7.4l-1.9 5.2 5.2-1.9c4.2-2.1 6.9-6 7.2-10.7z"
+                      fill="var(--crown-line)" fill-opacity="0.2" />
+                <path d="M19.2 28.2l6.2-6.2" />
+                <line x1="16" y1="31.5" x2="29" y2="31.5" opacity="0.6" />
+              </g>
+              <g class="feedback-crown-warning" stroke="var(--crown-gem)" stroke-width="1.85">
+                <polygon points="24,13.5 34.5,32 13.5,32" fill="var(--crown-line)" fill-opacity="0.18" stroke-linejoin="round" />
+                <line x1="24" y1="20" x2="24" y2="25.8" stroke-linecap="square" />
+                <circle cx="24" cy="28.8" r="1.15" fill="var(--crown-gem)" stroke="none" />
+              </g>
+              <path class="feedback-crown-check" d="M16.5 24.5L21.5 29.5L32 18.8" stroke="var(--crown-gem)"
+                    stroke-width="2.2" stroke-linecap="square" />
+            </g>
+          </svg>
+          <div class="feedback-crown-copy">
+            <span class="feedback-badge" data-i18n="feedback.eyebrow">Private Correspondence</span>
+            <h1 class="feedback-title" data-i18n="feedback.heading">Send feedback</h1>
+            <p class="feedback-lead" data-i18n="feedback.lead">Spotted an issue or have an idea for Arcane Poker? Share your report below.</p>
+          </div>
+        </header>
+
+        <form id="feedback-form" class="feedback-body" method="post" novalidate>
+          <fieldset id="feedback-types" class="feedback-type-fields" disabled>
+            <div class="feedback-rail-wrap">
+              <span id="feedback-type-label" class="feedback-rail-kicker" data-i18n="feedback.category">Report type</span>
+              <div id="feedback-category" class="feedback-cat-rail" role="radiogroup" aria-required="true"
+                   aria-labelledby="feedback-type-label" aria-describedby="feedback-category-caption feedback-category-error">
+                <label class="feedback-rail-tab feedback-rail-tab--bug">
+                  <input type="radio" name="category" value="bug" required />
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true">
+                    <path d="M10 3.2L16.8 10L10 16.8L3.2 10Z" fill="currentColor" fill-opacity="0.14" />
+                    <line x1="10" y1="6.8" x2="10" y2="10.8" stroke-linecap="square" />
+                    <circle cx="10" cy="13.4" r="0.95" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span data-i18n="feedback.bug">Bug</span>
+                </label>
+                <label class="feedback-rail-tab feedback-rail-tab--suggestion">
+                  <input type="radio" name="category" value="suggestion" required />
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true">
+                    <path d="M10 2.8L11.9 8.1L17.2 10L11.9 11.9L10 17.2L8.1 11.9L2.8 10L8.1 8.1Z"
+                          fill="currentColor" fill-opacity="0.16" stroke-linejoin="round" />
+                    <circle cx="10" cy="10" r="1.4" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span data-i18n="feedback.suggestion">Suggestion</span>
+                </label>
+                <label class="feedback-rail-tab feedback-rail-tab--opinion">
+                  <input type="radio" name="category" value="opinion" required />
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true">
+                    <path d="M3.5 4.8H16.5V13.2H9.2L5.6 16.2V13.2H3.5Z" fill="currentColor" fill-opacity="0.14" stroke-linejoin="round" />
+                    <path d="M6.5 8.2H13.5M6.5 10.6H11" stroke-linecap="square" />
+                  </svg>
+                  <span data-i18n="feedback.opinion">Opinion</span>
+                </label>
+              </div>
+              <p id="feedback-category-caption" class="feedback-cat-caption" hidden></p>
+              <p id="feedback-category-error" class="feedback-field-error" hidden></p>
+            </div>
+          </fieldset>
+
+          <div id="feedback-result" class="feedback-result" data-kind="none" role="status" aria-atomic="true">
+            <svg class="feedback-alert-icon" width="16" height="16" viewBox="0 0 20 20" fill="none"
+                 stroke="currentColor" stroke-width="1.65" aria-hidden="true" hidden>
+              <polygon points="10,2.5 17.5,10 10,17.5 2.5,10" fill="currentColor" fill-opacity="0.16" />
+              <line x1="10" y1="6.8" x2="10" y2="11" stroke-linecap="square" />
+              <circle cx="10" cy="13.6" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            <span class="feedback-pulse-dot" aria-hidden="true" hidden></span>
+            <div><strong id="feedback-result-heading" hidden></strong><p id="feedback-result-message"></p></div>
+          </div>
+
+          <fieldset id="feedback-fields" class="feedback-deck" disabled>
+            <div class="feedback-field">
+              <div class="feedback-label-row">
+                <label for="feedback-title" data-i18n="feedback.title">Title</label>
+                <span class="feedback-counter" id="feedback-title-count" aria-hidden="true">0/100</span>
+              </div>
+              <input name="title" id="feedback-title" class="feedback-input" required autocomplete="off"
+                     placeholder="Summarize your report in one line" data-placeholder="feedback.titlePlaceholder"
+                     aria-describedby="feedback-title-hint feedback-title-error" />
+              <span id="feedback-title-hint" class="feedback-sr-only" data-i18n="feedback.titleHint">Up to 100 characters.</span>
+              <p id="feedback-title-error" class="feedback-field-error" hidden></p>
+            </div>
+            <div class="feedback-field">
+              <div class="feedback-label-row">
+                <label for="feedback-message" data-i18n="feedback.message">Message</label>
+                <span class="feedback-counter" id="feedback-message-count" aria-hidden="true">0/2,000</span>
+              </div>
+              <textarea name="message" id="feedback-message" class="feedback-textarea" required rows="5"
+                        placeholder="Describe what happened or what you would like to share." data-placeholder="feedback.messagePlaceholder"
+                        aria-describedby="feedback-message-hint feedback-message-error"></textarea>
+              <p id="feedback-message-hint" class="feedback-hint" data-i18n="feedback.messageHint">Up to 2,000 characters and 4,000 bytes.</p>
+              <p id="feedback-message-error" class="feedback-field-error" hidden></p>
+            </div>
+            <div class="feedback-opt-wrap">
+              <button id="feedback-optional-toggle" class="feedback-opt-toggle" type="button"
+                      aria-expanded="false" aria-controls="feedback-optional">
+                <span class="feedback-opt-diamond" aria-hidden="true"></span>
+                <span data-i18n="feedback.optional">Optional details</span>
+                <em id="feedback-surface-summary" class="feedback-opt-summary" hidden></em>
+              </button>
+              <div id="feedback-optional" class="feedback-opt-fields" hidden>
+                <div class="feedback-field">
+                  <label for="feedback-surface" data-i18n="feedback.surface">Area of the game</label>
+                  <select name="surface" id="feedback-surface" class="feedback-select" aria-describedby="feedback-surface-error">
+                    <option value="" data-i18n="feedback.noSurface">No specific area</option>
+                    <option value="portal" data-i18n="feedback.portal">Veil Portal</option>
+                    <option value="account" data-i18n="feedback.account">Account</option>
+                    <option value="about" data-i18n="feedback.about">About</option>
+                    <option value="journey" data-i18n="feedback.journey">Journey</option>
+                    <option value="duel" data-i18n="feedback.duel">Duel</option>
+                    <option value="other" data-i18n="feedback.other">Other</option>
+                  </select>
+                  <p id="feedback-surface-error" class="feedback-field-error" hidden></p>
+                </div>
+                <div class="feedback-field" id="feedback-contact" hidden>
+                  <label for="feedback-contact_email" data-i18n="feedback.contact">Contact email</label>
+                  <input name="contact_email" id="feedback-contact_email" class="feedback-input" type="email" autocomplete="off"
+                         aria-describedby="feedback-contact-hint feedback-contact_email-error" />
+                  <p id="feedback-contact-hint" class="feedback-hint" data-i18n="feedback.contactHint">Only the game owner can use this address to follow up on this report.</p>
+                  <p id="feedback-contact_email-error" class="feedback-field-error" hidden></p>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <section id="feedback-verification" class="feedback-verify-pedestal" aria-labelledby="feedback-verify-title" hidden>
+            <h2 id="feedback-verify-title" tabindex="-1" data-i18n="feedback.verifyTitle">Continue as a guest</h2>
+            <p data-i18n="feedback.verifyText">Complete the check to open a guest session. Your draft stays intact.</p>
+            <div id="feedback-widget"></div>
+            <div class="feedback-verify-btns">
+              <button type="button" class="btn btn-lg btn-primary" id="feedback-verify" disabled data-i18n="feedback.verifySend">Verify and send</button>
+              <button type="button" class="btn btn-secondary" id="feedback-retry-widget" hidden data-i18n="feedback.retryVerification">Retry verification</button>
+              <button type="button" class="btn btn-secondary" id="feedback-cancel" data-i18n="feedback.cancelVerification">Back to draft</button>
+            </div>
+          </section>
+          <div id="feedback-actions" class="feedback-submit-row">
+            <button type="submit" class="btn btn-lg btn-primary" id="feedback-send" disabled data-i18n="feedback.send">Send report</button>
+            <button type="button" class="btn btn-secondary" id="feedback-new-attempt" hidden data-i18n="feedback.newAttempt">Unlock draft for a new report</button>
+          </div>
+          <noscript><p>Enable JavaScript to send a report.</p></noscript>
+        </form>
+
+        <section class="feedback-body" id="feedback-receipt" role="status" aria-atomic="true" tabindex="-1" hidden>
+          <div class="feedback-receipt-altar vh-mat-felt">
+            <svg width="54" height="54" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="feedback-receipt-wax" cx="38%" cy="32%" r="68%">
+                  <stop offset="0%" stop-color="#228761" />
+                  <stop offset="100%" stop-color="#0d3d2b" />
+                </radialGradient>
+              </defs>
+              <polygon points="24,2.5 34.5,6.5 42.5,14.5 45.5,24 42.5,33.5 34.5,41.5 24,45.5 13.5,41.5 5.5,33.5 2.5,24 5.5,14.5 13.5,6.5"
+                       fill="url(#feedback-receipt-wax)" stroke="#7df0bb" stroke-width="1.5" />
+              <circle cx="24" cy="24" r="15.5" stroke="#7df0bb" stroke-opacity="0.45" />
+              <path d="M17.5 24.4L22.1 29L31.2 19.6" stroke="#e8fff4" stroke-width="2.4" stroke-linecap="square" />
+            </svg>
+            <span class="feedback-receipt-kicker" data-i18n="feedback.receiptLabel">Reference receipt</span>
+            <h2 class="feedback-receipt-title" data-i18n="feedback.receiptTitle">Report received</h2>
+            <p class="feedback-receipt-copy" data-i18n="feedback.receiptBody">Report received. Keep this receipt for future reference.</p>
+            <div class="feedback-receipt-code-row">
+              <code class="feedback-receipt-code" id="feedback-receipt-code"></code>
+              <button type="button" class="feedback-copy-chip" id="feedback-copy">
+                <svg class="feedback-copy-icon" width="14" height="14" viewBox="0 0 16 16" fill="none"
+                     stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <rect x="5.5" y="2.5" width="8" height="9.5" rx="1" />
+                  <path d="M3.5 5.5H2.8C2.4 5.5 2 5.9 2 6.3V13.2C2 13.6 2.4 14 2.8 14H9.7C10.1 14 10.5 13.6 10.5 13.2V12.5" />
+                </svg>
+                <svg class="feedback-copied-icon" width="14" height="14" viewBox="0 0 20 20" fill="none"
+                     stroke="currentColor" stroke-width="1.7" aria-hidden="true" hidden>
+                  <polygon points="10,2 15.8,4.2 18,10 15.8,15.8 10,18 4.2,15.8 2,10 4.2,4.2"
+                           fill="currentColor" fill-opacity="0.16" />
+                  <path d="M6.6 10.2L9 12.6L13.6 7.8" stroke-linecap="square" />
+                </svg>
+                <span id="feedback-copy-label" data-i18n="feedback.copyReceipt">Copy receipt</span>
+              </button>
+            </div>
+            <div class="feedback-receipt-actions">
+              <button type="button" class="btn btn-primary" id="feedback-reset" data-i18n="feedback.sendAnother">Send another report</button>
+              <a href="/" class="btn btn-secondary" data-i18n="feedback.back">Back to the Veil Portal</a>
+            </div>
+          </div>
+        </section>
+
+        <footer class="feedback-footer">
+          <div class="feedback-privacy-note">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true">
+              <path d="M10 2.6L16 5.2V10.1C16 13.7 13.4 16.6 10 17.6C6.6 16.6 4 13.7 4 10.1V5.2L10 2.6Z"
+                    fill="currentColor" fill-opacity="0.13" />
+              <path d="M7.6 10.1L9.3 11.8L12.7 8.4" stroke-linecap="square" />
+            </svg>
+            <p><span data-i18n="feedback.privacyText">The game owner reviews reports privately. We link your report to your current account, including a guest account.</span>
+              <span data-i18n="feedback.privacyCaution">Keep passwords, access codes and personal information out of the title and message.</span></p>
+          </div>
+          <a href="/feedback-privacy#en" class="feedback-privacy-link" data-i18n="feedback.privacyLink">Feedback privacy notice</a>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

@@ -19,7 +19,15 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers
 
+from arcane_poker.api.feedback_routes import (
+    FEEDBACK_PATH,
+    FEEDBACK_PATHS,
+    FeedbackSettings,
+    feedback_rate_limited,
+    feedback_unavailable,
+)
 from arcane_poker.api.hosted_config import (
+    PRODUCTION_ORIGIN,
     validate_hosted_database,
     validate_hosted_identity,
 )
@@ -51,7 +59,7 @@ WEB_VERSION = f"{GAME_VERSION}-{WEB_CHANNEL}"
 
 
 class RateLimit:
-    def __init__(self, rate: int, burst: int, capacity: int) -> None:
+    def __init__(self, rate: float, burst: int, capacity: int) -> None:
         self.rate = rate
         self.burst = burst
         self.capacity = capacity
@@ -154,6 +162,11 @@ class WebRuntime:
         self.verification_limit = RateLimit(rate=80, burst=120, capacity=1)
         self.service_limit = RateLimit(rate=24, burst=64, capacity=1)
         self.player_limit = RateLimit(rate=8, burst=28, capacity=1024)
+        self.feedback = FeedbackSettings.from_env(
+            production=self.environment == "production" or self.origin == PRODUCTION_ORIGIN,
+        )
+        self.feedback_network_limit = RateLimit(rate=2 / 60, burst=3, capacity=1024)
+        self.feedback_process_limit = RateLimit(rate=6 / 60, burst=6, capacity=1)
         self._deletion_capacity = BoundedSemaphore(2)
 
     def trusted_edge(self, headers: Headers) -> bool:
@@ -204,6 +217,27 @@ class WebRuntime:
     async def admit(self, request: Request) -> Principal | None:
         bearer = "authorization" in request.headers
         network = self.client_network(request)
+        path = request.url.path
+        if path.rstrip("/") in FEEDBACK_PATHS:
+            if not self.feedback.enabled or path not in FEEDBACK_PATHS:
+                raise feedback_unavailable()
+            if request.method != ("POST" if path == FEEDBACK_PATH else "GET"):
+                raise player_error(405, "errors.feedbackUnavailable", "Método indisponível.")
+            if network and not self.feedback_network_limit.allow(network):
+                raise feedback_rate_limited(30)
+            if not self.feedback_process_limit.allow("feedback"):
+                raise feedback_rate_limited(10)
+            if path != FEEDBACK_PATH:
+                return None
+            if not bearer:
+                raise player_error(401, "errors.sessionExpired", SESSION_EXPIRED)
+            if not self.verification_limit.allow("jwt"):
+                raise self.busy_error()
+            principal = await run_in_threadpool(self.identity.principal, request)
+            if principal is None:
+                raise player_error(401, "errors.sessionExpired", SESSION_EXPIRED)
+            return principal
+
         origin_limit = self.bearer_origin_limit if bearer else self.guest_origin_limit
         if network and not origin_limit.allow(network):
             raise self._rate_limited()

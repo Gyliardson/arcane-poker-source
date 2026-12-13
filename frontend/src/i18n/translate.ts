@@ -1,6 +1,6 @@
 import { parse, TYPE, type MessageFormatElement } from '@formatjs/icu-messageformat-parser';
 import { IntlMessageFormat } from 'intl-messageformat';
-import { localeDefinitions, type DisplayLocale, type Locale } from './locale';
+import { fallbackLocale, localeDefinitions, type DisplayLocale, type Locale } from './locale';
 
 export type Catalog = Record<string, string>;
 export type MessageParams = Record<string, string | number | boolean | null>;
@@ -21,7 +21,9 @@ function expand(elements: MessageFormatElement[]): MessageFormatElement[] {
   });
 }
 
-export function createTranslator(locale: DisplayLocale, catalog: Catalog, source: Catalog): Translate {
+export function createTranslator(
+  locale: DisplayLocale, catalog: Catalog, fallback?: Catalog, requestFallback?: () => void,
+): Translate {
   const cache = new Map<string, IntlMessageFormat>();
   const format = (message: string, language: Locale, params: MessageParams, pseudo = false) => {
     const key = `${language}:${pseudo}:${message}`;
@@ -37,7 +39,7 @@ export function createTranslator(locale: DisplayLocale, catalog: Catalog, source
   };
   return (key, params = {}, legacyFallback) => {
     const translated = Object.hasOwn(catalog, key) ? catalog[key] : undefined;
-    const original = Object.hasOwn(source, key) ? source[key] : undefined;
+    const original = fallback && Object.hasOwn(fallback, key) ? fallback[key] : undefined;
     if (translated) {
       try {
         return format(translated, locale === 'en-XA' ? 'pt-BR' : locale, params, locale === 'en-XA');
@@ -45,13 +47,14 @@ export function createTranslator(locale: DisplayLocale, catalog: Catalog, source
         // A server response from a different release can use different parameters.
       }
     }
-    if (original && original !== translated) {
+    if (original && (locale !== fallbackLocale || original !== translated)) {
       try {
-        return format(original, 'pt-BR', params);
+        return format(original, fallbackLocale, params);
       } catch {
         // Preserve the public legacy message when the catalog cannot format it.
       }
     }
-    return legacyFallback ?? localeDefinitions[locale === 'en-XA' ? 'pt-BR' : locale].missingText;
+    if (!fallback) requestFallback?.();
+    return legacyFallback ?? localeDefinitions[fallbackLocale].missingText;
   };
 }

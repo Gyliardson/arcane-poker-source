@@ -1,4 +1,6 @@
 {
+  "portal.feedback": "Feedback",
+  "portal.feedbackHint": "Enviar um relato privado sobre o jogo.",
   "portal.resumeExpedition": "Continuar Expedição",
   "portal.expedition": "Expedições",
   "portal.expeditionTag": "Jornada pelos domínios",

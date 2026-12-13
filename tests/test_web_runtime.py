@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 from secrets import token_urlsafe
+import subprocess
 from threading import Barrier, Event
 import time
 from uuid import uuid4
@@ -25,6 +26,7 @@ from psycopg.types.json import Jsonb
 
 from arcane_poker.api.app import create_app
 from arcane_poker.api import web_runtime
+from arcane_poker.api.feedback_routes import FeedbackSettings, parse_feedback
 from arcane_poker.api.observability import request_logger
 from arcane_poker.api.web_runtime import SupabaseIdentity
 from arcane_poker.lab.engine import LabMatchEngine
@@ -73,6 +75,8 @@ def postgres():
         admin.execute("create table auth.sessions (id uuid primary key, user_id uuid references auth.users on delete cascade)")
         admin.execute("create schema storage; create table storage.objects (owner uuid, owner_id text)")
         migration = next((Path(__file__).parents[1] / "supabase" / "migrations").glob("*_private_player_storage.sql"))
+        feedback_migration = next(migration.parent.glob("*_private_feedback.sql"))
+        operations_migration = next(migration.parent.glob("*_feedback_operations.sql"))
         overlay = Path(__file__).parents[1] / "supabase/operations/account-deletion-v3.install.sql"
         runtime_password = token_urlsafe(32)
         deletion_password = token_urlsafe(32)
@@ -90,11 +94,401 @@ def postgres():
             admin.execute("grant execute on function arcane_private.delete_account(uuid, uuid) to arcane_account_executor")
             admin.execute(sql.SQL("alter role arcane_account_executor login password {}").format(sql.Literal(deletion_password)))
         try:
-            yield (admin, make_conninfo(dsn, user="arcane_runtime", password=runtime_password),
-                   make_conninfo(dsn, user="arcane_account_executor", password=deletion_password))
+            runtime_dsn = make_conninfo(dsn, user="arcane_runtime", password=runtime_password)
+            deletion_dsn = make_conninfo(dsn, user="arcane_account_executor", password=deletion_password)
+            store = PostgresPlayerStore(runtime_dsn)
+            with store.pool:
+                store.readiness()
+                with pytest.raises(OSError):
+                    store.readiness(feedback=True)
+            with pytest.MonkeyPatch.context() as config:
+                for key, value in {
+                    "ARCANE_DEPLOY_ENVIRONMENT": "",
+                    "ARCANE_WEB_ORIGIN": ORIGIN,
+                    "ARCANE_EDGE_KEY": EDGE,
+                    "ARCANE_SUPABASE_URL": SUPABASE_URL,
+                    "ARCANE_DATABASE_URL": runtime_dsn,
+                    "ARCANE_ACCOUNT_DELETE_DATABASE_URL": deletion_dsn,
+                    "ARCANE_FEEDBACK_ENABLED": "0",
+                }.items():
+                    config.setenv(key, value)
+                with TestClient(create_app(mode="web"), headers={"X-Arcane-Edge-Key": EDGE}) as client:
+                    assert client.get("/api/ready").status_code == 200
+                    assert client.get("/api/bootstrap").status_code == 200
+                    assert client.get("/api/feedback/status").status_code == 404
+            for item in (feedback_migration, operations_migration):
+                with admin.transaction():
+                    admin.execute(item.read_text(encoding="utf-8"))
+                    verification = item.parent.parent / "verification" / item.name
+                    admin.execute(verification.read_text(encoding="utf-8"))
+            yield (admin, runtime_dsn, deletion_dsn)
         finally:
             admin.execute("drop schema arcane_private, auth, storage cascade")
-            admin.execute("drop role arcane_account_executor, arcane_runtime, supabase_auth_admin, service_role, authenticated, anon")
+            admin.execute("drop role arcane_feedback_triage, arcane_feedback_maintenance, arcane_account_executor,"
+                          " arcane_runtime, supabase_auth_admin, service_role, authenticated, anon")
+
+
+def feedback_report(**overrides):
+    return {"submission_id": str(uuid4()), "category": "bug", "title": "Café",
+            "message": "A synthetic report.", "locale": "pt-BR", **overrides}
+
+
+@pytest.fixture
+def feedback_web(web, monkeypatch):
+    admin, *_ = web
+    admin.execute("truncate arcane_private.feedback_submission, arcane_private.feedback_daily_budget")
+    monkeypatch.setenv("ARCANE_FEEDBACK_ENABLED", "1")
+    return web
+
+
+def post_feedback(client, auth, report, **headers):
+    return client.post("/api/feedback", json=report, headers={**auth, "Origin": ORIGIN, **headers})
+
+
+def test_feedback_validates_normalized_text_and_duplicate_json_fields():
+    from fastapi import HTTPException
+
+    report = feedback_report(title="  Cafe\u0301  ", message=" \r\nFirst\r\nSecond\tline\n")
+    parsed = parse_feedback(json.dumps(report).encode())
+    assert (parsed.title, parsed.message) == ("Café", "First\nSecond\tline")
+    for raw, field in (
+        (b'{"title":"a","title":"b"}', "report"),
+        (b'{"title":"\xff"}', "report"),
+        (b'{"title":NaN}', "report"),
+        (json.dumps(feedback_report(owner_id=str(uuid4()))).encode(), "report"),
+        (json.dumps(feedback_report(title="two\nlines")).encode(), "title"),
+        (json.dumps(feedback_report(message="\ud800")).encode(), "message"),
+        (json.dumps(feedback_report(message="龙" * 1400)).encode(), "message"),
+        (json.dumps(feedback_report(contact_email="invalid address")).encode(), "contact_email"),
+    ):
+        with pytest.raises(HTTPException) as error:
+            parse_feedback(raw)
+        assert error.value.status_code == 422
+        assert error.value.detail.params == {"field": field}
+
+
+def test_feedback_switch_preserves_closed_state_for_production(monkeypatch):
+    monkeypatch.setenv("ARCANE_FEEDBACK_ENABLED", "1")
+    monkeypatch.setenv("ARCANE_FEEDBACK_CONTACT_ENABLED", "1")
+    monkeypatch.setenv("ARCANE_FEEDBACK_RETENTION_DAYS", "200")
+    monkeypatch.setenv("ARCANE_FEEDBACK_CONTACT_RETENTION_DAYS", "75")
+    assert not FeedbackSettings.from_env(production=True).enabled
+    assert FeedbackSettings.from_env(production=False) == FeedbackSettings(True, True, 200, 75, 50)
+
+
+def test_feedback_closed_before_jwt_admission_and_other_routes_remain_available(web, monkeypatch):
+    _, _, start, _ = web
+    monkeypatch.delenv("ARCANE_FEEDBACK_ENABLED", raising=False)
+
+    def must_not_verify(*_):
+        pytest.fail("A closed feedback route reached JWT verification")
+
+    monkeypatch.setattr(SupabaseIdentity, "principal", must_not_verify)
+    with start() as client:
+        for response in (
+            client.get("/api/feedback/status"),
+            post_feedback(client, {"Authorization": "Bearer unused-fixture"}, feedback_report()),
+        ):
+            assert (response.status_code, response.headers["cache-control"]) == (404, "private, no-store")
+        assert client.get("/api/bootstrap").status_code == 200
+
+
+def test_feedback_replay_is_private_owner_scoped_and_cascades(feedback_web):
+    admin, player, start, dsn = feedback_web
+    owner, _, visitor = player()
+    second, _, registered = player(is_anonymous=False)
+    report = feedback_report(title="  Cafe\u0301  ", surface="portal")
+    with start() as client:
+        status = client.get("/api/feedback/status")
+        assert status.json() == {"contact_enabled": False}
+        assert post_feedback(client, {}, report).status_code == 401
+        assert post_feedback(client, {**visitor, "X-Arcane-Edge-Key": ""}, report).status_code == 403
+    with start() as client:
+        first = post_feedback(client, visitor, report)
+        assert first.status_code == 201
+        assert first.headers["cache-control"] == "private, no-store"
+        assert set(first.json()) == {"receipt_id"}
+        duplicate = post_feedback(client, visitor, {**report, "title": "Café"})
+        assert duplicate.status_code == 200 and duplicate.json() == first.json()
+        assert post_feedback(client, visitor, {**report, "message": "Changed"}).status_code == 409
+        other = post_feedback(client, registered, {**report, "category": "opinion"})
+        assert other.status_code == 201 and other.json() != first.json()
+        with psycopg.connect(dsn) as runtime:
+            runtime.execute("select set_config('arcane.owner_id', %s, true)", (str(second),))
+            assert runtime.execute("select receipt_id::text from arcane_private.feedback_submission").fetchall() == [
+                (other.json()["receipt_id"],),
+            ]
+        assert client.post("/api/account/delete", headers={**visitor, "Origin": ORIGIN}).status_code == 204
+        assert admin.execute("select count(*) from arcane_private.feedback_submission where owner_id=%s", (owner,)).fetchone() == (0,)
+        assert post_feedback(client, visitor, report).status_code == 401
+        assert admin.execute("select accepted from arcane_private.feedback_daily_budget").fetchone() == (2,)
+
+
+def test_feedback_uses_dedicated_transport_and_durable_limits(feedback_web, monkeypatch):
+    admin, player, start, _ = feedback_web
+    _, _, first = player()
+    _, _, second = player()
+    report = feedback_report(category="suggestion")
+    monkeypatch.setenv("ARCANE_FEEDBACK_DAILY_LIMIT", "1")
+    with start() as client:
+        assert post_feedback(client, first, report).status_code == 201
+    with start() as restarted:
+        assert post_feedback(restarted, first, report).status_code == 200
+        limit = post_feedback(restarted, second, feedback_report())
+        assert limit.status_code == 429 and int(limit.headers["retry-after"]) > 0
+        for _ in range(3):
+            assert restarted.get("/api/feedback/status", headers={"X-Arcane-Client-IP": "192.0.2.8"}).status_code == 200
+        network_limit = restarted.get("/api/feedback/status", headers={"X-Arcane-Client-IP": "192.0.2.8"})
+        assert network_limit.status_code == 429
+        assert restarted.get("/api/bootstrap").status_code == 200
+    assert admin.execute("select accepted from arcane_private.feedback_daily_budget").fetchone() == (1,)
+
+
+def test_feedback_rejects_media_and_unannounced_oversize(feedback_web):
+    _, player, start, _ = feedback_web
+    _, _, auth = player()
+    headers = {**auth, "Origin": ORIGIN, "Content-Type": "application/json"}
+    with start() as client:
+        assert client.post("/api/feedback", headers={**headers, "Content-Encoding": "gzip"}, content=b"{}").status_code == 415
+        assert client.post("/api/feedback", headers={**headers, "Content-Type": "text/plain"}, content=b"{}").status_code == 415
+        oversized = client.post("/api/feedback", headers=headers, content=iter([b"x" * 9000, b"x" * 9000]))
+        assert oversized.status_code == 413
+        assert oversized.headers["cache-control"] == "private, no-store"
+
+
+def test_concurrent_feedback_replays_and_new_keys_share_owner_quota(feedback_web):
+    admin, player, start, _ = feedback_web
+    _, _, auth = player()
+    report = feedback_report()
+    with start() as first, start() as second, ThreadPoolExecutor(2) as workers:
+        def concurrent(left, right):
+            gate = Barrier(2)
+
+            def send(client, body):
+                gate.wait(timeout=5)
+                return post_feedback(client, auth, body)
+
+            one = workers.submit(send, first, left)
+            two = workers.submit(send, second, right)
+            return one.result(timeout=10), two.result(timeout=10)
+
+        created, replay = concurrent(report, report)
+        assert sorted([created.status_code, replay.status_code]) == [200, 201]
+        assert created.json() == replay.json()
+        one, two = concurrent(feedback_report(), feedback_report())
+        assert sorted([one.status_code, two.status_code]) == [201, 429]
+    assert admin.execute("select accepted from arcane_private.feedback_daily_budget").fetchone() == (2,)
+
+
+def test_feedback_rolls_back_reserved_capacity_and_does_not_log_text(feedback_web, monkeypatch):
+    from arcane_poker.api import feedback_routes
+    from arcane_poker.api.observability import request_logger
+    import logging
+
+    admin, player, start, _ = feedback_web
+    _, _, auth = player()
+    report = feedback_report(message="synthetic-private-phrase")
+    previous = feedback_routes.write_feedback
+
+    def abort_after_write(*args, **kwargs):
+        previous(*args, **kwargs)
+        raise OSError("synthetic-private-phrase")
+
+    stream = StringIO()
+    handler = logging.StreamHandler(stream)
+    request_logger.addHandler(handler)
+    try:
+        monkeypatch.setattr(feedback_routes, "write_feedback", abort_after_write)
+        with start() as client:
+            lost = post_feedback(client, auth, report)
+            assert lost.status_code == 503 and "synthetic-private-phrase" not in lost.text
+            assert admin.execute("select count(*) from arcane_private.feedback_daily_budget").fetchone() == (0,)
+            monkeypatch.setattr(feedback_routes, "write_feedback", previous)
+            accepted = post_feedback(client, auth, report)
+            assert accepted.status_code == 201
+            assert post_feedback(client, auth, report).json() == accepted.json()
+    finally:
+        request_logger.removeHandler(handler)
+    assert "synthetic-private-phrase" not in stream.getvalue()
+    assert report["submission_id"] not in stream.getvalue()
+    assert "feedback_storage_unavailable" in stream.getvalue()
+
+
+def test_account_deletion_serializes_with_feedback_and_cascades(feedback_web, monkeypatch):
+    from arcane_poker.api import feedback_routes
+
+    admin, player, start, _ = feedback_web
+    owner, _, auth = player()
+    entered_write = Event()
+    release_write = Event()
+    write = feedback_routes.write_feedback
+
+    def held_feedback(*args, **kwargs):
+        saved = write(*args, **kwargs)
+        entered_write.set()
+        assert release_write.wait(8)
+        return saved
+
+    monkeypatch.setattr(feedback_routes, "write_feedback", held_feedback)
+    with start() as writer, start() as remover, ThreadPoolExecutor(1) as threads:
+        saving = threads.submit(post_feedback, writer, auth, feedback_report())
+        try:
+            assert entered_write.wait(8)
+            delayed = remover.post("/api/account/delete", headers={**auth, "Origin": ORIGIN})
+            assert delayed.status_code == 503
+            assert admin.execute("select count(*) from arcane_private.feedback_submission").fetchone() == (0,)
+        finally:
+            release_write.set()
+        assert saving.result(timeout=8).status_code == 201
+        assert remover.post("/api/account/delete", headers={**auth, "Origin": ORIGIN}).status_code == 204
+    assert admin.execute("select 1 from auth.users where id = %s", (owner,)).fetchone() is None
+    assert admin.execute("select count(*) from arcane_private.feedback_submission").fetchone() == (0,)
+    assert admin.execute("select accepted from arcane_private.feedback_daily_budget").fetchone() == (1,)
+
+
+def test_feedback_contact_expires_before_report_and_only_operator_can_read(feedback_web, monkeypatch):
+    admin, player, start, _ = feedback_web
+    monkeypatch.setenv("ARCANE_FEEDBACK_CONTACT_ENABLED", "1")
+    _, _, auth = player()
+    report = feedback_report(contact_email="fixture@example.invalid")
+    with start() as client:
+        accepted = post_feedback(client, auth, report)
+        assert accepted.status_code == 201
+        assert admin.execute("""
+            select expires_at - created_at = interval '180 days',
+                   contact_expires_at - created_at = interval '90 days'
+            from arcane_private.feedback_submission
+            """).fetchone() == (True, True)
+        with monkeypatch.context() as closed:
+            closed.setenv("ARCANE_FEEDBACK_CONTACT_ENABLED", "0")
+            with start() as restarted:
+                assert post_feedback(restarted, auth, report).json() == accepted.json()
+                refused = post_feedback(restarted, auth, feedback_report(contact_email="fixture@example.invalid"))
+                assert refused.status_code == 422
+                assert refused.json()["message_params"] == {"field": "contact_email"}
+        with admin.transaction():
+            admin.execute("set local role arcane_feedback_triage")
+            row = admin.execute("select contact_email from arcane_private.feedback_triage").fetchone()
+            assert row == ("fixture@example.invalid",)
+        for role in ("anon", "authenticated", "service_role", "arcane_runtime"):
+            assert admin.execute("select has_table_privilege(%s, 'arcane_private.feedback_triage', 'select')", (role,)).fetchone() == (False,)
+        admin.execute("""update arcane_private.feedback_submission
+                         set created_at = created_at - interval '100 days',
+                             contact_expires_at = clock_timestamp() - interval '1 day'""")
+        with admin.transaction():
+            admin.execute("set local role arcane_feedback_triage")
+            assert admin.execute("select contact_email from arcane_private.feedback_triage").fetchone() == (None,)
+        with admin.transaction():
+            admin.execute("set local role arcane_feedback_maintenance")
+            assert admin.execute("select * from arcane_private.expire_feedback()").fetchone() == (0, 1, 0)
+        assert post_feedback(client, auth, report).json() == accepted.json()
+        assert admin.execute("select contact_email from arcane_private.feedback_submission").fetchone() == (None,)
+        admin.execute("""update arcane_private.feedback_submission
+                         set expires_at = clock_timestamp() - interval '1 second'""")
+        with admin.transaction():
+            admin.execute("set local role arcane_feedback_maintenance")
+            assert admin.execute("select * from arcane_private.expire_feedback()").fetchone() == (1, 0, 0)
+
+
+def test_feedback_daily_purge_is_bounded_and_reports_locked_rows(feedback_web):
+    admin, player, _, _ = feedback_web
+    owner, _, _ = player()
+    admin.execute("truncate arcane_private.feedback_expiry_last_run")
+    admin.execute("""
+        insert into arcane_private.feedback_submission
+        select %s, gen_random_uuid(), gen_random_uuid(), 'bug', 'fixture', 'fixture', 'en',
+               null, null, null, 'test', 'test', now() - interval '181 days', now() - interval '1 day'
+        from generate_series(1, 1001)
+        """, (owner,))
+    admin.execute("""
+        insert into arcane_private.feedback_submission
+        values (%s, gen_random_uuid(), gen_random_uuid(), 'opinion', 'fixture', 'fixture', 'en', null,
+            'fixture@example.invalid', now() - interval '1 day', 'test', 'test',
+            now() - interval '91 days', now() + interval '89 days')
+        """, (owner,))
+    admin.execute("insert into arcane_private.feedback_daily_budget values "
+                  "((now() at time zone 'UTC')::date - 7, 1), ((now() at time zone 'UTC')::date - 6, 1)")
+
+    def purge():
+        with admin.transaction():
+            admin.execute("set local role arcane_feedback_maintenance")
+            assert admin.execute("select arcane_private.expire_feedback_daily()").fetchone() == (True,)
+            return admin.execute("select submissions, contacts, budgets, pending "
+                                 "from arcane_private.feedback_expiry_last_run").fetchone()
+
+    triage = Path(__file__).parents[1] / "supabase/operations/feedback-triage.sql"
+    admin.execute(triage.read_text(encoding="utf-8"))
+    with admin.transaction():
+        admin.execute("set local role arcane_feedback_triage")
+        assert admin.execute("select category, contact_email from arcane_private.feedback_triage").fetchall() == [
+            ("opinion", None)
+        ]
+        with pytest.raises(psycopg.errors.InsufficientPrivilege), admin.transaction():
+            admin.execute("select owner_id from arcane_private.feedback_submission")
+    assert purge() == (1000, 1, 1, True)
+    with psycopg.connect(os.environ["ARCANE_TEST_PG_ADMIN"]) as locker:
+        locker.execute("select 1 from arcane_private.feedback_submission where category = 'bug' for update")
+        assert purge() == (0, 0, 0, True)
+        locker.execute("select pg_advisory_xact_lock(1544040906, 3)")
+        with admin.transaction():
+            admin.execute("set local role arcane_feedback_maintenance")
+            assert admin.execute("select arcane_private.expire_feedback_daily()").fetchone() == (False,)
+    assert purge() == (1, 0, 0, False)
+    assert purge() == (0, 0, 0, False)
+    assert admin.execute("select category, contact_email from arcane_private.feedback_submission").fetchall() == [
+        ("opinion", None)
+    ]
+
+
+def test_feedback_recovery_archive_keeps_game_state_and_omits_feedback(feedback_web, tmp_path):
+    pg_bin = os.environ.get("ARCANE_TEST_PG_BIN")
+    if not pg_bin:
+        pytest.skip("Set ARCANE_TEST_PG_BIN to test logical recovery with pg_dump and pg_restore")
+    admin, player, start, _ = feedback_web
+    owner, _, auth = player()
+    with start() as client:
+        assert client.post("/api/settings", headers={**auth, "Origin": ORIGIN}, json={"muted": True}).status_code == 200
+        assert post_feedback(client, auth, feedback_report()).status_code == 201
+    assert admin.execute("select count(*) from arcane_private.player_state where owner_id = %s", (owner,)).fetchone()[0]
+    admin.execute("update arcane_private.feedback_submission "
+                  "set created_at = now() - interval '181 days', expires_at = now() - interval '1 day'")
+    archive = tmp_path / "synthetic.dump"
+    legacy = tmp_path / "synthetic-legacy.dump"
+
+    def pg(command, *args):
+        name = command + (".exe" if os.name == "nt" else "")
+        return subprocess.run([str(Path(pg_bin) / name), *args], check=True, capture_output=True, text=True).stdout
+
+    excluded = ("feedback_submission", "feedback_daily_budget", "feedback_expiry_last_run")
+    source = os.environ["ARCANE_TEST_PG_ADMIN"]
+    pg("pg_dump", "-Fc", "--file", str(archive), "--dbname", source,
+       *(f"--exclude-table-data=arcane_private.{table}" for table in excluded))
+    pg("pg_dump", "-Fc", "--file", str(legacy), "--dbname", source)
+    clean_listing = pg("pg_restore", "--list", str(archive))
+    legacy_listing = pg("pg_restore", "--list", str(legacy))
+    for table in excluded:
+        assert f"TABLE arcane_private {table} " in clean_listing
+        assert f"TABLE DATA arcane_private {table} " not in clean_listing
+        assert f"TABLE DATA arcane_private {table} " in legacy_listing
+    filtered = tmp_path / "legacy-list.txt"
+    filtered.write_text("\n".join(line for line in legacy_listing.splitlines()
+                                  if not any(f"TABLE DATA arcane_private {table} " in line for table in excluded)),
+                        encoding="utf-8")
+    for dump, list_args in ((archive, []), (legacy, ["--use-list", str(filtered)])):
+        admin.execute("create database arcane_goal09_feedback_restore")
+        destination = make_conninfo(source, dbname="arcane_goal09_feedback_restore")
+        try:
+            pg("pg_restore", "--exit-on-error", "--single-transaction", "--dbname", destination, *list_args, str(dump))
+            with psycopg.connect(destination) as restored:
+                assert restored.execute("select count(*) from arcane_private.player_state where owner_id = %s",
+                                        (owner,)).fetchone()[0]
+                for table in excluded:
+                    assert restored.execute(sql.SQL("select count(*) from arcane_private.{}").format(
+                        sql.Identifier(table))).fetchone() == (0,)
+                restored.execute("set local role arcane_feedback_maintenance")
+                assert restored.execute("select arcane_private.expire_feedback_daily()").fetchone() == (True,)
+        finally:
+            admin.execute("drop database arcane_goal09_feedback_restore")
 
 
 @pytest.fixture

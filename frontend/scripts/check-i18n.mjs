@@ -114,6 +114,7 @@ function readInventory(catalog) {
         const entry = catalog.get(node.text);
         if (!entry) diagnostics.push(`src/${path}: unknown translation key ${node.text}`);
         else if (entry.file === 'about.json') diagnostics.push(`src/${path}: About key ${node.text} is outside the game catalog`);
+        else if (entry.file === 'feedback.json' && path !== 'feedback.ts') diagnostics.push(`src/${path}: Feedback key ${node.text} is outside the game catalog`);
       }
       if (node && ts.isConditionalExpression(node)) {
         checkKey(node.whenTrue);
@@ -142,9 +143,9 @@ const base = readCatalog(originalLocale);
 for (const entry of readdirSync(localeDirectory, { withFileTypes: true })) {
   if (entry.isDirectory() && !locales.includes(entry.name)) diagnostics.push(`${entry.name}: catalog locale not registered`);
 }
-for (const file of ['about.html', 'vite.config.ts']) {
+for (const [file, domain] of [['about.html', 'about'], ['vite.config.ts', 'about'], ['feedback.html', 'feedback']]) {
   for (const [, key] of readFileSync(resolve(root, file), 'utf8').matchAll(/data-i18n="([^"]+)"/g)) {
-    if (base.get(key)?.file !== 'about.json') diagnostics.push(`${file}: missing About key ${key}`);
+    if (base.get(key)?.file !== `${domain}.json`) diagnostics.push(`${file}: missing ${domain} key ${key}`);
   }
 }
 const published = Object.fromEntries(translationLocales.map(locale => [locale, readCatalog(locale)]));

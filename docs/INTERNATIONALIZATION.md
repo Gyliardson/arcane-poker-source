@@ -4,9 +4,12 @@ O código usa IDs estáveis para regras, ações, cartas, poderes, artefatos e e
 
 ## Preferência e carregamento
 
-- `pt-BR` é a fonte editorial e o idioma de fallback. `en` cobre as preferências de inglês. `es-419` identifica o espanhol latino-americano.
-- A escolha em **Configurações > Idioma** tem prioridade sobre os idiomas do navegador. A preferência fica no armazenamento do navegador e é independente da sessão, dos saves e das demais configurações do perfil. A troca atualiza `html.lang` e a árvore existente do jogo.
-- Cada catálogo é carregado como um módulo por idioma. A página Sobre carrega seu próprio catálogo e usa o HTML em português se JavaScript ou o catálogo estiver indisponível. Durante a troca a interface mantém o idioma anterior até o novo catálogo carregar. Em caso de falha é possível selecionar o idioma novamente.
+- `pt-BR` é a fonte editorial. `en` é o fallback global. As variantes de português, inglês e espanhol resolvem para `pt-BR`, `en` e `es-419`.
+- **Configurações > Idioma** oferece **Automático** e as escolhas explícitas. Automático percorre `navigator.languages` na ordem indicada, depois tenta `navigator.language`. A escolha explícita prevalece. A chave `arcane_poker_locale` aceita os três idiomas históricos e `auto`.
+- A escolha local é independente da sessão de jogo e dos saves. Quando a gravação persistente falha, usa-se a sessão da aba quando disponível. Se ambos os armazenamentos estiverem bloqueados, a escolha permanece na memória da página.
+- Durante a troca, a interface mantém o idioma anterior até concluir a carga. Se o catálogo solicitado falhar, a interface recorre ao inglês e conserva a preferência. Configurações mantém um aviso junto ao seletor. Selecionar novamente ou recarregar permite tentar a carga outra vez.
+- Jogo e Conta compartilham o provider React do jogo. A entrada carrega o idioma negociado. Quando outro catálogo falha por inteiro, carrega inglês sob demanda. Em caso de mensagem ausente ou incompatível, busca o catálogo inglês e reapresenta a mensagem quando ele chega. Enquanto aguarda, pode usar a frase legada autorizada. Se as duas cargas iniciais falharem, o painel fica disponível em inglês com nova tentativa.
+- Páginas estáticas usam `readLocalePreference` e `loadLanguage` em `i18n/locale.ts` com o catálogo da página. Sobre e Feedback incluem apenas o inglês de suas próprias páginas no grafo inicial e carregam os outros idiomas sob demanda. Atualize o título e `html.lang` com o idioma aplicado. O HTML inicial de Sobre preserva os destinos jurídicos.
 - O código usa FormatJS com ICU MessageFormat sobre as APIs `Intl` do navegador. Mensagens completas permitem trocar a ordem dos parâmetros, escolher formas plurais e formatar números conforme a localidade. As traduções são entregues com a build. [FormatJS](https://formatjs.github.io/docs/intl-messageformat/), [Sintaxe ICU](https://formatjs.github.io/docs/core-concepts/icu-syntax/).
 
 ## Adicionar ou alterar uma mensagem
@@ -21,7 +24,7 @@ O verificador compara chaves, domínios, assinaturas ICU e a versão do texto-fo
 
 ## Backend, compatibilidade e perspectiva
 
-O backend envia texto legado quando já faz parte do contrato. Mensagens estruturadas acrescentam chave e parâmetros ao JSON. Em caso de cabeçalho fora de sincronia entre frontend e backend, o cliente procura primeiro a mensagem do idioma escolhido, depois a fonte e, quando disponível, o texto legado. Erros usam códigos para apresentar instruções de recuperação. Detalhes técnicos ficam nos diagnósticos.
+O backend envia texto legado quando já faz parte do contrato. Mensagens estruturadas acrescentam chave e parâmetros ao JSON. O cliente tenta a mensagem no idioma aplicado, a mensagem em inglês e o texto legado disponível, nessa ordem. Erros usam códigos para apresentar instruções de recuperação. Detalhes técnicos ficam nos diagnósticos.
 
 Adicione metadados de apresentação depois de verificar perspectiva e visibilidade do evento. Um parâmetro só pode conter informação já autorizada naquele momento. Mantenha chaves e valores semânticos fora da identidade do save. Para uma regra com variação, indique a versão textual específica por ID. Consulte o inventário de backend.
 

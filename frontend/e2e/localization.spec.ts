@@ -35,7 +35,7 @@ test('browser locale, language selection and an in-progress duel share the same 
     });
     await page.getByTestId('duel-topbar').getByRole('button', { name: 'Settings' }).click();
     const language = page.getByTestId('settings-language');
-    await expect(language).toHaveAttribute('data-choice-value', 'en');
+    await expect(language).toHaveAttribute('data-choice-value', 'auto');
     await chooseOption(page, language, 'es-419');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es-419');
     await expect(page.getByRole('dialog', { name: 'Configuración' })).toBeVisible();

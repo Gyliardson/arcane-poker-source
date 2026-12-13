@@ -1,4 +1,9 @@
 {
+  "errors.feedbackUnavailable": "Feedback submission is unavailable.",
+  "errors.feedbackRateLimited": "Wait before trying to submit again.",
+  "errors.feedbackInvalidField": "Check the report details.",
+  "errors.feedbackConflict": "This reference already belongs to another report.",
+  "errors.feedbackMedia": "Unsupported submission format.",
   "content.power.transmutacao.name": "Transmutation",
   "content.power.transmutacao.summary": "Trade a card from your hand for the top card of the deck.",
   "content.power.transmutacao.rules_detail": "Choose a card from your hand. Put it in your private discard pile and draw the top card. Focus lowers the cost by 1 Arcana.",

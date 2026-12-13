@@ -34,6 +34,49 @@ test('API requires the configured host and mutation origin', async () => {
   }
 });
 
+test('feedback bounds streamed requests and refuses unsupported media before contacting Render', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Unexpected upstream call'); });
+  const headers = { Origin: origin, 'Content-Type': 'application/json' };
+  const input = new ReadableStream({ start(controller) {
+    controller.enqueue(new Uint8Array(9_000));
+    controller.enqueue(new Uint8Array(9_000));
+    controller.close();
+  } });
+  const cases = [
+    [new Request(`${origin}/api/feedback`, { method: 'POST', headers, body: input, duplex: 'half' }), 413],
+    [new Request(`${origin}/api/feedback`, { method: 'POST', body: '{}', headers: { ...headers, 'Content-Encoding': 'gzip' } }), 415],
+    [new Request(`${origin}/api/feedback`, { method: 'POST', body: '{}', headers: { ...headers, 'Content-Type': 'text/plain' } }), 415],
+    [new Request(`${origin}/api/feedback`), 405],
+  ];
+  for (const [request, expected] of cases) {
+    const response = await onRequest({ request, env });
+    assert.equal(response.status, expected);
+    assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('feedback forwards one request and preserves Retry-After without carrying cookies', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async (_, options) => {
+    assert.equal(options.headers.get('Cookie'), null);
+    assert.equal(options.headers.get('Authorization'), 'Bearer fixture');
+    assert.equal(new TextDecoder().decode(options.body), '{"fixture":true}');
+    return Response.json({ detail: 'Rate limited', message_key: 'errors.feedbackRateLimited' }, {
+      status: 429, headers: { 'Retry-After': '73' },
+    });
+  });
+  const request = new Request(`${origin}/api/feedback`, {
+    method: 'POST', body: '{"fixture":true}', headers: {
+      Origin: origin, 'Content-Type': 'application/json', Cookie: 'unused=1', Authorization: 'Bearer fixture',
+    },
+  });
+  const response = await onRequest({ request, env });
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get('Retry-After'), '73');
+  assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+  assert.equal(fetch.mock.callCount(), 1);
+});
+
 test('API strips browser cookies and proxy headers and injects the origin key', async (t) => {
   const browserId = crypto.randomUUID();
   let requestId;

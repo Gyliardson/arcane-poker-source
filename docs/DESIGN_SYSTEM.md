@@ -281,6 +281,10 @@ Conta usa a placa utilitária do Portal e a moldura de latão das superfícies m
 
 Configurações usa a moldura existente e indica a preferência no seletor com nomes dos idiomas na própria língua. Em largura reduzida, os nomes de fases, as cartas comunitárias e os controles podem ocupar linhas adicionais. O dock pode empilhar as placas para manter custos e motivos de indisponibilidade legíveis. Os quatro alvos desktop mantêm a mesa com o dock de combate em uma linha. [Manutenção e pseudolocalização](INTERNATIONALIZATION.md).
 
+Automático é uma opção textual no mesmo seletor compacto. A marca de escolha pertence à preferência e o aviso de catálogo, quando necessário, fica na seção Idioma. Contrato e gate.
+
+Feedback usa o Altar da Mensagem, com coroa gótica reativa, trilho de categorias em latão, área de escrita em obsidiana e recibo selado. A verificação nasce no formulário após a ação do jogador e usa o tamanho compacto também a 320 px. Gate WB-03.
+
 ## Goal 09.3 B.1 — Acesso funcional às âncoras
 
 Em larguras móveis, as utilidades quebram linha e os mesmos arcos do Portal passam para um percurso vertical rolável. O enquadramento desktop conserva os três arcos lado a lado. No mapa, as legendas ajustam posição e largura dentro do canvas e preservam as coordenadas dos medalhões. As regras dos poderes equipados usam a moldura existente e uma grade rolável que mantém a arena nas suas dimensões. As sobreposições preservam materiais e fundos, com foco contido pelo diálogo nativo. Comparação e regressões.
@@ -372,3 +376,11 @@ A Jornada usa o painel de entrada existente, com retorno ao menu ao lado da aç�
 ## Goal 09.5 — Retorno ordinário da prioridade
 
 O fim de um Passar que devolve a vez em Normal na direção Spotlight coordena o pulso no trilho com o retorno dos controles. A leitura da ordem da fase usa o rastreador persistente. O encerramento assume a mesma posição de mesa que as demais decisões ordinárias, com a hierarquia, os materiais e as transições causais do duelo.
+
+## Goal 09.6 — Altar do Selo e fólios institucionais
+
+Conta usa o Altar do Selo aprovado em C1. Sobre e Créditos seguem a revisão C2.2 e Licenças adota o Catálogo Editorial com Leitura Contextual. O brasão detalhado original de 64 px identifica as superfícies na aba do navegador. A Barra Utilitária Unificada reúne Códice, Configurações, Conta e Feedback no topo do Portal. Composições de referência.
+
+O HTML web referencia os favicons aprovados pelo hash dos bytes de cada arquivo. As rotas históricas do ícone continuam disponíveis e pedem revalidação. As entradas institucionais e o Portal publicam a mesma lista de formatos e tamanhos desde a leitura do HTML.
+
+O aviso de Feedback usa a leitura institucional existente, com links em latão e texto estático em uma coluna. O Altar da Mensagem e a seção de privacidade de Sobre encaminham à âncora do idioma ativo. O aviso usa o mesmo conjunto de favicons, fica disponível sem JavaScript e não tem animações próprias.
