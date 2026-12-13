@@ -417,7 +417,10 @@ def test_feedback_daily_purge_is_bounded_and_reports_locked_rows(feedback_web):
                                  "from arcane_private.feedback_expiry_last_run").fetchone()
 
     triage = Path(__file__).parents[1] / "supabase/operations/feedback-triage.sql"
-    admin.execute(triage.read_text(encoding="utf-8"))
+    # The owner runbook ships only in the private repository. Both suites still
+    # exercise the migration's triage role, projection and purge function below.
+    if triage.is_file():
+        admin.execute(triage.read_text(encoding="utf-8"))
     with admin.transaction():
         admin.execute("set local role arcane_feedback_triage")
         assert admin.execute("select category, contact_email from arcane_private.feedback_triage").fetchall() == [

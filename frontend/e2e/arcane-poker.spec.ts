@@ -16,6 +16,16 @@ async function waitForMatchApiIdle(page: Page) {
   await page.waitForTimeout(160);
 }
 
+async function completeInitialDraft(page: Page) {
+  const draft = page.getByTestId('draft-screen');
+  const choices = draft.getByRole('button', { name: 'Escolher poder' });
+  for (let step = 1; step <= 3; step++) {
+    await expect(draft.getByText(`Escolha ${step} de 3`, { exact: true })).toBeVisible();
+    await expect(choices).toHaveCount(3);
+    await choices.first().click();
+  }
+}
+
 async function playSingleMatchThroughUI(page: Page, tryUsePowerFirst = false) {
   let usedPower = false;
   let guard = 0;
@@ -130,13 +140,7 @@ test.describe('Arcane Poker — Fluxo E2E Real (Frontend + Backend)', () => {
     await page.getByTestId('btn-new-run').click();
 
     // Complete 3-stage Initial Draft
-    await expect(page.getByTestId('draft-screen')).toBeVisible();
-    for (let stage = 0; stage < 3; stage++) {
-      const options = page.locator('[data-testid^="draft-option-"]');
-      await expect(options).toHaveCount(3);
-      await options.first().click();
-      await page.waitForTimeout(100);
-    }
+    await completeInitialDraft(page);
 
     // Equip screen & enemy scouting dossier
     await expect(page.getByTestId('equip-screen')).toBeVisible();
@@ -241,10 +245,7 @@ test.describe('Arcane Poker — Fluxo E2E Real (Frontend + Backend)', () => {
     await page.getByTestId('input-run-seed').fill('77777');
     await page.getByTestId('btn-new-run').click();
 
-    for (let stage = 0; stage < 3; stage++) {
-      await page.locator('[data-testid^="draft-option-"]').first().click();
-      await page.waitForTimeout(100);
-    }
+    await completeInitialDraft(page);
 
     let loopGuard = 0;
     while (loopGuard < 30) {
