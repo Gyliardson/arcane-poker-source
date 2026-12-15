@@ -12,7 +12,7 @@ from typing import FrozenSet, Tuple
 
 RULES_VERSION = "1.1.0"
 # Synchronized from the root VERSION file by scripts/sync_product_version.py.
-GAME_VERSION = "0.6.0"
+GAME_VERSION = "0.6.1"
 
 
 class Phase(str, Enum):

@@ -1060,6 +1060,9 @@ export interface JourneyConditionalBountyDTO {
   win_fragments: number;
   win_rerolls: number;
   loss_penalty: number;
+  objective?: 'keep_formation' | 'win_opening_hand';
+  challenge_fragments?: number;
+  challenge_rerolls?: number;
 }
 
 export interface JourneySessionPayloadDTO {
@@ -1179,7 +1182,7 @@ export interface JourneySessionPayloadDTO {
     hands_played: number;
     payout: { base_fragments: number; amulet_bonus: number; challenge_bonus?: number; total_fragments: number; is_consolation: boolean };
     wager: { wager_id: string | null; name: string | null; stake: number; won: boolean; payout_fragments: number; bonus_rerolls: number; net_fragments: number };
-    bounty?: { source: string | null; net_fragments: number; bonus_rerolls: number };
+    bounty?: { source: string | null; source_id?: string; fulfilled?: boolean; net_fragments: number; bonus_rerolls: number };
     lives_remaining: number;
   } | null;
   initial_build_snapshot?: { core_id: string | null; grimoire: string[]; fragments: number } | null;

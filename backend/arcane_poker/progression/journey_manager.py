@@ -43,6 +43,7 @@ from arcane_poker.progression.events import (
     generate_preparation_event,
     generate_sanctuary_event,
     public_event_state,
+    upgrade_event_challenge,
 )
 from arcane_poker.progression.inventory import (
     sell_artifact,
@@ -413,7 +414,7 @@ class JourneySessionManager:
                 advance_after_reward=bool(raw.get("advance_after_reward", True)),
                 reward_state=RewardScreenState.from_storage_dict(reward_raw) if reward_raw else None,
                 merchant_state=MerchantStockState.from_storage_dict(merchant_raw) if merchant_raw else None,
-                event_state=raw.get("event_state"),
+                event_state=upgrade_event_challenge(raw.get("event_state")),
                 last_duel_summary=raw.get("last_duel_summary"),
                 history=list(raw.get("history", [])),
                 seen_reward_ids=list(raw.get("seen_reward_ids", [])),
@@ -446,6 +447,20 @@ class JourneySessionManager:
                 chronicle_stages=int(raw.get("chronicle_stages", 1)),
                 precise_transmutation=bool(raw.get("precise_transmutation", False)),
             )
+
+            if run.active_wager and run.active_wager.stake:
+                wager = run.active_wager
+                run.build.fragments += wager.stake
+                run.fragments_spent_total = max(0, run.fragments_spent_total - wager.stake)
+                run.active_wager = replace(
+                    wager, stake=0, payout_fragments=max(0, wager.payout_fragments - wager.stake),
+                )
+            elif (run.active_wager and run.active_wager.wager_id == "aposta_duelista"
+                  and run.active_wager.payout_fragments == 0):
+                # The older runtime may have re-saved the same unfinished duel.
+                run.active_wager = WAGER_CATALOG["aposta_duelista"]
+            if run.pending_conditional_bounty:
+                run.pending_conditional_bounty = {**run.pending_conditional_bounty, "loss_penalty": 0}
 
             match_state: Optional[LabMatchState] = None
             ai_rng: Optional[random.Random] = None
@@ -543,7 +558,7 @@ class JourneySessionManager:
             "pending_next_duel_rival_focus": run.pending_next_duel_rival_focus,
             "pending_conditional_bounty": run.pending_conditional_bounty,
             "last_event_outcome": run.last_event_outcome,
-            "active_wager": run.active_wager.to_dict() if run.active_wager else None,
+            "active_wager": run.active_wager.to_storage_dict() if run.active_wager else None,
             "advance_after_reward": run.advance_after_reward,
             "reward_state": run.reward_state.to_storage_dict() if run.reward_state else None,
             "merchant_state": run.merchant_state.to_storage_dict() if run.merchant_state else None,
@@ -1013,7 +1028,6 @@ class JourneySessionManager:
         wager: Optional[ActiveWager] = None
         if wager_id:
             wager = reserve_wager(run.build, wager_id)
-            run.fragments_spent_total += wager.stake
 
         enemy = node.enemy
         total_scouted = min(len(enemy.grimoire_powers), len(enemy.scouted_powers) + run.extra_scout_count)
@@ -1228,24 +1242,31 @@ class JourneySessionManager:
         payout["challenge_bonus"] = challenge_bonus
         payout["total_fragments"] += challenge_bonus
 
-        wager_res = settle_wager(run.build, run.active_wager, won)
+        wager_res = settle_wager(run.build, run.active_wager, won, clean_win=final_scores[0] > 0 and final_scores[1] == 0)
 
         bounty_res = {"source": None, "net_fragments": 0, "bonus_rerolls": 0}
         if run.pending_conditional_bounty and run.lives > 0:
             b = run.pending_conditional_bounty
             bounty_res["source"] = b.get("source_event")
             bounty_res["source_id"] = b.get("source_event_id")
-            if won:
-                wf = int(b.get("win_fragments", 0))
-                wr = int(b.get("win_rerolls", 0))
+            objective = b.get("objective")
+            match = slot.active_match
+            fulfilled = won and (
+                objective is None
+                or (objective == "win_opening_hand" and bool(match.hand_history) and match.hand_history[0].winner == 0)
+                or (objective == "keep_formation" and not any(
+                    player == 0 and action.get("type") == "confirm_grimoire" and action.get("reserve") is not None
+                    for player, action in match.action_trace
+                ))
+            )
+            bounty_res["fulfilled"] = fulfilled
+            if fulfilled:
+                wf = int(b.get("challenge_fragments", b.get("win_fragments", 0)))
+                wr = int(b.get("challenge_rerolls", b.get("win_rerolls", 0)))
                 run.build.fragments += wf
                 run.build.free_rerolls += wr
                 bounty_res["net_fragments"] = wf
                 bounty_res["bonus_rerolls"] = wr
-            else:
-                pen = min(run.build.fragments, int(b.get("loss_penalty", 0)))
-                run.build.fragments -= pen
-                bounty_res["net_fragments"] = -pen
 
         run.build.fragments += payout["total_fragments"]
         run.build.validate()

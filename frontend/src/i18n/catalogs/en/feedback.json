@@ -72,5 +72,11 @@
   "feedback.receiptBody": "Report received. Keep this receipt for future reference.",
   "feedback.unavailableTitle": "Submissions are closed",
   "feedback.rateTitle": "Submission limit reached",
-  "feedback.uncertainTitle": "Receipt could not be confirmed"
+  "feedback.uncertainTitle": "Receipt could not be confirmed",
+  "feedback.transferHeading": "International transfer of this report",
+  "feedback.transferDescription": "When you submit feedback, Cloudflare forwards the report and technical request data through its global network. Render receives the submission and Supabase stores it in a private database in Virginia, United States. We use the data to receive, protect, store, and review your report. Sending is voluntary. You can keep playing without sending and withdraw consent through the contact in the notice.",
+  "feedback.transferConsent": "I specifically consent to the international transfer of this report's data for the purposes described above.",
+  "feedback.adultDeclared": "I declare that I am at least 18 years old.",
+  "feedback.transferRequired": "Confirm the international transfer and the age declaration to send the report.",
+  "feedback.transferChanged": "Please confirm the transfer again. Your draft is still available."
 }

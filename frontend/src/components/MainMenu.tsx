@@ -6,6 +6,7 @@ import { AmbientParticles } from './AmbientParticles';
 import { ChevronsRightIcon, CodexIcon, LabChartIcon, SettingsIcon } from './ArcaneIcons';
 import { PortalGateArt } from './menu/PortalGateArt';
 import type { PortalKind } from './menu/PortalGateArt';
+import { DemoRating } from '../institutional/InstitutionalLinks';
 
 interface Props {
   bootstrap: BootstrapDTO;
@@ -40,7 +41,7 @@ export const MainMenu: React.FC<Props> = ({
   onOpenDevHub,
   onOpenAccount,
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const rootRef = useRef<HTMLDivElement>(null);
   const [focusedMode, setFocusedMode] = useState<PortalKind | null>(null);
   const [launching, setLaunching] = useState<PortalKind | null>(null);
@@ -359,6 +360,7 @@ export const MainMenu: React.FC<Props> = ({
               </>
             )}
           </div>}
+          {import.meta.env.VITE_ARCANE_TERMS_VERSION && <DemoRating locale={locale === 'en-XA' ? 'en' : locale} />}
         </footer>
       </div>
 

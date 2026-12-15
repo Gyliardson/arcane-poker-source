@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
+import { acceptTerms } from './accept-terms';
 
 const origin = 'https://arcane-source-ci.pages.dev';
 const authOrigin = 'https://arcanetest.supabase.co';
@@ -154,6 +155,12 @@ test('web fonts comply with the deployed CSP and audio waits for a trusted gestu
     });
   });
 
+  const terms = await readFile(path.join(dist, 'terms.html'), 'utf8');
+  const termsVersion = terms.match(/name="arcane-document-version" content="([a-f0-9]{64})"/)?.[1];
+  expect(termsVersion).toBeTruthy();
+  // Exercise a returning player without a trusted gesture before Portal startup.
+  await page.addInitScript(version => localStorage.setItem('arcane-terms-acceptance',
+    JSON.stringify({ version, acceptedAt: new Date().toISOString() })), termsVersion);
   await page.goto(`${origin}/`);
   await expect(page.getByTestId('main-menu')).toBeVisible();
   const root = page.locator('html');
@@ -212,6 +219,7 @@ test('bootstrap leaves a blocked cross-tab queue and can be retried', async ({ c
     }));
 
     await page.goto(`${origin}/`);
+    await acceptTerms(page);
     await expect(page.getByRole('status')).toContainText('Conectando ao servidor');
     const queued = () => page.evaluate(async () => (await navigator.locks.query()).pending
       ?.filter((lock) => lock.name === 'arcane-bootstrap').length ?? 0);
@@ -289,6 +297,7 @@ test('the web build creates a visitor on play, resumes the session and confirms 
   }));
 
   await page.goto(`${origin}/?view=audiolab`);
+  await acceptTerms(page);
   await expect(page.getByTestId('main-menu')).toBeVisible();
   await expect(page.getByTestId('btn-open-dev-hub')).toHaveCount(0);
   await page.setViewportSize({ width: 1366, height: 820 });
@@ -423,6 +432,7 @@ for (const revoked of [false, true]) {
     });
 
     await page.goto(`${origin}/`);
+    await acceptTerms(page);
     await expect(page.getByTestId('main-menu')).toBeVisible();
     await page.getByRole('button', { name: 'Conta', exact: true }).click();
     if (revoked) {
@@ -511,6 +521,7 @@ for (const conflict of [false, true]) {
       body: `<script>location.replace(${JSON.stringify(callback)})</script>` }));
 
     await page.goto(`${origin}/`);
+    await acceptTerms(page);
     await page.getByRole('button', { name: 'Conta', exact: true }).click();
     const callbackBootstrap = page.waitForResponse(`${origin}/api/bootstrap`);
     await page.getByRole('button', { name: 'Vincular conta do Google' }).click();
@@ -567,6 +578,7 @@ test.describe('Portal mobile on the web build', () => {
       const menu = page.getByTestId('main-menu');
       const dialog = page.getByRole('dialog');
       await page.goto(origin);
+      await acceptTerms(page);
       await expect(menu).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
 

@@ -138,7 +138,7 @@ class PostgresPlayerStore:
         with self.player_connection(owner_id, session_id, read_only=read_only) as conn:
             yield PostgresPlayerSnapshots(conn, UUID(owner_id))
 
-    def readiness(self, *, feedback: bool = False) -> None:
+    def readiness(self, *, feedback: bool = False, feedback_transfer_consent: bool = False) -> None:
         try:
             with self.pool.connection() as conn:
                 conn.execute("select 1 from arcane_private.player_state limit 0")
@@ -147,6 +147,8 @@ class PostgresPlayerStore:
                 if feedback:
                     conn.execute("select receipt_id from arcane_private.feedback_submission limit 0")
                     conn.execute("select accepted from arcane_private.feedback_daily_budget limit 0")
+                if feedback_transfer_consent:
+                    conn.execute("select transfer_consent_version from arcane_private.feedback_submission limit 0")
         except (PoolTimeout, TooManyRequests) as exc:
             raise StorageBusy("Player storage is busy") from exc
         except Error as exc:

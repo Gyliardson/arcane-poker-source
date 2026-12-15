@@ -6,6 +6,7 @@ import { localizeArcaneLabel } from '../../utils/arcaneText';
 import { AlertIcon, CrownIcon, FlagIcon, FragmentShardIcon, MenuIcon, PlayIcon, UpgradeStarIcon } from '../ArcaneIcons';
 import { ArtifactSigil } from '../ArtifactSigil';
 import { PowerSigil } from '../PowerSigil';
+import { challengeResults } from './journeyContent';
 
 interface Props {
   session: JourneySessionPayloadDTO;
@@ -98,6 +99,9 @@ export const JourneyEndScreen: React.FC<Props> = ({
                 {t('journey.end.reunited')}
               </p>
             )}
+            {!voluntary && challengeResults(t, session.last_duel_summary).map(({ text }) => (
+              <p key={text} className="journey-subtitle">{text}</p>
+            ))}
           </div>
           {victory && (
             <img src={HUD_SPRITES.laurelRight} width={16} height={32} alt="" aria-hidden="true" className="pixel-art" />

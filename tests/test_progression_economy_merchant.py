@@ -67,10 +67,9 @@ def test_duel_payouts_consolation_and_amulet_bonus():
 
 
 def test_wager_contracts_and_rival_hand1_focus_hook():
-    build = _sample_build(fragments=30)
-    # Insufficient balance for contrato_pressao (25 -> works), try insufficient after reserving
+    build = _sample_build(fragments=0)
     wager = reserve_wager(build, "contrato_pressao")
-    assert build.fragments == 5
+    assert build.fragments == wager.stake == 0
     assert wager.rival_hand1_focus == 1
 
     # Verify engine hook gives rival +1 Focus on Hand 1
@@ -87,19 +86,20 @@ def test_wager_contracts_and_rival_hand1_focus_hook():
 
     # Settlement on win vs loss
     ledger_win = settle_wager(build, wager, won=True)
-    assert ledger_win["payout_fragments"] == 75
-    assert build.fragments == 80
+    assert ledger_win["payout_fragments"] == 25
+    assert build.fragments == 25
     assert build.free_rerolls == 1
 
     wager2 = reserve_wager(build, "aposta_duelista")
-    assert build.fragments == 60
+    assert build.fragments == 25
     ledger_loss = settle_wager(build, wager2, won=False)
-    assert ledger_loss["net_fragments"] == -20
-    assert build.fragments == 60
-
-    build_broke = _sample_build(fragments=10)
-    with pytest.raises(ValueError, match="insuficientes"):
-        reserve_wager(build_broke, "aposta_duelista")
+    assert ledger_loss["net_fragments"] == 0
+    assert settle_wager(build, wager2, won=True)["won"] is False
+    assert build.fragments == 25
+    assert settle_wager(build, wager2, won=True, clean_win=True)["net_fragments"] == 20
+    assert build.fragments == 45
+    assert type(wager2).from_dict(wager2.to_storage_dict()) == wager2
+    assert wager2.to_storage_dict()["payout_fragments"] == 0
 
 
 def test_atomic_merchant_buy_double_buy_discount_sell_and_reroll():

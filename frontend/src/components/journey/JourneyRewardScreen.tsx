@@ -1,7 +1,7 @@
 import React from 'react';
 import { HUD_SPRITES } from '../../assets/pixelAssets';
 import type { JourneyRewardOffer, JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
-import { rewardBranchSummary, rewardOfferText } from './journeyContent';
+import { challengeResults, rewardBranchSummary, rewardOfferText } from './journeyContent';
 import { useI18n } from '../../i18n';
 import {
   ArcaneAdvanceIcon,
@@ -124,16 +124,11 @@ export const JourneyRewardScreen: React.FC<Props> = ({
                   {summary.payout.amulet_bonus > 0 && (
                     <span className="rps-chip emerald">{t('journey.reward.amulet', { count: summary.payout.amulet_bonus })}</span>
                   )}
-                  {summary.wager?.wager_id && (
-                    <span className={`rps-chip ${summary.wager.won ? 'emerald' : 'crimson'}`}>
-                      {t('journey.reward.contract', {
-                        name: t(`content.wager.${summary.wager.wager_id}.name`, {}, summary.wager.name ?? ''),
-                        count: t(summary.wager.won ? 'journey.shardsGain' : 'journey.shards', {
-                          count: summary.wager.won ? summary.wager.payout_fragments : summary.wager.net_fragments,
-                        }),
-                      })}
+                  {challengeResults(t, summary).map(({ text, fulfilled }) => (
+                    <span key={text} className={`rps-chip ${fulfilled ? 'emerald' : 'crimson'}`}>
+                      {text}
                     </span>
-                  )}
+                  ))}
                 </div>
               )}
             </div>

@@ -38,6 +38,7 @@ type Identity = NonNullable<Awaited<ReturnType<typeof feedbackSession>>>;
 type Draft = {
   category: string; title: string; message: string; locale: Locale;
   surface?: string; contact_email?: string;
+  transfer_version?: string; transfer_consent?: true; adult_declared?: true;
 };
 type Attempt = {
   body: Draft & { submission_id: string };
@@ -47,6 +48,8 @@ type Attempt = {
 };
 
 const emailPattern = /^[A-Za-z0-9!#$%&'*+/=?^`_{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^`_{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
+const transferVersion = 'feedback-transfer-v2';
+const requireTransferConsent = location.origin === 'https://arcanepoker.pages.dev';
 const receiptPattern = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/;
 
 function normalizedText(raw: string, points: number, bytes: number, multiline = false) {
@@ -85,6 +88,10 @@ function setupFeedback(t: Translate, locale: Locale) {
   const radios = [...types.querySelectorAll<HTMLInputElement>('input[name="category"]')];
   const fieldset = element<HTMLFieldSetElement>('feedback-fields');
   const send = element<HTMLButtonElement>('feedback-send');
+  const transfer = element<HTMLFieldSetElement>('feedback-transfer');
+  const consent = element<HTMLInputElement>('feedback-transfer-consent');
+  const adult = element<HTMLInputElement>('feedback-adult-declared');
+  element<HTMLAnchorElement>('feedback-transfer-notice').href = `/feedback-privacy#${locale}`;
   const newAttempt = element<HTMLButtonElement>('feedback-new-attempt');
   const verify = element<HTMLButtonElement>('feedback-verify');
   const retryWidget = element<HTMLButtonElement>('feedback-retry-widget');
@@ -175,6 +182,7 @@ function setupFeedback(t: Translate, locale: Locale) {
 
   function updateControls() {
     types.disabled = fieldset.disabled = busy || Boolean(attempt || guestDraft);
+    transfer.disabled = busy || Boolean(attempt || guestDraft);
     element('feedback-actions').hidden = Boolean(guestDraft);
     send.disabled = false;
     send.setAttribute('aria-disabled', String(busy || retryWithoutPost));
@@ -194,6 +202,7 @@ function setupFeedback(t: Translate, locale: Locale) {
 
   function showReceipt(id: string) {
     form.reset();
+    transfer.hidden = true;
     updateDraftPresentation();
     receiptCode.textContent = id;
     receiptPanel.hidden = false;
@@ -326,6 +335,12 @@ function setupFeedback(t: Translate, locale: Locale) {
         attempt = undefined;
         updateControls();
         const field = (data.message_params as { field?: unknown } | undefined)?.field;
+        if (field === 'transfer_consent') {
+          consent.checked = adult.checked = false;
+          transfer.hidden = true;
+          show('feedback.transferChanged');
+          return;
+        }
         if (fields.includes(field as Field)) {
           const invalid = field as Field;
           fieldError(invalid, `feedback.field.${invalid}`);
@@ -350,16 +365,36 @@ function setupFeedback(t: Translate, locale: Locale) {
     if (busy || guestDraft || retryWithoutPost || !receiptPanel.hidden) return;
     const draft = attempt ? undefined : readDraft();
     if (!draft && !attempt) return;
+    if (draft && !transfer.hidden && (!consent.checked || !adult.checked)) {
+      show('feedback.transferRequired');
+      (consent.checked ? adult : consent).focus();
+      return;
+    }
     busy = true;
     updateControls();
     show('feedback.working');
     try {
       if (draft) {
-        const readiness = await request('/api/feedback/status').catch(() => null);
+        const readiness = await request(`/api/feedback/status?transfer=${transferVersion}`).catch(() => null);
         if (!readiness) return show('feedback.unavailable');
         if (readiness.status === 429) return limited(readiness);
         const status = await responseJson(readiness);
         if (!readiness.ok || typeof status.contact_enabled !== 'boolean') return show('feedback.unavailable');
+        if ((requireTransferConsent || status.transfer_version !== undefined || !transfer.hidden) &&
+            status.transfer_version !== transferVersion) {
+          return show('feedback.unavailable');
+        }
+        if (status.transfer_version === transferVersion) {
+          transfer.hidden = false;
+          if (!consent.checked || !adult.checked) {
+            show();
+            transfer.disabled = false;
+            (consent.checked ? adult : consent).focus();
+            return;
+          }
+          draft.transfer_version = transferVersion;
+          draft.transfer_consent = draft.adult_declared = true;
+        }
         if (draft.contact_email && !status.contact_enabled) {
           fieldError('contact_email', 'feedback.field.contactUnavailable');
           restoreField = 'contact_email';
@@ -390,6 +425,7 @@ function setupFeedback(t: Translate, locale: Locale) {
   form.addEventListener('submit', event => { event.preventDefault(); void startSend(); });
   for (const name of fields) target(name).addEventListener('input', () => {
     fieldError(name);
+    consent.checked = adult.checked = false;
     if ((resultKey === 'feedback.invalid' || resultKey === 'feedback.tooLarge') &&
         fields.every(field => !target(field).hasAttribute('aria-invalid'))) show();
     updateDraftPresentation();
@@ -419,6 +455,7 @@ function setupFeedback(t: Translate, locale: Locale) {
     const uncertain = attempt?.uncertain;
     attempt = undefined;
     retryWithoutPost = false;
+    consent.checked = adult.checked = false;
     show(uncertain ? 'feedback.possibleDuplicate' : undefined);
     updateControls();
     input('title').focus();

@@ -94,10 +94,10 @@ EVENT_SPECS: Dict[str, EventSpec] = {
     "taverna_dos_blefes": EventSpec(
         event_id="taverna_dos_blefes",
         title="Taverna dos Blefes",
-        subtitle="Contrato de Risco",
+        subtitle="Desafio Opcional",
         motif="tavern",
         reward_hint="Bônus de Vitória ou Revelar Mistérios",
-        description="Cartomantes errantes apostam na sua próxima vitória e vendem rumores sobre as névoas do mapa.",
+        description="Cartomantes errantes oferecem um desafio para o próximo duelo e vendem rumores sobre as névoas do mapa.",
     ),
     "encruzilhada_do_veu": EventSpec(
         event_id="encruzilhada_do_veu",
@@ -168,6 +168,44 @@ def _choice(
 def _pick_unowned_artifact(build: RunBuildState, rng: random.Random) -> Optional[str]:
     pool = [aid for aid in ORDERED_ARTIFACT_IDS if aid not in build.owned_artifacts]
     return rng.choice(pool) if pool else None
+
+
+def _oracle_challenge() -> dict:
+    return _choice(
+        "contrato_profecia", "Provação do Oráculo", "Desafio Opcional",
+        "Revele dois poderes do próximo rival. Vença o duelo sem trocar o poder adaptável entre mãos.",
+        gain_summary="+2 Reconhecimento e +35 Fragmentos se cumprir o desafio",
+        risk_summary="Sem custo", risk_level="seguro",
+        payload={"kind": "bounty_scout", "scout": 2, "bounty_fragments": 0,
+                 "objective": "keep_formation", "challenge_fragments": 35},
+    )
+
+
+def _tavern_challenge() -> dict:
+    return _choice(
+        "apostar_vitoria", "Juramento da Taverna", "Desafio Opcional",
+        "Vença a primeira mão e o próximo duelo.",
+        gain_summary="+35 Fragmentos e +1 renovação se cumprir o desafio",
+        risk_summary="Sem custo", risk_level="seguro",
+        payload={"kind": "conditional_wager", "win_fragments": 0, "win_rerolls": 0, "loss_penalty": 0,
+                 "objective": "win_opening_hand", "challenge_fragments": 35, "challenge_rerolls": 1},
+    )
+
+
+def upgrade_event_challenge(event: Optional[dict]) -> Optional[dict]:
+    """Refresh only the outstanding challenge offer, preserving saved random rewards."""
+    if event is None or event.get("chosen_id"):
+        return event
+    factory = {"camara_do_oraculo_cego": _oracle_challenge, "taverna_dos_blefes": _tavern_challenge}.get(
+        event.get("event_id"),
+    )
+    if factory is None:
+        return event
+    challenge = factory()
+    return {**event, "choices": [
+        challenge if choice["choice_id"] == challenge["choice_id"] and not (choice.get("payload") or {}).get("objective")
+        else choice for choice in event["choices"]
+    ]}
 
 
 def _pick_unowned_power(build: RunBuildState, rng: random.Random, *, prefer_capstone: bool = False) -> Optional[PowerId]:
@@ -415,23 +453,12 @@ def generate_catalog_event(
         rare_p = _pick_unowned_power(build, rng, prefer_capstone=True)
         rare_name = power_spec(rare_p, GRIMOIRE_CONDITION).name if rare_p else None
         choices = [
-            _choice(
-                "contrato_profecia",
-                "Jurar Vitória Sobre o Próximo Rival",
-                "Recompensa Condicional",
-                "Pague 20 Fragmentos para revelar +3 poderes do próximo rival e firmar recompensa condicional: vencer o próximo duelo paga +55 Fragmentos.",
-                gain_summary="+3 Reconhecimento + Bônus de 55 Frag. ao vencer",
-                risk_summary="Custa 20 Frag. agora (sem retorno se perder)",
-                risk_level="risco",
-                enabled=build.fragments >= 20,
-                disabled_reason="Exige 20 Fragmentos Arcanos." if build.fragments < 20 else None,
-                payload={"kind": "bounty_scout", "cost": 20, "scout": 3, "bounty_fragments": 55},
-            ),
+            _oracle_challenge(),
             _choice(
                 "roleta_cega",
                 "Consultar o Selo Velado",
                 "Desfecho Incerto",
-                "Arrisque a leitura do Oráculo: pode revelar um poder raro +15 Fragmentos, ou conceder +10 Fragmentos enquanto o próximo rival ganha +1 Foco na Mão 1.",
+                "O selo pode revelar um poder raro e 15 Fragmentos ou conceder 10 Fragmentos enquanto o próximo rival ganha 1 Foco na primeira mão.",
                 gain_summary="Possível poder avançado + Fragmentos",
                 risk_summary="Pode fortalecer o próximo rival (+1 Foco)",
                 risk_level="misterio",
@@ -561,16 +588,7 @@ def generate_catalog_event(
     elif event_id == "taverna_dos_blefes":
         spec = EVENT_SPECS[event_id]
         choices = [
-            _choice(
-                "apostar_vitoria",
-                "Juramento da Próxima Vitória",
-                "Contrato Condicional",
-                "Firme um blefe sem depósito prévio: se vencer o próximo duelo ganha +50 Fragmentos e +1 Reroll; se perder, paga 20 Fragmentos de multa.",
-                gain_summary="+50 Fragmentos + 1 Reroll se vencer",
-                risk_summary="-20 Fragmentos se perder o próximo duelo",
-                risk_level="risco",
-                payload={"kind": "conditional_wager", "win_fragments": 50, "win_rerolls": 1, "loss_penalty": 20},
-            ),
+            _tavern_challenge(),
             _choice(
                 "comprar_rumores",
                 "Comprar Rumores de Cartógrafos",
@@ -971,7 +989,8 @@ def apply_catalog_event_choice(
     """Validate and apply any Goal 03 Event / Sanctuary / Prep choice atomically."""
     if event_state.get("chosen_id"):
         raise ValueError(PlayerText("errors.eventAlreadyResolved", "Este evento já foi resolvido."))
-    choices = {c["choice_id"]: c for c in event_state.get("choices", [])}
+    current_event = upgrade_event_challenge(event_state)
+    choices = {c["choice_id"]: c for c in current_event.get("choices", [])}
     choice = choices.get(choice_id)
     if choice is None:
         raise ValueError(PlayerText("errors.invalidEventChoice", f"Escolha inválida neste evento: {choice_id}"))
@@ -1065,23 +1084,17 @@ def apply_catalog_event_choice(
         else:
             build.fragments += int(p.get("fallback_fragments", 20))
             build.free_rerolls += int(p.get("fallback_rerolls", 0))
-    elif kind == "bounty_scout":
-        build.fragments -= cost
+    elif kind in ("bounty_scout", "conditional_wager"):
         extra_scout_delta += int(p.get("scout", 0))
         pending_bounty = {
-            "source_event": event_state.get("title", "Oráculo"),
+            "source_event": event_state.get("title", "Evento"),
             "source_event_id": event_state.get("event_id"),
-            "win_fragments": int(p.get("bounty_fragments", 55)),
+            "win_fragments": 0,
             "win_rerolls": 0,
             "loss_penalty": 0,
-        }
-    elif kind == "conditional_wager":
-        pending_bounty = {
-            "source_event": event_state.get("title", "Taverna dos Blefes"),
-            "source_event_id": event_state.get("event_id"),
-            "win_fragments": int(p.get("win_fragments", 50)),
-            "win_rerolls": int(p.get("win_rerolls", 1)),
-            "loss_penalty": int(p.get("loss_penalty", 20)),
+            "objective": p["objective"],
+            "challenge_fragments": int(p["challenge_fragments"]),
+            "challenge_rerolls": int(p.get("challenge_rerolls", 0)),
         }
     elif kind == "mystery_oracle":
         if p.get("won") and p.get("power_id"):

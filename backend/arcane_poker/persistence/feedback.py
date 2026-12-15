@@ -17,6 +17,7 @@ class FeedbackSubmission:
     locale: str
     surface: str | None
     contact_email: str | None = field(repr=False)
+    transfer_consent_version: str | None = None
 
 
 class FeedbackConflict(Exception):
@@ -39,14 +40,16 @@ def write_feedback(
     now = conn.execute("select clock_timestamp()").fetchone()[0]
     core = (report.category, report.title, report.message, report.locale, report.surface)
     existing = conn.execute(
-        """select receipt_id, category, title, message, locale, surface, contact_email, contact_expires_at, expires_at
-           from arcane_private.feedback_submission where owner_id = %s and submission_id = %s""",
+        """select receipt_id, category, title, message, locale, surface, contact_email, contact_expires_at, expires_at,
+                  to_jsonb(report)->>'transfer_consent_version'
+           from arcane_private.feedback_submission as report where owner_id = %s and submission_id = %s""",
         (owner, report.submission_id),
     ).fetchone()
     if existing:
-        receipt, category, title, message, locale, surface, contact, contact_expires, expires = existing
+        receipt, category, title, message, locale, surface, contact, contact_expires, expires, transfer_version = existing
         contact_matches = contact == report.contact_email or (contact_expires is not None and contact_expires <= now)
-        if expires <= now or (category, title, message, locale, surface) != core or not contact_matches:
+        if (expires <= now or (category, title, message, locale, surface) != core or not contact_matches
+                or transfer_version != report.transfer_consent_version):
             raise FeedbackConflict
         return receipt, False
     if report.contact_email and not contact_enabled:
@@ -80,13 +83,21 @@ def write_feedback(
         raise FeedbackQuota((tomorrow - now).total_seconds())
 
     receipt = uuid4()
+    params = (
+        owner, report.submission_id, receipt, *core, report.contact_email,
+        now + timedelta(days=contact_days) if report.contact_email else None,
+        game_version, release, now, now + timedelta(days=retention_days),
+    )
+    # The unqualified synthetic profile can still run on the pre-expansion schema.
+    consent_column, consent_value = "", ""
+    if report.transfer_consent_version is not None:
+        consent_column, consent_value = ", transfer_consent_version", ", %s"
+        params += (report.transfer_consent_version,)
     conn.execute(
-        """insert into arcane_private.feedback_submission (
-               owner_id, submission_id, receipt_id, category, title, message, locale, surface, contact_email,
-               contact_expires_at, game_version, release, created_at, expires_at
-           ) values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
-        (owner, report.submission_id, receipt, *core, report.contact_email,
-         now + timedelta(days=contact_days) if report.contact_email else None,
-         game_version, release, now, now + timedelta(days=retention_days)),
+        f"""insert into arcane_private.feedback_submission (
+                owner_id, submission_id, receipt_id, category, title, message, locale, surface, contact_email,
+                contact_expires_at, game_version, release, created_at, expires_at{consent_column}
+            ) values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s{consent_value})""",
+        params,
     )
     return receipt, True

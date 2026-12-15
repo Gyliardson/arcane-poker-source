@@ -13,6 +13,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
+from arcane_poker.api.hosted_config import PRODUCTION_ORIGIN, STAGING_ORIGIN
 from arcane_poker.api.player_errors import player_error
 from arcane_poker.config.balance import GAME_VERSION
 from arcane_poker.persistence.feedback import (
@@ -36,7 +37,9 @@ _EMAIL = re.compile(
     r"(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
 )
 _REQUIRED = {"submission_id", "category", "title", "message", "locale"}
-_OPTIONAL = {"surface", "contact_email"}
+TRANSFER_CONSENT_VERSION = "feedback-transfer-v2"
+_TRANSFER_FIELDS = {"transfer_version", "transfer_consent", "adult_declared"}
+_OPTIONAL = {"surface", "contact_email"} | _TRANSFER_FIELDS
 
 
 @dataclass(frozen=True)
@@ -46,19 +49,28 @@ class FeedbackSettings:
     retention_days: int
     contact_days: int
     daily_limit: int
+    require_transfer_consent: bool = False
 
     @classmethod
-    def from_env(cls, *, production: bool):
-        # B1 only admits synthetic traffic in a local or protected staging environment.
-        enabled = not production and os.environ.get("ARCANE_FEEDBACK_ENABLED") == "1"
-        if not enabled:
+    def from_env(cls, *, environment: str | None, origin: str):
+        if environment == "production" or origin == PRODUCTION_ORIGIN:
+            enabled = (
+                environment == "production" and origin == PRODUCTION_ORIGIN
+                and os.environ.get("ARCANE_FEEDBACK_PRODUCTION_ENABLED") == "1"
+                and os.environ.get("ARCANE_FEEDBACK_APPROVED_TRANSFER_VERSION") == TRANSFER_CONSENT_VERSION
+            )
+            return cls(enabled, False, 180, 90, 50, require_transfer_consent=True)
+        if (environment and (environment, origin) != ("staging", STAGING_ORIGIN)
+                or os.environ.get("ARCANE_FEEDBACK_ENABLED") != "1"):
             return cls(False, False, 180, 90, 50)
         days = int(os.environ.get("ARCANE_FEEDBACK_RETENTION_DAYS", "180"))
         contact_days = int(os.environ.get("ARCANE_FEEDBACK_CONTACT_RETENTION_DAYS", "90"))
         daily_limit = int(os.environ.get("ARCANE_FEEDBACK_DAILY_LIMIT", "50"))
         if not (1 <= contact_days <= days <= 365 and 1 <= daily_limit <= 1000):
             raise ValueError("Invalid feedback retention or daily quota")
-        return cls(True, os.environ.get("ARCANE_FEEDBACK_CONTACT_ENABLED") == "1", days, contact_days, daily_limit)
+        require_consent = os.environ.get("ARCANE_FEEDBACK_APPROVED_TRANSFER_VERSION") == TRANSFER_CONSENT_VERSION
+        return cls(True, not require_consent and os.environ.get("ARCANE_FEEDBACK_CONTACT_ENABLED") == "1",
+                   days, contact_days, daily_limit, require_transfer_consent=require_consent)
 
 
 def feedback_unavailable():
@@ -107,7 +119,7 @@ def _text(data: dict, name: str, *, points: int, size: int, multiline: bool = Fa
     return value
 
 
-def parse_feedback(body: bytes) -> FeedbackSubmission:
+def parse_feedback(body: bytes, *, require_transfer_consent: bool = False) -> FeedbackSubmission:
     try:
         data = json.loads(body.decode("utf-8"), object_pairs_hook=_strict_object, parse_constant=_invalid_constant)
     except (ValueError, RecursionError):
@@ -132,9 +144,15 @@ def parse_feedback(body: bytes) -> FeedbackSubmission:
         contact = _text(data, "contact_email", points=254, size=254)
         if not _EMAIL.fullmatch(contact) or len(contact.partition("@")[0]) > 64:
             raise invalid_field("contact_email")
+    transfer_version = None
+    if require_transfer_consent or data.keys() & _TRANSFER_FIELDS:
+        if (not require_transfer_consent or data.get("transfer_version") != TRANSFER_CONSENT_VERSION
+                or data.get("transfer_consent") is not True or data.get("adult_declared") is not True):
+            raise invalid_field("transfer_consent")
+        transfer_version = TRANSFER_CONSENT_VERSION
     return FeedbackSubmission(
         submission, data["category"], _text(data, "title", points=100, size=400),
-        _text(data, "message", points=2000, size=4000, multiline=True), data["locale"], surface, contact,
+        _text(data, "message", points=2000, size=4000, multiline=True), data["locale"], surface, contact, transfer_version,
     )
 
 
@@ -143,8 +161,14 @@ def register_feedback_routes(app: FastAPI, runtime: "WebRuntime") -> None:
     capacity = BoundedSemaphore(1)
 
     @app.get(FEEDBACK_STATUS_PATH)
-    def status():
-        return {"contact_enabled": settings.contact_enabled}
+    def status(request: Request):
+        # Older Pages clients must leave the draft local when they cannot ask for consent.
+        if settings.require_transfer_consent and request.query_params.get("transfer") != TRANSFER_CONSENT_VERSION:
+            raise feedback_unavailable()
+        result: dict[str, bool | str] = {"contact_enabled": settings.contact_enabled}
+        if settings.require_transfer_consent:
+            result["transfer_version"] = TRANSFER_CONSENT_VERSION
+        return result
 
     def store(request: Request, report: FeedbackSubmission):
         principal = request.state.principal
@@ -180,5 +204,5 @@ def register_feedback_routes(app: FastAPI, runtime: "WebRuntime") -> None:
         encoding = request.headers.getlist("content-encoding")
         if len(media) != 1 or not _JSON_MEDIA.fullmatch(media[0]) or encoding not in ([], ["identity"]):
             raise player_error(415, "errors.feedbackMedia", "Formato de envio inválido.")
-        report = parse_feedback(await request.body())
+        report = parse_feedback(await request.body(), require_transfer_consent=settings.require_transfer_consent)
         return await run_in_threadpool(store, request, report)

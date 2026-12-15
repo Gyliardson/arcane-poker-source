@@ -2,7 +2,7 @@
 
 # Arcane Poker
 
-[![Version](https://img.shields.io/badge/version-0.6.0-f0cf7b?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.1-f0cf7b?style=flat-square)](CHANGELOG.md)
 
 [Arcane Poker をプレイする](https://arcanepoker.pages.dev/)。一人用の戦術ポーカー・ローグライクです。魔導書を組んでデュエルに挑み、全三幕のクロニクルを進めたり、分岐する遠征ルートを探索したりできます。アルカナを使って魔法を発動し、防御のリアクションを取ります。ショーダウンでは、勝敗を分けた手札二枚と共有カード三枚の組み合わせを確認できます。
 

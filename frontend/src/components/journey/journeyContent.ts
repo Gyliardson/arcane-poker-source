@@ -115,8 +115,8 @@ export function eventChoiceText(t: Translate, choice: EventChoice, vitalityMissi
   const heal = kind === 'heal_or_fragments' && vitalityMissing ? Number(payload.heal ?? 0) : 0;
   const focus = Number(payload.rival_focus ?? 0);
   const tracks = Array.isArray(payload.targets) ? payload.targets.length : 0;
-  const win = Number(payload.bounty_fragments ?? payload.win_fragments ?? 0);
-  const winRolls = Number(payload.win_rerolls ?? 0);
+  const win = Number(payload.challenge_fragments ?? payload.bounty_fragments ?? payload.win_fragments ?? 0);
+  const winRolls = Number(payload.challenge_rerolls ?? payload.win_rerolls ?? 0);
   const loss = Number(payload.loss_penalty ?? 0);
   const reveal = kind === 'reveal_and_scout' && payload.reveal_all !== false;
   const gain = (id: string, params: Record<string, string | number> = {}) => t(`journey.event.gain.${id}`, params);
@@ -126,6 +126,8 @@ export function eventChoiceText(t: Translate, choice: EventChoice, vitalityMissi
 
   let gainSummary: string;
   if (unavailable) gainSummary = gain('unavailable');
+  else if (payload.objective === 'keep_formation') gainSummary = gain('oracleChallenge', values);
+  else if (payload.objective === 'win_opening_hand') gainSummary = gain('tavernChallenge', values);
   else if (kind === 'mystery_oracle') gainSummary = gain('oracle');
   else if (kind === 'bounty_scout') gainSummary = gain('bounty', values);
   else if (kind === 'conditional_wager') gainSummary = gain('wager', values);
@@ -142,7 +144,7 @@ export function eventChoiceText(t: Translate, choice: EventChoice, vitalityMissi
 
   let riskSummary: string;
   if (unavailable) riskSummary = risk(kind === 'pawn_power' ? 'noPower' : 'noRelic');
-  else if (kind === 'conditional_wager') riskSummary = risk('wager', values);
+  else if (kind === 'conditional_wager' && loss) riskSummary = risk('wager', values);
   else if (kind === 'mystery_oracle') riskSummary = risk('oracle');
   else if (lifeCost) riskSummary = risk('vitality', values);
   else if (cost) riskSummary = risk('shards', values);
@@ -169,12 +171,39 @@ export function pendingBountyText(t: Translate, bounty: JourneyConditionalBounty
   const source = bounty.source_event_id
     ? t(`content.event.${bounty.source_event_id}.title`, {}, bounty.source_event)
     : t('journey.bountyDefaultSource');
-  return t('journey.bountyPending', {
+  const params = {
     source,
-    shards: t('journey.shards', { count: bounty.win_fragments }),
-    winRolls: bounty.win_rerolls,
+    shards: t('journey.shards', { count: bounty.challenge_fragments ?? bounty.win_fragments }),
+    winRolls: bounty.challenge_rerolls ?? bounty.win_rerolls,
     loss: bounty.loss_penalty,
-  });
+  };
+  if (bounty.objective === 'keep_formation') return t('journey.bountyKeepFormation', params);
+  if (bounty.objective === 'win_opening_hand') return t('journey.bountyWinOpeningHand', params);
+  return t('journey.bountyPending', params);
+}
+
+export function challengeResults(t: Translate, summary: JourneySessionPayloadDTO['last_duel_summary']) {
+  const labels: { text: string; fulfilled: boolean }[] = [];
+  const wager = summary?.wager;
+  const bounty = summary?.bounty;
+  if (wager?.wager_id) {
+    const name = t(`content.wager.${wager.wager_id}.name`, {}, wager.name ?? '');
+    const shards = wager.won ? wager.payout_fragments : wager.net_fragments;
+    labels.push({ text: challengeResultText(t, name, wager.won, shards, wager.bonus_rerolls), fulfilled: wager.won });
+  }
+  if (bounty?.source && typeof bounty.fulfilled === 'boolean') {
+    const name = bounty.source_id ? t(`content.event.${bounty.source_id}.title`, {}, bounty.source) : bounty.source;
+    labels.push({
+      text: challengeResultText(t, name, bounty.fulfilled, bounty.net_fragments, bounty.bonus_rerolls),
+      fulfilled: bounty.fulfilled,
+    });
+  }
+  return labels;
+}
+
+function challengeResultText(t: Translate, name: string, fulfilled: boolean, shards: number, rolls: number) {
+  if (!fulfilled && shards === 0) return t('journey.reward.challengeMissed', { name });
+  return t('journey.reward.contract', { name, count: t('journey.shardsGain', { count: shards }), rolls });
 }
 
 function powerSchool(t: Translate, power?: PowerCatalogItem) {

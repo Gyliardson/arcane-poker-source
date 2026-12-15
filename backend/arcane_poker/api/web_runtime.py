@@ -27,7 +27,6 @@ from arcane_poker.api.feedback_routes import (
     feedback_unavailable,
 )
 from arcane_poker.api.hosted_config import (
-    PRODUCTION_ORIGIN,
     validate_hosted_database,
     validate_hosted_identity,
 )
@@ -163,7 +162,7 @@ class WebRuntime:
         self.service_limit = RateLimit(rate=24, burst=64, capacity=1)
         self.player_limit = RateLimit(rate=8, burst=28, capacity=1024)
         self.feedback = FeedbackSettings.from_env(
-            production=self.environment == "production" or self.origin == PRODUCTION_ORIGIN,
+            environment=self.environment, origin=self.origin,
         )
         self.feedback_network_limit = RateLimit(rate=2 / 60, burst=3, capacity=1024)
         self.feedback_process_limit = RateLimit(rate=6 / 60, burst=6, capacity=1)

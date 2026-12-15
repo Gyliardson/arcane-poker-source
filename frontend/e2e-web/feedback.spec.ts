@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { acceptTerms } from './accept-terms';
 
 const origin = 'https://arcane-source-ci.pages.dev';
 const authOrigin = 'https://arcanetest.supabase.co';
@@ -42,6 +43,7 @@ test.beforeEach(async ({ page, request }) => {
 
 test('Portal, Account and About link to feedback and the unsubmitted draft starts no Auth or game API', async ({ page }) => {
   await page.goto(origin);
+  await acceptTerms(page);
   const portal = page.getByTestId('main-menu');
   await expect(portal.getByTestId('menu-secondary-actions').getByRole('link', { name: 'Feedback' }))
     .toHaveAttribute('href', '/feedback?from=portal');
@@ -71,6 +73,13 @@ test('visitor verifies by choice, recovers from expiry and receives a private re
   let visitors = 0;
   let deliveries = 0;
   let renders = 0;
+  const providerRequests: string[] = [];
+  page.on('request', request => {
+    if (request.url().startsWith(authOrigin) || request.url().includes('/turnstile/')) providerRequests.push(request.url());
+  });
+  await page.route(/\/api\/feedback\/status(?:\?|$)/, route => route.fulfill({
+    json: { contact_enabled: false, transfer_version: 'feedback-transfer-v2' },
+  }));
   await page.route('https://challenges.cloudflare.com/turnstile/**', route => route.fulfill({
     contentType: 'application/javascript',
     body: `window.turnstile = {
@@ -100,7 +109,10 @@ test('visitor verifies by choice, recovers from expiry and receives a private re
   await page.route(origin + '/api/feedback', route => {
     ++deliveries;
     expect(route.request().headers().authorization).toBe('Bearer feedback-test-access');
-    expect(route.request().postDataJSON()).toMatchObject({ category: 'bug', title: 'Synthetic report', locale: 'pt-BR', surface: 'portal' });
+    expect(route.request().postDataJSON()).toMatchObject({
+      category: 'bug', title: 'Synthetic report', locale: 'pt-BR', surface: 'portal',
+      transfer_version: 'feedback-transfer-v2', transfer_consent: true, adult_declared: true,
+    });
     return route.fulfill({ status: 201, json: { receipt_id: receipt } });
   });
   await page.goto(origin + '/feedback?from=portal');
@@ -111,6 +123,20 @@ test('visitor verifies by choice, recovers from expiry and receives a private re
   await fillReport(page);
   await expect(page.getByRole('status')).toBeEmpty();
   await page.screenshot({ path: info.outputPath('feedback-320x568.png'), fullPage: true });
+  await send.click();
+  const consent = page.getByRole('checkbox', { name: /Consinto especificamente/ });
+  const age = page.getByRole('checkbox', { name: 'Declaro ter pelo menos 18 anos.' });
+  await expect(consent).toBeFocused();
+  await expect(consent).not.toBeChecked();
+  await expect(age).not.toBeChecked();
+  await page.screenshot({ path: info.outputPath('feedback-transfer-320x568.png'), fullPage: true });
+  await consent.press('Space');
+  await send.click();
+  await expect(age).toBeFocused();
+  expect(providerRequests).toHaveLength(0);
+  expect(visitors).toBe(0);
+  expect(deliveries).toBe(0);
+  await age.press('Space');
   await send.click();
   await expect(page.getByRole('status')).toContainText('A verificação expirou.');
   expect(visitors).toBe(0);
@@ -133,6 +159,9 @@ test('visitor verifies by choice, recovers from expiry and receives a private re
 
 test('lost response, rate limit and retry reuse the same report and receipt', async ({ page }) => {
   await seedAccount(page);
+  await page.route(/\/api\/feedback\/status(?:\?|$)/, route => route.fulfill({
+    json: { contact_enabled: false, transfer_version: 'feedback-transfer-v2' },
+  }));
   const bodies: unknown[] = [];
   await page.route(origin + '/api/feedback', route => {
     bodies.push(route.request().postDataJSON());
@@ -142,7 +171,11 @@ test('lost response, rate limit and retry reuse the same report and receipt', as
   });
   await page.goto(origin + '/feedback');
   await fillReport(page, 'opinion');
-  await page.getByRole('button', { name: 'Send report' }).click();
+  const send = page.getByRole('button', { name: 'Send report' });
+  await send.click();
+  await page.getByRole('checkbox', { name: /^I specifically consent/ }).check();
+  await page.getByRole('checkbox', { name: /^I declare/ }).check();
+  await send.click();
   await expect(page.getByRole('status')).toContainText('Delivery could not be verified.');
   await expect(page.locator('#feedback-title')).toBeDisabled();
   const retry = page.getByRole('button', { name: 'Retry sending' });
@@ -156,7 +189,7 @@ test('lost response, rate limit and retry reuse the same report and receipt', as
 });
 
 test('closed intake never starts visitor verification or submits a body', async ({ page }) => {
-  await page.route(origin + '/api/feedback/status', route => route.fulfill({ status: 404, json: {} }));
+  await page.route(/\/api\/feedback\/status(?:\?|$)/, route => route.fulfill({ status: 404, json: {} }));
   const requests: string[] = [];
   page.on('request', request => requests.push(request.url()));
   await page.addInitScript(() => localStorage.setItem('arcane_poker_locale', 'es-419'));

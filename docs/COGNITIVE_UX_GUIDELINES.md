@@ -337,6 +337,12 @@ Em Normal na direção Spotlight, quando Passar devolve uma decisão ordinária 
 
 ## Goal 09.6 — Conta e navegação institucional
 
+Na v0.6.1, o destino institucional permanece no bloco Feedback de Sobre, disponível com e sem JavaScript. O aviso explica o uso dos relatos e oferece orientação a menores na leitura estática já vinculada ao formulário.
+
 O Altar do Selo apresenta o vínculo atual e as ações disponíveis no momento em que o jogador abre Conta ou confirma a entrada em uma modalidade. A identidade e seus canais ficam no diálogo, e a modalidade escolhida aparece na entrada associada ao Portal. A exclusão de conta exige decisão explícita e mantém o foco inicial na ação segura. Os caminhos de Sobre, Créditos e Licenças ficam disponíveis na própria navegação, com o documento completo acessível pelo seu destino. O jogador controla o tempo de leitura dessas superfícies. As decisões e informações permanecem disponíveis em Normal, Rápida e Movimento Reduzido, inclusive com áudio mudo. Verificação e roteiro de homologação.
 
 No Altar da Mensagem, o link junto à nota de privacidade abre o aviso completo no idioma ativo antes do envio. Sobre oferece o mesmo destino para consulta posterior. O aviso reúne dados, finalidade, retenção e canais de direitos em texto estático, com navegação por teclado, âncoras e tempo de leitura livre nos três modos, mesmo com áudio mudo e JavaScript desativado.
+
+## Termos, privacidade e Feedback
+
+Na primeira entrada web, o jogador consulta os documentos ao lado do botão de aceite dos Termos. A declaração expressa de maioridade fica junto à ação de aceitar e precisa ser marcada antes do aceite. A Política tem link próprio e caráter informativo. O consentimento internacional do relato e a declaração de idade aparecem no Altar da Mensagem junto à decisão de envio. O foco vai para a primeira escolha pendente. A informação fica legível até o jogador agir e não depende de áudio, transição ou tempo de leitura. Os mesmos controles funcionam em Normal, Rápida e Movimento Reduzido. Sobre mantém as referências para consulta posterior.

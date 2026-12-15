@@ -1,4 +1,4 @@
-"""Run monetary economy (Fragmentos Arcanos), transparent risk contracts, and Sanctuary events (P05)."""
+"""Manage the Journey economy, optional duel challenges, and Sanctuary events."""
 
 from __future__ import annotations
 
@@ -24,21 +24,22 @@ DEFEAT_CONSOLATION_FRAGMENTS = 20
 WAGER_CATALOG: Dict[str, ActiveWager] = {
     "aposta_duelista": ActiveWager(
         wager_id="aposta_duelista",
-        name="Aposta do Duelista",
-        stake=20,
-        payout_fragments=50,
+        name="Desafio do Duelista",
+        stake=0,
+        payout_fragments=20,
         bonus_rerolls=0,
         rival_hand1_focus=0,
-        description="Arrisca 20 Fragmentos antes do duelo. Vitória paga 50 Fragmentos (+30 líquidos); derrota perde a aposta.",
+        description="Vença o duelo sem ceder ponto ao rival.",
+        objective="clean_win",
     ),
     "contrato_pressao": ActiveWager(
         wager_id="contrato_pressao",
         name="Contrato de Pressão",
-        stake=25,
-        payout_fragments=75,
+        stake=0,
+        payout_fragments=25,
         bonus_rerolls=1,
         rival_hand1_focus=1,
-        description="Arrisca 25 Fragmentos e concede +1 Foco inicial ao rival na Mão 1. Vitória paga 75 Fragmentos e +1 Reroll Gratuito.",
+        description="Vença após conceder 1 Foco inicial ao rival na primeira mão. A vitória também concede uma renovação.",
     ),
 }
 
@@ -78,20 +79,17 @@ def compute_duel_payout(
 
 
 def reserve_wager(build: RunBuildState, wager_id: str) -> ActiveWager:
-    """Validate and deduct stake upfront when entering a duel with an optional risk contract."""
+    """Select an optional challenge without changing the player's balance."""
     wid = str(wager_id)
     if wid not in WAGER_CATALOG:
-        raise ValueError(PlayerText("errors.wagerUnavailable", f"Contrato de risco desconhecido: {wid}"))
-    wager = WAGER_CATALOG[wid]
-    if build.fragments < wager.stake:
-        raise ValueError(PlayerText("errors.shardsRequired", f"Fragmentos insuficientes para firmar {wager.name} (necessário: {wager.stake}).", cost=wager.stake))
-    build.fragments -= wager.stake
-    build.validate()
-    return wager
+        raise ValueError(PlayerText("errors.wagerUnavailable", f"Desafio desconhecido: {wid}"))
+    return WAGER_CATALOG[wid]
 
 
-def settle_wager(build: RunBuildState, wager: Optional[ActiveWager], won: bool) -> dict:
-    """Settle an active risk contract after a duel concludes."""
+def settle_wager(
+    build: RunBuildState, wager: Optional[ActiveWager], won: bool, *, clean_win: bool = False,
+) -> dict:
+    """Award the bonus only after the duel meets its saved condition."""
     if wager is None:
         return {
             "wager_id": None,
@@ -102,27 +100,20 @@ def settle_wager(build: RunBuildState, wager: Optional[ActiveWager], won: bool) 
             "bonus_rerolls": 0,
             "net_fragments": 0,
         }
-    if won:
-        build.fragments += wager.payout_fragments
-        build.free_rerolls += wager.bonus_rerolls
-        build.validate()
-        return {
-            "wager_id": wager.wager_id,
-            "name": wager.name,
-            "stake": wager.stake,
-            "won": True,
-            "payout_fragments": wager.payout_fragments,
-            "bonus_rerolls": wager.bonus_rerolls,
-            "net_fragments": wager.payout_fragments - wager.stake,
-        }
+    fulfilled = won and (clean_win if wager.objective == "clean_win" else wager.objective is None)
+    reward = wager.payout_fragments if fulfilled else 0
+    rerolls = wager.bonus_rerolls if fulfilled else 0
+    build.fragments += reward
+    build.free_rerolls += rerolls
+    build.validate()
     return {
         "wager_id": wager.wager_id,
         "name": wager.name,
-        "stake": wager.stake,
-        "won": False,
-        "payout_fragments": 0,
-        "bonus_rerolls": 0,
-        "net_fragments": -wager.stake,
+        "stake": 0,
+        "won": fulfilled,
+        "payout_fragments": reward,
+        "bonus_rerolls": rerolls,
+        "net_fragments": reward,
     }
 
 

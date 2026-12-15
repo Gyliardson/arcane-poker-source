@@ -1,5 +1,5 @@
 import React from 'react';
-import { domainName, domainText } from './journeyContent';
+import { challengeResults, domainName, domainText } from './journeyContent';
 import { useI18n } from '../../i18n';
 import { HUD_SPRITES } from '../../assets/pixelAssets';
 import type { ActMapDTO, JourneyArtifactSpec, JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
@@ -132,6 +132,9 @@ export const JourneyActCompleteScreen: React.FC<Props> = ({
                 })}
               </p>
             )}
+            {challengeResults(t, bossSummary).map(({ text }) => (
+              <p key={text} className="journey-subtitle">{text}</p>
+            ))}
           </div>
         </header>
 

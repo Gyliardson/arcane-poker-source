@@ -301,7 +301,7 @@ def create_app(
         @app.get("/api/ready")
         def ready():
             if web.feedback.enabled:
-                web.store.readiness(feedback=True)
+                web.store.readiness(feedback=True, feedback_transfer_consent=web.feedback.require_transfer_consent)
             else:
                 web.store.readiness()
             return {"status": "ready", "release": web.version, **product_versions, "rules_version": GRIMOIRE_VERSION,

@@ -346,6 +346,7 @@ class ActiveWager:
     bonus_rerolls: int
     rival_hand1_focus: int
     description: str
+    objective: Optional[str] = None
 
     def to_dict(self) -> dict:
         return {
@@ -356,7 +357,15 @@ class ActiveWager:
             "bonus_rerolls": self.bonus_rerolls,
             "rival_hand1_focus": self.rival_hand1_focus,
             "description": self.description,
+            **({"objective": self.objective} if self.objective else {}),
         }
+
+    def to_storage_dict(self) -> dict:
+        data = self.to_dict()
+        # A rollback reader can resume this duel without paying a bonus it cannot evaluate.
+        if self.objective == "clean_win":
+            data.update(challenge_reward=self.payout_fragments, payout_fragments=0)
+        return data
 
     @classmethod
     def from_dict(cls, data: dict) -> "ActiveWager":
@@ -364,10 +373,11 @@ class ActiveWager:
             wager_id=str(data["wager_id"]),
             name=str(data["name"]),
             stake=int(data["stake"]),
-            payout_fragments=int(data["payout_fragments"]),
+            payout_fragments=int(data.get("challenge_reward", data["payout_fragments"])),
             bonus_rerolls=int(data.get("bonus_rerolls", 0)),
             rival_hand1_focus=int(data.get("rival_hand1_focus", 0)),
             description=str(data.get("description", "")),
+            objective=data.get("objective"),
         )
 
 

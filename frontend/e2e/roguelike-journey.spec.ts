@@ -21,13 +21,13 @@ async function clickEnabledButton(target: Locator): Promise<boolean> {
   }
 }
 
-test('procedural expedition: starter draft, map travel, wager, duel adaptation, rewards & 4 viewports', async ({ page, request }) => {
+test('procedural expedition: starter draft, map travel, optional challenge, duel adaptation, rewards & 4 viewports', async ({ page, request }) => {
   await expect(await request.post('/api/settings', {
     data: { animation_speed: 'reduced', reduced_motion: true, muted: true },
   })).toBeOK();
   await expect(await request.post('/api/journey/new', { data: { seed: 1042, mode: 'expedition' } })).toBeOK();
 
-  await test.step('Play a wagered expedition encounter and claim its reward', async () => {
+  await test.step('Play an optional expedition challenge and claim the duel reward', async () => {
     await page.setViewportSize({ width: 1366, height: 820 });
     await page.goto('/');
     await expect(page.getByTestId('btn-play-expedition')).toBeVisible();
@@ -79,12 +79,14 @@ test('procedural expedition: starter draft, map travel, wager, duel adaptation, 
     // 4. Prep screen with 6-slot grimoire + Wager contract + Start Duel
     await expect(prepScreen).toBeVisible();
     await expect(page.locator('[data-testid^="grimoire-slot-"]')).toHaveCount(6);
-    await page.getByTestId('btn-wager-aposta_duelista').click();
+    const challenge = page.getByTestId('btn-wager-aposta_duelista');
+    await expect(challenge).toContainText('Vença sem ceder ponto ao rival');
+    await challenge.click();
     await page.getByTestId('btn-journey-start-duel').click();
 
     // 5. Inside Duel 1 (GameTable with P03 5-phase + Showdown adaptation)
     await expect(page.getByTestId('game-table')).toBeVisible();
-    await expect(page.getByTestId('journey-fragments')).toContainText('20');
+    await expect(page.getByTestId('journey-fragments')).toContainText('40');
 
     const verdict = page.getByTestId('showdown-overlay');
     const continueBtn = verdict.getByTestId('btn-continue-after-match');

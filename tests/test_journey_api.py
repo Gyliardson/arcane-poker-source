@@ -3,6 +3,7 @@
 from fastapi.testclient import TestClient
 
 from arcane_poker.api.app import create_app
+from arcane_poker.progression.journey_manager import JourneySessionManager
 
 
 def _play_match_to_finish(client: TestClient, payload: dict, mode: str = "expedition") -> dict:
@@ -97,10 +98,10 @@ def test_journey_api_full_flow_persistence_and_isolation(tmp_path):
         st = client.post("/api/journey/map/travel", json={"node_id": nxt, "mode": "expedition"}).json()
 
     if st["stage"] == "prep":
-        # Start Duel with Aposta do Duelista (20 Fragments)
+        # The optional challenge has no admission cost.
         st = client.post("/api/journey/prep/start-duel", json={"wager_id": "aposta_duelista", "mode": "expedition"}).json()
         assert st["stage"] == "match"
-        assert st["build"]["fragments"] == 20
+        assert st["build"]["fragments"] == 40
 
         # Simulate backend restart / reload mid-duel
         app_reloaded = create_app(data_dir=tmp_path)
@@ -109,6 +110,9 @@ def test_journey_api_full_flow_persistence_and_isolation(tmp_path):
         assert reloaded["stage"] == "match"
         assert reloaded["match"]["hand_number"] == st["match"]["hand_number"]
         assert reloaded["match"]["me"]["arcana"] == st["match"]["me"]["arcana"]
+        assert reloaded["active_wager"]["objective"] == "clean_win"
+        assert reloaded["active_wager"]["payout_fragments"] == 20
+        assert reloaded["build"]["fragments"] == 40
 
         # Finish Duel -> REWARD -> MAP
         st = _play_match_to_finish(client_reloaded, reloaded, mode="expedition")
@@ -126,3 +130,31 @@ def test_journey_api_full_flow_persistence_and_isolation(tmp_path):
     assert ov["expedition"] is not None
     assert ov["chronicle"] is None
     assert client.get("/api/run/current").json()["active"] is False
+
+
+def test_resume_legacy_paid_duel_refunds_once_and_preserves_terms(tmp_path):
+    mode = "chronicle"
+    manager = JourneySessionManager(tmp_path)
+    state = manager.start_new_journey(202601, mode=mode)
+    state = manager.pick_starter_core(state["starter"]["core_offers"][0]["core_id"], mode=mode)
+    for _ in range(3):
+        state = manager.pick_starter_draft(state["starter"]["draft_offers"][0]["power_id"], mode=mode)
+    manager.travel_to_node("c1_gate", mode=mode)
+    manager.start_duel(wager_id="contrato_pressao", mode=mode)
+    snapshot = manager.snapshots.read(mode)
+    wager = snapshot["active_wager"]
+    wager.update(stake=25, payout_fragments=75)
+    snapshot["build"]["fragments"] -= 25
+    snapshot["fragments_spent_total"] += 25
+    manager.snapshots.write(mode, snapshot)
+
+    restored = JourneySessionManager(tmp_path)
+    replayed = restored.build_payload(mode=mode)
+    assert replayed["stage"] == "match"
+    assert replayed["build"]["fragments"] == snapshot["build"]["fragments"] + 25
+    assert replayed["fragments_spent_total"] == snapshot["fragments_spent_total"] - 25
+    assert replayed["active_wager"]["payout_fragments"] == 50
+    assert replayed["active_wager"]["stake"] == 0
+    assert replayed["active_wager"]["rival_hand1_focus"] == snapshot["match_p1_hand1_focus"] == 1
+    restored._persist(mode)
+    assert JourneySessionManager(tmp_path).build_payload(mode=mode)["build"]["fragments"] == replayed["build"]["fragments"]

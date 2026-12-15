@@ -2,6 +2,8 @@ import { DOCUMENT_FORMAT, FONT_CREDITS, I18N_RUNTIME_NOTICES, PRESERVED_LEGAL_OR
 import { DesktopGlyph, DocumentGlyph } from './glyphs';
 import { ArchivalLedgerToggle, BrassExternalGlyph, CodexChapterHead, CodexDivider } from './primitives';
 import { Folio, type CodexSpineItem } from './Folio';
+import { InstitutionalLinks } from './InstitutionalLinks';
+import { INSTITUTIONAL_CONTACT } from './contact';
 import type { InstitutionalPageProps } from './mount';
 
 import pEscolhaMd from '../assets/pixel/powers/escolha_arcana-md.png';
@@ -11,8 +13,6 @@ import suitS from '../assets/pixel/cards/suit-S-sm.png';
 import suitH from '../assets/pixel/cards/suit-H-sm.png';
 import suitD from '../assets/pixel/cards/suit-D-sm.png';
 import suitC from '../assets/pixel/cards/suit-C-sm.png';
-
-const feedbackEmail = import.meta.env.VITE_WEB_FEEDBACK_EMAIL;
 
 export function AboutFolio({ locale, copy }: InstitutionalPageProps) {
   const { approved, common, services, portalShowcaseAlt, about: c22 } = copy;
@@ -117,6 +117,7 @@ export function AboutFolio({ locale, copy }: InstitutionalPageProps) {
       {/* Chapter II: Privacy & Progress — De-Boxed Editorial Split */}
       <section id="c22-privacy" aria-labelledby="c22-h-privacy" className="c22-section">
         <CodexChapterHead roman="II" id="c22-h-privacy" title={approved['about.privacyHeading']} />
+        <InstitutionalLinks locale={locale} />
 
         <div className="c22-editorial-split">
           <article className="c22-split-col">
@@ -292,14 +293,12 @@ export function AboutFolio({ locale, copy }: InstitutionalPageProps) {
               {c22.feedbackCta}
             </a>
           </div>
-          {feedbackEmail && (
-            <div className="c22-feedback-row c22-feedback-row--sub">
-              <p>{c22.feedbackEmailIntro}</p>
-              <a href={`mailto:${feedbackEmail}`} className="c22-gold-link">
-                {approved['about.feedbackLink']}
-              </a>
-            </div>
-          )}
+          <div className="c22-feedback-row c22-feedback-row--sub">
+            <p>{c22.feedbackEmailIntro}</p>
+            <a href={`mailto:${INSTITUTIONAL_CONTACT}`} className="c22-gold-link">
+              {approved['about.feedbackLink']}
+            </a>
+          </div>
         </div>
       </section>
     </Folio>

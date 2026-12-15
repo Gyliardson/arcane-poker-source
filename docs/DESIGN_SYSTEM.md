@@ -384,3 +384,9 @@ Conta usa o Altar do Selo aprovado em C1. Sobre e Créditos seguem a revisão C2
 O HTML web referencia os favicons aprovados pelo hash dos bytes de cada arquivo. As rotas históricas do ícone continuam disponíveis e pedem revalidação. As entradas institucionais e o Portal publicam a mesma lista de formatos e tamanhos desde a leitura do HTML.
 
 O aviso de Feedback usa a leitura institucional existente, com links em latão e texto estático em uma coluna. O Altar da Mensagem e a seção de privacidade de Sobre encaminham à âncora do idioma ativo. O aviso usa o mesmo conjunto de favicons, fica disponível sem JavaScript e não tem animações próprias.
+
+Sobre usa o destino institucional na mesma linha de contato do fólio. O HTML sem JavaScript exibe o endereço por extenso no bloco Feedback.
+
+## Documentos e decisões institucionais
+
+A entrada dos Termos reutiliza o umbral e a moldura de latão do Portal. A declaração de 18 anos usa uma caixa nativa desmarcada, com foco visível, junto à ação de aceitar. Os textos integrais usam a coluna de leitura institucional e as mesmas referências de favicon. O consentimento destacado do Feedback usa a área de escrita do Altar da Mensagem e controles nativos com rótulos. Os documentos e escolhas não têm animações próprias.

@@ -26,7 +26,8 @@ from psycopg.types.json import Jsonb
 
 from arcane_poker.api.app import create_app
 from arcane_poker.api import web_runtime
-from arcane_poker.api.feedback_routes import FeedbackSettings, parse_feedback
+from arcane_poker.api.feedback_routes import FeedbackSettings, TRANSFER_CONSENT_VERSION, parse_feedback
+from arcane_poker.api.hosted_config import PRODUCTION_ORIGIN, STAGING_ORIGIN
 from arcane_poker.api.observability import request_logger
 from arcane_poker.api.web_runtime import SupabaseIdentity
 from arcane_poker.lab.engine import LabMatchEngine
@@ -116,7 +117,8 @@ def postgres():
                     assert client.get("/api/ready").status_code == 200
                     assert client.get("/api/bootstrap").status_code == 200
                     assert client.get("/api/feedback/status").status_code == 404
-            for item in (feedback_migration, operations_migration):
+            consent_migration = next(migration.parent.glob("*_feedback_transfer_consent.sql"))
+            for item in (feedback_migration, operations_migration, consent_migration):
                 with admin.transaction():
                     admin.execute(item.read_text(encoding="utf-8"))
                     verification = item.parent.parent / "verification" / item.name
@@ -167,13 +169,31 @@ def test_feedback_validates_normalized_text_and_duplicate_json_fields():
         assert error.value.detail.params == {"field": field}
 
 
-def test_feedback_switch_preserves_closed_state_for_production(monkeypatch):
+def test_feedback_switch_requires_an_explicit_production_flag_and_identity(monkeypatch):
     monkeypatch.setenv("ARCANE_FEEDBACK_ENABLED", "1")
     monkeypatch.setenv("ARCANE_FEEDBACK_CONTACT_ENABLED", "1")
     monkeypatch.setenv("ARCANE_FEEDBACK_RETENTION_DAYS", "200")
     monkeypatch.setenv("ARCANE_FEEDBACK_CONTACT_RETENTION_DAYS", "75")
-    assert not FeedbackSettings.from_env(production=True).enabled
-    assert FeedbackSettings.from_env(production=False) == FeedbackSettings(True, True, 200, 75, 50)
+    monkeypatch.delenv("ARCANE_FEEDBACK_PRODUCTION_ENABLED", raising=False)
+    assert not FeedbackSettings.from_env(environment="production", origin=PRODUCTION_ORIGIN).enabled
+    monkeypatch.setenv("ARCANE_FEEDBACK_PRODUCTION_ENABLED", "1")
+    monkeypatch.delenv("ARCANE_FEEDBACK_APPROVED_TRANSFER_VERSION", raising=False)
+    assert not FeedbackSettings.from_env(environment="production", origin=PRODUCTION_ORIGIN).enabled
+    monkeypatch.setenv("ARCANE_FEEDBACK_APPROVED_TRANSFER_VERSION", "feedback-transfer-v1")
+    assert not FeedbackSettings.from_env(environment="production", origin=PRODUCTION_ORIGIN).enabled
+    monkeypatch.setenv("ARCANE_FEEDBACK_APPROVED_TRANSFER_VERSION", TRANSFER_CONSENT_VERSION)
+    assert FeedbackSettings.from_env(environment="production", origin=PRODUCTION_ORIGIN) == (
+        FeedbackSettings(True, False, 180, 90, 50, require_transfer_consent=True)
+    )
+    assert not FeedbackSettings.from_env(environment=None, origin=PRODUCTION_ORIGIN).enabled
+    assert not FeedbackSettings.from_env(environment="production", origin=STAGING_ORIGIN).enabled
+    assert not FeedbackSettings.from_env(environment="staging", origin=PRODUCTION_ORIGIN).enabled
+    monkeypatch.delenv("ARCANE_FEEDBACK_APPROVED_TRANSFER_VERSION")
+    assert FeedbackSettings.from_env(environment="staging", origin=STAGING_ORIGIN) == (
+        FeedbackSettings(True, True, 200, 75, 50)
+    )
+    monkeypatch.setenv("ARCANE_FEEDBACK_PRODUCTION_ENABLED", "0")
+    assert not FeedbackSettings.from_env(environment="production", origin=PRODUCTION_ORIGIN).enabled
 
 
 def test_feedback_closed_before_jwt_admission_and_other_routes_remain_available(web, monkeypatch):
@@ -222,6 +242,37 @@ def test_feedback_replay_is_private_owner_scoped_and_cascades(feedback_web):
         assert admin.execute("select count(*) from arcane_private.feedback_submission where owner_id=%s", (owner,)).fetchone() == (0,)
         assert post_feedback(client, visitor, report).status_code == 401
         assert admin.execute("select accepted from arcane_private.feedback_daily_budget").fetchone() == (2,)
+
+
+def test_consent_required_before_feedback_storage_and_replay_retains_evidence(feedback_web, monkeypatch):
+    admin, player, start, _ = feedback_web
+    owner, _, auth = player()
+    monkeypatch.setenv("ARCANE_FEEDBACK_APPROVED_TRANSFER_VERSION", TRANSFER_CONSENT_VERSION)
+    monkeypatch.setenv("ARCANE_FEEDBACK_CONTACT_ENABLED", "1")
+    old = feedback_report()
+    report = {**old, "transfer_version": TRANSFER_CONSENT_VERSION,
+              "transfer_consent": True, "adult_declared": True}
+    with start() as client:
+        assert client.get("/api/ready").status_code == 200
+        assert client.get("/api/feedback/status").status_code == 404
+        assert client.get("/api/feedback/status", params={"transfer": TRANSFER_CONSENT_VERSION}).json() == {
+            "contact_enabled": False, "transfer_version": TRANSFER_CONSENT_VERSION,
+        }
+        for invalid in (old, {**report, "transfer_version": "stale"},
+                        {**report, "transfer_consent": 1}, {**report, "adult_declared": False}):
+            assert post_feedback(client, auth, invalid).status_code == 422
+        assert admin.execute("select count(*) from arcane_private.feedback_submission").fetchone() == (0,)
+    with start() as client:
+        original = post_feedback(client, auth, report)
+        assert original.status_code == 201
+        evidence = "select transfer_consent_version, created_at from arcane_private.feedback_submission"
+        row = admin.execute(evidence).fetchone()
+        assert row[0] == TRANSFER_CONSENT_VERSION
+        replay = post_feedback(client, auth, report)
+        assert replay.status_code == 200 and replay.json() == original.json()
+        assert admin.execute(evidence).fetchall() == [row]
+        assert client.post("/api/account/delete", headers={**auth, "Origin": ORIGIN}).status_code == 204
+        assert not admin.execute("select 1 from arcane_private.feedback_submission where owner_id=%s", (owner,)).fetchone()
 
 
 def test_feedback_uses_dedicated_transport_and_durable_limits(feedback_web, monkeypatch):
@@ -420,7 +471,16 @@ def test_feedback_daily_purge_is_bounded_and_reports_locked_rows(feedback_web):
     # The owner runbook ships only in the private repository. Both suites still
     # exercise the migration's triage role, projection and purge function below.
     if triage.is_file():
+        from psycopg.rows import dict_row
+        from scripts.feedback_triage import read_reports
+
         admin.execute(triage.read_text(encoding="utf-8"))
+        with psycopg.connect(os.environ["ARCANE_TEST_PG_ADMIN"], autocommit=True, row_factory=dict_row) as reader:
+            recent = read_reports(reader, category="opinion")
+            assert len(recent) == 1 and "message" not in recent[0]
+            assert read_reports(reader, category="bug") == []
+            detail = read_reports(reader, receipt=recent[0]["receipt_id"])
+            assert detail["message"] == "fixture" and "contact_email" not in detail and "owner_id" not in detail
     with admin.transaction():
         admin.execute("set local role arcane_feedback_triage")
         assert admin.execute("select category, contact_email from arcane_private.feedback_triage").fetchall() == [

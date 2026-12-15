@@ -725,3 +725,25 @@
     padding-inline: 8px;
   }
 }
+
+.feedback-transfer {
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+}
+
+.feedback-transfer legend {
+  color: var(--gold-spec);
+  font-weight: 600;
+  padding: 0 0.3rem;
+}
+
+.feedback-transfer label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding-block: 0.3rem;
+}
+
+.feedback-transfer a {
+  color: var(--gold-spec);
+}

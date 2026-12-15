@@ -251,10 +251,11 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                       <div className="jwb-top">
                         <strong>{t(`content.wager.${w.wager_id}.name`, {}, w.name)}</strong>
                         <span className="wager-payout-pill tabular-nums">
-                          {w.stake} <FragmentShardIcon size={11} /> &rarr; +{w.payout_fragments}
+                          {w.stake > 0 && <>{w.stake} &rarr; </>}
+                          <FragmentShardIcon size={11} /> +{formatNumber(w.payout_fragments)}
                         </span>
                       </div>
-                      <div className="jwb-desc">{t(`content.wager.${w.wager_id}.description`, {}, w.description)}</div>
+                      <div className="jwb-desc">{w.stake > 0 ? w.description : t(`content.wager.${w.wager_id}.description`, {}, w.description)}</div>
                       {!w.affordable && !active && (
                         <div className="jwb-warn">{t('journey.prep.needFunds', { cost: t('journey.shards', { count: w.stake }) })}</div>
                       )}

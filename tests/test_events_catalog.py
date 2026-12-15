@@ -182,12 +182,36 @@ def test_event_preconditions_path_alteration_and_conditional_bounty():
     ev_tavern = generate_catalog_event(
         "taverna_dos_blefes", b2, rng=random.Random(15), lives=3, max_lives=3, node_id=l1_node.node_id, act_map=act_map
     )
+    before = b2.fragments
     tav_res = apply_catalog_event_choice(b2, ev_tavern, "apostar_vitoria", lives=3, max_lives=3, act_map=act_map)
-    assert tav_res["pending_bounty"]["win_fragments"] == 50
-    assert tav_res["pending_bounty"]["loss_penalty"] == 20
+    assert tav_res["pending_bounty"]["challenge_fragments"] == 35
+    assert tav_res["pending_bounty"]["objective"] == "win_opening_hand"
+    assert tav_res["pending_bounty"]["win_fragments"] == tav_res["pending_bounty"]["loss_penalty"] == 0
+    assert b2.fragments == before
 
     # Sanctuary & Preparation Altar
     s_ev = generate_sanctuary_event(b2, rng=random.Random(1), lives=2, max_lives=3, node_id="s1")
     assert len(s_ev["choices"]) == 3
     p_ev = generate_preparation_event(b2, rng=random.Random(2), lives=2, max_lives=3, node_id="p1")
     assert len(p_ev["choices"]) == 3
+
+
+def test_unresolved_legacy_oracle_offer_is_free_and_preserves_other_choices():
+    from arcane_poker.progression.events import upgrade_event_challenge
+
+    build = _build(fragments=0)
+    event = generate_catalog_event(
+        "camara_do_oraculo_cego", build, rng=random.Random(13), lives=3, max_lives=3, node_id="oracle",
+    )
+    sealed = event["choices"][1].copy()
+    event["choices"][0].update(enabled=False, disabled_reason="Saldo insuficiente",
+                               payload={"kind": "bounty_scout", "cost": 20, "scout": 3, "bounty_fragments": 55})
+    upgraded = upgrade_event_challenge(event)
+    assert upgraded["choices"][1] == sealed
+    assert public_event_state(upgraded)["choices"][1]["payload"] == {"kind": "mystery_oracle"}
+    outcome = apply_catalog_event_choice(build, event, "contrato_profecia", lives=3, max_lives=3)
+    assert build.fragments == 0 and outcome["extra_scout_delta"] == 2
+    assert outcome["pending_bounty"]["objective"] == "keep_formation"
+    assert outcome["pending_bounty"]["challenge_fragments"] == 35
+    with pytest.raises(ValueError, match="resolvido"):
+        apply_catalog_event_choice(build, event, "contrato_profecia", lives=3, max_lives=3)

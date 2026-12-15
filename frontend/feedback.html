@@ -200,6 +200,19 @@
               <button type="button" class="btn btn-secondary" id="feedback-cancel" data-i18n="feedback.cancelVerification">Back to draft</button>
             </div>
           </section>
+          <fieldset id="feedback-transfer" class="feedback-deck feedback-transfer" hidden>
+            <legend data-i18n="feedback.transferHeading">International transfer of this report</legend>
+            <p id="feedback-transfer-description" data-i18n="feedback.transferDescription"></p>
+            <p><a id="feedback-transfer-notice" href="/feedback-privacy#en" data-i18n="feedback.privacyLink" target="_blank" rel="noopener noreferrer">Feedback privacy notice</a></p>
+            <label>
+              <input type="checkbox" id="feedback-transfer-consent" aria-describedby="feedback-transfer-description" />
+              <span data-i18n="feedback.transferConsent"></span>
+            </label>
+            <label>
+              <input type="checkbox" id="feedback-adult-declared" />
+              <span data-i18n="feedback.adultDeclared"></span>
+            </label>
+          </fieldset>
           <div id="feedback-actions" class="feedback-submit-row">
             <button type="submit" class="btn btn-lg btn-primary" id="feedback-send" disabled data-i18n="feedback.send">Send report</button>
             <button type="button" class="btn btn-secondary" id="feedback-new-attempt" hidden data-i18n="feedback.newAttempt">Unlock draft for a new report</button>

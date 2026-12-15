@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { parse } from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { INSTITUTIONAL_CONTACT } from './src/institutional/contact';
 
 const apiPort = process.env.ARCANE_API_PORT ?? '8000';
 
@@ -28,14 +29,23 @@ export default defineConfig(async ({ command, mode }) => {
   const env = loadEnv(mode, process.cwd());
   const webOrigin = env.VITE_WEB_ORIGIN;
   const authOrigin = env.VITE_SUPABASE_URL;
-  const feedback = env.VITE_WEB_FEEDBACK_EMAIL;
   const turnstileOrigin = env.VITE_TURNSTILE_SITE_KEY ? ' https://challenges.cloudflare.com' : '';
   if (web && (!/^https:\/\/(?:[a-z0-9-]+\.)+pages\.dev$/.test(webOrigin ?? '')
     || !/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(authOrigin ?? '')
-    || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '')
-    || (feedback && !/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(feedback)))) {
-    throw new Error('Web build requires a Pages origin, Supabase project URL and publishable key. Check the feedback email if set.');
+    || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ''))) {
+    throw new Error('Web build requires a Pages origin, Supabase project URL and publishable key.');
   }
+
+  const version = async (name: string) => {
+    const html = await readFile(new URL(`./${name}.html`, import.meta.url), 'utf8');
+    const body = html.match(/<main[^>]*>([\s\S]+)<\/main>/)?.[1];
+    if (!body) throw new Error(`Missing institutional document body: ${name}`);
+    return createHash('sha256')
+      .update(body.replace(/\r\n/g, '\n').replaceAll('__ARCANE_INSTITUTIONAL_CONTACT__', INSTITUTIONAL_CONTACT))
+      .digest('hex');
+  };
+  const [termsVersion, privacyVersion, feedbackNoticeVersion] = web
+    ? await Promise.all(['terms', 'privacy', 'feedback-privacy'].map(version)) : ['', '', ''];
 
   const favicons = await Promise.all(faviconFiles.map(async icon => {
     if (!web || command !== 'build') return { ...icon, href: `/${icon.file}` };
@@ -49,10 +59,11 @@ export default defineConfig(async ({ command, mode }) => {
   ).join('\n    ');
 
   return {
+  define: { 'import.meta.env.VITE_ARCANE_TERMS_VERSION': JSON.stringify(termsVersion) },
   build: web ? {
     // The public CSP serves fonts only from this origin, including small font subsets.
     assetsInlineLimit: (file) => /\.woff2?$/i.test(file) ? false : undefined,
-    rollupOptions: { input: ['index.html', 'about.html', 'feedback.html', 'feedback-privacy.html', 'credits.html', 'licenses/index.html'] },
+    rollupOptions: { input: ['index.html', 'about.html', 'feedback.html', 'feedback-privacy.html', 'terms.html', 'privacy.html', 'credits.html', 'licenses/index.html'] },
   } : qa ? {
     outDir: 'dist-qa',
     rollupOptions: { input: ['index.html', 'qa/index.html'] },
@@ -67,10 +78,13 @@ export default defineConfig(async ({ command, mode }) => {
         ['og:image', `${webOrigin}/arcane-poker-share.png`],
         ['og:image:alt', 'Portal do Véu de Arcane Poker'],
       ].map(([key, value]) => `<meta property="${key}" content="${value}" />`).join('\n    ');
-      return html
-        .replace('<!-- ARCANE_WEB_META -->', metadata)
-        .replace('<!-- ARCANE_LEGACY_FEEDBACK_LINK -->', feedback
-          ? `<p><a href="mailto:${feedback}" data-i18n="about.feedbackLink">Send feedback by email</a></p>` : '');
+      return html.replace('<!-- ARCANE_WEB_META -->', metadata)
+        .replace('<!-- ARCANE_INSTITUTIONAL_NOSCRIPT -->',
+          '<noscript><p><a href="/terms#rating-pt-BR">Autoclassificação da demonstração: 10 anos</a></p><p><a href="/terms">Termos de Uso / Terms of Use / Términos de Uso</a> · <a href="/privacy">Política de Privacidade / Privacy Policy / Política de Privacidad</a></p></noscript>')
+        .replace('__ARCANE_TERMS_VERSION__', termsVersion)
+        .replace('__ARCANE_PRIVACY_VERSION__', privacyVersion)
+        .replace('__ARCANE_FEEDBACK_NOTICE_VERSION__', feedbackNoticeVersion)
+        .replaceAll('__ARCANE_INSTITUTIONAL_CONTACT__', INSTITUTIONAL_CONTACT);
     },
     async generateBundle() {
       const [rootLicense, approvedLicense] = await Promise.all([

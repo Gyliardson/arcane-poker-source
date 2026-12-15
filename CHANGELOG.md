@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1]
+
+### Fixed
+
+- About uses the official institutional address with and without JavaScript.
+- The web edition asks players to declare that they are 18 or older before accepting the versioned Terms. The Terms and separate Privacy Policy are available in Portuguese, English and Spanish.
+- Feedback uses a distinct consent step for international transfer when qualified for opening. Intake starts closed, reports expire after 180 days and optional contact stays disabled.
+
+### Changed
+
+- Journeys offer optional challenges with fixed bonuses and no Shard stake. In-progress contracts retain their duel and promised net reward, and previously paid stakes are restored when the save is updated.
+- The web demo shows its provisional Brazilian age rating. The Terms retain the adult-only access policy.
+- The versioned feedback consent and linked notice explain global edge processing, the US hosting region, and provider support operations in Portuguese, English and Spanish.
+- The hosted feedback form has a separate production switch. Submissions and the optional contact field remain closed by default.
+
 ## [0.6.0]
 
 ### Added
