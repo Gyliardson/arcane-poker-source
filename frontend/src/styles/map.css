@@ -810,3 +810,68 @@
 .speed-reduced .map-edge {
   transition: none !important;
 }
+
+/* Domain cartography and atmospheric motes */
+.map-art-compass-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mapCompassDrift calc(8.2s * var(--anim-atmosphere-scale)) ease-in-out infinite;
+}
+.map-art-astrolabe-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mapAstrolabeTurn calc(48s * var(--anim-atmosphere-scale)) linear infinite;
+}
+.map-art-monolith-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mapMonolithDrift calc(6.4s * var(--anim-atmosphere-scale)) ease-in-out infinite;
+}
+.map-art-guardian-aura {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mapGuardianBreath calc(5.2s * var(--anim-atmosphere-scale)) ease-in-out infinite;
+}
+.map-atmosphere-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+.map-atmosphere-mote {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--map-mote-color, #4be3a0);
+  opacity: 0.28;
+  animation: mapMoteFloat calc(7.4s * var(--anim-atmosphere-scale)) ease-in-out infinite;
+}
+.map-atmosphere-mote:nth-child(even) {
+  animation-duration: calc(9.2s * var(--anim-atmosphere-scale));
+  animation-delay: -3.1s;
+}
+@keyframes mapCompassDrift {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(3.5deg); }
+}
+@keyframes mapAstrolabeTurn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes mapGuardianBreath {
+  0%, 100% { opacity: 0.72; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes mapMoteFloat {
+  0%, 100% { transform: translate(0, 0); opacity: 0.14; }
+  50% { transform: translate(8px, -16px); opacity: 0.54; }
+}
+@keyframes mapMonolithDrift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4.5px); }
+}
+
+.arcane-map-canvas.theme-amber { --map-mote-color: #f0be59; }
+.arcane-map-canvas.theme-amethyst { --map-mote-color: #d88be8; }

@@ -114,9 +114,11 @@
   --anim-close: 185ms;
   --anim-light: 340ms;
   --anim-banner: 360ms;
+  --anim-atmosphere-scale: 1;
 }
 
 .speed-fast {
+  --anim-atmosphere-scale: 0.62;
   --anim-fast: 75ms;
   --anim-dur: 130ms;
   --anim-deal: 185ms;

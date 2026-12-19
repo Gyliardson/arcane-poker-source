@@ -6,12 +6,12 @@ import { AmbientParticles } from './AmbientParticles';
 import { ChevronsRightIcon, CodexIcon, LabChartIcon, SettingsIcon } from './ArcaneIcons';
 import { PortalGateArt } from './menu/PortalGateArt';
 import type { PortalKind } from './menu/PortalGateArt';
-import { DemoRating } from '../institutional/InstitutionalLinks';
 
 interface Props {
   bootstrap: BootstrapDTO;
   journeyOverview: JourneyOverviewDTO | null;
   busy: boolean;
+  recommendChronicles?: boolean;
   animationSpeed?: 'normal' | 'fast' | 'reduced';
   onPlayExpedition: (forceNew?: boolean) => void;
   onPlayChronicle: () => void;
@@ -31,6 +31,7 @@ const PORTAL_ORDER: ReadonlyArray<{ id: PortalKind; role: 'left' | 'center' | 'r
 export const MainMenu: React.FC<Props> = ({
   bootstrap,
   journeyOverview,
+  recommendChronicles = false,
   busy,
   animationSpeed = 'normal',
   onPlayExpedition,
@@ -41,7 +42,7 @@ export const MainMenu: React.FC<Props> = ({
   onOpenDevHub,
   onOpenAccount,
 }) => {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const rootRef = useRef<HTMLDivElement>(null);
   const [focusedMode, setFocusedMode] = useState<PortalKind | null>(null);
   const [launching, setLaunching] = useState<PortalKind | null>(null);
@@ -160,7 +161,8 @@ export const MainMenu: React.FC<Props> = ({
     },
     chronicle: {
       title: activeChron ? t('portal.resumeChronicle') : t('portal.chronicles'),
-      kicker: activeChron ? t('portal.chronicleActive') : t('portal.chronicleTag'),
+      kicker: activeChron ? t('portal.chronicleActive')
+        : t(recommendChronicles ? 'onboarding.recommended' : 'portal.chronicleTag'),
       blurb: t('portal.chronicleBlurb'),
       testId: 'btn-play-chronicle',
       onSelect: onPlayChronicle,
@@ -360,7 +362,6 @@ export const MainMenu: React.FC<Props> = ({
               </>
             )}
           </div>}
-          {import.meta.env.VITE_ARCANE_TERMS_VERSION && <DemoRating locale={locale === 'en-XA' ? 'en' : locale} />}
         </footer>
       </div>
 

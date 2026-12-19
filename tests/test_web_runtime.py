@@ -130,6 +130,23 @@ def postgres():
                           " arcane_runtime, supabase_auth_admin, service_role, authenticated, anon")
 
 
+def test_hosted_onboarding_follows_the_runtime_flag(web, monkeypatch):
+    _, _, start, _ = web
+    monkeypatch.delenv("ARCANE_CHRONICLES_ONBOARDING", raising=False)
+    with start() as client:
+        assert client.get("/api/bootstrap").json()["chronicles_onboarding"] is True
+        assert client.get("/api/rules/reference").status_code == 200
+        assert client.post("/api/chronicles/practice", json={"version": 1, "history": []},
+                           headers={"Origin": ORIGIN}).status_code == 200
+
+    monkeypatch.setenv("ARCANE_CHRONICLES_ONBOARDING", "0")
+    with start() as client:
+        assert client.get("/api/bootstrap").json()["chronicles_onboarding"] is False
+        assert client.get("/api/rules/reference").status_code == 200
+        assert client.post("/api/chronicles/practice", json={"version": 1, "history": []},
+                           headers={"Origin": ORIGIN}).status_code == 404
+
+
 def feedback_report(**overrides):
     return {"submission_id": str(uuid4()), "category": "bug", "title": "Café",
             "message": "A synthetic report.", "locale": "pt-BR", **overrides}
@@ -250,8 +267,7 @@ def test_consent_required_before_feedback_storage_and_replay_retains_evidence(fe
     monkeypatch.setenv("ARCANE_FEEDBACK_APPROVED_TRANSFER_VERSION", TRANSFER_CONSENT_VERSION)
     monkeypatch.setenv("ARCANE_FEEDBACK_CONTACT_ENABLED", "1")
     old = feedback_report()
-    report = {**old, "transfer_version": TRANSFER_CONSENT_VERSION,
-              "transfer_consent": True, "adult_declared": True}
+    report = {**old, "transfer_version": TRANSFER_CONSENT_VERSION, "transfer_consent": True}
     with start() as client:
         assert client.get("/api/ready").status_code == 200
         assert client.get("/api/feedback/status").status_code == 404
@@ -263,14 +279,21 @@ def test_consent_required_before_feedback_storage_and_replay_retains_evidence(fe
             assert post_feedback(client, auth, invalid).status_code == 422
         assert admin.execute("select count(*) from arcane_private.feedback_submission").fetchone() == (0,)
     with start() as client:
+        assert client.get("/api/feedback/status", params={
+            "transfer": TRANSFER_CONSENT_VERSION, "capabilities": "1",
+        }).json() == {
+            "contact_enabled": False, "transfer_version": TRANSFER_CONSENT_VERSION,
+            "adult_declaration_required": False,
+        }
         original = post_feedback(client, auth, report)
         assert original.status_code == 201
         evidence = "select transfer_consent_version, created_at from arcane_private.feedback_submission"
         row = admin.execute(evidence).fetchone()
         assert row[0] == TRANSFER_CONSENT_VERSION
-        replay = post_feedback(client, auth, report)
+        replay = post_feedback(client, auth, {**report, "adult_declared": True})
         assert replay.status_code == 200 and replay.json() == original.json()
         assert admin.execute(evidence).fetchall() == [row]
+        assert admin.execute("select accepted from arcane_private.feedback_daily_budget").fetchone() == (1,)
         assert client.post("/api/account/delete", headers={**auth, "Origin": ORIGIN}).status_code == 204
         assert not admin.execute("select 1 from arcane_private.feedback_submission where owner_id=%s", (owner,)).fetchone()
 
@@ -476,11 +499,15 @@ def test_feedback_daily_purge_is_bounded_and_reports_locked_rows(feedback_web):
 
         admin.execute(triage.read_text(encoding="utf-8"))
         with psycopg.connect(os.environ["ARCANE_TEST_PG_ADMIN"], autocommit=True, row_factory=dict_row) as reader:
-            recent = read_reports(reader, category="opinion")
-            assert len(recent) == 1 and "message" not in recent[0]
-            assert read_reports(reader, category="bug") == []
-            detail = read_reports(reader, receipt=recent[0]["receipt_id"])
-            assert detail["message"] == "fixture" and "contact_email" not in detail and "owner_id" not in detail
+            if reader.pgconn.ssl_in_use:
+                recent = read_reports(reader, category="opinion")
+                assert len(recent) == 1 and "message" not in recent[0]
+                assert read_reports(reader, category="bug") == []
+                detail = read_reports(reader, receipt=recent[0]["receipt_id"])
+                assert detail["message"] == "fixture" and "contact_email" not in detail and "owner_id" not in detail
+            else:
+                with pytest.raises(ValueError, match="backend did not confirm TLS"):
+                    read_reports(reader, category="opinion")
     with admin.transaction():
         admin.execute("set local role arcane_feedback_triage")
         assert admin.execute("select category, contact_email from arcane_private.feedback_triage").fetchall() == [

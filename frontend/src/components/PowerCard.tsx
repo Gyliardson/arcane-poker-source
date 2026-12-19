@@ -26,6 +26,8 @@ interface Props {
   showRulesDetail?: boolean;
   onClick?: () => void;
   testId?: string;
+  instructionHighlight?: boolean;
+  instructionDescription?: string;
 }
 
 function summarizePhaseRange(t: Translate, validPhases: string[], phaseOrder?: PhaseOrderItemDTO[]): string | null {
@@ -56,6 +58,8 @@ export const PowerCard: React.FC<Props> = ({
   showRulesDetail = false,
   onClick,
   testId,
+  instructionHighlight,
+  instructionDescription,
 }) => {
   const { t, locale } = useI18n();
   const name = powerName(t, power);
@@ -121,6 +125,8 @@ export const PowerCard: React.FC<Props> = ({
       onClick={interactive ? onClick : undefined}
       disabled={interactive ? disabled || Boolean(availability && !isAvailable) : undefined}
       data-testid={testId}
+      data-instruction-highlight={instructionHighlight || undefined}
+      aria-describedby={instructionDescription}
       title={detailTooltip}
     >
       {badgeText && <span className={`role-badge ${badgeClass || ''}`}>{badgeText}</span>}

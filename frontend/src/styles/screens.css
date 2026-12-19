@@ -319,26 +319,6 @@
   overflow: hidden;
 }
 
-/* Ambient Pixel Arcane Candle (1:1 36x104, only shown when left margin has space so never clipped) */
-.ambient-candle-sprite {
-  position: fixed;
-  left: 6px;
-  top: 44%;
-  transform: translateY(-50%);
-  width: 36px;
-  height: 104px;
-  pointer-events: none;
-  z-index: 4;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
-
-@media (max-width: 1340px) {
-  .ambient-candle-sprite {
-    display: none;
-  }
-}
-
 /* Main Duel Felt Arena wrapped in 9-Slice Chamfered Cast-Brass Frame */
 .poker-arena {
   position: relative;
@@ -4932,4 +4912,88 @@
 
 .guardian-insignia-rules p {
   margin: 6px 0 0;
+}
+
+/* Optical current and crystal refraction */
+.arcana-conduit-tray {
+  position: relative;
+  overflow: hidden;
+}
+.arcana-conduit-tray::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(91, 214, 255, 0) 24%,
+    rgba(130, 232, 255, 0.24) 48%,
+    rgba(255, 240, 196, 0.28) 52%,
+    rgba(91, 214, 255, 0) 76%,
+    transparent 100%
+  );
+  transform: translateX(-110%);
+  animation: arcanaOpticalCurrent calc(4.8s * var(--anim-atmosphere-scale)) ease-in-out infinite;
+  z-index: 0;
+}
+/* Keep the optical pass behind the readouts and the causal delta on its own anchor. */
+.arcana-conduit-tray > :not(.arcana-delta-float) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Crystal refraction keeps the sprite at its native size. */
+.arcana-crystals .arcana-socket.charged {
+  animation: arcanaCrystalGleam calc(4.8s * var(--anim-atmosphere-scale)) ease-in-out infinite;
+}
+.arcana-crystals .arcana-socket.charged:nth-child(2) { animation-delay: 0.24s; }
+.arcana-crystals .arcana-socket.charged:nth-child(3) { animation-delay: 0.48s; }
+.arcana-crystals .arcana-socket.charged:nth-child(4) { animation-delay: 0.72s; }
+.arcana-crystals .arcana-socket.charged:nth-child(5) { animation-delay: 0.96s; }
+.arena-sigil-img {
+  animation: arenaSigilBreath calc(8.4s * var(--anim-atmosphere-scale)) ease-in-out infinite;
+}
+.power-card.interactive:not(:disabled):hover .power-medallion-socket {
+  box-shadow: 0 0 12px rgba(240, 207, 123, 0.44);
+}
+.power-card.focus-empowered .cost-crystal.discounted {
+  animation: focusedCostGlow calc(3.2s * var(--anim-atmosphere-scale)) ease-in-out infinite;
+}
+@keyframes arcanaOpticalCurrent {
+  0%, 58% { transform: translateX(-110%); opacity: 0; }
+  66% { opacity: 1; }
+  88% { opacity: 0.9; }
+  100% { transform: translateX(115%); opacity: 0; }
+}
+@keyframes arcanaCrystalGleam {
+  0%, 62%, 100% {
+    filter: drop-shadow(0 0 6px rgba(91, 214, 255, 0.55)) brightness(1);
+  }
+  74% {
+    filter: drop-shadow(0 0 11px rgba(154, 236, 255, 0.92)) brightness(1.24);
+  }
+  84% {
+    filter: drop-shadow(0 0 6px rgba(91, 214, 255, 0.58)) brightness(1.02);
+  }
+}
+@keyframes arenaSigilBreath {
+  0%, 100% { opacity: 0.36; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.5; transform: translate(-50%, -50%) scale(1.018); }
+}
+@keyframes focusedCostGlow {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 3px rgba(240, 207, 123, 0.35)); }
+  50% { filter: brightness(1.18) drop-shadow(0 0 8px rgba(255, 234, 166, 0.72)); }
+}
+
+/* Top bar tactile response */
+.topbar-meta-chip,
+.topbar-btn {
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+.topbar-meta-chip:hover,
+.topbar-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(240, 207, 123, 0.72);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }

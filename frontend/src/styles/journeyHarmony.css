@@ -272,7 +272,7 @@
   border-color: rgba(201, 159, 73, 0.36);
   box-shadow: 0 5px 12px rgba(0, 0, 0, 0.36);
 }
-.vh-prep-workbench .journey-slot-card:hover:not(:disabled) {
+.vh-prep-workbench .journey-slot-card:hover:not(:disabled, .selected, [data-arrange-state="source"]) {
   border-color: var(--gold-bright);
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(246, 222, 151, 0.28);
 }
@@ -2049,13 +2049,25 @@
   background-color: #13111a;
   border: 1.5px solid rgba(201, 159, 73, 0.44);
   box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.12), 0 12px 26px rgba(0, 0, 0, 0.5);
-  transition: transform var(--anim-fast) ease, border-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease;
+  transition: border-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease;
+  /* Preserve the staggered fade while keeping the pedestal anchored in the felt. */
+  transform: none !important;
 }
 
 .vh-spoil-card:hover {
-  transform: translateY(-2px);
   border-color: var(--gold-bright);
-  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.2), 0 16px 32px rgba(0, 0, 0, 0.62);
+  box-shadow: inset 0 0 26px rgba(240, 207, 123, 0.16), 0 0 0 1px rgba(240, 207, 123, 0.56);
+  transition: box-shadow 220ms ease;
+}
+
+.vh-spoil-card:hover .vh-spoil-pedestal {
+  filter: brightness(1.16);
+  transition: filter 220ms ease;
+}
+
+.vh-forge-branch-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transition: filter 180ms ease;
 }
 
 .vh-spoil-card .rpc-badge-row {

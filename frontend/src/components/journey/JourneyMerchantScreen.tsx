@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { JourneyArtifactSpec, JourneyMerchantOffer, JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
 import { merchantOfferText } from './journeyContent';
 import { useI18n } from '../../i18n';
@@ -13,7 +13,7 @@ import {
 } from '../ArcaneIcons';
 import { ArtifactSigil } from '../ArtifactSigil';
 import { PowerSigil } from '../PowerSigil';
-import { MerchantPortraitArt } from './ChamberScenography';
+import { MerchantPortraitArt, MerchantWaxSeal } from './ChamberScenography';
 
 const CATEGORY_PILL: Record<string, string> = {
   information: 'cyan',
@@ -62,6 +62,11 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
   const { t, formatNumber } = useI18n();
   const merchant = session.merchant!;
   const build = session.build!;
+  const purchasedCount = merchant.offers.filter(offer => offer.purchased).length;
+  const [receipts, setReceipts] = useState({ count: purchasedCount, pulse: 0 });
+  if (purchasedCount !== receipts.count) {
+    setReceipts({ count: purchasedCount, pulse: receipts.pulse + Number(purchasedCount > receipts.count) });
+  }
   const canSellPowers = build.power_collection.length > 6;
 
   const powerOffers = merchant.offers.filter((o) => o.kind === 'power');
@@ -131,6 +136,9 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
               <h1 className="journey-title">{t('journey.merchant.title')}</h1>
               <div className="merchant-purse-strip tabular-nums">
                 <span className="merchant-purse-pill">
+                  {receipts.pulse > 0 && (
+                    <span key={receipts.pulse} className="merchant-purse-pulse" aria-hidden="true" />
+                  )}
                   <FragmentShardIcon size={14} />
                   <span>{t('journey.merchant.balance')}</span>
                   <strong>{t('journey.shards', { count: build.fragments })}</strong>
@@ -224,6 +232,7 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
                             </div>
                           </div>
                           {renderPriceAndBuy(offer, false)}
+                          {offer.purchased && <MerchantWaxSeal onParchment={false} label={t('journey.merchant.waxSeal')} />}
                         </article>
                       );
                     })}
@@ -259,6 +268,7 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
                           </div>
                           <p className="vh-merch-item-desc">{merchantOfferText(t, offer, powersMap, 'detail', session.catalogs)}</p>
                           {renderPriceAndBuy(offer, false)}
+                          {offer.purchased && <MerchantWaxSeal onParchment={false} label={t('journey.merchant.waxSeal')} />}
                         </article>
                       );
                     })}
@@ -302,6 +312,7 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
                       </div>
                       <p className="vh-merch-ledger-desc">{merchantOfferText(t, offer, powersMap, 'detail', session.catalogs)}</p>
                       {renderPriceAndBuy(offer, true)}
+                      {offer.purchased && <MerchantWaxSeal onParchment={true} label={t('journey.merchant.waxSeal')} />}
                     </article>
                   );
                 })}

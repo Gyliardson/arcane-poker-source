@@ -1,0 +1,446 @@
+/* Visual & Didactic Codex Rules Guide — Harmonized with Pixel Arcano Clean */
+
+.vc-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vc-subcopy {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.vc-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.vc-subcard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 159, 73, 0.28);
+  background: linear-gradient(175deg, rgba(16, 40, 35, 0.72) 0%, rgba(11, 16, 26, 0.86) 100%);
+}
+
+.vc-ranks-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.vc-rank-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 34px;
+  padding: 0 5px;
+  border-radius: 3px;
+  border: 1px solid var(--card-border);
+  background: linear-gradient(180deg, var(--card-ivory) 0%, var(--card-parchment) 100%);
+  color: var(--card-ink);
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  font-weight: 800;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+.vc-rank-chip.is-ace {
+  border-color: var(--gold-bright);
+  color: var(--card-crimson);
+  box-shadow: 0 0 0 1px var(--gold-bright), 0 3px 10px rgba(240, 207, 123, 0.34);
+}
+
+.vc-rail-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold-bright);
+}
+
+.vc-rail-arrow {
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(201, 159, 73, 0.28) 0%, var(--gold-bright) 100%);
+}
+
+.vc-suits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vc-suit-pill {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 159, 73, 0.34);
+  background: rgba(10, 15, 25, 0.82);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.vc-suit-medallion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 3px;
+  border: 1px solid var(--card-border);
+  background: linear-gradient(180deg, var(--card-ivory) 0%, var(--card-parchment) 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+
+.vc-suit-name {
+  text-transform: capitalize;
+}
+
+.vc-suit-pill.is-red {
+  border-color: rgba(219, 58, 69, 0.4);
+}
+
+.vc-suits-note {
+  margin: 0;
+  padding: 7px 10px;
+  border-left: 2px solid var(--gold-primary);
+  background: rgba(201, 159, 73, 0.08);
+  color: var(--gold-spec);
+  font-size: 0.8rem;
+  line-height: 1.38;
+}
+
+/* 2+3 Visual Table Diagram */
+.vc-table-diagram {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 18px;
+  padding: 14px 16px 20px;
+  border-radius: 5px;
+  border: 1px solid rgba(201, 159, 73, 0.36);
+  background-color: var(--felt-mid);
+  background-image:
+    radial-gradient(ellipse at 50% 44%, rgba(28, 102, 82, 0.46) 0%, rgba(8, 30, 24, 0.92) 100%),
+    url('../../assets/pixel/textures/felt-tile.png');
+  background-size: 100% 100%, 128px 128px;
+}
+
+.vc-diagram-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.vc-diagram-label {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.vc-diagram-plus {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
+
+.vc-card-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.vc-diagram-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(75, 227, 160, 0.38);
+  background: rgba(14, 52, 40, 0.52);
+  color: #dffef0;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+/* 10 Poker Hands Ladder */
+.vc-hands-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vc-order-toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vc-tie-copy {
+  color: var(--text-muted);
+}
+
+.vc-forming-legend {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--gold-bright);
+}
+
+.vc-hands-list {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vc-hand-row {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 10px 14px;
+  border-radius: 5px;
+  border: 1px solid rgba(201, 159, 73, 0.28);
+  background: linear-gradient(170deg, rgba(16, 36, 33, 0.74) 0%, rgba(11, 15, 25, 0.9) 100%);
+}
+
+.vc-hand-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.vc-hand-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vc-hand-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(201, 159, 73, 0.5);
+  background: rgba(24, 18, 8, 0.82);
+  color: var(--gold-bright);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.vc-hand-name {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--gold-spec);
+}
+
+.vc-hand-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.38;
+  color: var(--text-soft);
+}
+
+.vc-strength-meter {
+  display: inline-flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.vc-strength-pip {
+  width: 12px;
+  height: 4px;
+  border-radius: 1px;
+  background: rgba(167, 177, 202, 0.2);
+}
+
+.vc-strength-pip.is-lit {
+  background: linear-gradient(90deg, var(--gold-primary) 0%, var(--gold-spec) 100%);
+}
+
+.vc-hand-cards {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+
+/* Interactive Comparison Lab */
+.vc-cmp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vc-cmp-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 5px;
+  border: 1px solid rgba(201, 159, 73, 0.34);
+  background: linear-gradient(175deg, rgba(14, 42, 36, 0.72) 0%, rgba(10, 15, 24, 0.92) 100%);
+}
+
+.vc-cmp-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(201, 159, 73, 0.22);
+}
+
+.vc-cmp-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vc-cmp-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 159, 73, 0.24);
+  background: rgba(9, 14, 22, 0.62);
+}
+
+.vc-cmp-side.is-win {
+  border-color: rgba(75, 227, 160, 0.52);
+  background: rgba(12, 46, 36, 0.44);
+}
+
+.vc-cmp-side-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.vc-cmp-side-head strong {
+  font-size: 0.84rem;
+  color: var(--text-main);
+}
+
+.vc-outcome-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.vc-outcome-badge.is-win {
+  border: 1px solid rgba(75, 227, 160, 0.6);
+  background: rgba(14, 66, 48, 0.82);
+  color: #b8f9db;
+}
+
+.vc-outcome-badge.is-lose {
+  border: 1px solid rgba(235, 76, 104, 0.48);
+  background: rgba(78, 18, 34, 0.72);
+  color: #fec4ce;
+}
+
+.vc-cmp-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--gold-bright);
+  background: rgba(12, 18, 28, 0.74);
+  color: var(--text-main);
+  font-size: 0.84rem;
+  line-height: 1.42;
+}
+
+/* Combat Economy Reference Grid */
+.vc-eco-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vc-eco-card {
+  padding: 11px 13px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 159, 73, 0.28);
+  background: linear-gradient(175deg, rgba(16, 36, 33, 0.7) 0%, rgba(11, 15, 25, 0.88) 100%);
+}
+
+.vc-eco-card h4 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.vc-eco-card p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--text-soft);
+}
+
+@media (max-width: 820px) {
+  .vc-split-grid,
+  .vc-cmp-sides,
+  .vc-eco-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vc-hand-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vc-hand-cards {
+    flex-wrap: wrap;
+  }
+}

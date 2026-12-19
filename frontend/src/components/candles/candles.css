@@ -1,0 +1,168 @@
+.vh-threshold-screen {
+  position: relative;
+}
+.vh-threshold-panel {
+  position: relative;
+  overflow: visible;
+}
+.vh-threshold-crest {
+  position: relative;
+  overflow: visible;
+}
+.vh-threshold-crest:has(.threshold-candle)::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  width: 170px;
+  height: 150px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(
+    --threshold-halo,
+    radial-gradient(circle, rgba(164, 102, 255, 0.24) 0%, rgba(114, 198, 255, 0.1) 42%, transparent 72%)
+  );
+  opacity: 0.84;
+  pointer-events: none;
+  z-index: 0;
+  animation: thresholdAura calc(4.4s * var(--anim-atmosphere-scale)) ease-in-out infinite;
+}
+.threshold-candle {
+  position: relative;
+  width: 36px;
+  height: 104px;
+  display: inline-block;
+  z-index: 2;
+}
+.threshold-candle > img {
+  position: absolute;
+  inset: 0;
+  width: 36px;
+  height: 104px;
+  clip-path: inset(29px 0 0 0);
+  pointer-events: none;
+}
+.threshold-candle-svg {
+  position: absolute;
+  inset: 0;
+  width: 36px;
+  height: 104px;
+  overflow: visible;
+  pointer-events: none;
+}
+@keyframes thresholdAura {
+  0%, 100% { opacity: 0.68; transform: translate(-50%, -50%) scale(0.96); }
+  43% { opacity: 0.96; transform: translate(-50%, -50%) scale(1.05); }
+  76% { opacity: 0.76; transform: translate(-50%, -50%) scale(0.99); }
+}
+
+.vh-threshold-crest:has(.threshold-candle[data-reduced-motion="true"])::before {
+  animation: none;
+}
+
+.table-candles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 22;
+}
+.table-candle-unit {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transition: opacity 280ms ease;
+}
+/* The approved vertical offset clears the priority divider and Arcana bar. */
+.table-candle-unit.owner-opponent {
+  left: 10px;
+  top: 41.5%;
+  transform: translateY(-50%);
+}
+.table-candle-unit.owner-player {
+  right: 10px;
+  top: 41.5%;
+  transform: translateY(-50%);
+}
+@media (max-width: 1280px) {
+  .table-candle-unit.owner-opponent {
+    left: 4px;
+    transform: translateY(-50%) scale(0.86);
+    transform-origin: left center;
+  }
+  .table-candle-unit.owner-player {
+    right: 4px;
+    transform: translateY(-50%) scale(0.86);
+    transform-origin: right center;
+  }
+}
+@media (max-width: 1120px) {
+  .table-candle-unit.owner-opponent {
+    transform: translateY(-50%) scale(0.76);
+  }
+  .table-candle-unit.owner-player {
+    transform: translateY(-50%) scale(0.76);
+  }
+}
+.table-candle-unit.candle-idle {
+  opacity: 0.74;
+}
+.table-candle-sconce {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.table-candle-svg {
+  overflow: visible;
+  display: block;
+}
+.table-candle-glow {
+  position: absolute;
+  left: 50%;
+  width: 78px;
+  height: 78px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+/* Engraved Cast-Brass Base Nameplate (matching DUEL BO5 / Hand 2+3 tabletop plaques) */
+.table-candle-plaque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 50px;
+  padding: 2px 7px 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(22, 18, 30, 0.9) 0%, rgba(12, 10, 18, 0.94) 100%);
+  border: 1px solid rgba(201, 159, 73, 0.56);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 194, 0.24), 0 4px 10px rgba(0, 0, 0, 0.62);
+  transition: border-color 260ms ease;
+}
+.table-candle-owner {
+  font-family: var(--font-display, serif);
+  font-size: 0.54rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(240, 207, 123, 0.85);
+  line-height: 1.1;
+}
+.table-candle-time {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--table-candle-time-color, #fff3c4);
+  line-height: 1.15;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+
+/* At phone widths the field occupies the flank gutters. Move the ornaments into the frame. */
+@media (max-width: 640px) {
+  .table-candle-unit.owner-opponent { left: 2px; transform: translateY(-50%) scale(0.41); }
+  .table-candle-unit.owner-player { right: 2px; transform: translateY(-50%) scale(0.41); }
+}

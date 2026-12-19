@@ -163,6 +163,46 @@ test('bootstrap retries stop after five waits or when the request aborts', async
   assert.equal(fetch.mock.callCount(), 7);
 });
 
+test('bootstrap progress reports a detected startup during the existing wait and preserves the final response', async (t) => {
+  let resume;
+  const waits = [];
+  mockScheduler(t, delay => {
+    waits.push(delay);
+    return new Promise(resolve => { resume = resolve; });
+  });
+  const originFetch = t.mock.method(globalThis, 'fetch', async () =>
+    originFetch.mock.callCount() === 0
+      ? new Response('<html>Starting</html>', { headers: { 'Content-Type': 'text/html' } })
+      : Response.json({ error: 'server_busy' }, { status: 429, headers: { 'Retry-After': '12' } }));
+  const request = new Request(`${origin}/api/bootstrap`, { headers: { Accept: 'application/x-ndjson' } });
+  const response = await onRequest({ request, env });
+  assert.match(response.headers.get('Content-Type'), /^application\/x-ndjson/);
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  assert.deepEqual(JSON.parse((await reader.read()).value), { state: 'server_boot' });
+  assert.equal(originFetch.mock.callCount(), 1);
+  resume();
+  const final = JSON.parse((await reader.read()).value);
+  assert.equal(final.status, 429);
+  assert.equal(new Headers(final.headers).get('Retry-After'), '12');
+  assert.deepEqual(JSON.parse(final.body), { error: 'server_busy' });
+  assert.equal((await reader.read()).done, true);
+  assert.deepEqual(waits, [2_000]);
+  assert.equal(originFetch.mock.callCount(), 2);
+});
+
+test('opted-in bootstrap still returns plain JSON for a warm or immediately failed request', async (t) => {
+  const originFetch = t.mock.method(globalThis, 'fetch', async () =>
+    originFetch.mock.callCount() === 0 ? Response.json({ account: 'visitor' }) : Response.json({ detail: 'Denied' }, { status: 403 }));
+  const request = new Request(`${origin}/api/bootstrap`, { headers: { Accept: 'application/x-ndjson' } });
+  for (const [status, body] of [[200, { account: 'visitor' }], [403, { detail: 'Denied' }]]) {
+    const response = await onRequest({ request, env });
+    assert.equal(response.status, status);
+    assert.match(response.headers.get('Content-Type'), /^application\/json/);
+    assert.deepEqual(await response.json(), body);
+  }
+  assert.equal(originFetch.mock.callCount(), 2);
+});
+
 test('only bootstrap retries an origin transport failure', async (t) => {
   let calls = 0;
   const waits = [];

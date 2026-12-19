@@ -10,7 +10,7 @@ from arcane_poker.engine.duel_rules import (
     ConcentrateMode, P02_ARCANA_RECOVERY, P02_CONCENTRATE_MODE, P02_HAND_LIMIT, P02_WINS_TO_FINISH,
 )
 from arcane_poker.lab.power_catalog import (
-    DISSIPACAO, GRIMOIRE_PILOTS, GRIMOIRE_VERSIONS, GRIMOIRE_V1_CONTROL, INVESTIDA, MARCA, OPENING_POWERS,
+    DISSIPACAO, GRIMOIRE_CONDITION, GRIMOIRE_PILOTS, GRIMOIRE_VERSIONS, GRIMOIRE_V1_CONTROL, INVESTIDA, MARCA, OPENING_POWERS,
     P03_2A_VERSION, PACTO, TRANSPOSICAO, power_condition,
 )
 
@@ -355,6 +355,11 @@ def resolve_power_condition(condition: str) -> LabRuleConfig:
     version = GRIMOIRE_VERSIONS.get(condition)
     min_hands = 2 if version in ("lab-p03:1", "lab-p03:2", "lab-p03:3", "lab-p03:4") else 1
     return replace(base, name=name, short_label=name, power_condition=condition, adaptation_min_hands=min_hands)
+
+
+def resolve_journey_duel_rules(*, precise_transmutation: bool = True) -> LabRuleConfig:
+    return replace(resolve_power_condition(GRIMOIRE_CONDITION),
+                   transmutacao_precisa_scry_pilot=precise_transmutation)
 
 
 _LEGACY_PHASE_INDEX = {

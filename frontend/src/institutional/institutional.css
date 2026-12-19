@@ -2115,3 +2115,320 @@
     justify-content: center;
   }
 }
+
+/* ============================================================================
+ * Mesa do Pacto — Approved Institutional Visual Language (Proposal C Lineage)
+ * 1) Inlaid Emerald Baize-Felt & Brass Document Plaques inside About (Chapter II)
+ * 2) Static No-JS Institutional Manuscript Chambers (/terms, /privacy, /feedback-privacy)
+ * ========================================================================== */
+
+.mdp-doc-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.mdp-doc-plaque {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 9px 13px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(201, 159, 73, 0.56);
+  color: var(--gold-spec);
+  text-decoration: none;
+  font-family: var(--font-serif, 'Crimson Pro', serif);
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow:
+    0 6px 16px rgba(24, 18, 8, 0.24),
+    inset 0 1px 0 rgba(255, 243, 196, 0.16);
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.mdp-doc-plaque:hover {
+  border-color: var(--gold-bright);
+  color: #fff9e6;
+  transform: translateY(-1px);
+  box-shadow:
+    0 10px 22px rgba(10, 38, 28, 0.34),
+    inset 0 1px 0 rgba(255, 243, 196, 0.28);
+}
+
+.mdp-doc-plaque:focus-visible {
+  outline: 2px solid #0e4f39;
+  outline-offset: 2px;
+}
+
+.mdp-doc-plaque-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  border: 1px solid rgba(240, 207, 123, 0.42);
+  background: rgba(6, 20, 16, 0.72);
+  color: var(--gold-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mdp-doc-plaque-label {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.24;
+}
+
+.mdp-doc-plaque-cue {
+  color: rgba(240, 207, 123, 0.8);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* ---- Static Institutional Document Chambers (/terms, /privacy, /feedback-privacy) ---- */
+.mdp-doc-body {
+  min-height: 100vh;
+  margin: 0;
+  padding: clamp(14px, 3vw, 32px) clamp(10px, 2.5vw, 24px) clamp(32px, 5vh, 64px);
+  background-color: #060912;
+  background-image:
+    radial-gradient(ellipse 62% 48% at 24% 14%, rgba(22, 92, 72, 0.34) 0%, transparent 64%),
+    radial-gradient(ellipse 56% 42% at 78% 18%, rgba(190, 142, 56, 0.14) 0%, transparent 62%),
+    linear-gradient(180deg, #070b14 0%, #0b101d 54%, #05070e 100%);
+  color: var(--text-main);
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  overflow-x: clip;
+}
+
+.mdp-doc-vessel {
+  position: relative;
+  max-width: 840px;
+  margin: 0 auto;
+  border-radius: 7px;
+  border: 2px solid var(--gold-primary);
+  background: linear-gradient(180deg, #111728 0%, #080c17 100%);
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.82),
+    inset 0 0 0 1px rgba(255, 243, 196, 0.14);
+  overflow: clip;
+}
+
+.mdp-doc-crown {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 26px 18px;
+  border-bottom: 2px solid rgba(201, 159, 73, 0.5);
+  box-shadow: inset 0 -18px 28px -18px rgba(0, 0, 0, 0.62);
+}
+
+.mdp-doc-crown-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.mdp-doc-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mdp-doc-eyebrow {
+  font-family: var(--font-display, 'Cinzel', serif);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(240, 207, 123, 0.86);
+}
+
+.mdp-doc-wordmark {
+  margin: 0;
+  font-family: var(--font-display, 'Cinzel', serif);
+  font-size: clamp(1.36rem, 2.5vw, 1.72rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-spec);
+}
+
+.mdp-doc-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: 4px;
+  border: 1px solid rgba(240, 207, 123, 0.48);
+  background: rgba(6, 18, 15, 0.72);
+  color: var(--gold-spec);
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.mdp-doc-back:hover {
+  border-color: var(--gold-bright);
+  background: rgba(22, 46, 36, 0.9);
+}
+
+.mdp-doc-back:focus-visible {
+  outline: 2px solid #7ee3ff;
+  outline-offset: 2px;
+}
+
+.mdp-doc-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mdp-doc-langs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 159, 73, 0.4);
+  background: rgba(8, 15, 24, 0.76);
+  color: #f2e8d0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.mdp-doc-langs a:hover {
+  border-color: var(--gold-bright);
+  background: rgba(44, 34, 16, 0.86);
+  color: var(--gold-spec);
+}
+
+.mdp-doc-langs a:focus-visible {
+  outline: 2px solid #7ee3ff;
+  outline-offset: 2px;
+}
+
+.mdp-doc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 26px 28px;
+}
+
+.mdp-doc-section {
+  padding: 20px 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 159, 73, 0.3);
+  background: linear-gradient(180deg, rgba(16, 22, 39, 0.86) 0%, rgba(9, 13, 25, 0.94) 100%);
+  scroll-margin-top: 16px;
+}
+
+.mdp-doc-section:target {
+  border-color: rgba(75, 227, 160, 0.68);
+  box-shadow: inset 0 0 0 1px rgba(75, 227, 160, 0.22);
+}
+
+.mdp-doc-section:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.mdp-doc-section:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+.mdp-doc-section h2 {
+  margin: 0 0 14px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(201, 159, 73, 0.32);
+  font-family: var(--font-display, 'Cinzel', serif);
+  font-size: clamp(1.14rem, 2.1vw, 1.38rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold-spec);
+}
+
+.mdp-doc-section h3 {
+  margin: 16px 0 6px;
+  font-family: var(--font-serif, 'Crimson Pro', serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.mdp-doc-section p {
+  margin: 0 0 11px;
+  max-width: 66ch;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: #e9e2d3;
+  overflow-wrap: anywhere;
+}
+
+.mdp-doc-section p:last-child {
+  margin-bottom: 0;
+}
+
+.mdp-doc-section a {
+  color: #8bf3c4;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.mdp-doc-section a:hover {
+  color: var(--gold-spec);
+}
+
+.mdp-doc-section a:focus-visible {
+  outline: 2px solid #7ee3ff;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.mdp-doc-crosslinks {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(201, 159, 73, 0.24);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .mdp-doc-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .mdp-doc-crown {
+    padding: 16px 14px 14px;
+  }
+
+  .mdp-doc-stack {
+    padding: 14px 12px 18px;
+    gap: 14px;
+  }
+
+  .mdp-doc-section {
+    padding: 15px 13px;
+  }
+
+  .mdp-doc-langs a,
+  .mdp-doc-back {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mdp-doc-plaque,
+  .mdp-doc-back,
+  .mdp-doc-langs a {
+    transition: none;
+  }
+}

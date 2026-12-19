@@ -147,7 +147,8 @@ def parse_feedback(body: bytes, *, require_transfer_consent: bool = False) -> Fe
     transfer_version = None
     if require_transfer_consent or data.keys() & _TRANSFER_FIELDS:
         if (not require_transfer_consent or data.get("transfer_version") != TRANSFER_CONSENT_VERSION
-                or data.get("transfer_consent") is not True or data.get("adult_declared") is not True):
+                or data.get("transfer_consent") is not True
+                or ("adult_declared" in data and data.get("adult_declared") is not True)):
             raise invalid_field("transfer_consent")
         transfer_version = TRANSFER_CONSENT_VERSION
     return FeedbackSubmission(
@@ -168,6 +169,8 @@ def register_feedback_routes(app: FastAPI, runtime: "WebRuntime") -> None:
         result: dict[str, bool | str] = {"contact_enabled": settings.contact_enabled}
         if settings.require_transfer_consent:
             result["transfer_version"] = TRANSFER_CONSENT_VERSION
+            if request.query_params.get("capabilities") == "1":
+                result["adult_declaration_required"] = False
         return result
 
     def store(request: Request, report: FeedbackSubmission):

@@ -77,6 +77,6 @@
   "feedback.transferDescription": "Al enviar comentarios, Cloudflare reenvía el mensaje y los datos técnicos de la solicitud por su red global. Render recibe el envío y Supabase lo guarda en una base de datos privada en Virginia, Estados Unidos. Usamos los datos para recibir, proteger, guardar y revisar el comentario. El envío es voluntario. Puedes seguir jugando sin enviarlo y retirar tu consentimiento por el canal del aviso.",
   "feedback.transferConsent": "Doy mi consentimiento específico a la transferencia internacional de los datos de este comentario para las finalidades descritas arriba.",
   "feedback.adultDeclared": "Declaro que tengo al menos 18 años.",
-  "feedback.transferRequired": "Confirma la transferencia internacional y la declaración de edad para enviar el comentario.",
+  "feedback.transferRequired": "Confirma la transferencia internacional para enviar el comentario.",
   "feedback.transferChanged": "Vuelve a confirmar la transferencia. Tu borrador sigue disponible."
 }

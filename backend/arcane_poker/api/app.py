@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from arcane_poker.api.journey_routes import register_journey_routes
 from arcane_poker.api.lab_routes import register_lab_routes, register_public_grimoire
 from arcane_poker.api.observability import RequestObservability
+from arcane_poker.api.onboarding_routes import register_onboarding_routes
 from arcane_poker.api.player_errors import (
     command_error,
     error_payload,
@@ -142,6 +143,11 @@ def create_app(
         openapi_url=None if isolated else "/openapi.json",
         lifespan=isolated_lifespan if isolated or qa_dir is not None else None,
     )
+    # Hosted defaults travel with the Render commit, including on rollback.
+    practice_enabled = qa_dir is not None or os.environ.get(
+        "ARCANE_CHRONICLES_ONBOARDING", "1" if web is not None else "0",
+    ) == "1"
+    register_onboarding_routes(app, practice_enabled=practice_enabled)
     app.add_exception_handler(HTTPException, localized_http_error)
     app.add_exception_handler(SnapshotProblem, localized_snapshot_error)
     identity = None
@@ -278,10 +284,11 @@ def create_app(
                     profile_issue = {"profile_issue": exc.kind}
                 account = "none" if principal is None else "visitor" if principal.anonymous else "registered"
                 return {**profile.get_bootstrap(), **product_versions, **profile_issue,
-                        "local_tools": False, "account": account,
+                        "local_tools": False, "account": account, "chronicles_onboarding": practice_enabled,
                         "release": web.version, "web_version": WEB_VERSION}
         with profile_session(request, response) as profile:
-            return {**profile.get_bootstrap(), **product_versions, "local_tools": not isolated}
+            return {**profile.get_bootstrap(), **product_versions, "local_tools": not isolated,
+                    "chronicles_onboarding": practice_enabled}
 
     @app.post("/api/settings")
     def update_settings(req: UpdateSettingsRequest, request: Request):

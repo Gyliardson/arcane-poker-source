@@ -90,6 +90,7 @@ function setupFeedback(t: Translate, locale: Locale) {
   const send = element<HTMLButtonElement>('feedback-send');
   const transfer = element<HTMLFieldSetElement>('feedback-transfer');
   const consent = element<HTMLInputElement>('feedback-transfer-consent');
+  const legacyAge = element('feedback-legacy-age');
   const adult = element<HTMLInputElement>('feedback-adult-declared');
   element<HTMLAnchorElement>('feedback-transfer-notice').href = `/feedback-privacy#${locale}`;
   const newAttempt = element<HTMLButtonElement>('feedback-new-attempt');
@@ -124,6 +125,7 @@ function setupFeedback(t: Translate, locale: Locale) {
   let token = '';
   let busy = false;
   let retryWithoutPost = false;
+  let checkTransferOnRetry = false;
   let restoreField: Field | undefined;
   let resultKey: string | undefined;
   let widgetRevision = 0;
@@ -182,7 +184,8 @@ function setupFeedback(t: Translate, locale: Locale) {
 
   function updateControls() {
     types.disabled = fieldset.disabled = busy || Boolean(attempt || guestDraft);
-    transfer.disabled = busy || Boolean(attempt || guestDraft);
+    transfer.disabled = busy || Boolean(guestDraft || (attempt && !checkTransferOnRetry));
+    consent.disabled = Boolean(attempt);
     element('feedback-actions').hidden = Boolean(guestDraft);
     send.disabled = false;
     send.setAttribute('aria-disabled', String(busy || retryWithoutPost));
@@ -331,12 +334,19 @@ function setupFeedback(t: Translate, locale: Locale) {
         return;
       }
       const data = await responseJson(response);
+      const field = (data.message_params as { field?: unknown } | undefined)?.field;
+      if (response.status === 422 && field === 'transfer_consent'
+          && current.body.transfer_version === transferVersion && !current.body.adult_declared) {
+        // A rollback may require the original declaration. Keep the attempt and
+        // negotiate on the next explicit retry, even if the response was lost.
+        checkTransferOnRetry = true;
+        show(current.uncertain ? 'feedback.unknown' : 'feedback.transferChanged');
+        return;
+      }
       if ([413, 415, 422].includes(response.status) && !current.uncertain) {
         attempt = undefined;
-        updateControls();
-        const field = (data.message_params as { field?: unknown } | undefined)?.field;
         if (field === 'transfer_consent') {
-          consent.checked = adult.checked = false;
+          consent.checked = false;
           transfer.hidden = true;
           show('feedback.transferChanged');
           return;
@@ -365,37 +375,55 @@ function setupFeedback(t: Translate, locale: Locale) {
     if (busy || guestDraft || retryWithoutPost || !receiptPanel.hidden) return;
     const draft = attempt ? undefined : readDraft();
     if (!draft && !attempt) return;
-    if (draft && !transfer.hidden && (!consent.checked || !adult.checked)) {
+    if (draft && !transfer.hidden && !consent.checked) {
       show('feedback.transferRequired');
-      (consent.checked ? adult : consent).focus();
+      consent.focus();
+      return;
+    }
+    if (draft && !transfer.hidden && !legacyAge.hidden && !adult.checked) {
+      adult.focus();
       return;
     }
     busy = true;
     updateControls();
     show('feedback.working');
     try {
-      if (draft) {
-        const readiness = await request(`/api/feedback/status?transfer=${transferVersion}`).catch(() => null);
+      if (draft || checkTransferOnRetry) {
+        const readiness = await request(`/api/feedback/status?transfer=${transferVersion}&capabilities=1`).catch(() => null);
         if (!readiness) return show('feedback.unavailable');
         if (readiness.status === 429) return limited(readiness);
         const status = await responseJson(readiness);
         if (!readiness.ok || typeof status.contact_enabled !== 'boolean') return show('feedback.unavailable');
-        if ((requireTransferConsent || status.transfer_version !== undefined || !transfer.hidden) &&
+        if ((requireTransferConsent || checkTransferOnRetry || status.transfer_version !== undefined || !transfer.hidden) &&
             status.transfer_version !== transferVersion) {
           return show('feedback.unavailable');
         }
         if (status.transfer_version === transferVersion) {
           transfer.hidden = false;
-          if (!consent.checked || !adult.checked) {
-            show();
+          // v0.6.2 returns the version and ignores the capabilities query.
+          const needsAdultDeclaration = status.adult_declaration_required !== false;
+          legacyAge.hidden = !needsAdultDeclaration;
+          const missing = draft && !consent.checked ? consent
+            : needsAdultDeclaration && !adult.checked ? adult : undefined;
+          if (missing) {
+            if (draft) show();
+            else show(attempt?.uncertain ? 'feedback.unknown' : 'feedback.transferChanged');
             transfer.disabled = false;
-            (consent.checked ? adult : consent).focus();
+            missing.focus();
             return;
           }
-          draft.transfer_version = transferVersion;
-          draft.transfer_consent = draft.adult_declared = true;
+          if (draft) {
+            draft.transfer_version = transferVersion;
+            draft.transfer_consent = true;
+            if (needsAdultDeclaration) draft.adult_declared = true;
+          } else if (attempt && needsAdultDeclaration) {
+            // This transport field is not part of the persisted report. The
+            // owner, UUID, content and transfer consent all stay identical.
+            attempt.body = { ...attempt.body, adult_declared: true };
+          }
+          checkTransferOnRetry = false;
         }
-        if (draft.contact_email && !status.contact_enabled) {
+        if (draft?.contact_email && !status.contact_enabled) {
           fieldError('contact_email', 'feedback.field.contactUnavailable');
           restoreField = 'contact_email';
           show('feedback.invalid');
@@ -455,6 +483,7 @@ function setupFeedback(t: Translate, locale: Locale) {
     const uncertain = attempt?.uncertain;
     attempt = undefined;
     retryWithoutPost = false;
+    checkTransferOnRetry = false;
     consent.checked = adult.checked = false;
     show(uncertain ? 'feedback.possibleDuplicate' : undefined);
     updateControls();

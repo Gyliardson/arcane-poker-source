@@ -24,6 +24,8 @@ interface Props {
   continueMatchLabel?: string;
   actionError?: string | null;
   onReviewTable?: () => void;
+  guideOptions?: React.ReactNode;
+  guideExplanation?: string;
 }
 
 function buildCompositionRecipe(
@@ -213,6 +215,8 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
   continueMatchLabel,
   actionError,
   onReviewTable,
+  guideOptions,
+  guideExplanation,
 }) => {
   const { t, formatNumber } = useI18n();
   const [focusMode, setFocusMode] = useState<'both' | 'me' | 'opp'>('both');
@@ -521,8 +525,18 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
               </section>
             )}
 
+            {guideExplanation && (
+              <aside className="duel-verdict-instruction" data-testid="duel-verdict-instruction">
+                <span className="duel-verdict-note-eyebrow">
+                  <SparkIcon size={12} />
+                  <span>{t('onboarding.verdictNoteTag')}</span>
+                </span>
+                <p>{guideExplanation}</p>
+              </aside>
+            )}
             {actionError && <p role="alert" className="decision-error">{actionError}</p>}
-            <footer className="sp-wing-cta">
+            <footer className={`sp-wing-cta${guideOptions ? ' has-guide-options' : ''}`}>
+              {guideOptions}
               {onReviewTable && (
                 <button type="button" className="btn btn-secondary showdown-review" disabled={busy}
                   onClick={onReviewTable} data-testid="btn-review-finished-table">

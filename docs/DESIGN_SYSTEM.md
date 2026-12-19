@@ -389,4 +389,18 @@ Sobre usa o destino institucional na mesma linha de contato do fólio. O HTML se
 
 ## Documentos e decisões institucionais
 
-A entrada dos Termos reutiliza o umbral e a moldura de latão do Portal. A declaração de 18 anos usa uma caixa nativa desmarcada, com foco visível, junto à ação de aceitar. Os textos integrais usam a coluna de leitura institucional e as mesmas referências de favicon. O consentimento destacado do Feedback usa a área de escrita do Altar da Mensagem e controles nativos com rótulos. Os documentos e escolhas não têm animações próprias.
+Sobre encaminha aos Termos e à Política de Privacidade na coluna de leitura institucional. O consentimento destacado do Feedback usa a área de escrita do Altar da Mensagem e controles nativos com rótulos. A confirmação solicitada pela API legada usa o mesmo formulário. Os documentos e escolhas são estáticos.
+
+## Acabamento visual da v0.7.0
+
+O umbral combina o sprite original da vela em escala 1:1 com a chama SVG da variante Chama Serena. A geometria mantém a fase durante mudanças de estado e interpola as quatro paletas. Os castiçais usam a disposição simétrica nos flancos com o ajuste vertical aprovado. Cera, pavio, fumaça e restauração são apresentação de valores fornecidos pelo consumidor. As mesas atuais exibem as velas cheias sem numeração. O perfil de Movimento Reduzido usa a mesma geometria e cor sem o ciclo de animação.
+
+O selo de cera, a luz do conduto, a balança do Mercador e os motivos das câmaras e mapas são renderizados nos componentes que possuem esses objetos. O espólio responde à inspeção com luz no pedestal, a formação usa o feltro para marcar a troca e o acabamento de brasa acompanha os controles. A travessia usa a entrada de 310 ms da Rodada 3. Os ciclos ambientes em Rápida usam 62% da duração de Normal. As peças conservam sua forma legível em Movimento Reduzido. [Contrato cognitivo](COGNITIVE_UX_GUIDELINES.md#acabamento-visual-da-v070).
+
+Quando a API anterior exige a declaração de idade, o Altar reutiliza a caixa nativa, a linha de consentimento e o foco de teclado do formulário. A combinação com a API atual mantém a linha adicional recolhida.
+
+## Onboarding de Crônicas
+
+O prólogo reutiliza o painel de umbral, o cabeçalho de jornada e a mesa. A referência de combinações fica na área rolável das regras do Códice. A faixa de orientação das câmaras usa a moldura recuada e os botões de dispensa existentes. [Gate cognitivo de Crônicas](COGNITIVE_UX_GUIDELINES.md#onboarding-de-crônicas).
+
+O fólio de treino divide a ala da Crônica do Duelo no desktop e vem antes da mesa na grade estreita. As âncoras reais recebem contorno estático de latão.

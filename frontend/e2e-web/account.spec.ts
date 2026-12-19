@@ -3,7 +3,6 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { acceptTerms } from './accept-terms';
 
 const origin = 'https://arcane-source-ci.pages.dev';
 const authOrigin = 'https://arcanetest.supabase.co';
@@ -155,12 +154,6 @@ test('web fonts comply with the deployed CSP and audio waits for a trusted gestu
     });
   });
 
-  const terms = await readFile(path.join(dist, 'terms.html'), 'utf8');
-  const termsVersion = terms.match(/name="arcane-document-version" content="([a-f0-9]{64})"/)?.[1];
-  expect(termsVersion).toBeTruthy();
-  // Exercise a returning player without a trusted gesture before Portal startup.
-  await page.addInitScript(version => localStorage.setItem('arcane-terms-acceptance',
-    JSON.stringify({ version, acceptedAt: new Date().toISOString() })), termsVersion);
   await page.goto(`${origin}/`);
   await expect(page.getByTestId('main-menu')).toBeVisible();
   const root = page.locator('html');
@@ -179,6 +172,64 @@ test('web fonts comply with the deployed CSP and audio waits for a trusted gestu
     window as unknown as { __arcaneAudio: { getState(): { unlocked: boolean; ambientActive: boolean } } }
   ).__arcaneAudio.getState())).toMatchObject({ unlocked: true, ambientActive: true });
   expect(autoplayWarnings).toEqual([]);
+});
+
+test('the same threshold signals loading, detected startup, confirmed failure and recovery', async ({ page, request }) => {
+  if (!dist) throw new Error('Build the web profile and set ARCANE_E2E_WEB_DIST.');
+  const bootstrap = await (await request.get(`${apiOrigin}/api/bootstrap`)).json();
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    let intercepted = false;
+    window.fetch = (input, init) => {
+      if (intercepted || new URL(input instanceof Request ? input.url : String(input), location.href).pathname !== '/api/bootstrap') {
+        return original(input, init);
+      }
+      intercepted = true;
+      if (new Headers(init?.headers).get('accept') !== 'application/x-ndjson') throw new Error('Missing bootstrap opt-in');
+      const encoder = new TextEncoder();
+      return Promise.resolve(new Response(new ReadableStream({
+        start(controller) {
+          window.addEventListener('test-server-starting', () => {
+            controller.enqueue(encoder.encode('{"state":"server_boot"}\n'));
+          }, { once: true });
+          window.addEventListener('test-server-failed', () => {
+            controller.enqueue(encoder.encode(JSON.stringify({
+              status: 503, headers: [['Content-Type', 'application/json']], body: '{"detail":"offline"}',
+            }) + '\n'));
+            controller.close();
+          }, { once: true });
+        },
+      }), { headers: { 'Content-Type': 'application/x-ndjson' } }));
+    };
+  });
+  let release: () => void = () => {};
+  const retry = new Promise<void>(resolve => { release = resolve; });
+  await page.route(`${origin}/**`, async route => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname === '/api/bootstrap') {
+      await retry;
+      return route.fulfill({ json: { ...bootstrap, local_tools: false, account: 'none' } });
+    }
+    return route.fulfill({ path: path.join(dist, pathname === '/' ? 'index.html' : pathname.slice(1)) });
+  });
+  await page.goto(`${origin}/`);
+  const crest = page.locator('[data-candle-state]');
+  await expect(crest).toHaveAttribute('data-candle-state', 'loading');
+  const before = await crest.elementHandle();
+  const currentColor = () => crest.locator('.uf-outer-s1').getAttribute('stop-color');
+  const loadingColor = await currentColor();
+  await expect(page.getByRole('status')).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('test-server-starting')));
+  await expect(crest).toHaveAttribute('data-candle-state', 'server_boot');
+  await expect.poll(currentColor).not.toBe(loadingColor);
+  await page.evaluate(() => window.dispatchEvent(new Event('test-server-failed')));
+  await expect(crest).toHaveAttribute('data-candle-state', 'error');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.getByRole('button', { name: 'Tentar novamente' }).click();
+  await expect(crest).toHaveAttribute('data-candle-state', 'reconnecting');
+  expect(await crest.evaluate((node, original) => node === original, before)).toBe(true);
+  release();
+  await expect(page.getByTestId('main-menu')).toBeVisible();
 });
 
 test('bootstrap leaves a blocked cross-tab queue and can be retried', async ({ context, page, request }) => {
@@ -219,7 +270,6 @@ test('bootstrap leaves a blocked cross-tab queue and can be retried', async ({ c
     }));
 
     await page.goto(`${origin}/`);
-    await acceptTerms(page);
     await expect(page.getByRole('status')).toContainText('Conectando ao servidor');
     const queued = () => page.evaluate(async () => (await navigator.locks.query()).pending
       ?.filter((lock) => lock.name === 'arcane-bootstrap').length ?? 0);
@@ -297,7 +347,6 @@ test('the web build creates a visitor on play, resumes the session and confirms 
   }));
 
   await page.goto(`${origin}/?view=audiolab`);
-  await acceptTerms(page);
   await expect(page.getByTestId('main-menu')).toBeVisible();
   await expect(page.getByTestId('btn-open-dev-hub')).toHaveCount(0);
   await page.setViewportSize({ width: 1366, height: 820 });
@@ -432,7 +481,6 @@ for (const revoked of [false, true]) {
     });
 
     await page.goto(`${origin}/`);
-    await acceptTerms(page);
     await expect(page.getByTestId('main-menu')).toBeVisible();
     await page.getByRole('button', { name: 'Conta', exact: true }).click();
     if (revoked) {
@@ -521,7 +569,6 @@ for (const conflict of [false, true]) {
       body: `<script>location.replace(${JSON.stringify(callback)})</script>` }));
 
     await page.goto(`${origin}/`);
-    await acceptTerms(page);
     await page.getByRole('button', { name: 'Conta', exact: true }).click();
     const callbackBootstrap = page.waitForResponse(`${origin}/api/bootstrap`);
     await page.getByRole('button', { name: 'Vincular conta do Google' }).click();
@@ -578,7 +625,6 @@ test.describe('Portal mobile on the web build', () => {
       const menu = page.getByTestId('main-menu');
       const dialog = page.getByRole('dialog');
       await page.goto(origin);
-      await acceptTerms(page);
       await expect(menu).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
 
@@ -664,4 +710,49 @@ test.describe('Portal mobile on the web build', () => {
       await page.screenshot({ path: evidence ? path.join(evidence, file) : info.outputPath(file), fullPage: true });
     });
   }
+});
+
+test('cached web build keeps Codex rules usable across the onboarding API rollout and rollback', async ({ page, request }) => {
+  if (!dist) throw new Error('Build the web profile and set ARCANE_E2E_WEB_DIST.');
+  const payload = await (await request.get(apiOrigin + '/api/bootstrap')).json();
+  const reference = await (await request.get(apiOrigin + '/api/rules/reference')).json();
+  let supportsOnboarding = false;
+  await page.route(origin + '/**', route => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname === '/api/bootstrap') {
+      const bootstrap = { ...payload, account: 'none', local_tools: false };
+      delete bootstrap.chronicles_onboarding;
+      if (supportsOnboarding) bootstrap.chronicles_onboarding = true;
+      return route.fulfill({ json: bootstrap });
+    }
+    if (pathname === '/api/rules/reference') {
+      return supportsOnboarding ? route.fulfill({ json: reference })
+        : route.fulfill({ status: 404, json: { detail: 'Not Found' } });
+    }
+    if (pathname.startsWith('/api/')) return route.fulfill({ status: 404, json: {} });
+    return route.fulfill({ path: path.join(dist, pathname === '/' ? 'index.html' : pathname.slice(1)) });
+  });
+
+  const chronicle = page.getByTestId('btn-play-chronicle');
+  const openRules = async () => {
+    await page.getByRole('button', { name: /^Códice/ }).click();
+    await page.getByRole('tab', { name: 'Regras, Arquétipos e Modificadores' }).click();
+  };
+  await page.goto(origin);
+  await expect(chronicle).not.toContainText('Recomendada para começar');
+  await openRules();
+  await expect(page.getByRole('heading', { name: 'Regras do duelo estratégico' })).toBeVisible();
+  await expect(page.getByTestId('codex-hand-reference')).toHaveCount(0);
+
+  supportsOnboarding = true;
+  await page.reload();
+  await expect(chronicle).toContainText('Recomendada para começar');
+  await openRules();
+  await expect(page.getByTestId('codex-hand-reference').locator('ol > li')).toHaveCount(10);
+  await page.keyboard.press('Escape');
+
+  supportsOnboarding = false;
+  await openRules();
+  await expect(page.getByRole('heading', { name: 'Regras do duelo estratégico' })).toBeVisible();
+  await expect(page.getByTestId('codex-hand-reference')).toHaveCount(0);
 });

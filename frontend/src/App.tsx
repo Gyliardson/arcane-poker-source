@@ -1,15 +1,16 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api/client';
-import { HUD_SPRITES } from './assets/pixelAssets';
-import { consumeOAuthError, startVisitor, turnstileSiteKey, webBuild } from './api/webAuth';
-import { rememberWebReducedMotion } from './config/webMotion';
+import { consumeOAuthError, currentWebOwner, startVisitor, turnstileSiteKey, webBuild } from './api/webAuth';
+import { readWebReducedMotion, rememberWebReducedMotion } from './config/webMotion';
 import { arcaneAudio } from './audio/AudioEngine';
 import { useI18n } from './i18n';
 import { translatePlayerError } from './i18n/playerError';
 import { CloseIcon } from './components/ArcaneIcons';
+import { isNewToJourneys, onboardingEnabled, readOnboarding } from './onboarding/progress';
 import { CodexModal } from './components/CodexModal';
 import { JourneyRestartDialog } from './components/journey/JourneyRestartDialog';
-import { ConnectionErrorPanel } from './components/ConnectionErrorPanel';
+import { ConnectionThreshold } from './components/ConnectionErrorPanel';
+import type { ThresholdState } from './components/candles/thresholdCandlePaint';
 import { DraftScreen } from './components/DraftScreen';
 import { EquipScreen } from './components/EquipScreen';
 import { EventScreen } from './components/EventScreen';
@@ -84,18 +85,11 @@ function resolveInitialViewMode(): { view: ViewMode; openDev: boolean } {
 
 export function App() {
   const { t } = useI18n();
-  const loadingMenu = (
-    <div className="menu-screen vh-threshold-screen">
-      <div className="pixel-panel vh-threshold-panel vh-brass-clasp" role="status">
-        <img src={HUD_SPRITES.candleArcane} width={36} height={104} alt="" aria-hidden="true" className="pixel-art" />
-        <span className="vh-threshold-msg">{t('app.loading')}</span>
-      </div>
-    </div>
-  );
   const initialRoute = useMemo(() => resolveInitialViewMode(), []);
   const qaOverlay = import.meta.env.MODE === 'qa' && window.parent !== window
     ? new URLSearchParams(window.location.search).get('qaOverlay') : null;
   const [bootstrap, setBootstrap] = useState<BootstrapDTO | null>(null);
+  const [opening, setOpening] = useState<Exclude<ThresholdState, 'error'>>('loading');
   const settingsSync = useRef({
     confirmed: null as UserSettingsDTO | null,
     displayed: null as UserSettingsDTO | null,
@@ -112,7 +106,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [error, setError] = useState<{ failure: unknown } | null>(null);
-  const [codexOpen, setCodexOpen] = useState(qaOverlay === 'codex');
+  const [codexOpen, setCodexOpen] = useState<boolean | 'rules'>(qaOverlay === 'codex');
   const [settingsOpen, setSettingsOpen] = useState(qaOverlay === 'settings');
   const [devHubOpen, setDevHubOpen] = useState(initialRoute.openDev);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -123,11 +117,11 @@ export function App() {
   /** Goal 07.2A: remembers whether a mode was opened from the art-direction lab so Back returns there. */
   const labOriginRef = useRef(false);
 
-  const refreshBootstrap = useCallback(async () => {
+  const refreshBootstrap = useCallback(async (reportProgress?: Parameters<typeof api.bootstrap>[0]) => {
     const sync = settingsSync.current;
     const revision = sync.revision;
     const wasSaving = sync.saving;
-    const b = await api.bootstrap();
+    const b = await api.bootstrap(reportProgress);
     const ov = b.account === 'none' ? null : await api.getJourneyOverview().catch(() => null);
     if (b.local_tools === false) {
       setViewMode((view) => {
@@ -157,7 +151,7 @@ export function App() {
 
   const loadBootstrap = useCallback(() => {
     setError(null);
-    refreshBootstrap().catch((failure) => setError({ failure }));
+    refreshBootstrap(setOpening).catch((failure) => setError({ failure }));
   }, [refreshBootstrap]);
 
   useEffect(loadBootstrap, [loadBootstrap]);
@@ -387,6 +381,12 @@ export function App() {
       : 'normal'
     : 'normal';
 
+  const onboardingScope = currentWebOwner();
+  const onboardingSuggested = onboardingEnabled && bootstrap?.chronicles_onboarding === true
+    && isNewToJourneys(journeyOverview, bootstrap?.account === 'none');
+  const recommendChronicles = onboardingSuggested
+    && ['ready', 'playing'].includes(readOnboarding(onboardingScope).status);
+
   const speedClass =
     animationSpeed === 'reduced' ? 'speed-reduced' : animationSpeed === 'fast' ? 'speed-fast' : '';
   const motionReady = bootstrap !== null;
@@ -398,6 +398,7 @@ export function App() {
   const buildMenuProps = (fromLab: boolean) => ({
     bootstrap: bootstrap as BootstrapDTO,
     journeyOverview,
+    recommendChronicles,
     busy,
     onPlayExpedition: (forceNew = false) => {
       labOriginRef.current = fromLab;
@@ -437,19 +438,16 @@ export function App() {
   });
 
   if (!bootstrap) {
-    if (error) return <ConnectionErrorPanel message={translatePlayerError(t, error.failure, 'app.connectionError')} onRetry={loadBootstrap} />;
-    if (webBuild) return (
-      <div className="menu-screen vh-threshold-screen">
-        <div className="pixel-panel vh-threshold-panel vh-brass-clasp">
-          <div className="vh-threshold-crest" aria-hidden="true">
-            <img src={HUD_SPRITES.candleArcane} width={36} height={104} alt="" className="pixel-art" />
-          </div>
-          <h1 className="vh-threshold-title">Arcane Poker</h1>
-          <p role="status" className="vh-threshold-msg">{t('app.connecting')}</p>
-        </div>
-      </div>
-    );
-    return loadingMenu;
+    return <ConnectionThreshold
+      state={error ? 'error' : opening}
+        motion={readWebReducedMotion() ? 'reduced' : 'normal'}
+      message={error ? translatePlayerError(t, error.failure, 'app.connectionError') : t('app.connecting')}
+      title={error ? undefined : 'Arcane Poker'}
+      onRetry={error ? () => {
+        setOpening('reconnecting');
+        loadBootstrap();
+      } : undefined}
+    />;
   }
 
   const run = session?.run || null;
@@ -459,7 +457,7 @@ export function App() {
 
   return (
     <div className={speedClass}>
-      <Suspense fallback={loadingMenu}>
+      <Suspense fallback={<ConnectionThreshold state="loading" message={t('app.loading')} motion={animationSpeed} />}>
       {viewMode === 'menu' && <MainMenu {...buildMenuProps(false)} animationSpeed={animationSpeed} />}
       {expeditionRestartOpen && (
         <JourneyRestartDialog onCancel={() => setExpeditionRestartOpen(false)} onConfirm={() => {
@@ -547,6 +545,10 @@ export function App() {
           key={`${viewMode}-${forceNewExpedition ? 'new' : 'res'}`}
           mode={viewMode}
           forceNew={forceNewExpedition}
+          bootstrap={bootstrap}
+          onboardingSuggested={onboardingSuggested}
+          onboardingScope={onboardingScope}
+          onOpenCodex={() => setCodexOpen('rules')}
           animationSpeed={animationSpeed}
           muted={muted}
           onToggleMute={handleToggleMute}
@@ -658,7 +660,7 @@ export function App() {
       )}
       </Suspense>
 
-      {codexOpen && <CodexModal bootstrap={bootstrap} onClose={() => setCodexOpen(false)} />}
+      {codexOpen && <CodexModal bootstrap={bootstrap} initialTab={codexOpen === 'rules' ? 'rules' : 'powers'} onClose={() => setCodexOpen(false)} />}
 
       {settingsOpen && (
         <SettingsModal

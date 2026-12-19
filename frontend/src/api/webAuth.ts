@@ -1,4 +1,5 @@
 import type { AuthError } from '@supabase/auth-js';
+import { clearOnboarding } from '../onboarding/progress';
 import { PlayerMessageError } from '../i18n/playerError';
 
 export const webBuild = import.meta.env.MODE === 'web';
@@ -10,6 +11,8 @@ const CLOSED_SESSION_ERRORS = new Set([
 ]);
 let client: Promise<import('@supabase/auth-js').GoTrueClient> | undefined;
 let owner: string | undefined;
+
+export const currentWebOwner = () => owner;
 
 function auth() {
   return client ??= import('@supabase/auth-js').then(({ GoTrueClient }) => {
@@ -125,6 +128,7 @@ export async function signOut() {
 }
 
 export async function clearDeletedAccount() {
+  if (owner) clearOnboarding(owner);
   await (await auth()).signOut({ scope: 'local' });
   location.replace('/');
 }

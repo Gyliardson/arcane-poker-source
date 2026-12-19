@@ -4,6 +4,7 @@ import { domainName, domainText } from './journeyContent';
 import type { ActMapDTO, JourneyMode, JourneyNodeDTO } from '../../types/game';
 import {
   BrandCrestIcon,
+  CodexIcon,
   FragmentShardIcon,
   HeartIcon,
   MenuIcon,
@@ -28,6 +29,8 @@ interface Props {
   busy: boolean;
   onToggleMute: () => void;
   onOpenSettings: () => void;
+  onOpenCodex?: () => void;
+  onOpenPractice?: () => void;
   onAbandon: () => void;
   onBackToMenu: () => void;
 }
@@ -45,6 +48,8 @@ export const JourneyTopBar: React.FC<Props> = ({
   busy,
   onToggleMute,
   onOpenSettings,
+  onOpenCodex,
+  onOpenPractice,
   onAbandon,
   onBackToMenu,
 }) => {
@@ -112,6 +117,13 @@ export const JourneyTopBar: React.FC<Props> = ({
       </div>
 
       <div className="topbar-right">
+        {onOpenPractice && <button type="button" className="topbar-btn" disabled={busy} onClick={onOpenPractice}>
+          {t('onboarding.title')}
+        </button>}
+        {onOpenCodex && <button type="button" className="topbar-btn topbar-btn-icon" onClick={onOpenCodex}
+          aria-label={t('onboarding.openCodex')} aria-haspopup="dialog">
+          <CodexIcon size={15} />
+        </button>}
         <button
           type="button"
           className={`topbar-btn topbar-btn-icon ${muted ? 'muted' : ''}`}

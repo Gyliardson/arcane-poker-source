@@ -419,6 +419,11 @@
   border: 1px solid #f472b6;
 }
 
+.playing-card.shielded .card-badge-tag.spied,
+.playing-card.anchored .card-badge-tag.spied {
+  top: 10px;
+}
+
 .card-badge-tag.threat {
   background: #6f1629;
   color: #ffe4ea;
@@ -533,6 +538,10 @@
   box-shadow: 0 0 12px rgba(240, 207, 123, 0.26);
   pointer-events: none;
   z-index: 4;
+}
+
+.playing-card.shielded.sealed-newly-opened::before {
+  display: none;
 }
 
 .sealed-binding-layer {
@@ -1146,4 +1155,22 @@
   background: rgba(56, 38, 10, 0.92);
   border: 1px solid rgba(240, 207, 123, 0.85);
   vertical-align: middle;
+}
+
+/* Sealed Card wax and core */
+.playing-card.sealed-card .wax-seal-core-gem {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sealedCoreGemBreath calc(3.2s * var(--anim-atmosphere-scale)) ease-in-out infinite;
+}
+.playing-card.sealed-card .wax-seal-svg {
+  animation: sealedWaxWarmth calc(3.6s * var(--anim-atmosphere-scale)) ease-in-out infinite;
+}
+@keyframes sealedCoreGemBreath {
+  0%, 100% { transform: scale(1); opacity: 0.86; }
+  50% { transform: scale(1.16); opacity: 1; }
+}
+@keyframes sealedWaxWarmth {
+  0%, 100% { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55)); }
+  50% { filter: drop-shadow(0 2px 8px rgba(240, 207, 123, 0.45)); }
 }

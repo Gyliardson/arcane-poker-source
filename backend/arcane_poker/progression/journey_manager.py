@@ -24,6 +24,7 @@ from arcane_poker.lab.power_catalog import GRIMOIRE_CONDITION, GRIMOIRE_VERSION,
 from arcane_poker.lab.variants import (
     get_power_valid_phase_indices,
     get_power_valid_phase_labels,
+    resolve_journey_duel_rules,
     resolve_power_condition,
 )
 from arcane_poker.ml.strategic_encoding import Adaptation, DuelDossier
@@ -480,8 +481,7 @@ class JourneySessionManager:
                     digest = hashlib.sha256(canonical.encode("utf-8")).digest()
                     if previews.contains(digest):
                         return run
-                rules = replace(resolve_power_condition(GRIMOIRE_CONDITION),
-                                transmutacao_precisa_scry_pilot=run.precise_transmutation)
+                rules = resolve_journey_duel_rules(precise_transmutation=run.precise_transmutation)
                 mods = self._compile_match_modifiers(run)
                 match_state = LabMatchEngine.replay_match(
                     config=rules,
@@ -1059,8 +1059,7 @@ class JourneySessionManager:
                                       if self.expedition_policy and m == "expedition" and run.precise_transmutation
                                       else None)
 
-        rules = replace(resolve_power_condition(GRIMOIRE_CONDITION),
-                        transmutacao_precisa_scry_pilot=run.precise_transmutation)
+        rules = resolve_journey_duel_rules(precise_transmutation=run.precise_transmutation)
         mods = self._compile_match_modifiers(run)
         sink: List[dict] = []
         match_state = LabMatchEngine.create_match(
@@ -1598,7 +1597,8 @@ class JourneySessionManager:
         self._record_terminal(m, write_telemetry=True)
         return self.build_payload(mode=m)
 
-    def _build_power_catalog_for_seat(self, seat_mods: SeatBuildModifiers, precise_transmutation: bool) -> List[dict]:
+    @staticmethod
+    def build_power_catalog_for_seat(seat_mods: SeatBuildModifiers, precise_transmutation: bool) -> List[dict]:
         cfg = resolve_power_condition(GRIMOIRE_CONDITION)
         out = []
         for pid in power_ids(cfg.power_condition):
@@ -1775,7 +1775,7 @@ class JourneySessionManager:
             "decision_token": decision_token,
             "grimoire_token": grimoire_token,
             "step_events": step_events,
-            "powers_catalog": self._build_power_catalog_for_seat(mods0, run.precise_transmutation),
+            "powers_catalog": self.build_power_catalog_for_seat(mods0, run.precise_transmutation),
             "reward": (run.reward_state.to_public_dict(run.build, precise_transmutation=run.precise_transmutation)
                        if run.reward_state else None),
             "merchant": self._merchant_payload(run),

@@ -1,6 +1,5 @@
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { acceptTerms } from './accept-terms';
 
 const origin = 'https://arcane-source-ci.pages.dev';
 const authOrigin = 'https://arcanetest.supabase.co';
@@ -43,7 +42,6 @@ test.beforeEach(async ({ page, request }) => {
 
 test('Portal, Account and About link to feedback and the unsubmitted draft starts no Auth or game API', async ({ page }) => {
   await page.goto(origin);
-  await acceptTerms(page);
   const portal = page.getByTestId('main-menu');
   await expect(portal.getByTestId('menu-secondary-actions').getByRole('link', { name: 'Feedback' }))
     .toHaveAttribute('href', '/feedback?from=portal');
@@ -78,7 +76,7 @@ test('visitor verifies by choice, recovers from expiry and receives a private re
     if (request.url().startsWith(authOrigin) || request.url().includes('/turnstile/')) providerRequests.push(request.url());
   });
   await page.route(/\/api\/feedback\/status(?:\?|$)/, route => route.fulfill({
-    json: { contact_enabled: false, transfer_version: 'feedback-transfer-v2' },
+    json: { contact_enabled: false, transfer_version: 'feedback-transfer-v2', adult_declaration_required: false },
   }));
   await page.route('https://challenges.cloudflare.com/turnstile/**', route => route.fulfill({
     contentType: 'application/javascript',
@@ -111,8 +109,9 @@ test('visitor verifies by choice, recovers from expiry and receives a private re
     expect(route.request().headers().authorization).toBe('Bearer feedback-test-access');
     expect(route.request().postDataJSON()).toMatchObject({
       category: 'bug', title: 'Synthetic report', locale: 'pt-BR', surface: 'portal',
-      transfer_version: 'feedback-transfer-v2', transfer_consent: true, adult_declared: true,
+      transfer_version: 'feedback-transfer-v2', transfer_consent: true,
     });
+    expect(route.request().postDataJSON()).not.toHaveProperty('adult_declared');
     return route.fulfill({ status: 201, json: { receipt_id: receipt } });
   });
   await page.goto(origin + '/feedback?from=portal');
@@ -125,18 +124,16 @@ test('visitor verifies by choice, recovers from expiry and receives a private re
   await page.screenshot({ path: info.outputPath('feedback-320x568.png'), fullPage: true });
   await send.click();
   const consent = page.getByRole('checkbox', { name: /Consinto especificamente/ });
-  const age = page.getByRole('checkbox', { name: 'Declaro ter pelo menos 18 anos.' });
   await expect(consent).toBeFocused();
   await expect(consent).not.toBeChecked();
-  await expect(age).not.toBeChecked();
+  await expect(page.locator('#feedback-adult-declared')).toBeHidden();
   await page.screenshot({ path: info.outputPath('feedback-transfer-320x568.png'), fullPage: true });
-  await consent.press('Space');
   await send.click();
-  await expect(age).toBeFocused();
+  await expect(consent).toBeFocused();
   expect(providerRequests).toHaveLength(0);
   expect(visitors).toBe(0);
   expect(deliveries).toBe(0);
-  await age.press('Space');
+  await consent.press('Space');
   await send.click();
   await expect(page.getByRole('status')).toContainText('A verificação expirou.');
   expect(visitors).toBe(0);
@@ -160,7 +157,7 @@ test('visitor verifies by choice, recovers from expiry and receives a private re
 test('lost response, rate limit and retry reuse the same report and receipt', async ({ page }) => {
   await seedAccount(page);
   await page.route(/\/api\/feedback\/status(?:\?|$)/, route => route.fulfill({
-    json: { contact_enabled: false, transfer_version: 'feedback-transfer-v2' },
+    json: { contact_enabled: false, transfer_version: 'feedback-transfer-v2', adult_declaration_required: false },
   }));
   const bodies: unknown[] = [];
   await page.route(origin + '/api/feedback', route => {
@@ -174,7 +171,6 @@ test('lost response, rate limit and retry reuse the same report and receipt', as
   const send = page.getByRole('button', { name: 'Send report' });
   await send.click();
   await page.getByRole('checkbox', { name: /^I specifically consent/ }).check();
-  await page.getByRole('checkbox', { name: /^I declare/ }).check();
   await send.click();
   await expect(page.getByRole('status')).toContainText('Delivery could not be verified.');
   await expect(page.locator('#feedback-title')).toBeDisabled();
@@ -267,4 +263,91 @@ test('the altar supports native radio navigation, optional details and byte vali
   await expect(page.getByLabel('Message', { exact: true })).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByRole('status')).toContainText('Review');
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test('the open page keeps the same report through a rollback and asks for the legacy declaration explicitly', async ({ page }) => {
+  await seedAccount(page);
+  let legacy = false;
+  let received = 0;
+  const bodies: Array<Record<string, unknown>> = [];
+  await page.route(/\/api\/feedback\/status(?:\?|$)/, route => {
+    expect(new URL(route.request().url()).searchParams.get('capabilities')).toBe('1');
+    return route.fulfill({ json: {
+      contact_enabled: false, transfer_version: 'feedback-transfer-v2',
+      ...(!legacy && { adult_declaration_required: false }),
+    } });
+  });
+  await page.route(origin + '/api/feedback', route => {
+    const body = route.request().postDataJSON();
+    bodies.push(body);
+    if (legacy && body.adult_declared !== true) {
+      return route.fulfill({ status: 422, json: { message_params: { field: 'transfer_consent' } } });
+    }
+    if (!received++) {
+      legacy = true;
+      return route.abort('failed');
+    }
+    return route.fulfill({ status: 200, json: { receipt_id: receipt } });
+  });
+
+  await page.goto(origin + '/feedback');
+  await fillReport(page);
+  const send = page.getByRole('button', { name: 'Send report' });
+  const consent = page.locator('#feedback-transfer-consent');
+  const adult = page.getByRole('checkbox', { name: 'I declare that I am at least 18 years old.' });
+  await send.click();
+  await consent.check();
+  await send.click();
+  await expect(page.getByRole('status')).toContainText('Delivery could not be verified.');
+  const retry = page.getByRole('button', { name: 'Retry sending' });
+  const rejected = page.waitForResponse(response => response.url() === origin + '/api/feedback' && response.status() === 422);
+  await retry.click();
+  await rejected;
+  await expect(retry).toHaveAttribute('aria-disabled', 'false');
+  await retry.click();
+  await expect(adult).toBeFocused();
+  await expect(adult).not.toBeChecked();
+  await expect(consent).toBeChecked();
+  await expect(page.locator('#feedback-title')).toHaveValue('Synthetic report');
+  await retry.click();
+  await expect(adult).toBeFocused();
+  expect(bodies).toHaveLength(2);
+  await adult.check();
+  await retry.click();
+  await expect(page.getByRole('status')).toContainText(receipt);
+  expect(bodies[1]).toEqual(bodies[0]);
+  expect(bodies[2]).toEqual({ ...bodies[0], adult_declared: true });
+});
+
+test('a legacy API only receives a new report after both decisions are confirmed', async ({ page }) => {
+  await seedAccount(page);
+  let statusReads = 0;
+  await page.route(/\/api\/feedback\/status(?:\?|$)/, route => {
+    statusReads += 1;
+    return route.fulfill({ json: { contact_enabled: false, transfer_version: 'feedback-transfer-v2' } });
+  });
+  const bodies: unknown[] = [];
+  await page.route(origin + '/api/feedback', route => {
+    bodies.push(route.request().postDataJSON());
+    return route.fulfill({ status: 201, json: { receipt_id: receipt } });
+  });
+  await page.goto(origin + '/feedback');
+  await fillReport(page);
+  const send = page.getByRole('button', { name: 'Send report' });
+  await send.click();
+  const consent = page.locator('#feedback-transfer-consent');
+  const adult = page.locator('#feedback-adult-declared');
+  await expect(consent).toBeFocused();
+  await expect(adult).not.toBeChecked();
+  await consent.check();
+  await send.click();
+  await expect(adult).toBeFocused();
+  expect(bodies).toHaveLength(0);
+  expect(statusReads).toBe(1);
+  await adult.check();
+  await send.click();
+  await expect(page.getByRole('status')).toContainText(receipt);
+  expect(bodies).toEqual([expect.objectContaining({
+    transfer_version: 'feedback-transfer-v2', transfer_consent: true, adult_declared: true,
+  })]);
 });

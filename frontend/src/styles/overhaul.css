@@ -78,16 +78,6 @@ body,
   }
 }
 
-@keyframes g071SlotPulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 1px rgba(255, 243, 196, 0.65), 0 0 14px rgba(240, 207, 123, 0.35);
-  }
-  50% {
-    box-shadow: 0 0 0 2px rgba(255, 243, 196, 0.92), 0 0 22px rgba(240, 207, 123, 0.58);
-  }
-}
-
 .anim-stagger-1 {
   animation: g071CardRise calc(var(--anim-dur, 270ms) * 1.1) cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
 }
@@ -1269,7 +1259,7 @@ body,
   transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.journey-slot-card:hover:not(:disabled) {
+.journey-slot-card:hover:not(:disabled, .selected, [data-arrange-state="source"]) {
   transform: translateY(-2px);
   border-color: var(--gold-bright);
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
@@ -1282,7 +1272,6 @@ body,
 
 .journey-slot-card.selected {
   border-color: var(--gold-spec);
-  animation: g071SlotPulse 1.6s ease-in-out infinite;
 }
 
 .journey-slot-card.swap-candidate {

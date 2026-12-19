@@ -142,87 +142,120 @@ export async function onRequest({ request, env }) {
   if (connectingIp) headers.set('X-Arcane-Client-IP', connectingIp);
 
   const bootstrap = request.method === 'GET' && url.pathname === '/api/bootstrap';
-  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(bootstrap ? 70_000 : 12_000)]);
-  try {
-    let body = request.body;
-    if (feedback) {
-      const media = headers.get('Content-Type') ?? '';
-      const encoding = request.headers.get('Content-Encoding');
-      if (!/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(media) ||
-          (encoding && encoding !== 'identity')) {
-        return finish(failure(415, 'Formato de envio inválido.', 'errors.feedbackMedia'), 'rejected');
+  const cancelProgress = new AbortController();
+  const signal = AbortSignal.any([request.signal, cancelProgress.signal, AbortSignal.timeout(bootstrap ? 70_000 : 12_000)]);
+  async function relay(onStarting) {
+    try {
+      let body = request.body;
+      if (feedback) {
+        const media = headers.get('Content-Type') ?? '';
+        const encoding = request.headers.get('Content-Encoding');
+        if (!/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(media) ||
+            (encoding && encoding !== 'identity')) {
+          return finish(failure(415, 'Formato de envio inválido.', 'errors.feedbackMedia'), 'rejected');
+        }
+        body = await boundedFeedbackBody(body, signal);
+        if (!body) return finish(failure(413, 'O pedido excede o tamanho permitido.', 'errors.commandTooLarge'), 'rejected');
       }
-      body = await boundedFeedbackBody(body, signal);
-      if (!body) return finish(failure(413, 'O pedido excede o tamanho permitido.', 'errors.commandTooLarge'), 'rejected');
-    }
-    const options = {
-      method: request.method, headers, body, redirect: 'manual', cache: 'no-store', signal,
-      ...(body instanceof ReadableStream && { duplex: 'half' }),
-    };
-    for (;;) {
-      signal.throwIfAborted();
-      const attemptStartedAt = performance.now();
-      attempts++;
-      let response;
-      try {
-        response = await fetch(upstream, options);
-      } catch {
+      const options = {
+        method: request.method, headers, body, redirect: 'manual', cache: 'no-store', signal,
+        ...(body instanceof ReadableStream && { duplex: 'half' }),
+      };
+      for (;;) {
         signal.throwIfAborted();
-      } finally {
-        originTime += performance.now() - attemptStartedAt;
-      }
-
-      let outcome = 'transport_error';
-      if (response) {
-        const contentType = response.headers.get('Content-Type')?.toLowerCase() ?? '';
-        const forwarded = responseHeaders(response, requestId);
-        if (response.status === 204) return finish(new Response(null, { status: 204, headers: forwarded }), 'application');
-        const json = contentType.startsWith('application/json');
-        if (response.status < 500 && !(response.status >= 300 && response.status < 400) && json) {
-          return finish(new Response(response.body, { status: response.status, headers: forwarded }), 'application');
+        const attemptStartedAt = performance.now();
+        attempts++;
+        let response;
+        try {
+          response = await fetch(upstream, options);
+        } catch {
+          signal.throwIfAborted();
+        } finally {
+          originTime += performance.now() - attemptStartedAt;
         }
 
-        if (response.status === 429) {
-          await response.body?.cancel();
-          return finish(Response.json({
-            detail: 'Muitos pedidos seguidos. Aguarde um instante e tente novamente.',
-            message_key: 'errors.rateLimited',
-          }, { status: 429, headers: forwarded }), 'rate_limited');
-        }
-        if (response.status === 503 && json) {
-          let payload;
-          try {
-            payload = await response.json();
-          } catch {
+        let outcome = 'transport_error';
+        if (response) {
+          const contentType = response.headers.get('Content-Type')?.toLowerCase() ?? '';
+          const forwarded = responseHeaders(response, requestId);
+          if (response.status === 204) return finish(new Response(null, { status: 204, headers: forwarded }), 'application');
+          const json = contentType.startsWith('application/json');
+          if (response.status < 500 && !(response.status >= 300 && response.status < 400) && json) {
+            return finish(new Response(response.body, { status: response.status, headers: forwarded }), 'application');
+          }
+
+          if (response.status === 429) {
+            await response.body?.cancel();
+            return finish(Response.json({
+              detail: 'Muitos pedidos seguidos. Aguarde um instante e tente novamente.',
+              message_key: 'errors.rateLimited',
+            }, { status: 429, headers: forwarded }), 'rate_limited');
+          }
+          if (response.status === 503 && json) {
+            let payload;
+            try {
+              payload = await response.json();
+            } catch {
+              return finish(unavailable(forwarded), 'upstream_response');
+            }
+            if (payload?.message_key === 'errors.serverBusy') return finish(busy(forwarded), 'overload');
+            if (payload?.message_key === 'errors.progressUnavailable') {
+              return finish(Response.json({
+                detail: 'Não foi possível acessar o progresso. Tente novamente.',
+                message_key: payload.message_key,
+              }, { status: 503, headers: forwarded }), 'application');
+            }
             return finish(unavailable(forwarded), 'upstream_response');
           }
-          if (payload?.message_key === 'errors.serverBusy') return finish(busy(forwarded), 'overload');
-          if (payload?.message_key === 'errors.progressUnavailable') {
-            return finish(Response.json({
-              detail: 'Não foi possível acessar o progresso. Tente novamente.',
-              message_key: payload.message_key,
-            }, { status: 503, headers: forwarded }), 'application');
+          if (response.status === 503 && contentType.startsWith('text/plain')) {
+            return await isPlainOverload(response)
+              ? finish(busy(forwarded), 'overload')
+              : finish(unavailable(forwarded), 'upstream_response');
           }
-          return finish(unavailable(forwarded), 'upstream_response');
-        }
-        if (response.status === 503 && contentType.startsWith('text/plain')) {
-          return await isPlainOverload(response)
-            ? finish(busy(forwarded), 'overload')
-            : finish(unavailable(forwarded), 'upstream_response');
+
+          await response.body?.cancel();
+          outcome = isStarting(response, contentType) ? 'startup_response' : 'upstream_response';
+          if (!bootstrap || outcome === 'upstream_response' || attempts > BOOTSTRAP_RETRY_DELAYS.length) {
+            return finish(unavailable(forwarded), outcome);
+          }
         }
 
-        await response.body?.cancel();
-        outcome = isStarting(response, contentType) ? 'startup_response' : 'upstream_response';
-        if (!bootstrap || outcome === 'upstream_response' || attempts > BOOTSTRAP_RETRY_DELAYS.length) {
-          return finish(unavailable(forwarded), outcome);
-        }
+        const retryDelay = BOOTSTRAP_RETRY_DELAYS[attempts - 1];
+        if (!bootstrap || retryDelay === undefined) return finish(unavailable(), outcome);
+        if (outcome === 'startup_response') onStarting?.();
+        await scheduler.wait(retryDelay, { signal });
       }
-
-      const retryDelay = BOOTSTRAP_RETRY_DELAYS[attempts - 1];
-      if (!bootstrap || retryDelay === undefined) return finish(unavailable(), outcome);
-      await scheduler.wait(retryDelay, { signal });
+    } catch {
+      return finish(unavailable(), signal.aborted ? 'deadline' : 'edge_error');
     }
-  } catch {
-    return finish(unavailable(), signal.aborted ? 'deadline' : 'edge_error');
   }
+
+  // Only the client that opts in can get a stream, and only after the existing
+  // cold-start classifier identifies a retryable startup response.
+  if (!bootstrap || request.headers.get('Accept') !== 'application/x-ndjson') return relay();
+  let notifyStarting;
+  const starting = new Promise(resolve => { notifyStarting = resolve; });
+  const result = relay(() => notifyStarting(null));
+  const response = await Promise.race([result, starting]);
+  if (response !== null) return response;
+
+  const encoder = new TextEncoder();
+  const headersOut = new Headers(PRIVATE_HEADERS);
+  headersOut.set('Content-Type', 'application/x-ndjson; charset=utf-8');
+  const stream = new ReadableStream({
+    start(controller) {
+      const send = record => controller.enqueue(encoder.encode(JSON.stringify(record) + '\n'));
+      send({ state: 'server_boot' });
+      void result.then(async final => {
+        const body = final.body ? await final.text() : null;
+        if (cancelProgress.signal.aborted) return;
+        send({ status: final.status, headers: [...final.headers], body });
+        controller.close();
+      }).catch(error => {
+        if (!cancelProgress.signal.aborted) controller.error(error);
+      });
+    },
+    cancel() { cancelProgress.abort(); },
+  });
+  return new Response(stream, { headers: headersOut });
 }

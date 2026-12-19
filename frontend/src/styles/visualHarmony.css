@@ -909,70 +909,6 @@ dialog.vh-account-dialog {
   line-height: 1.46;
 }
 
-.institutional-rating {
-  flex: none;
-  display: inline-block;
-}
-
-.institutional-rating img {
-  display: block;
-}
-
-.institutional-rating:focus-visible {
-  outline: 2px solid var(--gold-bright);
-  outline-offset: 3px;
-}
-
-.institutional-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-}
-
-.institutional-links a {
-  color: var(--gold-spec);
-  text-underline-offset: 0.2em;
-}
-
-.c22-section .institutional-links a {
-  color: inherit;
-}
-
-.institutional-language {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.institutional-language select {
-  color: var(--text-main);
-  background: #141a2c;
-  border: 1px solid var(--gold-spec);
-  padding: 0.25rem;
-}
-
-.institutional-adult {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  cursor: pointer;
-}
-
-.institutional-adult input {
-  accent-color: var(--gold-spec);
-  inline-size: 1rem;
-  block-size: 1rem;
-  flex: none;
-}
-
-.institutional-adult input:focus-visible {
-  outline: 2px solid var(--gold-spec);
-  outline-offset: 3px;
-}
-
 .vh-threshold-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1258,4 +1194,14 @@ dialog.vh-account-dialog {
     animation: none !important;
     transform: none !important;
   }
+}
+
+/* Inner ember and keyboard focus */
+:is(.btn, .topbar-btn, button):not(.arrange-power-trigger):focus-visible {
+  outline: 2px solid #fff3c4 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(201, 159, 73, 0.42) !important;
+}
+:is(.btn-primary, .vh-btn-emerald, .vh-btn-crimson, .btn-secondary):hover:not(:disabled) {
+  filter: brightness(1.1) saturate(1.06) drop-shadow(0 5px 14px rgba(240, 190, 89, 0.34));
 }

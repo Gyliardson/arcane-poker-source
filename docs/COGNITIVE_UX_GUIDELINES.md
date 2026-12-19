@@ -345,4 +345,22 @@ No Altar da Mensagem, o link junto à nota de privacidade abre o aviso completo 
 
 ## Termos, privacidade e Feedback
 
-Na primeira entrada web, o jogador consulta os documentos ao lado do botão de aceite dos Termos. A declaração expressa de maioridade fica junto à ação de aceitar e precisa ser marcada antes do aceite. A Política tem link próprio e caráter informativo. O consentimento internacional do relato e a declaração de idade aparecem no Altar da Mensagem junto à decisão de envio. O foco vai para a primeira escolha pendente. A informação fica legível até o jogador agir e não depende de áudio, transição ou tempo de leitura. Os mesmos controles funcionam em Normal, Rápida e Movimento Reduzido. Sobre mantém as referências para consulta posterior.
+Sobre reúne os links para os Termos e para a Política de Privacidade. A política de uso adulto permanece nos documentos. A entrada web abre o Portal diretamente. O Altar da Mensagem mantém a escolha expressa sobre a transferência internacional quando o envio a exige. Durante a troca de versões, a confirmação de idade aparece apenas após pedido da API legada, preserva o rascunho e aguarda novo envio manual. O foco vai para a primeira escolha pendente. A leitura fica disponível em Normal, Rápida e Movimento Reduzido com áudio mudo.
+
+## Acabamento visual da v0.7.0
+
+A chama do umbral complementa a mensagem existente. Violeta e ciano acompanham o carregamento, âmbar e dourado sinalizam a inicialização detectada, safira e prata acompanham a reconexão e carmesim sinaliza a falha confirmada. A mensagem conserva sua região acessível e as ações de recuperação permanecem disponíveis. Movimento Reduzido mantém a cor estática. A informação independe de áudio.
+
+Os castiçais da mesa acompanham a atividade das alas. A faixa de prioridade continua responsável pelo texto da vez. As partidas atuais conservam a cera cheia e o tempo de decisão existente. A apresentação aceita valores confirmados de um cronômetro externo quando um modo futuro os fornecer.
+
+As cartas vencedoras brilham apenas quando sua composição está em foco. O valor de Arcana e o custo continuam nos controles já visíveis. No Empório, a confirmação se fixa na oferta comprada e o saldo reage à atualização confirmada. Arrastar uma placa marca a origem e os destinos no próprio Grimório. A cenografia continua complementar nos três modos, inclusive com áudio mudo.
+
+Durante uma troca de API, o Altar mostra a declaração de maioridade somente se a API antiga a exigir. A opção aparece junto ao consentimento do relato, antes do envio, com foco na primeira decisão pendente. A escolha aguarda a pessoa nos três ritmos, inclusive com áudio mudo. Durante a retomada, o mesmo rascunho e a mesma tentativa permanecem na aba. O estado de envio continua na região de resultado do Altar.
+
+## Onboarding de Crônicas
+
+O painel de prática apresenta a meta e a ação experimental antes da distribuição. A mesa e o Showdown preservam as regiões e os orçamentos estabelecidos de leitura. As orientações após o prólogo têm uma região de apoio nas câmaras e dispensa manual. A consulta do Códice permanece modal e devolve o foco à ação de abertura.
+
+A introdução guiada usa um fólio persistente. A meta, a composição e a ação esperada aparecem antes de habilitar o controle. O contorno fica no objeto real. O texto de consequência só aparece após a apresentação do evento confirmado.
+
+A prática aparece quando o cliente e o servidor a oferecem. Se a API anterior responder que a referência de combinações está ausente, a consulta mantém as regras disponíveis no mesmo Códice. Uma falha transitória conserva a ação de tentar novamente na própria seção. A consulta e o retorno ao acionador continuam manuais nos três ritmos, inclusive com áudio mudo.

@@ -739,3 +739,13 @@
     transition: none !important;
   }
 }
+
+/* Calm illumination on the focused winning recipe */
+.showdown-backdrop .sp-c-seat-lane.winner:not(.lane-dim) .sp-card-wrap[data-used="true"] .playing-card.winning-highlight,
+.showdown-backdrop .sp-c-arena:not(:has(.sp-c-seat-lane.winner.lane-dim)) .sp-c-board-slot.lit .playing-card.winning-highlight {
+  animation: showdownWinnerGlow calc(3.2s * var(--anim-atmosphere-scale)) ease-in-out infinite;
+}
+@keyframes showdownWinnerGlow {
+  0%, 100% { filter: drop-shadow(0 0 5px rgba(240, 207, 123, 0.32)) brightness(1); }
+  50% { filter: drop-shadow(0 0 13px rgba(255, 232, 158, 0.76)) brightness(1.06); }
+}

@@ -18,8 +18,6 @@ import '@fontsource/im-fell-english/latin-400-italic.css';
 import '@fontsource/im-fell-english-sc/latin-400.css';
 import '@fontsource/alfa-slab-one/latin-400.css';
 import App from './App';
-import { webBuild } from './api/webAuth';
-import { InstitutionalGate } from './institutional/acceptance';
 import { ConnectionErrorPanel } from './components/ConnectionErrorPanel';
 import { getInitialLanguage, I18nProvider } from './i18n';
 import startup from './i18n/catalogs/en/app.json';
@@ -40,7 +38,7 @@ void getInitialLanguage().then(initial => {
   root.render(
     <React.StrictMode>
       <I18nProvider initial={initial}>
-        {webBuild ? <InstitutionalGate><App /></InstitutionalGate> : <App />}
+        <App />
       </I18nProvider>
     </React.StrictMode>
   );

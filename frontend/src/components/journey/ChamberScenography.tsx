@@ -56,12 +56,12 @@ export const MerchantPortraitArt: React.FC<{ className?: string }> = ({ classNam
           <rect x="16" y="42" width="148" height="3.5" fill="#2b190f" stroke="#5b3b20" strokeWidth="0.6" />
           <rect x="16" y="68" width="148" height="3.5" fill="#2b190f" stroke="#5b3b20" strokeWidth="0.6" />
           {/* Left shelf phials */}
-          <rect x="26" y="29" width="7" height="13" rx="2" fill="#185947" stroke="#5ef0b4" strokeWidth="0.8" />
-          <rect x="37" y="33" width="6" height="9" rx="2" fill="#632682" stroke="#d59bff" strokeWidth="0.7" />
+          <rect className="merchant-art-phial-a" x="26" y="29" width="7" height="13" rx="2" fill="#185947" stroke="#5ef0b4" strokeWidth="0.8" />
+          <rect className="merchant-art-phial-b" x="37" y="33" width="6" height="9" rx="2" fill="#632682" stroke="#d59bff" strokeWidth="0.7" />
           <rect x="24" y="56" width="16" height="5" rx="2" fill="#e0cea3" stroke="#8a6729" strokeWidth="0.6" />
           <rect x="26" y="62" width="14" height="5" rx="2" fill="#d4be8d" stroke="#8a6729" strokeWidth="0.6" />
           {/* Right shelf flasks and leather ledger */}
-          <circle cx="148" cy="37" r="5" fill="#5e1b2d" stroke="#f0a875" strokeWidth="0.8" />
+          <circle className="merchant-art-phial-b" cx="148" cy="37" r="5" fill="#5e1b2d" stroke="#f0a875" strokeWidth="0.8" />
           <rect x="146.5" y="29" width="3" height="5" fill="#d9b46c" />
           <rect x="135" y="53" width="8" height="15" rx="1" fill="#4f1c24" stroke="#c99f49" strokeWidth="0.7" />
           <rect x="145" y="55" width="7" height="13" rx="1" fill="#17443c" stroke="#c99f49" strokeWidth="0.7" />
@@ -69,13 +69,17 @@ export const MerchantPortraitArt: React.FC<{ className?: string }> = ({ classNam
 
         {/* Dual hanging warm brass lanterns */}
         <g>
-          <line x1="38" y1="4" x2="38" y2="24" stroke="#a67c32" strokeWidth="1.2" />
-          <circle cx="38" cy="28" r="22" fill={`url(#mp-lantern-${uid})`} />
-          <path d="M34 24 H42 L41 33 H35 Z" fill="#fff2c2" stroke="#a67c32" strokeWidth="1" />
+          <g className="merchant-art-lantern-l">
+            <line x1="38" y1="4" x2="38" y2="24" stroke="#a67c32" strokeWidth="1.2" />
+            <circle className="merchant-art-lantern-halo" cx="38" cy="28" r="22" fill={`url(#mp-lantern-${uid})`} />
+            <path d="M34 24 H42 L41 33 H35 Z" fill="#fff2c2" stroke="#a67c32" strokeWidth="1" />
+          </g>
 
-          <line x1="142" y1="4" x2="142" y2="24" stroke="#a67c32" strokeWidth="1.2" />
-          <circle cx="142" cy="28" r="22" fill={`url(#mp-lantern-${uid})`} />
-          <path d="M138 24 H146 L145 33 H139 Z" fill="#fff2c2" stroke="#a67c32" strokeWidth="1" />
+          <g className="merchant-art-lantern-r">
+            <line x1="142" y1="4" x2="142" y2="24" stroke="#a67c32" strokeWidth="1.2" />
+            <circle className="merchant-art-lantern-halo" cx="142" cy="28" r="22" fill={`url(#mp-lantern-${uid})`} />
+            <path d="M138 24 H146 L145 33 H139 Z" fill="#fff2c2" stroke="#a67c32" strokeWidth="1" />
+          </g>
         </g>
 
         {/* Hooded Merchant silhouette with gold-trimmed collar */}
@@ -106,24 +110,34 @@ export const MerchantPortraitArt: React.FC<{ className?: string }> = ({ classNam
           />
           {/* Inner cowl shadow & calm luminous merchant eyes */}
           <ellipse cx="90" cy="48" rx="14" ry="15" fill="#050409" />
-          <ellipse cx="84.5" cy="47.5" rx="2.4" ry="1.3" fill="#ffe9a6" />
-          <ellipse cx="95.5" cy="47.5" rx="2.4" ry="1.3" fill="#ffe9a6" />
+          <g className="merchant-art-eyes">
+            <ellipse cx="84.5" cy="47.5" rx="2.4" ry="1.3" fill="#ffe9a6" />
+            <ellipse cx="95.5" cy="47.5" rx="2.4" ry="1.3" fill="#ffe9a6" />
+          </g>
           {/* Golden clasp brooch */}
           <path d="M90 68 L95 74 L90 80 L85 74 Z" fill={`url(#mp-brass-${uid})`} stroke="#fff2c2" strokeWidth="0.6" />
         </g>
 
         {/* Antique brass apothecary balance scales in foreground */}
         <g transform="translate(90 84)">
-          <line x1="0" y1="-10" x2="0" y2="26" stroke={`url(#mp-brass-${uid})`} strokeWidth="2.2" />
-          <line x1="-26" y1="-4" x2="26" y2="-8" stroke={`url(#mp-brass-${uid})`} strokeWidth="1.8" />
-          {/* Left pan holding golden Arcane Shard */}
-          <path d="M-26 -4 L-33 11 M-26 -4 L-19 11" stroke="#c99f49" strokeWidth="0.9" opacity="0.85" />
-          <path d="M-35 11 Q-26 17 -17 11 Z" fill={`url(#mp-brass-${uid})`} />
-          <path d="M-26 3 L-22 10 L-26 12 L-30 10 Z" fill="#ffe9a6" />
-          {/* Right pan holding radiant Emerald Relic Gem */}
-          <path d="M26 -8 L19 7 M26 -8 L33 7" stroke="#c99f49" strokeWidth="0.9" opacity="0.85" />
-          <path d="M17 7 Q26 13 35 7 Z" fill={`url(#mp-brass-${uid})`} />
-          <circle cx="26" cy="4" r="3.8" fill="#4be3a0" stroke="#c8ffe7" strokeWidth="0.8" />
+          <path d="M-8 24 L-5 20 H5 L8 24 Z" fill="#8f631d" stroke="#f0cf7b" strokeWidth="0.7" />
+          <rect x="-2" y="-11" width="4" height="31" rx="1" fill="#c99f49" stroke="#6e4b14" strokeWidth="0.6" />
+          <circle cx="0" cy="-12" r="3.4" fill="#181224" stroke="#f4d78b" strokeWidth="1.1" />
+          <circle cx="0" cy="-12" r="1.3" fill="#fff3c4" />
+          <g className="merchant-art-scale-beam">
+            <path d="M-30 -6 Q-14 -11 0 -9 Q14 -11 30 -6" fill="none" stroke="#f4d78b" strokeWidth="2.2" strokeLinecap="round" />
+            <circle cx="-28" cy="-6" r="1.5" fill="#fff3c4" />
+            <circle cx="28" cy="-6" r="1.5" fill="#fff3c4" />
+            {/* Left filigree pan holding faceted Arcane Shard */}
+            <path d="M-28 -5 L-35 10 M-28 -5 L-28 10 M-28 -5 L-21 10" stroke="#c99f49" strokeWidth="0.75" opacity="0.88" />
+            <path d="M-37 10 Q-28 18 -19 10 Z" fill="#b5832d" stroke="#fff2c2" strokeWidth="0.7" />
+            <polygon points="-28,1 -23.5,8.5 -28,11.5 -32.5,8.5" fill="#ffe699" stroke="#fff8dc" strokeWidth="0.65" />
+            {/* Right filigree pan holding Radiant Emerald Relic */}
+            <path d="M28 -5 L21 10 M28 -5 L28 10 M28 -5 L35 10" stroke="#c99f49" strokeWidth="0.75" opacity="0.88" />
+            <path d="M19 10 Q28 18 37 10 Z" fill="#b5832d" stroke="#fff2c2" strokeWidth="0.7" />
+            <circle cx="28" cy="6.2" r="4.4" fill="#1a6b52" stroke="#7ef5c5" strokeWidth="0.9" />
+            <polygon points="28,3.2 30.8,6.2 28,9.2 25.2,6.2" fill="#b4ffe0" />
+          </g>
         </g>
 
         {/* Foreground polished walnut counter rim */}
@@ -323,10 +337,10 @@ export const EventScenographyArt: React.FC<EventScenographyProps> = ({
         {/* Twin Mineral Braziers */}
         {[312, 548].map((bx) => (
           <g key={bx} transform={`translate(${bx} 138)`}>
-            <circle cx="0" cy="-10" r="34" fill={`url(#al-brazier-${uid})`} />
+            <circle className="chamber-art-hearth-glow" cx="0" cy="-10" r="34" fill={`url(#al-brazier-${uid})`} />
             <path d="M-16 0 H16 L11 16 H-11 Z" fill="#292f3d" stroke="#a68139" strokeWidth="1.2" />
             <rect x="-7" y="16" width="14" height="34" fill="#1c212c" stroke="#465066" strokeWidth="1" />
-            <path d="M-8 0 Q0 -18 8 0 Q0 -6 -8 0 Z" fill="#ffd98a" />
+            <path className="chamber-art-hearth-flame" d="M-8 0 Q0 -18 8 0 Q0 -6 -8 0 Z" fill="#ffd98a" />
           </g>
         ))}
 
@@ -338,7 +352,7 @@ export const EventScenographyArt: React.FC<EventScenographyProps> = ({
           {/* Glowing carved rune line */}
           <line x1="-28" y1="-3" x2="28" y2="-3" stroke={accent.primary} strokeWidth="2" opacity="0.85" />
           {/* Floating faceted crystalline seal */}
-          <g transform="translate(0 -52)">
+          <g className="chamber-art-rift-shard" transform="translate(0 -52)">
             <circle r="30" fill={accent.primary} fillOpacity="0.18" />
             <path d="M0 -24 L16 0 L0 24 L-16 0 Z" fill={accent.deep} stroke={accent.bright} strokeWidth="1.8" />
             <path d="M0 -14 L8 0 L0 14 L-8 0 Z" fill={accent.primary} opacity="0.86" />
@@ -383,9 +397,9 @@ export const EventScenographyArt: React.FC<EventScenographyProps> = ({
         <g transform="translate(175 130)">
           <path d="M-70 68 V-18 C-70 -64 -38 -84 0 -84 C38 -84 70 -64 70 -18 V68 Z" fill="#231a16" stroke="#76563b" strokeWidth="3" />
           <path d="M-50 64 V-12 C-50 -46 -26 -62 0 -62 C26 -62 50 -46 50 -12 V64 Z" fill="#120b09" />
-          <circle cx="0" cy="24" r="56" fill={`url(#sn-fire-${uid})`} />
-          <path d="M-22 52 Q-12 6 0 26 Q12 -6 22 52 Z" fill="#ffce73" opacity="0.92" />
-          <path d="M-12 52 Q0 18 12 52 Z" fill="#fff5d1" />
+          <circle className="chamber-art-hearth-glow" cx="0" cy="24" r="56" fill={`url(#sn-fire-${uid})`} />
+          <path className="chamber-art-hearth-flame" d="M-22 52 Q-12 6 0 26 Q12 -6 22 52 Z" fill="#ffce73" opacity="0.92" />
+          <path className="chamber-art-hearth-core" d="M-12 52 Q0 18 12 52 Z" fill="#fff5d1" />
         </g>
 
         {/* Central Cloister Arch & Emerald Healing Spring Basin */}
@@ -398,12 +412,12 @@ export const EventScenographyArt: React.FC<EventScenographyProps> = ({
           <ellipse cx="0" cy="34" rx="102" ry="30" fill="#2b2621" stroke="#b5945b" strokeWidth="2.4" />
           <ellipse cx="0" cy="32" rx="88" ry="22" fill={`url(#sn-spring-${uid})`} />
           {/* Concentric water ripples */}
-          <ellipse cx="0" cy="32" rx="58" ry="13" fill="none" stroke="#c8ffe7" strokeOpacity="0.58" strokeWidth="1.2" />
-          <ellipse cx="0" cy="32" rx="28" ry="6" fill="none" stroke="#ffffff" strokeOpacity="0.72" strokeWidth="1.2" />
+          <ellipse className="chamber-art-spring-ripple-a" cx="0" cy="32" rx="58" ry="13" fill="none" stroke="#c8ffe7" strokeOpacity="0.58" strokeWidth="1.2" />
+          <ellipse className="chamber-art-spring-ripple-b" cx="0" cy="32" rx="28" ry="6" fill="none" stroke="#ffffff" strokeOpacity="0.72" strokeWidth="1.2" />
           {/* Carved Brass Sun/Cloister Crest above spring */}
           <g transform="translate(0 -46)">
             <circle r="20" fill="#182b24" stroke="#d9b466" strokeWidth="1.8" />
-            <path d="M0 -13 L4 -4 L13 0 L4 4 L0 13 L-4 4 L-13 0 L-4 -4 Z" fill="#9ff5cf" />
+            <path className="chamber-art-star-crest" d="M0 -13 L4 -4 L13 0 L4 4 L0 13 L-4 4 L-13 0 L-4 -4 Z" fill="#9ff5cf" />
           </g>
         </g>
 
@@ -411,14 +425,14 @@ export const EventScenographyArt: React.FC<EventScenographyProps> = ({
         <g transform="translate(705 144)">
           <path d="M-46 54 V-24 C-46 -56 -24 -70 0 -70 C24 -70 46 -56 46 -24 V54 Z" fill="#1e1714" stroke="#74573b" strokeWidth="2.4" />
           {[
-            { x: -18, h: 28 },
-            { x: 0, h: 38 },
-            { x: 18, h: 24 },
+            { x: -18, h: 28, flame: 'chamber-art-votive-flame' },
+            { x: 0, h: 38, flame: 'chamber-art-votive-flame v2' },
+            { x: 18, h: 24, flame: 'chamber-art-votive-flame v3' },
           ].map((c) => (
             <g key={c.x}>
-              <circle cx={c.x} cy={22 - c.h} r="18" fill="#ffcf72" fillOpacity="0.22" />
+              <circle className="chamber-art-votive-halo" cx={c.x} cy={22 - c.h} r="18" fill="#ffcf72" fillOpacity="0.22" />
               <rect x={c.x - 4} y={26 - c.h} width="8" height={c.h} rx="1.5" fill="#f3e6c8" />
-              <ellipse cx={c.x} cy={21 - c.h} rx="2.6" ry="5" fill="#fff3c4" />
+              <ellipse className={c.flame} cx={c.x} cy={21 - c.h} rx="2.6" ry="5" fill="#fff3c4" />
             </g>
           ))}
         </g>
@@ -474,16 +488,16 @@ export const EventScenographyArt: React.FC<EventScenographyProps> = ({
 
       {/* Faceted Floating Amethyst Shards */}
       <g opacity="0.88">
-        <polygon points="296,94 312,72 322,96 306,118" fill="#5e248a" stroke="#f0abfc" strokeWidth="1.1" />
-        <polygon points="564,88 548,68 538,94 554,116" fill="#5e248a" stroke="#f0abfc" strokeWidth="1.1" />
-        <polygon points="348,144 358,128 366,148 354,162" fill="#3b1b60" stroke="#c99f49" strokeWidth="1" />
-        <polygon points="512,140 502,124 494,146 506,160" fill="#3b1b60" stroke="#c99f49" strokeWidth="1" />
+        <polygon className="chamber-art-rift-shard" points="296,94 312,72 322,96 306,118" fill="#5e248a" stroke="#f0abfc" strokeWidth="1.1" />
+        <polygon className="chamber-art-rift-shard s2" points="564,88 548,68 538,94 554,116" fill="#5e248a" stroke="#f0abfc" strokeWidth="1.1" />
+        <polygon className="chamber-art-rift-shard" points="348,144 358,128 366,148 354,162" fill="#3b1b60" stroke="#c99f49" strokeWidth="1" />
+        <polygon className="chamber-art-rift-shard s2" points="512,140 502,124 494,146 506,160" fill="#3b1b60" stroke="#c99f49" strokeWidth="1" />
       </g>
 
       {/* Concentric Dimensional Veil Ripples & Volumetric Rift Glow */}
-      <ellipse cx="430" cy="102" rx="220" ry="92" fill={`url(#rf-glow-${uid})`} />
-      <ellipse cx="430" cy="102" rx="142" ry="66" fill="none" stroke="#d88be8" strokeOpacity="0.28" strokeWidth="1.2" strokeDasharray="6 6" />
-      <ellipse cx="430" cy="102" rx="94" ry="44" fill="none" stroke="#f6de97" strokeOpacity="0.24" strokeWidth="1" />
+      <ellipse className="chamber-art-rift-glow" cx="430" cy="102" rx="220" ry="92" fill={`url(#rf-glow-${uid})`} />
+      <ellipse className="chamber-art-rift-ring" cx="430" cy="102" rx="142" ry="66" fill="none" stroke="#d88be8" strokeOpacity="0.28" strokeWidth="1.2" strokeDasharray="6 6" />
+      <ellipse className="chamber-art-rift-ring" cx="430" cy="102" rx="94" ry="44" fill="none" stroke="#f6de97" strokeOpacity="0.24" strokeWidth="1" />
 
       {/* Jagged Dimensional Veil Fissure */}
       <path
@@ -502,7 +516,7 @@ export const EventScenographyArt: React.FC<EventScenographyProps> = ({
       <path d="M412 48 L348 64 L322 76 M454 84 L524 70 L548 80 M400 128 L334 144 M468 120 L536 138" stroke="#f5d0fe" strokeOpacity="0.62" strokeWidth="1.35" fill="none" />
 
       {/* Drifting Ember, Gold & Amethyst Motes */}
-      <g fill="#ffe4f7" opacity="0.8">
+      <g className="chamber-art-rift-motes" fill="#ffe4f7" opacity="0.8">
         <circle cx="318" cy="52" r="2.2" />
         <circle cx="364" cy="112" r="1.8" />
         <circle cx="512" cy="48" r="2.1" />
@@ -606,12 +620,12 @@ export const ActSealArchArt: React.FC<{ nextTheme: DomainVisualTheme; className?
         </g>
 
         {/* Central vertical light seam escaping through the shattered Guardian Seal */}
-        <path d="M137 28 L143 28 L147 96 L133 96 Z" fill={`url(#as-crack-${uid})`} opacity="0.72" />
+        <path className="act-arch-crack-beam" d="M137 28 L143 28 L147 96 L133 96 Z" fill={`url(#as-crack-${uid})`} opacity="0.72" />
 
         {/* Shattered Circular Guardian Seal — cleanly parted left & right halves with cracked crown */}
         <g transform="translate(140 64)">
           {/* Left parted semicircular half of the Guardian Seal */}
-          <g transform="translate(-5 -1) rotate(-7)">
+          <g className="act-arch-seal-half-l" transform="translate(-5 -1) rotate(-7)">
             <path
               d="M -2 -26 A 26 26 0 1 0 -2 26 L 2 14 L -3 4 L 3 -8 Z"
               fill="#261614"
@@ -630,7 +644,7 @@ export const ActSealArchArt: React.FC<{ nextTheme: DomainVisualTheme; className?
           </g>
 
           {/* Right parted semicircular half of the Guardian Seal */}
-          <g transform="translate(5 1) rotate(7)">
+          <g className="act-arch-seal-half-r" transform="translate(5 1) rotate(7)">
             <path
               d="M 2 -26 A 26 26 0 1 1 2 26 L -2 14 L 3 4 L -3 -8 Z"
               fill="#261614"
@@ -657,10 +671,10 @@ export const ActSealArchArt: React.FC<{ nextTheme: DomainVisualTheme; className?
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="-10" cy="-29" r="1.6" fill="#fff5cc" />
-          <circle cx="12" cy="-26" r="1.8" fill={accent.bright} />
-          <circle cx="-13" cy="27" r="1.4" fill={accent.bright} />
-          <circle cx="11" cy="28" r="1.5" fill="#fff5cc" />
+          <circle className="act-arch-spark" cx="-10" cy="-29" r="1.6" fill="#fff5cc" />
+          <circle className="act-arch-spark sp2" cx="12" cy="-26" r="1.8" fill={accent.bright} />
+          <circle className="act-arch-spark sp3" cx="-13" cy="27" r="1.4" fill={accent.bright} />
+          <circle className="act-arch-spark sp4" cx="11" cy="28" r="1.5" fill="#fff5cc" />
         </g>
       </g>
 
@@ -835,3 +849,31 @@ export const DomainWatermarkCrest: React.FC<{ theme: DomainVisualTheme; classNam
     )}
   </svg>
 );
+
+export function MerchantWaxSeal({ onParchment, label }: { onParchment: boolean; label: string }) {
+  const gradientId = useId();
+  const rim = onParchment ? '#7a2520' : '#f0cf7b';
+  const waxA = onParchment ? '#9e2531' : '#b8293b';
+  const waxB = onParchment ? '#541019' : '#63111f';
+  return (
+    <span className={onParchment ? 'merchant-wax-seal on-parchment' : 'merchant-wax-seal'} aria-hidden="true">
+      <svg width="62" height="62" viewBox="0 0 64 64" focusable="false">
+        <defs>
+          <radialGradient id={gradientId} cx="38%" cy="32%" r="72%">
+            <stop offset="0%" stopColor={waxA} />
+            <stop offset="100%" stopColor={waxB} />
+          </radialGradient>
+        </defs>
+        {/* Irregular organic molten wax edge */}
+        <path d="M32 3 C39 3 43 7 49 9 C55 11 58 17 60 24 C62 31 59 38 57 44 C55 50 49 56 42 59 C35 62 28 61 21 58 C14 55 8 50 6 43 C4 36 4 28 7 21 C10 14 16 8 23 5 C26 4 29 3 32 3 Z"
+          fill={'url(#' + gradientId + ')'} stroke={rim} strokeWidth="1.3" />
+        {/* Inner stamped brass impression ring */}
+        <circle cx="32" cy="32" r="21" fill="none" stroke="rgba(255,235,190,0.48)" strokeWidth="1.2" strokeDasharray="3 2" />
+        <circle cx="32" cy="32" r="17.5" fill="none" stroke="rgba(255,243,205,0.34)" strokeWidth="0.9" />
+        {/* Crisp central heraldic diamond & check */}
+        <polygon points="32,18 37,24 32,30 27,24" fill="rgba(255,243,196,0.22)" stroke="#fff3c4" strokeWidth="1.1" />
+        <text x="32" y="42" textAnchor="middle" fill="#fff3c4" fontFamily="Cinzel, serif" fontSize="7.4" fontWeight="700" letterSpacing="0.7">{label}</text>
+      </svg>
+    </span>
+  );
+}

@@ -1,4 +1,6 @@
 import '../styles/journeyHarmony.css';
+import '../styles/journeyScenography.css';
+import '../styles/chroniclesOnboarding.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiConnectionError, syncJourneyRevision } from '../api/client';
 import { arcaneAudio, type AudioSceneId } from '../audio/AudioEngine';
@@ -6,15 +8,25 @@ import { useI18n } from '../i18n';
 import { snapshotIssueKey, translateConnectionError, translatePlayerError } from '../i18n/playerError';
 import type {
   ActionDTO,
+  BootstrapDTO,
   JourneyArtifactSpec,
   JourneyMode,
   JourneySessionPayloadDTO,
   PowerCatalogItem,
   RunDTO,
 } from '../types/game';
-import { HUD_SPRITES } from '../assets/pixelAssets';
-import { AlertIcon, CloseIcon, PlayIcon } from './ArcaneIcons';
-import { ConnectionErrorPanel } from './ConnectionErrorPanel';
+import {
+  dismissChamberLesson,
+  lessonFor,
+  onboardingEnabled,
+  readOnboarding,
+  writeOnboarding,
+  type OnboardingProgress,
+} from '../onboarding/progress';
+import { ChroniclePractice } from './journey/ChroniclePractice';
+import { ChamberGuideOverlay } from './journey/ChamberGuideOverlay';
+import { CloseIcon, PlayIcon } from './ArcaneIcons';
+import { ThresholdCandle } from './candles/ThresholdCandle';
 import { GameTable } from './GameTable';
 import { JourneyActCompleteScreen } from './journey/JourneyActCompleteScreen';
 import { JourneyEndScreen } from './journey/JourneyEndScreen';
@@ -31,6 +43,10 @@ interface Props {
   mode?: JourneyMode;
   initialSeed?: number;
   forceNew?: boolean;
+  bootstrap: BootstrapDTO;
+  onboardingSuggested: boolean;
+  onboardingScope?: string;
+  onOpenCodex: () => void;
   animationSpeed: 'normal' | 'fast' | 'reduced';
   muted: boolean;
   onToggleMute: () => void;
@@ -54,6 +70,10 @@ export const JourneyScreen: React.FC<Props> = ({
   mode = 'expedition',
   initialSeed,
   forceNew = false,
+  bootstrap,
+  onboardingSuggested,
+  onboardingScope,
+  onOpenCodex,
   animationSpeed,
   muted,
   onToggleMute,
@@ -62,6 +82,14 @@ export const JourneyScreen: React.FC<Props> = ({
   onBackToMenu,
 }) => {
   const { t } = useI18n();
+  const [progress, setProgress] = useState(() => readOnboarding(onboardingScope));
+  const [practiceOpen, setPracticeOpen] = useState(false);
+  const offerAtEntry = useRef(progress.status === 'playing' || (progress.status === 'ready' && onboardingSuggested));
+  const practiceAvailable = onboardingEnabled && bootstrap.chronicles_onboarding === true && mode === 'chronicle';
+  function updateProgress(next: OnboardingProgress) {
+    setProgress(next);
+    writeOnboarding(next, onboardingScope);
+  }
   const [session, setSession] = useState<JourneySessionPayloadDTO | null>(null);
   const [sessionSeq, setSessionSeq] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -84,6 +112,11 @@ export const JourneyScreen: React.FC<Props> = ({
         }
         const current = await api.getJourneySession(mode);
         if (cancelled) return;
+        if (practiceAvailable && offerAtEntry.current && !current.active && !current.snapshot_issue) {
+          setSession(current);
+          setPracticeOpen(true);
+          return;
+        }
         const shouldStart = !current.snapshot_issue && (!current.active || (forceNew && loadAttempt === 0));
         const next = shouldStart ? await api.startNewJourney(initialSeed, mode) : current;
         if (cancelled) return;
@@ -105,7 +138,7 @@ export const JourneyScreen: React.FC<Props> = ({
     return () => {
       cancelled = true;
     };
-  }, [mode, initialSeed, forceNew, loadAttempt, qaConnectionFailure]);
+  }, [mode, initialSeed, forceNew, loadAttempt, qaConnectionFailure, practiceAvailable]);
 
   useEffect(() => {
     if (import.meta.env.MODE !== 'qa' || window.parent === window || !session) return;
@@ -130,7 +163,7 @@ export const JourneyScreen: React.FC<Props> = ({
   const journeyFragments = session?.build?.fragments ?? null;
 
   useEffect(() => {
-    if (!session?.active || !journeyStage) {
+    if (practiceOpen || !session?.active || !journeyStage) {
       return;
     }
     const domainScene = resolveDomainScene(journeyDomainId, journeyAct);
@@ -141,7 +174,7 @@ export const JourneyScreen: React.FC<Props> = ({
         ? 'none'
         : 'exploration';
     void arcaneAudio.setScene(domainScene, contextMode);
-  }, [session?.active, journeyStage, journeyDomainId, journeyAct]);
+  }, [session?.active, journeyStage, journeyDomainId, journeyAct, practiceOpen]);
 
   useEffect(
     () => () => {
@@ -311,24 +344,7 @@ export const JourneyScreen: React.FC<Props> = ({
     };
   }, [session]);
 
-  if (connectionError) {
-    return (
-      <div className="journey-root vh-threshold-only">
-        <ConnectionErrorPanel
-          message={translateConnectionError(t, connectionError, 'journey.errorConnection')}
-          onRetry={() => {
-            setSession(null);
-            setBusy(true);
-            setConnectionError(null);
-            setLoadAttempt((a) => a + 1);
-          }}
-          onBack={onBackToMenu}
-        />
-      </div>
-    );
-  }
-
-  if (session?.snapshot_issue) {
+  if (!connectionError && session?.snapshot_issue) {
     return (
       <div className="journey-root vh-threshold-only">
         <div className="menu-screen vh-threshold-screen">
@@ -353,35 +369,65 @@ export const JourneyScreen: React.FC<Props> = ({
     );
   }
 
-  if (!session || !session.active || !session.build) {
+  if (!connectionError && practiceOpen) {
     return (
-      <div className="journey-root vh-threshold-only" data-testid="journey-loading">
-        <div className="menu-screen vh-threshold-screen">
-          <div className="pixel-panel vh-threshold-panel vh-brass-clasp" role={error ? undefined : 'status'}>
-            <div className="vh-threshold-crest" aria-hidden="true">
-              <img src={HUD_SPRITES.candleArcane} width={36} height={104} alt="" className="pixel-art" />
-              {error && <span className="vh-threshold-alert-badge"><AlertIcon size={14} /></span>}
-            </div>
-            <h2 className="vh-threshold-title">
-              {t(error ? 'journey.errorTitle' : mode === 'chronicle' ? 'journey.loadingChronicle' : 'journey.loadingExpedition')}
-            </h2>
-            {error && <p role="alert" className="vh-threshold-msg">{translatePlayerError(t, error.cause, error.key)}</p>}
-            <div className="vh-threshold-actions">
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={busy}
-                onClick={() => void runCall(() => api.startNewJourney(initialSeed, mode))}
-              >
-                <PlayIcon size={14} />
-                <span>{t(error ? 'app.retry' : 'journey.start')}</span>
-              </button>
-              {error && (
-                <button type="button" className="btn btn-secondary" onClick={onBackToMenu}>
-                  {t('app.backToMenu')}
-                </button>
-              )}
-            </div>
+      <ChroniclePractice
+        bootstrap={bootstrap} progress={progress} onChange={updateProgress}
+        animationSpeed={animationSpeed} onOpenCodex={onOpenCodex} onOpenSettings={onOpenSettings}
+        onBack={onBackToMenu} resumeExistingJourney={Boolean(session?.active)}
+        onContinue={() => {
+          offerAtEntry.current = false;
+          setPracticeOpen(false);
+          if (!session?.active) void runCall(() => api.startNewJourney(initialSeed, mode));
+        }}
+      />
+    );
+  }
+
+  if (connectionError || !session || !session.active || !session.build) {
+    const failed = Boolean(connectionError || error);
+    return (
+      <div className="journey-root vh-threshold-only" data-testid={connectionError ? undefined : 'journey-loading'}>
+        <div className="menu-screen vh-threshold-screen" data-testid={connectionError ? 'connection-error' : undefined}>
+          <div className="pixel-panel vh-threshold-panel vh-brass-clasp" role={failed ? undefined : 'status'}>
+            <ThresholdCandle state={failed ? 'error' : loadAttempt > 0 ? 'reconnecting' : 'loading'} motion={animationSpeed} />
+            {connectionError ? (
+              <>
+                <p role="alert" className="vh-threshold-msg">{translateConnectionError(t, connectionError, 'journey.errorConnection')}</p>
+                <div className="vh-threshold-actions">
+                  <button type="button" className="btn btn-primary" onClick={() => {
+                    setSession(null);
+                    setBusy(true);
+                    setConnectionError(null);
+                    setLoadAttempt((a) => a + 1);
+                  }}>{t('app.retry')}</button>
+                  <button type="button" className="btn btn-secondary" onClick={onBackToMenu}>{t('app.backToMenu')}</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 className="vh-threshold-title">
+                  {t(error ? 'journey.errorTitle' : mode === 'chronicle' ? 'journey.loadingChronicle' : 'journey.loadingExpedition')}
+                </h2>
+                {error && <p role="alert" className="vh-threshold-msg">{translatePlayerError(t, error.cause, error.key)}</p>}
+                <div className="vh-threshold-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={busy}
+                    onClick={() => void runCall(() => api.startNewJourney(initialSeed, mode))}
+                  >
+                    <PlayIcon size={14} />
+                    <span>{t(error ? 'app.retry' : 'journey.start')}</span>
+                  </button>
+                  {error && (
+                    <button type="button" className="btn btn-secondary" onClick={onBackToMenu}>
+                      {t('app.backToMenu')}
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -389,6 +435,8 @@ export const JourneyScreen: React.FC<Props> = ({
   }
 
   const stage = session.stage;
+  const lesson = practiceAvailable && progress.status !== 'ready'
+    ? lessonFor({ type: 'journey_stage', stage }, progress) : undefined;
   const domainTheme = session.act_map?.domain_theme || 'emerald';
 
   return (
@@ -414,9 +462,21 @@ export const JourneyScreen: React.FC<Props> = ({
         busy={busy}
         onToggleMute={onToggleMute}
         onOpenSettings={onOpenSettings}
+        onOpenCodex={mode === 'chronicle' ? onOpenCodex : undefined}
+        onOpenPractice={practiceAvailable && stage !== 'match' ? () => setPracticeOpen(true) : undefined}
         onAbandon={() => setRestartOpen(true)}
         onBackToMenu={onBackToMenu}
       />
+
+      {lesson && (
+        <ChamberGuideOverlay
+          key={lesson}
+          lesson={lesson}
+          layoutKey={`${stage ?? 'idle'}-${sessionSeq}`}
+          reducedMotion={animationSpeed === 'reduced'}
+          onDismiss={() => updateProgress(dismissChamberLesson(progress, lesson))}
+        />
+      )}
 
       {restartOpen && (
         <JourneyRestartDialog busy={busy} onCancel={() => setRestartOpen(false)} onConfirm={() => {

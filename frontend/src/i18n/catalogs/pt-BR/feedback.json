@@ -77,6 +77,6 @@
   "feedback.transferDescription": "Ao enviar, a Cloudflare encaminha o relato e os dados técnicos da solicitação pela sua rede global. A Render recebe o envio e o Supabase guarda o relato em banco privado na Virgínia, nos Estados Unidos. Usamos os dados para receber, proteger, guardar e analisar o relato. O envio é voluntário. Você pode continuar jogando sem enviar e revogar o consentimento pelo canal do aviso.",
   "feedback.transferConsent": "Consinto especificamente na transferência internacional dos dados deste relato para as finalidades descritas acima.",
   "feedback.adultDeclared": "Declaro ter pelo menos 18 anos.",
-  "feedback.transferRequired": "Para enviar o relato, confirme a transferência internacional e a declaração de idade.",
+  "feedback.transferRequired": "Para enviar o relato, confirme a transferência internacional.",
   "feedback.transferChanged": "A confirmação da transferência precisa ser renovada. Seu rascunho continua disponível."
 }

@@ -14,6 +14,11 @@ interface Props {
   onTravelToNode: (nodeId: string) => void;
 }
 
+const DOMAIN_MOTE_POSITIONS = [
+  [14, 74], [24, 28], [36, 66], [48, 22], [58, 78],
+  [68, 32], [77, 68], [86, 28], [31, 48], [63, 52],
+] as const;
+
 const VIEW_W = 920;
 const VIEW_H = 440;
 
@@ -209,7 +214,7 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
 
           {/* Starting Threshold & Guardian Citadel Atmospheric Halos */}
           <circle cx="34" cy={VIEW_H * 0.5} r="58" fill={`url(#map-entry-aura-${theme})`} />
-          <circle cx={VIEW_W * 0.9} cy={VIEW_H * 0.5} r="138" fill={`url(#map-boss-aura-${theme})`} />
+          <circle className="map-art-guardian-aura" cx={VIEW_W * 0.9} cy={VIEW_H * 0.5} r="138" fill={`url(#map-boss-aura-${theme})`} />
 
           {/* Domain-Distinct Structural Cartography Worlds (PT-17: Architectural identity beyond color) */}
           <g className="map-carto-watermarks" opacity="0.42">
@@ -255,8 +260,8 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
                 <g transform="translate(848, 372)">
                   <circle cx="0" cy="0" r="30" stroke="#c99f49" strokeWidth="1.1" strokeDasharray="3 4" />
                   <circle cx="0" cy="0" r="22" stroke="#4be3a0" strokeOpacity="0.55" strokeWidth="0.9" />
-                  <polygon points="0,-28 5,-6 28,0 5,6 0,28 -5,6 -28,0 -5,-6" stroke="#f0cf7b" strokeWidth="1.15" fill="rgba(240,207,123,0.12)" />
-                  <polygon points="0,-16 3,-3 16,0 3,3 0,16 -3,3 -16,0 -3,-3" transform="rotate(45)" stroke="#4be3a0" strokeWidth="0.9" />
+                  <polygon className="map-art-compass-star" points="0,-28 5,-6 28,0 5,6 0,28 -5,6 -28,0 -5,-6" stroke="#f0cf7b" strokeWidth="1.15" fill="rgba(240,207,123,0.12)" />
+                  <polygon className="map-art-compass-star" points="0,-16 3,-3 16,0 3,3 0,16 -3,3 -16,0 -3,-3" transform="rotate(45)" stroke="#4be3a0" strokeWidth="0.9" />
                   <circle cx="0" cy="0" r="3.2" fill="#f6de97" />
                 </g>
               </g>
@@ -266,7 +271,7 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
             {theme === 'amber' && (
               <g fill="none">
                 {/* Main graduated astrolabe rings */}
-                <circle cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} r="196" stroke="#f0be59" strokeOpacity="0.46" strokeWidth="1.2" strokeDasharray="2 7" />
+                <circle className="map-art-astrolabe-ring" cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} r="196" stroke="#f0be59" strokeOpacity="0.46" strokeWidth="1.2" strokeDasharray="2 7" />
                 <circle cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} r="144" stroke="#c99f49" strokeOpacity="0.48" strokeWidth="1" />
                 <circle cx={VIEW_W * 0.5} cy={VIEW_H * 0.5} r="78" stroke="#f0be59" strokeOpacity="0.34" strokeWidth="0.9" strokeDasharray="6 4" />
                 {/* Inclined celestial ecliptic orbits with planetary nodes */}
@@ -278,7 +283,7 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
                 <path d="M 110 24 H 810 M 110 416 H 810" stroke="#f0be59" strokeOpacity="0.35" strokeWidth="0.9" strokeDasharray="1 18" />
                 {/* Astrolabe sighting crosshair in upper right */}
                 <g transform="translate(848, 72)" stroke="#f0be59">
-                  <circle cx="0" cy="0" r="24" strokeWidth="1.1" strokeDasharray="4 3" />
+                  <circle className="map-art-astrolabe-ring" cx="0" cy="0" r="24" strokeWidth="1.1" strokeDasharray="4 3" />
                   <circle cx="0" cy="0" r="13" strokeWidth="0.9" />
                   <path d="M 0 -30 V 30 M -30 0 H 30" strokeWidth="0.95" opacity="0.8" />
                   <circle cx="0" cy="0" r="2.8" fill="#ffe49a" />
@@ -297,9 +302,9 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
                 <polygon points="460,92 588,220 460,348 332,220" stroke="#c99f49" strokeOpacity="0.38" strokeWidth="0.95" />
                 <path d="M 460 220 L 180 68 M 460 220 L 740 76 M 460 220 L 195 372 M 460 220 L 745 366" stroke="#d88be8" strokeOpacity="0.34" strokeWidth="0.9" strokeDasharray="3 6" />
                 {/* Floating carved monolith shards in corners */}
-                <polygon points="828,342 848,326 864,360 844,394 824,370" fill="rgba(138, 66, 204, 0.16)" stroke="#d88be8" strokeWidth="1.15" />
+                <polygon className="map-art-monolith-float" points="828,342 848,326 864,360 844,394 824,370" fill="rgba(138, 66, 204, 0.16)" stroke="#d88be8" strokeWidth="1.15" />
                 <line x1="846" y1="336" x2="844" y2="384" stroke="#f6de97" strokeOpacity="0.6" strokeWidth="1" />
-                <polygon points="84,74 96,62 106,86 92,98" fill="rgba(138, 66, 204, 0.14)" stroke="#c77dff" strokeWidth="0.9" />
+                <polygon className="map-art-monolith-float" points="84,74 96,62 106,86 92,98" fill="rgba(138, 66, 204, 0.14)" stroke="#c77dff" strokeWidth="0.9" />
               </g>
             )}
 
@@ -476,6 +481,11 @@ export const ArcaneMapCanvas: React.FC<Props> = ({
           >
             <PlayerMapTokenSvg size={28} />
           </div>
+        </div>
+        <div className="map-atmosphere-motes" aria-hidden="true">
+          {DOMAIN_MOTE_POSITIONS.map(([x, y]) => (
+            <span key={x} className="map-atmosphere-mote" style={{ left: x + '%', top: y + '%' }} />
+          ))}
         </div>
       </div>
 

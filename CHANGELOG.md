@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0]
+
+### Added
+
+- A guided Chronicles introduction now teaches hand composition, a first power, Codex consultation and the Showdown on the actual table, with opt-in, resume and skip controls.
+- Optional guidance points to the relevant controls in the Core, 3+1+2 Draft, Map, Preparation, Rewards, Reliquary, Emporium, Events and Sanctuaries.
+- The Codex illustrates hand ranking, suits, 2+3 hand composition and combat resources with game assets. Interactive comparisons use examples verified against the evaluator.
+
+### Changed
+
+- Integrated all twelve approved visual refinements. The threshold candle follows confirmed connection states and the two flank candles accompany the tabletop without a decision clock.
+- Moved the Terms and Privacy Policy links into About and simplified web entry. Feedback preserves explicit international transfer consent and supports the temporary age confirmation requested by older API versions.
+- Refined the guided Chronicles introduction into an integrated dark-fantasy onboarding experience featuring a Chronicles Threshold invitation and completion chamber (with unified topbar options and non-redundant headings), adaptive tabletop instruction scrolls anchored inside the duel arena, SVG brass beacon connectors, diegetic brass highlights, a topbar diamond progress track, a structured sanctuary options dialog, and harmonized Showdown mentor notes.
+
+### Fixed
+
+- Fixed post-prologue chamber guides failing to appear after restarting the Chronicles introduction or upgrading from earlier onboarding builds: restarting now clears `dismissed` chamber flags and `codexVisited`, legacy pre-v2 `localStorage` entries migrate cleanly (while preserving explicit `disabled` opt-out), and `ChamberGuideOverlay` resets step state and re-anchors across real chamber sub-renders.
+- Corrected the guided onboarding explanation of `Concentrar` and `Foco` across PT-BR, EN, and ES-419 to match engine rules: `Concentrar` grants +1 Arcana without requiring Focus, and concentrating while holding Focus discards Focus unless a modifier preserves it.
+- Fixed card indicator overlap when targeting or applying `Escudo` onto a newly unsealed (`Deslacrada`) card by suppressing transient bottom event tags during active target selection, offsetting stacked top badges, and preventing double rim borders.
+
 ## [0.6.2]
 
 ### Changed

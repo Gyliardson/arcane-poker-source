@@ -1,0 +1,1162 @@
+/* ============================================================================
+ * Chronicles Guided Onboarding — Diegetic Art Direction & Adaptive UX
+ * Harmonized with Pixel Arcano Clean, Portal do Veu, and Visual Harmony (7 Materials).
+ * Zero running animations under .speed-reduced / .reduced-motion / prefers-reduced-motion.
+ * ============================================================================ */
+
+/* --- 1. CHRONICLES THRESHOLD (INVITATION & COMPLETION CHAMBER) --- */
+.chronicles-threshold-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #0b1014;
+  background-image:
+    radial-gradient(ellipse 68% 58% at 50% 44%, rgba(22, 79, 65, 0.34) 0%, rgba(11, 28, 26, 0.72) 56%, rgba(8, 10, 16, 0.98) 100%),
+    url('../assets/pixel/textures/wood-tile.png');
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 128px 128px;
+}
+
+.chronicles-threshold-stage {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 3vw, 32px);
+  overflow: clip;
+}
+
+.chronicles-threshold-vault {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.chronicles-invitation {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(13rem, 0.78fr) minmax(0, 1.32fr);
+  gap: clamp(18px, 2.8vw, 34px);
+  width: min(100%, 58rem);
+  padding: clamp(18px, 2.8vw, 30px);
+  border: 2px solid var(--gold-dim);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 243, 196, 0.14),
+    inset 0 1px 0 rgba(240, 207, 123, 0.32),
+    0 26px 64px rgba(0, 0, 0, 0.78),
+    0 0 80px rgba(20, 74, 58, 0.22);
+  animation: guideFadeRise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chronicles-invitation-alcove {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px 18px 16px;
+  border-radius: 5px;
+  border: 1px solid rgba(201, 159, 73, 0.34);
+  background-color: var(--felt-edge);
+  background-image:
+    radial-gradient(ellipse 76% 62% at 50% 42%, rgba(36, 122, 96, 0.44) 0%, rgba(12, 44, 36, 0.84) 62%, rgba(6, 18, 16, 0.96) 100%),
+    url('../assets/pixel/textures/felt-tile.png');
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 128px 128px;
+  box-shadow: inset 0 6px 24px rgba(0, 0, 0, 0.62);
+  overflow: hidden;
+}
+
+.chronicles-alcove-spill {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 82%;
+  height: 68px;
+  background: radial-gradient(ellipse at center, rgba(75, 227, 160, 0.26) 0%, rgba(240, 207, 123, 0.08) 46%, transparent 74%);
+  pointer-events: none;
+}
+
+.chronicles-invitation-gate {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+}
+
+.chronicles-invitation-gate > svg {
+  width: min(100%, 14.5rem);
+  height: auto;
+}
+
+.chronicles-alcove-seal {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border: 1px solid rgba(201, 159, 73, 0.48);
+  background: rgba(10, 16, 22, 0.84);
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chronicles-invitation-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 15px;
+  min-width: 0;
+  text-align: start;
+}
+
+.chronicles-invitation-head {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.chronicles-invitation-eyebrow {
+  color: var(--cat-protection);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.chronicles-invitation.is-completed .chronicles-invitation-eyebrow {
+  color: var(--gold-bright);
+}
+
+.chronicles-invitation-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.38rem, 2.4vw, 1.92rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--gold-spec);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
+}
+
+.chronicles-invitation-rule {
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin-top: 4px;
+  background: linear-gradient(90deg, rgba(240, 207, 123, 0.68) 0%, rgba(201, 159, 73, 0.24) 68%, transparent 100%);
+}
+
+.chronicles-invitation-lead {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  line-height: 1.48;
+  color: var(--text-main);
+}
+
+.chronicles-pillars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.chronicles-pillar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 11px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 159, 73, 0.3);
+  background: linear-gradient(180deg, rgba(16, 36, 33, 0.78) 0%, rgba(10, 16, 24, 0.88) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.07);
+}
+
+.chronicles-pillar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 3px;
+  border: 1px solid rgba(201, 159, 73, 0.42);
+  background: rgba(11, 20, 28, 0.86);
+  color: var(--gold-bright);
+}
+
+.chronicles-pillar-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chronicles-pillar-text strong {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold-bright);
+}
+
+.chronicles-pillar-text span {
+  font-size: 0.75rem;
+  line-height: 1.32;
+  color: var(--text-soft);
+}
+
+.chronicles-invitation-error {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: 0.84rem;
+  border-radius: 3px;
+}
+
+.chronicles-invitation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.chronicles-invitation-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 10px;
+  border-top: 1px solid rgba(201, 159, 73, 0.18);
+}
+
+.chronicles-invitation-utility {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  min-height: 28px;
+}
+
+/* --- 2. GUIDED DUEL TOPBAR & DIAMOND PROGRESS TRACK --- */
+.guided-duel-topbar {
+  grid-template-columns: auto 1fr auto;
+}
+
+.guided-progress-track {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 14px;
+  border: 1px solid rgba(201, 159, 73, 0.34);
+  background: rgba(11, 15, 26, 0.82);
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+}
+
+.guided-diamond-track .track-line {
+  width: 18px;
+}
+
+.guided-diamond-track .track-node {
+  width: 18px;
+  height: 18px;
+}
+
+.guided-diamond-track .track-diamond {
+  width: 9px;
+  height: 9px;
+}
+
+.guided-diamond-track .track-node.current .track-diamond {
+  width: 11px;
+  height: 11px;
+}
+
+.guided-progress-caption {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+/* --- 3. INTRODUCTION OPTIONS SANCTUARY MODAL --- */
+.introduction-options {
+  width: min(100%, 26rem);
+  max-inline-size: 26rem;
+  padding: 20px 22px 18px;
+  border: 2px solid var(--gold-dim);
+  border-image: none;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 243, 196, 0.14),
+    0 24px 60px rgba(0, 0, 0, 0.84);
+}
+
+.intro-options-head {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.introduction-options .vh-alert-dialog-title {
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(201, 159, 73, 0.34);
+}
+
+.intro-options-sub {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.intro-options-alert {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-radius: 3px;
+  font-size: 0.82rem;
+}
+
+.intro-options-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.intro-options-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.intro-options-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(201, 159, 73, 0.34) 50%, transparent 100%);
+}
+
+.intro-options-disable {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.intro-options-disable:hover:not(:disabled) {
+  color: #fec4ce;
+  border-color: rgba(235, 76, 104, 0.62);
+  background: rgba(74, 16, 32, 0.56);
+}
+
+/* --- 4. CONTEXTUAL TABLETOP INSTRUCTION SCROLL (INSIDE .poker-arena) --- */
+/* Zero layout shift on .table-shell and zero empty void above Chronicle sidebar */
+.duel-instruction {
+  position: absolute;
+  z-index: 28;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 15px 12px;
+  border: 1.5px solid var(--gold-primary);
+  border-radius: 5px;
+  background-color: #101b1b;
+  background-image:
+    linear-gradient(165deg, rgba(26, 62, 52, 0.94) 0%, rgba(13, 24, 29, 0.96) 54%, rgba(11, 15, 24, 0.98) 100%),
+    url('../assets/pixel/textures/slate-tile.png');
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 128px 128px;
+  background-blend-mode: normal, multiply;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 243, 196, 0.24),
+    inset 0 0 0 1px rgba(240, 207, 123, 0.14),
+    0 16px 38px rgba(0, 0, 0, 0.78),
+    0 0 24px rgba(201, 159, 73, 0.16);
+  opacity: 1;
+  transition:
+    opacity var(--anim-dur, 240ms) cubic-bezier(0.22, 1, 0.36, 1),
+    transform var(--anim-dur, 240ms) cubic-bezier(0.22, 1, 0.36, 1);
+  animation: guideScrollEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.duel-instruction.is-hidden,
+.duel-instruction[aria-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  animation: none;
+  transform: translateY(4px) scale(0.985);
+}
+
+.duel-instruction.placement-center-trial.is-hidden,
+.duel-instruction.placement-center-trial[aria-hidden="true"] {
+  transform: translate(-50%, -48%) scale(0.985);
+}
+
+/* Adaptive spatial anchor positions — verified collision-free across 1440/1366/1280/1024 */
+.duel-instruction.placement-under-score {
+  top: 146px;
+  right: 22px;
+  width: min(392px, 44%);
+}
+
+.duel-instruction.placement-under-codex {
+  top: 14px;
+  right: 22px;
+  width: min(426px, 46%);
+  border-color: var(--gold-bright);
+}
+
+.duel-instruction.placement-under-codex::before {
+  border-color: var(--gold-bright);
+}
+
+.duel-instruction.placement-lower-right {
+  bottom: 170px;
+  right: 22px;
+  width: min(414px, 46%);
+}
+
+.duel-instruction.placement-center-trial {
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(472px, calc(100% - 44px));
+  padding: 15px 19px 16px;
+  border-color: var(--gold-bright);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 243, 196, 0.32),
+    0 24px 64px rgba(0, 0, 0, 0.88),
+    0 0 42px rgba(240, 207, 123, 0.22);
+  animation: guideTrialEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.duel-instruction.placement-board-right {
+  top: 224px;
+  right: 22px;
+  width: min(408px, 45%);
+}
+
+.duel-instruction.placement-top-right-free {
+  top: 14px;
+  right: 18px;
+  width: min(368px, 37%);
+  padding: 9px 13px 10px;
+  gap: 5px;
+}
+
+.duel-instruction.is-action {
+  border-color: var(--gold-bright);
+}
+
+.duel-instruction-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.duel-instruction-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.duel-instruction-kind {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border: 1px solid rgba(201, 159, 73, 0.36);
+  background: rgba(12, 18, 28, 0.74);
+  clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.duel-instruction-kind.tone-action {
+  border-color: rgba(75, 227, 160, 0.52);
+  background: rgba(14, 58, 43, 0.72);
+  color: #b8f9db;
+}
+
+.duel-instruction-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.duel-instruction h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--gold-spec);
+  line-height: 1.22;
+}
+
+.duel-instruction.placement-top-right-free h2 {
+  font-size: 0.9rem;
+}
+
+.duel-instruction h2:focus {
+  outline: none;
+}
+
+.duel-instruction p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.42;
+  color: var(--text-main);
+}
+
+.duel-instruction.placement-top-right-free p {
+  font-size: 0.79rem;
+  line-height: 1.36;
+}
+
+.duel-instruction-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 6px 9px;
+  border-radius: 3px;
+  border: 1px solid rgba(240, 190, 89, 0.52);
+  background: rgba(62, 42, 13, 0.62);
+  color: #fee9a6;
+  font-size: 0.79rem;
+  line-height: 1.35;
+}
+
+.duel-instruction-feedback svg,
+.duel-instruction-confirm svg,
+.duel-instruction-error svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.duel-instruction-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 5px 9px;
+  border-radius: 3px;
+  border: 1px solid rgba(75, 227, 160, 0.52);
+  background: rgba(14, 58, 43, 0.62);
+  color: #b8f9db;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.duel-instruction-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 6px 9px;
+  border-radius: 3px;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: 0.79rem;
+  line-height: 1.35;
+}
+
+.duel-instruction-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.duel-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.duel-quiz-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  min-height: 68px;
+  white-space: normal;
+  text-align: center;
+}
+
+.duel-quiz-btn.is-retry {
+  opacity: 0.76;
+}
+
+.duel-quiz-mini-cards {
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+}
+
+/* --- 5. SPATIAL SVG GUIDE BEACON CONNECTOR --- */
+.guide-beacon-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 27;
+  overflow: visible;
+}
+
+.guide-beacon-glow {
+  fill: none;
+  stroke: rgba(240, 207, 123, 0.28);
+  stroke-width: 6px;
+  stroke-linecap: round;
+}
+
+.guide-beacon-line {
+  fill: none;
+  stroke-width: 1.8px;
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
+  animation: guideBeaconFlow 1.6s linear infinite;
+}
+
+.guide-beacon-svg.is-reduced .guide-beacon-line {
+  animation: none;
+  stroke-dasharray: none;
+}
+
+.guide-beacon-origin {
+  fill: var(--gold-bright);
+  stroke: #101b1b;
+  stroke-width: 1.4px;
+}
+
+.guide-beacon-tip {
+  fill: var(--gold-spec);
+  stroke: #6e4e18;
+  stroke-width: 0.8px;
+}
+
+/* --- 6. DIEGETIC BRASS SPOTLIGHT & SELECTIVE DIMMING --- */
+.guided-duel [data-guide-controlled="true"] .power-card:disabled:not([data-instruction-highlight="true"]) {
+  opacity: 0.42;
+  filter: saturate(0.32) brightness(0.84);
+}
+
+.guided-duel [data-guide-controlled="true"] .btn-pass-showdown:disabled:not([data-instruction-highlight="true"]),
+.guided-duel [data-guide-controlled="true"] .btn-concentrate:disabled:not([data-instruction-highlight="true"]),
+.guided-duel [data-guide-controlled="true"] [data-testid="btn-pass"]:disabled:not([data-instruction-highlight="true"]) {
+  opacity: 0.36;
+  filter: saturate(0.32);
+}
+
+.guided-duel [data-instruction-highlight="true"] {
+  position: relative;
+  z-index: 10;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 2px var(--gold-bright),
+    0 0 18px rgba(240, 207, 123, 0.48),
+    0 0 34px rgba(201, 159, 73, 0.22);
+  animation: guideHighlightPulse 2.3s ease-in-out infinite;
+}
+
+.guided-duel [data-instruction-highlight="true"]:focus-visible {
+  outline: 2px solid var(--gold-spec);
+  outline-offset: 3px;
+}
+
+.guided-duel .playing-card[data-instruction-highlight="true"] {
+  transform: translateY(-4px);
+  z-index: 14;
+}
+
+.guided-duel .power-card[data-instruction-highlight="true"] {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.guided-duel .topbar-btn[data-instruction-highlight="true"] {
+  border-color: var(--gold-spec);
+  background: linear-gradient(180deg, #4b3917 0%, #2a1f0c 100%);
+  color: var(--gold-spec);
+  box-shadow: none;
+  filter: drop-shadow(0 0 10px rgba(240, 207, 123, 0.92));
+}
+
+.guided-duel .community-cards[data-instruction-highlight="true"],
+.guided-duel .hand-and-rank[data-instruction-highlight="true"] {
+  padding: 4px;
+  margin: -4px;
+  border-radius: 6px;
+  background: rgba(240, 207, 123, 0.05);
+}
+
+/* --- 7. SHOWDOWN VERDICT MENTOR NOTE & CTA ALIGNMENT --- */
+.duel-verdict-instruction {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 2px 0;
+  padding: 10px 13px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 159, 73, 0.42);
+  border-left: 3px solid var(--gold-bright);
+  background: linear-gradient(160deg, rgba(19, 46, 39, 0.78) 0%, rgba(12, 18, 28, 0.88) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.1);
+}
+
+.duel-verdict-note-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.duel-verdict-instruction p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.42;
+  color: var(--text-main);
+}
+
+.sp-wing-cta.has-guide-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sp-wing-cta.has-guide-options .sp-primary-cta {
+  order: -1;
+  width: 100%;
+}
+
+.showdown-guide-options {
+  width: 100%;
+  justify-content: center;
+  font-size: 0.86rem;
+  min-height: 34px;
+}
+
+/* --- 8. POST-TUTORIAL CHAMBER GUIDED TOURS (ANCHORED COACH + LIVE HIGHLIGHT) --- */
+.journey-lesson.chamber-guide-card {
+  position: relative;
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px auto 0;
+  padding: 9px 16px;
+  width: min(calc(100% - 28px), var(--vh-stage-wide));
+  border: 1.5px solid var(--gold-primary);
+  border-left: 3px solid var(--gold-bright);
+  border-radius: 5px;
+  background-color: #101b1b;
+  background-image:
+    linear-gradient(90deg, rgba(22, 62, 50, 0.92) 0%, rgba(13, 22, 31, 0.95) 55%, rgba(12, 16, 26, 0.97) 100%),
+    url('../assets/pixel/textures/slate-tile.png');
+  background-size: 100% 100%, 128px 128px;
+  background-blend-mode: normal, multiply;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 243, 196, 0.18),
+    0 12px 30px rgba(0, 0, 0, 0.52);
+  animation: guideFadeRise 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chamber-guide-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.chamber-guide-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.chamber-guide-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cat-protection);
+}
+
+.chamber-guide-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.chamber-guide-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chamber-guide-dot {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: 1px solid rgba(201, 159, 73, 0.55);
+  background: rgba(12, 16, 28, 0.86);
+}
+
+.chamber-guide-dot.is-done {
+  background: var(--cat-protection);
+  border-color: #b8f9db;
+}
+
+.chamber-guide-dot.is-current {
+  background: var(--gold-spec);
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 8px rgba(240, 207, 123, 0.8);
+}
+
+.chamber-guide-actions {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.chamber-beacon-svg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 23;
+  overflow: visible;
+}
+
+.chamber-beacon-svg.is-reduced .guide-beacon-line {
+  animation: none;
+  stroke-dasharray: none;
+}
+
+[data-chamber-highlight="true"] {
+  position: relative;
+  border-radius: 5px;
+  box-shadow:
+    0 0 0 2px var(--gold-bright),
+    0 0 20px rgba(240, 207, 123, 0.42),
+    0 0 38px rgba(201, 159, 73, 0.18) !important;
+  animation: guideHighlightPulse 2.4s ease-in-out infinite;
+}
+
+.journey-lesson-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 3px;
+  border: 1px solid rgba(201, 159, 73, 0.48);
+  background: rgba(11, 20, 28, 0.88);
+  color: var(--gold-bright);
+}
+
+.journey-lesson-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.journey-lesson strong {
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.journey-lesson p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.38;
+  color: var(--text-main);
+}
+
+.journey-lesson-dismiss {
+  flex-shrink: 0;
+}
+
+/* --- 9. COMPACT DESKTOP & RESPONSIVE ADAPTATIONS --- */
+@media (max-height: 780px) and (min-width: 761px) {
+  .duel-instruction {
+    padding: 9px 12px 10px;
+    gap: 5px;
+  }
+
+  .duel-instruction p {
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+
+  .duel-instruction.placement-under-score {
+    top: 132px;
+    right: 16px;
+    width: min(378px, 44%);
+  }
+
+  .duel-instruction.placement-under-codex {
+    top: 10px;
+    right: 16px;
+    width: min(404px, 46%);
+  }
+
+  .duel-instruction.placement-lower-right {
+    bottom: 158px;
+    right: 16px;
+    width: min(392px, 46%);
+  }
+
+  .duel-instruction.placement-board-right {
+    top: 196px;
+    right: 16px;
+    width: min(392px, 45%);
+  }
+
+  .duel-instruction.placement-top-right-free {
+    top: 10px;
+    right: 16px;
+    width: min(354px, 37%);
+    padding: 7px 11px 8px;
+  }
+
+  .duel-instruction.placement-top-right-free h2 {
+    font-size: 0.86rem;
+  }
+
+  .duel-instruction.placement-top-right-free p {
+    font-size: 0.76rem;
+    line-height: 1.3;
+  }
+}
+
+@media (max-width: 1120px) {
+  .guided-progress-track {
+    gap: 8px;
+    padding: 3px 10px;
+  }
+
+  .guided-diamond-track .track-line {
+    width: 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  .chronicles-invitation {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 38rem;
+  }
+
+  .chronicles-invitation-alcove {
+    flex-direction: row;
+    justify-content: center;
+    padding: 14px 16px;
+  }
+
+  .chronicles-invitation-gate {
+    width: auto;
+  }
+
+  .chronicles-invitation-gate > svg {
+    width: 6.5rem;
+  }
+
+  .chronicles-pillars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guided-progress-track {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .duel-instruction,
+  .duel-instruction.placement-under-score,
+  .duel-instruction.placement-under-codex,
+  .duel-instruction.placement-lower-right,
+  .duel-instruction.placement-center-trial,
+  .duel-instruction.placement-board-right,
+  .duel-instruction.placement-top-right-free {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    width: 100%;
+    margin-bottom: 6px;
+  }
+
+  .duel-instruction.is-hidden,
+  .duel-instruction[aria-hidden="true"] {
+    display: none;
+  }
+
+  .guide-beacon-svg {
+    display: none;
+  }
+
+  .journey-lesson {
+    flex-wrap: wrap;
+    width: calc(100% - 16px);
+  }
+
+  .journey-lesson-badge {
+    display: none;
+  }
+}
+
+/* --- 10. KEYFRAMES & STRICT REDUCED MOTION HYGIENE (0 ANIMATIONS) --- */
+@keyframes guideFadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes guideScrollEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes guideTrialEnter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes guideHighlightPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px var(--gold-bright),
+      0 0 16px rgba(240, 207, 123, 0.42),
+      0 0 30px rgba(201, 159, 73, 0.18);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2.5px var(--gold-spec),
+      0 0 24px rgba(240, 207, 123, 0.72),
+      0 0 42px rgba(201, 159, 73, 0.34);
+  }
+}
+
+@keyframes guideBeaconFlow {
+  from {
+    stroke-dashoffset: 20;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.speed-reduced .chronicles-invitation,
+.speed-reduced .duel-instruction,
+.speed-reduced .journey-lesson,
+.speed-reduced .guide-beacon-line,
+.speed-reduced .guided-duel [data-instruction-highlight="true"],
+.speed-reduced [data-chamber-highlight="true"],
+.reduced-motion .chronicles-invitation,
+.reduced-motion .duel-instruction,
+.reduced-motion .journey-lesson,
+.reduced-motion .guide-beacon-line,
+.reduced-motion .guided-duel [data-instruction-highlight="true"],
+.reduced-motion [data-chamber-highlight="true"] {
+  animation: none !important;
+  transition: none !important;
+}
+
+.speed-reduced .guided-duel .playing-card[data-instruction-highlight="true"],
+.speed-reduced .guided-duel .power-card[data-instruction-highlight="true"],
+.reduced-motion .guided-duel .playing-card[data-instruction-highlight="true"],
+.reduced-motion .guided-duel .power-card[data-instruction-highlight="true"] {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chronicles-invitation,
+  .duel-instruction,
+  .journey-lesson,
+  .guide-beacon-line,
+  .guided-duel [data-instruction-highlight="true"],
+  [data-chamber-highlight="true"] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -59,7 +59,10 @@ export default defineConfig(async ({ command, mode }) => {
   ).join('\n    ');
 
   return {
-  define: { 'import.meta.env.VITE_ARCANE_TERMS_VERSION': JSON.stringify(termsVersion) },
+  // The hosted Pages artifact follows the candidate SHA without an Ops variable.
+  define: web ? {
+    'import.meta.env.VITE_CHRONICLES_ONBOARDING': JSON.stringify(env.VITE_CHRONICLES_ONBOARDING ?? '1'),
+  } : undefined,
   build: web ? {
     // The public CSP serves fonts only from this origin, including small font subsets.
     assetsInlineLimit: (file) => /\.woff2?$/i.test(file) ? false : undefined,
@@ -79,8 +82,6 @@ export default defineConfig(async ({ command, mode }) => {
         ['og:image:alt', 'Portal do Véu de Arcane Poker'],
       ].map(([key, value]) => `<meta property="${key}" content="${value}" />`).join('\n    ');
       return html.replace('<!-- ARCANE_WEB_META -->', metadata)
-        .replace('<!-- ARCANE_INSTITUTIONAL_NOSCRIPT -->',
-          '<noscript><p><a href="/terms#rating-pt-BR">Autoclassificação da demonstração: 10 anos</a></p><p><a href="/terms">Termos de Uso / Terms of Use / Términos de Uso</a> · <a href="/privacy">Política de Privacidade / Privacy Policy / Política de Privacidad</a></p></noscript>')
         .replace('__ARCANE_TERMS_VERSION__', termsVersion)
         .replace('__ARCANE_PRIVACY_VERSION__', privacyVersion)
         .replace('__ARCANE_FEEDBACK_NOTICE_VERSION__', feedbackNoticeVersion)

@@ -583,6 +583,7 @@ export interface UserSettingsDTO {
 export type SnapshotIssue = 'incompatible_snapshot' | 'corrupt_snapshot';
 
 export interface BootstrapDTO {
+  chronicles_onboarding?: boolean;
   profile_issue?: SnapshotIssue;
   local_tools?: boolean;
   account?: 'none' | 'visitor' | 'registered';
@@ -967,6 +968,24 @@ export interface JourneyOverviewDTO {
   chronicle: JourneyActivePreviewDTO | null;
   records: ExpeditionRecordsDTO | null;
   records_issue?: SnapshotIssue;
+}
+
+export interface PracticeDTO {
+  match: MatchViewDTO;
+  step_events: StepEventDTO[];
+  powers_catalog: PowerCatalogItem[];
+}
+
+export interface RulesReferenceDTO {
+  hands: { category: number; category_key: string; best_five: CardDTO[] }[];
+  chronicles: {
+    rules_version: string;
+    phases: { id: string; label: string; target_community_count: number; reveals_sealed: boolean }[];
+    hands_to_win_match: number;
+    hand_limit: number;
+    private_cards_count: number;
+    composition_mode: string;
+  };
 }
 
 export interface JourneyBuildStateDTO {

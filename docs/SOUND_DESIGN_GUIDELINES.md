@@ -132,3 +132,15 @@ Depois de um Passar ordinário em Normal na direção Spotlight, a devolução d
 ### Goal 09.6 — Conta e fólios
 
 Os estados de identidade, confirmação e navegação institucional são comunicados por texto, foco e controles. A leitura e as decisões podem ser concluídas com áudio mudo, e a entrada em jogo usa o gesto legítimo e o fluxo causal existentes.
+
+## Acabamento visual da v0.7.0
+
+As chamas do umbral e os castiçais dos flancos complementam a leitura por cor e movimento. As mensagens, a faixa de prioridade e os controles continuam legíveis com o som mudo. A animação da cera e as mudanças de conexão não disparam sons.
+
+O brilho dos cristais, o selo de confirmação do Mercador e os ciclos cenográficos funcionam com áudio mudo. As compras e as transições seguem os eventos e as chamadas de áudio existentes. [Contrato cognitivo](COGNITIVE_UX_GUIDELINES.md#acabamento-visual-da-v070).
+
+## Prática de Crônicas
+
+A prática usa a cena de duelo de Esmeralda e encaminha ao AudioEngine os eventos autorizados do motor pelo fluxo usual da mesa. As orientações são estáticas. Todas as instruções e a escolha de avançar permanecem legíveis com áudio mudo.
+
+O guia usa os mesmos eventos causais da mesa ao executar a ação prescrita. Leitura, aprovação do exercício e destaque do alvo dependem da interface visual.

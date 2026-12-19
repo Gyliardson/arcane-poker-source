@@ -200,16 +200,30 @@
               <button type="button" class="btn btn-secondary" id="feedback-cancel" data-i18n="feedback.cancelVerification">Back to draft</button>
             </div>
           </section>
-          <fieldset id="feedback-transfer" class="feedback-deck feedback-transfer" hidden>
+          <fieldset id="feedback-transfer" class="feedback-deck feedback-transfer vh-mat-felt" hidden>
             <legend data-i18n="feedback.transferHeading">International transfer of this report</legend>
-            <p id="feedback-transfer-description" data-i18n="feedback.transferDescription"></p>
-            <p><a id="feedback-transfer-notice" href="/feedback-privacy#en" data-i18n="feedback.privacyLink" target="_blank" rel="noopener noreferrer">Feedback privacy notice</a></p>
-            <label>
-              <input type="checkbox" id="feedback-transfer-consent" aria-describedby="feedback-transfer-description" />
+            <p id="feedback-transfer-description" class="feedback-transfer-copy" data-i18n="feedback.transferDescription"></p>
+            <p class="feedback-transfer-link-row"><a id="feedback-transfer-notice" href="/feedback-privacy#en" data-i18n="feedback.privacyLink" target="_blank" rel="noopener noreferrer">Feedback privacy notice</a></p>
+            <label class="feedback-transfer-consent-row">
+              <span class="feedback-covenant-check">
+                <input type="checkbox" id="feedback-transfer-consent" autocomplete="off" aria-describedby="feedback-transfer-description" />
+                <span class="feedback-covenant-box" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                    <path d="M2.2 6.3L4.8 8.9L9.8 3.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" />
+                  </svg>
+                </span>
+              </span>
               <span data-i18n="feedback.transferConsent"></span>
             </label>
-            <label>
-              <input type="checkbox" id="feedback-adult-declared" />
+            <label id="feedback-legacy-age" class="feedback-transfer-consent-row" hidden>
+              <span class="feedback-covenant-check">
+                <input type="checkbox" id="feedback-adult-declared" autocomplete="off" />
+                <span class="feedback-covenant-box" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                    <path d="M2.2 6.3L4.8 8.9L9.8 3.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" />
+                  </svg>
+                </span>
+              </span>
               <span data-i18n="feedback.adultDeclared"></span>
             </label>
           </fieldset>

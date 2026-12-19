@@ -132,7 +132,7 @@ export const JourneyMapScreen: React.FC<Props> = ({
   return (
     <div className={`journey-stage-screen journey-map-screen vh-map-table theme-${actMap.domain_theme}`} data-testid="journey-map-screen">
       {/* Integrated Engraved Domain Ribbon */}
-      <header className="map-domain-header map-ribbon-v2 vh-brass-clasp anim-stage-enter">
+      <header className="map-domain-header map-ribbon-v2 vh-brass-clasp">
         <div className="mdh-seal-crest" aria-hidden="true">
           <span className="mdh-roman">{actMap.act_roman || 'I'}</span>
         </div>

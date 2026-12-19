@@ -11,14 +11,19 @@ import type {
   LabCatalogDTO,
   LabSessionPayloadDTO,
   LabTelemetrySummaryDTO,
+  PracticeDTO,
+  RulesReferenceDTO,
   SessionPayloadDTO,
   UserSettingsDTO,
 } from '../types/game';
 import { accessToken, renewRejectedSession, webBuild } from './webAuth';
+import { PRACTICE_VERSION, type PracticeCommand } from '../onboarding/progress';
 import type { MessageParams } from '../i18n';
 import { PlayerMessageError } from '../i18n/playerError';
+import { readBootstrapProgress, type BootstrapProgress } from './bootstrapProgress';
 
 export class ApiConnectionError extends PlayerMessageError {}
+class ApiNotFound extends PlayerMessageError {}
 
 const CONNECTION_TIMEOUT_MS = 10_000;
 const WEB_BOOTSTRAP_REQUEST_MS = 75_000;
@@ -35,16 +40,23 @@ let grimoireRevision: string | undefined;
 
 async function request<T>(
   url: string, options?: RequestInit, bounded = false, timeout = CONNECTION_TIMEOUT_MS, deadline?: AbortSignal,
+  onProgress?: (state: BootstrapProgress) => void,
 ): Promise<T> {
   const token = webBuild ? await accessToken() : undefined;
   const send = async (bearer?: string) => {
     try {
       const requestSignal = bounded ? AbortSignal.timeout(timeout) : undefined;
-      return await fetch(url, {
+      const response = await fetch(url, {
         signal: deadline && requestSignal ? AbortSignal.any([deadline, requestSignal]) : requestSignal,
         ...options,
-        headers: { 'Content-Type': 'application/json', ...options?.headers, ...(bearer && { Authorization: `Bearer ${bearer}` }) },
+        headers: {
+          'Content-Type': 'application/json',
+          ...options?.headers,
+          ...(onProgress && webBuild && { Accept: 'application/x-ndjson' }),
+          ...(bearer && { Authorization: 'Bearer ' + bearer }),
+        },
       });
+      return onProgress ? await readBootstrapProgress(response, onProgress) : response;
     } catch (error) {
       if (bounded) throw connectionFailure(error);
       throw error;
@@ -54,6 +66,7 @@ async function request<T>(
   if (url === '/api/bootstrap' && token && res.status === 401 && !deadline?.aborted) {
     const failure = await res.clone().json().catch(() => null);
     if (typeof failure?.detail === 'string' && !deadline?.aborted) {
+      onProgress?.('reconnecting');
       const renewedToken = await renewRejectedSession(token, deadline);
       if (renewedToken && renewedToken !== token) res = await send(renewedToken);
     }
@@ -73,7 +86,8 @@ async function request<T>(
     }
     const key = typeof body?.message_key === 'string' && body.message_key.startsWith('errors.')
       ? body.message_key : res.status === 401 ? 'errors.sessionExpired' : 'app.requestFailed';
-    const Failure = bounded && (res.status === 401 || res.status === 412) ? ApiConnectionError : PlayerMessageError;
+    const Failure = res.status === 404 ? ApiNotFound
+      : bounded && (res.status === 401 || res.status === 412) ? ApiConnectionError : PlayerMessageError;
     throw new Failure(key, body?.message_params, {
       legacyMessage: typeof body?.detail === 'string' ? body.detail : `Erro ${res.status}`,
     });
@@ -95,7 +109,7 @@ async function duelRequest(surface: DuelSurface, path: string, options?: Request
   return result;
 }
 
-function bootstrap() {
+function bootstrap(onProgress?: (state: BootstrapProgress) => void) {
   if (bootstrapPending) return bootstrapPending;
   const deadline = webBuild ? AbortSignal.timeout(WEB_BOOTSTRAP_TOTAL_MS) : undefined;
   const load = () => {
@@ -104,7 +118,7 @@ function bootstrap() {
       const onTimeout = () => reject(connectionFailure());
       if (deadline.aborted) return onTimeout();
       deadline.addEventListener('abort', onTimeout, { once: true });
-      void request<BootstrapDTO>('/api/bootstrap', undefined, true, WEB_BOOTSTRAP_REQUEST_MS, deadline)
+      void request<BootstrapDTO>('/api/bootstrap', undefined, true, WEB_BOOTSTRAP_REQUEST_MS, deadline, onProgress)
         .then(resolve, reject)
         .finally(() => deadline.removeEventListener('abort', onTimeout));
     });
@@ -148,6 +162,14 @@ async function journeyCommand(path: string, payload: { mode: JourneyMode } & Rec
 
 export const api = {
   bootstrap,
+  getRulesReference: () => request<RulesReferenceDTO>('/api/rules/reference', undefined, true).catch(error => {
+    if (error instanceof ApiNotFound) return null;
+    throw error;
+  }),
+  practiceChronicles: (history: PracticeCommand[], command?: PracticeCommand) =>
+    request<PracticeDTO>('/api/chronicles/practice', {
+      method: 'POST', body: JSON.stringify({ version: PRACTICE_VERSION, history, command }),
+    }, true),
   deleteAccount: () => request<void>('/api/account/delete', { method: 'POST' }, true),
   updateSettings: (settings: Partial<UserSettingsDTO>) =>
     request<UserSettingsDTO>('/api/settings', {

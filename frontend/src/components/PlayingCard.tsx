@@ -58,6 +58,8 @@ interface Props {
   dealOffsetPx?: number;
   onClick?: () => void;
   testId?: string;
+  instructionHighlight?: boolean;
+  instructionDescription?: string;
 }
 
 const COMPACT_MQ = '(max-height: 780px) and (min-width: 1020px)';
@@ -111,6 +113,8 @@ export const PlayingCard: React.FC<Props> = ({
   dealOffsetPx,
   onClick,
   testId,
+  instructionHighlight,
+  instructionDescription,
 }) => {
   const { t } = useI18n();
   const showBack = faceDown || card === null;
@@ -184,6 +188,8 @@ export const PlayingCard: React.FC<Props> = ({
           : undefined
       }
       data-testid={testId}
+      data-instruction-highlight={instructionHighlight || undefined}
+      aria-describedby={instructionDescription}
       data-vfx-anchor={testId}
       aria-label={
         sealed && showBack
@@ -238,7 +244,7 @@ export const PlayingCard: React.FC<Props> = ({
           <span>{t('card.threat')}</span>
         </span>
       )}
-      {recentEventTag && !underThreat && (
+      {recentEventTag && !underThreat && !(selectable && targetHint) && (
         <span className="card-event-tag" aria-hidden="true">
           {t(recentEventTag, {}, recentEventTag)}
         </span>

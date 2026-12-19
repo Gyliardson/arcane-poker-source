@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { acceptTerms } from './accept-terms';
 import { chooseOption } from '../e2e/choice-control';
 
 const origin = 'https://arcane-source-ci.pages.dev';
@@ -40,7 +39,6 @@ for (const [languages, primary, expected, heading] of [
       });
     }, { languages, primary });
     await page.goto(origin);
-    await acceptTerms(page);
     await expect(page.getByTestId('main-menu')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', expected);
     await page.goto(origin + '/about.html');
@@ -54,7 +52,6 @@ test('preserves explicit preference across Account and About and renegotiates on
     Object.defineProperty(navigator, 'languages', { value: ['pt-PT', 'en-GB'] });
   });
   await page.goto(origin);
-  await acceptTerms(page);
   await page.getByTestId('btn-open-settings').click();
   const language = page.getByTestId('settings-language');
   await chooseOption(page, language, 'es-419');
@@ -96,7 +93,6 @@ for (const blocked of ['local', 'both'] as const) {
       };
     }, { blocked, storageKey });
     await page.goto(origin);
-    await acceptTerms(page);
     const settings = page.getByTestId('btn-open-settings');
     await settings.click();
     const language = page.getByTestId('settings-language');
@@ -115,7 +111,6 @@ test('falls back to English from failed Game and About catalogs and restores the
   await page.route(spanishGame, route => route.abort('failed'));
   await page.addInitScript(() => { Object.defineProperty(navigator, 'languages', { value: ['en-US'] }); });
   await page.goto(origin);
-  await acceptTerms(page);
   await page.getByTestId('btn-open-settings').click();
   const language = page.getByTestId('settings-language');
   await chooseOption(page, language, 'es-419');
@@ -157,7 +152,6 @@ test('Portuguese startup avoids the full English game catalog, with a recovery p
     return route.abort('failed');
   });
   await page.goto(origin);
-  await acceptTerms(page);
   await expect(page.getByTestId('btn-play-grimoire')).toContainText('Duelo Independente');
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
   expect(englishRequests).toBe(0);

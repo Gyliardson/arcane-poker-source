@@ -4,13 +4,15 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { version as productVersion } from '../../package.json';
 import './readingModal.css';
 import { api } from '../api/client';
-import type { BootstrapDTO, PowerCatalogItem, PowerCategory } from '../types/game';
+import type { BootstrapDTO, PowerCatalogItem, PowerCategory, RulesReferenceDTO } from '../types/game';
 import { ArchetypeEmblem, CheckIcon, CloseIcon, CodexIcon } from './ArcaneIcons';
+import { VisualRulesGuide } from './codex/VisualRulesGuide';
 import { PowerCard } from './PowerCard';
 
 interface Props {
   bootstrap: BootstrapDTO;
   onClose: () => void;
+  initialTab?: CodexTab;
 }
 
 const tabs = ['powers', 'rules', 'unlocks'] as const;
@@ -18,10 +20,24 @@ type CodexTab = typeof tabs[number];
 
 const categories = ['all', 'manipulation', 'information', 'protection', 'interference'] as const;
 
-export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
+export const CodexModal: React.FC<Props> = ({ bootstrap, onClose, initialTab = 'powers' }) => {
   const { t } = useI18n();
-  const [tab, setTab] = useState<CodexTab>('powers');
+  const [tab, setTab] = useState<CodexTab>(initialTab);
+  const [reference, setReference] = useState<RulesReferenceDTO | null>();
+  const [referenceFailed, setReferenceFailed] = useState(false);
+  const [referenceAttempt, setReferenceAttempt] = useState(0);
   const tabId = useId();
+  useEffect(() => {
+    if (tab !== 'rules' || reference !== undefined) return;
+    let active = true;
+    setReferenceFailed(false);
+    void api.getRulesReference().then(result => {
+      if (active) setReference(result);
+    }).catch(() => {
+      if (active) setReferenceFailed(true);
+    });
+    return () => { active = false; };
+  }, [tab, reference, referenceAttempt]);
   const content = useRef<HTMLDivElement>(null);
   const [catFilter, setCatFilter] = useState<'all' | PowerCategory>('all');
   const [expandedPowers, setExpandedPowers] = useState<PowerCatalogItem[] | null>(null);
@@ -172,6 +188,18 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose }) => {
 
         {tab === 'rules' && (
           <div className="codex-rules-stack">
+            {reference ? (
+              <VisualRulesGuide reference={reference} />
+            ) : reference === undefined && (
+              <section className="codex-rules-block" data-testid="codex-hand-reference">
+                <h3>{t('onboarding.referenceTitle')}</h3>
+                {referenceFailed ? (
+                  <button type="button" className="btn btn-secondary btn-sm"
+                    onClick={() => setReferenceAttempt(attempt => attempt + 1)}>{t('app.retry')}</button>
+                ) : <p role="status">{t('onboarding.referenceLoading')}</p>}
+              </section>
+            )}
+
             <section className="codex-rules-block">
               <h3>{t('codex.essentials')}</h3>
               <ul className="codex-rules-list">
