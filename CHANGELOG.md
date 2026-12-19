@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.2]
+
+### Changed
+
+- Staging uses reusable synthetic accounts to test hosted builds, renew sessions and reset journey progress.
+- Release operators can inspect the deployed version and check schema compatibility, recovery and Feedback health without changing production.
+
 ## [0.6.1]
 
 ### Fixed
