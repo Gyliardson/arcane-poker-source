@@ -386,18 +386,6 @@ export const VisualRulesGuide: React.FC<Props> = ({ reference }) => {
         </div>
       </section>
 
-      {/* 5. Engine-Verified Combat Economy Cards */}
-      <section className="codex-rules-block vc-section">
-        <h3>{t('onboarding.visualCodex.economyTitle')}</h3>
-        <div className="vc-eco-grid">
-          {(['phases', 'arcana', 'focus', 'grimoire'] as const).map((key) => (
-            <article key={key} className="vc-eco-card">
-              <h4>{t(`onboarding.visualCodex.eco.${key}Title`)}</h4>
-              <p>{t(`onboarding.visualCodex.eco.${key}Body`)}</p>
-            </article>
-          ))}
-        </div>
-      </section>
     </div>
   );
 };

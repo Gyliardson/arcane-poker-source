@@ -118,7 +118,7 @@ test('falls back to English from failed Game and About catalogs and restores the
   await expect(language).toHaveAttribute('data-choice-value', 'es-419');
   expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).toBe('es-419');
   await page.reload();
-  await expect(page.getByTestId('btn-play-grimoire')).toContainText('Independent Duel');
+  await expect(page.getByTestId('btn-play-grimoire')).toContainText('Free Duel');
   await page.getByTestId('btn-open-settings').click();
   await expect(page.getByRole('alert')).toContainText('English is active.');
 
@@ -138,7 +138,7 @@ test('falls back to English from failed Game and About catalogs and restores the
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Privacidad y progreso' })).toBeVisible();
   await page.goto(origin);
-  await expect(page.getByTestId('btn-play-grimoire')).toContainText(/Duelo independiente/i);
+  await expect(page.getByTestId('btn-play-grimoire')).toContainText(/Duelo Libre/i);
   await expect(page.locator('html')).toHaveAttribute('lang', 'es-419');
 });
 
@@ -152,7 +152,7 @@ test('Portuguese startup avoids the full English game catalog, with a recovery p
     return route.abort('failed');
   });
   await page.goto(origin);
-  await expect(page.getByTestId('btn-play-grimoire')).toContainText('Duelo Independente');
+  await expect(page.getByTestId('btn-play-grimoire')).toContainText('Duelo Livre');
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
   expect(englishRequests).toBe(0);
   await page.route(portugueseGame, route => route.abort('failed'));
@@ -163,5 +163,5 @@ test('Portuguese startup avoids the full English game catalog, with a recovery p
   await page.unroute(englishGame);
   await page.unroute(portugueseGame);
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByTestId('btn-play-grimoire')).toContainText('Duelo Independente');
+  await expect(page.getByTestId('btn-play-grimoire')).toContainText('Duelo Livre');
 });

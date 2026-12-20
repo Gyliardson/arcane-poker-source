@@ -24,7 +24,7 @@ interface Props {
   phaseEffectHint?: { text: string; tone: 'instant' | 'advance' | 'turn' | 'react' } | null;
   focusCapWarning?: boolean;
   showRulesDetail?: boolean;
-  onClick?: () => void;
+  onClick?: React.MouseEventHandler<HTMLElement>;
   testId?: string;
   instructionHighlight?: boolean;
   instructionDescription?: string;

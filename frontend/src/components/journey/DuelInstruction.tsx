@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { arcaneAudio } from '../../audio/AudioEngine';
 import { useI18n } from '../../i18n';
-import { AlertIcon, CheckIcon, ChevronsRightIcon, CloseIcon, CodexIcon, SparkIcon } from '../ArcaneIcons';
+import { AlertIcon, CheckIcon, ChevronsRightIcon, CloseIcon } from '../ArcaneIcons';
 
 export type InstructionPlacement =
   | 'under-score'
@@ -19,12 +19,9 @@ interface Props {
   instructingAction: boolean;
   selectingTarget?: boolean;
   codexVisited?: boolean;
-  stepNumber?: number;
-  totalSteps?: number;
   onNext?: () => void;
   onQuizAnswer?: () => void;
   onCancelTarget?: () => void;
-  onOpenCodex?: () => void;
   error?: string | null;
 }
 
@@ -72,12 +69,9 @@ export function DuelInstruction({
   instructingAction,
   selectingTarget = false,
   codexVisited = false,
-  stepNumber,
-  totalSteps,
   onNext,
   onQuizAnswer,
   onCancelTarget,
-  onOpenCodex,
   error,
 }: Props) {
   const { t } = useI18n();
@@ -95,13 +89,6 @@ export function DuelInstruction({
   }, [id, playing, instructingAction]);
 
   const placement = placementForStep(id);
-  const kindTag = onQuizAnswer
-    ? t('onboarding.quizTag')
-    : instructingAction
-      ? t('onboarding.actionTag')
-      : stepNumber
-        ? t('onboarding.readTag')
-        : null;
 
   return (
     <section
@@ -114,22 +101,6 @@ export function DuelInstruction({
     >
       {!playing && (
         <>
-          <header className="duel-instruction-head">
-            <span className="duel-instruction-eyebrow">
-              <SparkIcon size={12} />
-              <span>
-                {stepNumber && totalSteps
-                  ? t('onboarding.stepCounter', { current: stepNumber, total: totalSteps })
-                  : t('onboarding.freePracticeTag')}
-              </span>
-            </span>
-            {kindTag && (
-              <span className={`duel-instruction-kind${instructingAction ? ' tone-action' : ''}`}>
-                {kindTag}
-              </span>
-            )}
-          </header>
-
           <div className="duel-instruction-copy">
             <h2 id="duel-instruction-heading" tabIndex={-1} ref={headingRef}>{heading}</h2>
             <p id="duel-instruction-description">{explanation}</p>
@@ -185,19 +156,6 @@ export function DuelInstruction({
             </div>
           ) : onNext ? (
             <div className="duel-instruction-footer">
-              {id === 'codex' && onOpenCodex && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    arcaneAudio.play('ui_click', { volume: 0.6 });
-                    onOpenCodex();
-                  }}
-                >
-                  <CodexIcon size={13} />
-                  <span>{t('onboarding.openCodexNow')}</span>
-                </button>
-              )}
               <button
                 type="button"
                 className="btn btn-primary btn-sm duel-instruction-next"

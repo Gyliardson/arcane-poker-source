@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 async function safeClickIfReady(loc: Locator): Promise<boolean> {
   try {
-    if ((await loc.isVisible()) && (await loc.isEnabled())) {
+    if ((await loc.isVisible()) && (await loc.isEnabled({ timeout: 250 }))) {
       await loc.click({ timeout: 4000 });
       return true;
     }
@@ -26,7 +26,7 @@ async function completeInitialDraft(page: Page) {
   }
 }
 
-async function playSingleMatchThroughUI(page: Page, tryUsePowerFirst = false) {
+async function playSingleMatchThroughUI(page: Page, tryUsePowerFirst = false, advancePlayback = false) {
   let usedPower = false;
   let guard = 0;
 
@@ -38,6 +38,8 @@ async function playSingleMatchThroughUI(page: Page, tryUsePowerFirst = false) {
     if (!onTable) {
       return;
     }
+
+    if (advancePlayback && await safeClickIfReady(page.getByTestId('btn-skip-playback'))) continue;
 
     // 1. Showdown: Continue After Match
     const continueBtn = page.getByTestId('btn-continue-after-match');
@@ -258,7 +260,7 @@ test.describe('Arcane Poker — Fluxo E2E Real (Frontend + Backend)', () => {
       if (await page.getByTestId('equip-screen').isVisible().catch(() => false)) {
         await page.getByTestId('btn-start-match').click();
         await expect(page.getByTestId('game-table')).toBeVisible();
-        await playSingleMatchThroughUI(page, true);
+        await playSingleMatchThroughUI(page, true, true);
         continue;
       }
 

@@ -2,7 +2,7 @@ import { useI18n } from '../i18n';
 import React from 'react';
 import { CARD_ASSETS } from '../assets/pixelAssets';
 import type { CardDTO } from '../types/game';
-import { AnchorIcon, EyeIcon, ShieldIcon } from './ArcaneIcons';
+import { AnchorIcon, EyeIcon, FocusReticleIcon, ShieldIcon } from './ArcaneIcons';
 import { SealedCardOverlay } from './SealedCardOverlay';
 
 export type CardAnimState =
@@ -117,6 +117,15 @@ export const PlayingCard: React.FC<Props> = ({
   instructionDescription,
 }) => {
   const { t } = useI18n();
+  const statusId = React.useId();
+  const statuses = [
+    shielded && t('card.shield'),
+    anchored && t('card.anchor'),
+    revealedBadge && t('card.revealed'),
+    spiedByOpponent && t('card.seen'),
+    marked && t('card.mark'),
+    underThreat && t('card.threat'),
+  ].filter(Boolean);
   const showBack = faceDown || card === null;
   const isRed = card !== null && (card.suit === 'H' || card.suit === 'D');
 
@@ -189,7 +198,7 @@ export const PlayingCard: React.FC<Props> = ({
       }
       data-testid={testId}
       data-instruction-highlight={instructionHighlight || undefined}
-      aria-describedby={instructionDescription}
+      aria-describedby={[instructionDescription, statuses.length ? statusId : null].filter(Boolean).join(' ') || undefined}
       data-vfx-anchor={testId}
       aria-label={
         sealed && showBack
@@ -212,33 +221,32 @@ export const PlayingCard: React.FC<Props> = ({
           <span>{t('card.sealed')}</span>
         </span>
       )}
-      {shielded && (
-        <span className="card-badge-tag shield" title={t('card.shieldHint')}>
-          <ShieldIcon size={10} />
-          <span>{t('card.shield')}</span>
+      {statuses.length > 0 && <span id={statusId} className="sr-only-inline">{statuses.join(', ')}</span>}
+      {(shielded || anchored) && (
+        <span className={`card-badge-tag card-heraldic-corner ${shielded ? 'shield' : 'anchor'}`}
+          title={t(shielded ? 'card.shieldHint' : 'card.anchorHint')} aria-hidden="true">
+          {shielded ? <ShieldIcon size={11} /> : <AnchorIcon size={11} />}
         </span>
       )}
-      {anchored && (
-        <span className="card-badge-tag anchor" title={t('card.anchorHint')}>
-          <AnchorIcon size={10} />
-          <span>{t('card.anchor')}</span>
+      {!underThreat && (revealedBadge || spiedByOpponent || marked) && (
+        <span className="card-status-footer" aria-hidden="true">
+          {spiedByOpponent && (
+            <span className="card-badge-tag spied" title={t('card.seenHint')}>
+              <EyeIcon size={10} /> <span>{t('card.seen')}</span>
+            </span>
+          )}
+          {revealedBadge && (
+            <span className="card-badge-tag revealed" title={t('card.known')}>
+              <EyeIcon size={10} /> <span>{t('card.revealed')}</span>
+            </span>
+          )}
+          {marked && (
+            <span className="card-badge-tag destiny-mark" title={t('card.markHint')}>
+              <FocusReticleIcon size={10} /> <span>{t('card.mark')}</span>
+            </span>
+          )}
         </span>
       )}
-      {!shielded && !anchored && revealedBadge && !marked && (
-        <span className="card-badge-tag revealed" title={t('card.known')}>
-          <EyeIcon size={10} />
-          <span>{t('card.revealed')}</span>
-        </span>
-      )}
-      {spiedByOpponent && (
-        <span className="card-badge-tag spied" title={t('card.seenHint')}>
-          <EyeIcon size={10} />
-          <span>{t('card.seen')}</span>
-        </span>
-      )}
-      {marked && <span className="card-badge-tag destiny-mark" title={t('card.markHint')}>
-        <EyeIcon size={10} /> <span>{t('card.mark')}</span>
-      </span>}
       {underThreat && (
         <span className="card-badge-tag threat" title={t('card.threatHint')}>
           <span>{t('card.threat')}</span>

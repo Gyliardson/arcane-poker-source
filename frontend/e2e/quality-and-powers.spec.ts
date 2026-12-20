@@ -85,9 +85,12 @@ async function startSeededUI(page: Page, seed: number, draftPicks: string[], spe
   await page.getByTestId('input-run-seed').fill(String(seed));
   await page.getByTestId('btn-new-run').click();
   await expect(page.getByTestId('draft-screen')).toBeVisible();
-  for (const pid of draftPicks) {
-    await page.getByTestId(`draft-option-${pid}`).click();
-    await page.waitForTimeout(90);
+  for (const [index, pid] of draftPicks.entries()) {
+    await expect(page.getByTestId('draft-screen').getByText(`Escolha ${index + 1} de 3`, { exact: true })).toBeVisible();
+    const completed = page.waitForResponse(response => new URL(response.url()).pathname === '/api/run/draft'
+      && response.request().method() === 'POST');
+    await page.getByTestId(`draft-pick-${pid}`).click();
+    expect((await completed).ok()).toBe(true);
   }
   await expect(page.getByTestId('equip-screen')).toBeVisible();
   await page.getByTestId('btn-start-match').click();
@@ -306,7 +309,13 @@ test.describe('Arcane Poker v0.5.2 — Auditoria de Qualidade, Game Feel, Transi
     expect(await advanceUntilPowerEnabled(page, 'olho_arcano')).toBe(true);
     await page.getByTestId('power-btn-olho_arcano').click();
     await page.getByTestId('opp-card-0').click();
-    await expect(page.getByTestId('opp-card-0')).toContainText('Revelada');
+    const revealed = page.getByTestId('opp-card-0');
+    await expect(revealed.locator('.card-status-footer')).toContainText('Revelada');
+    const rank = revealed.locator('.card-corner').first();
+    const footer = revealed.locator('.card-status-footer');
+    const [rankBox, footerBox] = await Promise.all([rank.boundingBox(), footer.boundingBox()]);
+    expect(rankBox).not.toBeNull();
+    expect(footerBox!.y).toBeGreaterThanOrEqual(rankBox!.y + rankBox!.height);
     await expect(page.getByTestId('focus-badge')).toBeVisible();
     await expect(page.getByTestId('power-btn-transmutacao')).toContainText('2');
     await expect(page.getByTestId('power-btn-transmutacao').locator('.cost-strike')).toBeVisible();
@@ -315,8 +324,19 @@ test.describe('Arcane Poker v0.5.2 — Auditoria de Qualidade, Game Feel, Transi
     await page.getByTestId('power-btn-transmutacao').click();
     await page.getByTestId('my-card-0').click();
     await page.getByTestId('btn-discards').click();
-    await expect(page.getByTestId('discards-popover')).toContainText('Seu Descarte:');
+    const ledger = page.getByTestId('discards-popover');
+    await expect(ledger).toContainText('Seu Descarte');
+    await expect(ledger.locator('[data-discard-group="mine"] .playing-card')).toHaveCount(1);
+    await expect(ledger.locator('[data-discard-group="opponent"]')).toHaveCount(0);
+    await expect(page.getByTestId('discard-abacus').locator('.is-mine strong')).toHaveText('1');
+    const originalViewport = page.viewportSize()!;
+    await page.setViewportSize({ width: 320, height: 700 });
+    await ledger.scrollIntoViewIfNeeded();
+    const bounds = await ledger.boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
     await page.keyboard.press('Escape');
+    await page.setViewportSize(originalViewport);
 
     // Grupo B (Seed 2): Presságio (Preparo Instantâneo) + Silêncio + Escolha Arcana + motivo visível de bloqueio sem hover
     await startSeededUI(page, 2, ['escolha_arcana', 'pressagio', 'silencio'], 'reduced');
@@ -427,11 +447,9 @@ test.describe('Arcane Poker v0.5.2 — Auditoria de Qualidade, Game Feel, Transi
         await page.getByTestId('btn-open-dev-hub').click();
         await page.getByTestId('btn-continue-run').click();
         await expect(page.getByTestId('event-screen')).toBeVisible();
-        const altarOk = await page.evaluate(() => {
-          const img = document.querySelector('.sanctuary-art-img') as HTMLImageElement | null;
-          return Boolean(img && img.complete && img.naturalWidth === 560 && img.naturalHeight === 196);
-        });
-        expect(altarOk).toBe(true);
+        const altar = page.getByTestId('event-screen').locator('img.sanctuary-art-img');
+        await expect.poll(() => altar.evaluate((img: HTMLImageElement) =>
+          [img.complete, img.naturalWidth, img.naturalHeight])).toEqual([true, 560, 196]);
         sawEvent = true;
         await page.locator('[data-testid^="event-choice-"]').first().click();
         await page.waitForTimeout(150);
@@ -770,9 +788,21 @@ test.describe('Arcane Poker v0.5.2 — Auditoria de Qualidade, Game Feel, Transi
     const flopOppTurns = chainCues.slice(0, iTurn).filter((c) => c === 'turn_opponent').length;
     expect(flopOppTurns).toBe(1);
 
-    // 2. Showdown em Normal não spoila vencedor no callout antes da revelação das cartas
+  });
+
+  test('Showdown em Normal preserva a cerimônia e a revelação antes do veredito', async ({ page }) => {
     await startSeededUI(page, 17, ['reescrever_destino', 'pressagio', 'espelho'], 'normal');
     await expect(page.getByTestId('player-zone')).toHaveClass(/zone-active-me/, { timeout: 6000 });
+    // Traverse the earlier phases with the standard advance control. Record
+    // the final transition in Normal without skipping its reveal.
+    for (let step = 0; step < 4; step++) {
+      if (/river/i.test(await page.getByTestId('phase-indicator').locator('[aria-current=step]').innerText())) break;
+      await page.getByTestId('btn-pass').click();
+      const skip = page.getByTestId('btn-skip-playback');
+      await skip.or(page.getByTestId('btn-pass').and(page.locator('button:enabled'))).first().waitFor();
+      if (await skip.isVisible()) await skip.click();
+      await expect(page.getByTestId('btn-pass')).toBeEnabled();
+    }
     let sawShowdownCeremony = false;
     let spoiledDuringFlip = false;
     for (let step = 0; step < 8; step++) {

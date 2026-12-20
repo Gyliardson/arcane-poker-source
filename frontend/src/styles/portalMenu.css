@@ -807,3 +807,68 @@
 .ml-host .pm-chamber {
   padding-bottom: clamp(46px, 5.4vh, 62px);
 }
+
+.pm-recommend-clasp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(75, 227, 160, 0.85);
+  background: linear-gradient(180deg, rgba(14, 58, 44, 0.94) 0%, rgba(7, 30, 24, 0.98) 100%);
+  color: #d8ffed;
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65), 0 0 18px rgba(75, 227, 160, 0.34);
+  white-space: nowrap;
+}
+
+.pm-recommend-gem {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: #f0cf7b;
+  box-shadow: 0 0 6px #f0cf7b;
+}
+
+/* Highlight the guided entrance for eligible profiles. */
+.pm-root[data-recommend-chronicles="true"] .pm-portal-slot[data-mode="chronicle"] {
+  z-index: 3;
+}
+
+.pm-root[data-recommend-chronicles="true"] .pm-gate-chronicle {
+  --gate-glow: 0.88;
+}
+
+.pm-root[data-recommend-chronicles="true"] .pm-gate-chronicle .pm-gate-frame {
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 26px rgba(75, 227, 160, 0.36));
+}
+
+.pm-root[data-recommend-chronicles="true"] .pm-gate-chronicle .pm-threshold-title {
+  color: #e4fff2;
+  font-size: 1.24em;
+}
+
+.pm-root[data-recommend-chronicles="true"] .pm-gate-chronicle .pm-threshold-kicker {
+  padding: 2px 9px;
+  border-radius: 3px;
+  background: rgba(14, 58, 44, 0.72);
+  border: 1px solid rgba(75, 227, 160, 0.56);
+  color: #c4ffe3;
+}
+
+.pm-root[data-recommend-chronicles="true"] .pm-gate-expedition .pm-threshold-arrow {
+  opacity: 0.35;
+  animation: none;
+}
+
+.pm-root[data-recommend-chronicles="true"] .pm-spill-chronicle {
+  opacity: 0.95;
+}
+
+
+.pm-recommend-arrow { color: #4be3a0; margin-inline-start: 2px; }

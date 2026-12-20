@@ -32,8 +32,9 @@ import {
   VolumeMuteIcon,
   VolumeOnIcon,
 } from './ArcaneIcons';
-import { ConnectionErrorPanel } from './ConnectionErrorPanel';
+import { ConnectionErrorPanel, ConnectionThreshold } from './ConnectionErrorPanel';
 import { GameTable } from './GameTable';
+import { CodexPhaseRail } from './codex/CodexRulesFolio';
 import { GrimoireSetup } from './GrimoireSetup';
 import { PowerLabSetup } from './PowerLabSetup';
 import { PowerSigil } from './PowerSigil';
@@ -81,7 +82,10 @@ export const StrategicLabScreen: React.FC<Props> = ({
   const [failure, setFailure] = useState<{ cause: unknown } | null>(null);
   const error = failure ? translatePlayerError(t, failure.cause) : null;
   const [connectionFailure, setConnectionFailure] = useState<{ cause: unknown } | null>(null);
-  const connectionError = connectionFailure ? translateConnectionError(t, connectionFailure.cause, 'duel.sessionUnavailable') : null;
+  const [actionUnconfirmed, setActionUnconfirmed] = useState(false);
+  const connectionError = connectionFailure
+    ? translateConnectionError(t, connectionFailure.cause, actionUnconfirmed ? 'app.tableActionUnconfirmed' : 'duel.sessionUnavailable')
+    : null;
   const inFlight = useRef(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
 
@@ -156,6 +160,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
         setCatalog(cat);
         setPowerConditions(powers?.conditions ?? null);
         setGrimoireCatalog(grimoire);
+        setActionUnconfirmed(false);
 
         if (cur.active && cur.match) {
           setSession(cur);
@@ -191,7 +196,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
     setLoadAttempt((attempt) => attempt + 1);
   };
 
-  const runLabCall = async (fn: () => Promise<LabSessionPayloadDTO>) => {
+  const runLabCall = async (fn: () => Promise<LabSessionPayloadDTO>, confirmsTableAction = false) => {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
@@ -202,8 +207,10 @@ export const StrategicLabScreen: React.FC<Props> = ({
       setSessionSeq((s) => s + 1);
       syncFormFromSession(next);
     } catch (e: any) {
-      if (e instanceof ApiConnectionError) setConnectionFailure({ cause: e });
-      else setFailure({ cause: e });
+      if (e instanceof ApiConnectionError) {
+        setActionUnconfirmed(confirmsTableAction);
+        setConnectionFailure({ cause: e });
+      } else setFailure({ cause: e });
     } finally {
       inFlight.current = false;
       setBusy(false);
@@ -384,7 +391,10 @@ export const StrategicLabScreen: React.FC<Props> = ({
   );
 
   if (connectionError) {
-    return <ConnectionErrorPanel message={connectionError} onRetry={retryConnection} onBack={onBackToMenu} />;
+    return <ConnectionErrorPanel message={connectionError} onRetry={retryConnection} onBack={onBackToMenu} motion={animationSpeed} />;
+  }
+  if (actionUnconfirmed && !session) {
+    return <ConnectionThreshold state="reconnecting" message={t('app.tableReconnecting')} motion={animationSpeed} />;
   }
 
   const powerSetup = (close: () => void) => powerConditions && (
@@ -673,11 +683,11 @@ export const StrategicLabScreen: React.FC<Props> = ({
         presentationMode={isMainMode ? 'main' : 'lab'}
         allowFinalVerdictReview={!isMainMode}
         actionError={error}
-        onAction={(act: ActionDTO) => void runLabCall(() => api.submitDuelAction(surface, act, session.decision_token))}
+        onAction={(act: ActionDTO) => void runLabCall(() => api.submitDuelAction(surface, act, session.decision_token), true)}
         onNextHand={(reservePower) => {
           arcaneAudio.play('card_shuffle', { volume: 0.78 });
           const token = isGrimoireMode ? session.grimoire_token : session.decision_token;
-          void runLabCall(() => api.nextDuelHand(surface, currentMatch.hand_number, token, reservePower));
+          void runLabCall(() => api.nextDuelHand(surface, currentMatch.hand_number, token, reservePower), true);
         }}
         onContinueAfterMatch={() => {
           arcaneAudio.play('ui_click', { volume: 0.75 });
@@ -1052,7 +1062,7 @@ export const StrategicLabScreen: React.FC<Props> = ({
           <div className="modal-card anim-modal-enter" style={{ maxWidth: 720 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
               <h2 id="duel-rules-title" tabIndex={-1} data-dialog-focus style={{ margin: 0 }}>
-                {isPowerMode ? t('duel.rulesPowers') : isMainMode ? t('duel.rulesTitle') : t('lab.variant.' + session.variant.variant_id + '.name', {}, session.variant.name)}
+                {isPowerMode ? t('duel.rulesPowers') : isGrimoireMode ? t('duel.rulesFree') : isMainMode ? t('duel.rulesTitle') : t('lab.variant.' + session.variant.variant_id + '.name', {}, session.variant.name)}
               </h2>
               <button type="button" className="btn btn-ghost btn-sm" aria-label={t('settings.close')} onClick={() => setRulesOpen(false)}>
                 <CloseIcon size={14} />
@@ -1069,10 +1079,12 @@ export const StrategicLabScreen: React.FC<Props> = ({
                 phase: activeRules.sealed_reveal_phase_index === null ? '' : phaseName(t, activeRules.phases[activeRules.sealed_reveal_phase_index]?.id ?? ''),
                 sealed: activeRules.sealed_reveal_phase_index === null || activeRules.sealed_reveal_phase_index === 0 ? 'no' : 'yes',
               })}</div>
-              <div>{t('duel.phases', { phases: activeRules.phases.map(phase => t('duel.phaseAndCount', {
+              {isMainMode ? <CodexPhaseRail phases={activeRules.phases} /> : (
+                <div>{t('duel.phases', { phases: activeRules.phases.map(phase => t('duel.phaseAndCount', {
                 phase: phaseName(t, phase.id, phase.label), count: phase.target_community_count,
                 sealed: phase.reveals_sealed ? 'yes' : 'no',
               })).join(' → ') })}</div>
+              )}
               <div>{t(activeRules.composition_mode === 'exact_2_plus_3' ? 'duel.exactHand' : 'duel.freeHand')}</div>
               <div>{activeRules.max_powers_per_hand === null ? t('duel.unlimited') : t('duel.castingLimit', { count: activeRules.max_powers_per_hand })} {t(activeRules.single_use_powers_per_hand ? 'duel.singleCast' : 'duel.recast')}</div>
               {isGrimoireMode && <div>{t('codex.grimoire')}</div>}
@@ -1092,9 +1104,10 @@ export const StrategicLabScreen: React.FC<Props> = ({
             )}
             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               <strong>{t('duel.spellWindows')}</strong>
-              <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+              <ul className={isMainMode ? 'codex-spell-windows' : undefined}>
                 {session.powers_catalog.map((p) => (
                   <li key={p.id}>
+                    {isMainMode && <PowerSigil powerId={p.id} size={16} />}
                     {t('duel.spellWindow', { name: powerName(t, p), cost: p.base_cost, phases: new Intl.ListFormat(locale, { type: 'unit' }).format(p.valid_phases.map(phase => phaseName(t, phase))) })}
                     {isPowerMode && <details><summary>{t('duel.spellRules')}</summary><p>{powerCopy(t, p, 'rules_detail')}</p></details>}
                   </li>

@@ -229,7 +229,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
 
             <div className="prep-inset-ledger prep-wagers-ledger">
               <div className="j-block-label">
-                <WagerSealIcon size={14} />
+                <WagerSealIcon />
                 <span>{t('journey.prep.wagers')}</span>
               </div>
               <div className="journey-wager-list">

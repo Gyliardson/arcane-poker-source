@@ -1,0 +1,220 @@
+.codex-phases-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 6px;
+}
+
+.codex-phase-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 8px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 159, 73, 0.28);
+  background: linear-gradient(180deg, rgba(16, 36, 33, 0.78) 0%, rgba(10, 15, 25, 0.92) 100%);
+  position: relative;
+}
+
+.codex-phase-node.is-seal {
+  border-color: rgba(212, 155, 255, 0.65);
+  background: linear-gradient(180deg, rgba(44, 18, 78, 0.72) 0%, rgba(14, 12, 28, 0.94) 100%);
+}
+
+.codex-phase-step {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--gold-bright);
+  opacity: 0.82;
+}
+
+.codex-phase-name {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold-spec);
+  letter-spacing: 0.04em;
+}
+
+.codex-phase-meta {
+  font-size: 0.69rem;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.codex-phase-seal-tag {
+  margin-top: 2px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 0.61rem;
+  font-weight: 700;
+  background: rgba(199, 125, 255, 0.2);
+  border: 1px solid rgba(212, 155, 255, 0.62);
+  color: #f3deff;
+}
+
+/* 4-Pillar Cards (Arcana, Sealed Card, Grimoire 3+1+2, Match & Actions) */
+.codex-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.codex-pillar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 159, 73, 0.28);
+  background: linear-gradient(175deg, rgba(16, 36, 33, 0.72) 0%, rgba(11, 15, 25, 0.9) 100%);
+}
+
+.codex-pillar-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.codex-pillar-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(201, 159, 73, 0.45);
+  background: rgba(10, 15, 26, 0.88);
+  color: var(--gold-bright);
+  flex-shrink: 0;
+}
+
+.codex-pillar-card h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--gold-spec);
+  letter-spacing: 0.03em;
+}
+
+.codex-pillar-card p {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.42;
+  color: var(--text-soft);
+}
+
+.codex-brass-details {
+  margin-top: 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 159, 73, 0.34);
+  background: linear-gradient(180deg, rgba(14, 22, 34, 0.82) 0%, rgba(9, 13, 24, 0.94) 100%);
+  overflow: hidden;
+}
+
+.codex-brass-clasp {
+  inline-size: 100%;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 0.77rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold-spec);
+  user-select: none;
+  transition-property: background-color, color;
+  transition-duration: 140ms;
+}
+
+.codex-brass-clasp:hover {
+  background: rgba(201, 159, 73, 0.1);
+}
+
+.codex-clasp-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid rgba(201, 159, 73, 0.45);
+  background: rgba(24, 18, 9, 0.85);
+  color: var(--gold-bright);
+  flex-shrink: 0;
+  transform: rotate(90deg);
+  transition-property: transform, border-color;
+  transition-duration: 180ms;
+}
+
+.codex-brass-clasp[aria-expanded="true"] .codex-clasp-indicator {
+  transform: rotate(-90deg);
+  border-color: var(--gold-spec);
+}
+
+.codex-brass-details-body {
+  padding: 10px 12px 12px;
+  border-top: 1px solid rgba(201, 159, 73, 0.22);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.codex-detail-tile {
+  padding: 8px 10px;
+  border-radius: 3px;
+  border: 1px solid rgba(201, 159, 73, 0.2);
+  background: rgba(8, 12, 22, 0.76);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.codex-detail-tile strong {
+  font-size: 0.75rem;
+  color: var(--gold-bright);
+}
+
+.codex-detail-tile span {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+
+.codex-folio { display: grid; gap: 12px; }
+.codex-folio h4, .codex-folio p { margin: 0; }
+.codex-folio-chapter { display: grid; gap: 6px; }
+.codex-phases-rail { margin: 0; padding: 0; list-style: none; }
+.codex-brass-details-body[hidden] { display: none; }
+.codex-brass-clasp:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -2px; }
+@media (max-width: 520px) {
+  .codex-pillars-grid, .codex-brass-details-body { grid-template-columns: 1fr; }
+  .codex-phases-rail { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+}
+
+.codex-spell-windows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  padding: 0;
+  gap: 6px;
+  list-style: none;
+}
+.codex-spell-windows > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #c99f4947;
+  border-radius: 4px;
+  background: #101d1f;
+  padding: 6px 8px;
+}
+.codex-spell-windows > li svg { flex-shrink: 0; }

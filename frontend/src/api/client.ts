@@ -181,7 +181,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(seed !== undefined ? { seed } : {}),
     }),
-  getCurrentRun: () => request<SessionPayloadDTO>('/api/run/current'),
+  getCurrentRun: () => request<SessionPayloadDTO>('/api/run/current', undefined, true),
   migrateLegacyRun: () => request<SessionPayloadDTO>('/api/run/migrate-legacy', { method: 'POST' }),
   abandonRun: () => request<{ abandoned: boolean }>('/api/run/abandon', { method: 'POST' }),
   pickDraft: (power_id: string) =>
@@ -198,10 +198,10 @@ export const api = {
     request<SessionPayloadDTO>('/api/match/action', {
       method: 'POST',
       body: JSON.stringify(action),
-    }),
-  nextHand: () => request<SessionPayloadDTO>('/api/match/next-hand', { method: 'POST' }),
+    }, true),
+  nextHand: () => request<SessionPayloadDTO>('/api/match/next-hand', { method: 'POST' }, true),
   continueAfterMatch: () =>
-    request<SessionPayloadDTO>('/api/match/continue', { method: 'POST' }),
+    request<SessionPayloadDTO>('/api/match/continue', { method: 'POST' }, true),
   rerollReward: () =>
     request<SessionPayloadDTO>('/api/run/reward/reroll', { method: 'POST' }),
   claimReward: (power_id: string | null, replace_power_id?: string | null) =>

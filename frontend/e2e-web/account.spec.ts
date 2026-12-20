@@ -378,7 +378,7 @@ test('the web build creates a visitor on play, resumes the session and confirms 
   expect(visitors).toBe(0);
   await page.getByTestId('btn-play-grimoire').click();
   await expect(page.getByRole('heading', { name: 'Jogar como visitante' })).toBeVisible();
-  await expect(page.getByTestId('web-account-destination')).toContainText('Duelo Independente');
+  await expect(page.getByTestId('web-account-destination')).toContainText('Duelo Livre');
   const widget = page.locator('iframe[title="Turnstile fixture"]');
   await expect(widget).toHaveAttribute('data-fixture-size', 'normal');
   await page.setViewportSize({ width: 320, height: 568 });
@@ -739,20 +739,20 @@ test('cached web build keeps Codex rules usable across the onboarding API rollou
     await page.getByRole('tab', { name: 'Regras, Arquétipos e Modificadores' }).click();
   };
   await page.goto(origin);
-  await expect(chronicle).not.toContainText('Recomendada para começar');
+  await expect(chronicle.getByTestId('chronicles-recommendation')).toHaveCount(0);
   await openRules();
-  await expect(page.getByRole('heading', { name: 'Regras do duelo estratégico' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Regras da mesa' })).toBeVisible();
   await expect(page.getByTestId('codex-hand-reference')).toHaveCount(0);
 
   supportsOnboarding = true;
   await page.reload();
-  await expect(chronicle).toContainText('Recomendada para começar');
+  await expect(chronicle.getByTestId('chronicles-recommendation')).toHaveText('Comece aqui · Recomendada');
   await openRules();
   await expect(page.getByTestId('codex-hand-reference').locator('ol > li')).toHaveCount(10);
   await page.keyboard.press('Escape');
 
   supportsOnboarding = false;
   await openRules();
-  await expect(page.getByRole('heading', { name: 'Regras do duelo estratégico' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Regras da mesa' })).toBeVisible();
   await expect(page.getByTestId('codex-hand-reference')).toHaveCount(0);
 });

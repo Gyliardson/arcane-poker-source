@@ -1,4 +1,6 @@
 import React, { useId } from 'react';
+import { ArchiveChamberArt, type ArchiveMotif } from './ArchiveChamberArt';
+import { AltarChamberArt, RiftChamberArt, SanctuaryChamberArt } from './PanoramicChamberArt';
 
 export type EventVisualFamily = 'archive' | 'altar' | 'sanctuary' | 'rift';
 export type DomainVisualTheme = 'emerald' | 'amber' | 'amethyst';
@@ -159,376 +161,43 @@ export const MerchantPortraitArt: React.FC<{ className?: string }> = ({ classNam
 
 interface EventScenographyProps {
   family: EventVisualFamily;
+  eventId?: string;
   motif?: string;
   domainTheme?: DomainVisualTheme;
-  className?: string;
 }
 
-/**
- * Architectural & atmospheric SVG scenography for Narrative Events.
- * Four distinct material families (Archive, Altar, Sanctuary, Rift) rendered
- * with Portal-grade Gothic moldings, multi-depth silhouettes, and volumetric light.
- */
-export const EventScenographyArt: React.FC<EventScenographyProps> = ({
+const ARCHIVE_MOTIFS: Partial<Record<string, ArchiveMotif>> = {
+  arquivo_dos_selos: 'seals',
+  balanca_do_escriba: 'scales',
+  espelho_cartografico: 'mirror',
+  camara_do_oraculo_cego: 'oracle',
+};
+
+function archiveMotif(eventId: string, motif: string): ArchiveMotif {
+  const knownMotif = ARCHIVE_MOTIFS[eventId];
+  if (knownMotif) return knownMotif;
+  return motif === 'seals' || motif === 'scales' || motif === 'mirror' ? motif : 'oracle';
+}
+
+export function EventScenographyArt({
   family,
+  eventId = '',
   motif = 'oracle',
   domainTheme = 'emerald',
-  className,
-}) => {
-  const uid = useId().replace(/:/g, '');
-  const accent = DOMAIN_ACCENTS[domainTheme] ?? DOMAIN_ACCENTS.emerald;
-
-  if (family === 'archive') {
-    return (
-      <svg viewBox="0 0 420 260" className={className} aria-hidden="true" focusable="false">
-        <defs>
-          <radialGradient id={`ea-bg-${uid}`} cx="0.5" cy="0.34" r="0.78">
-            <stop offset="0" stopColor="#3c2614" />
-            <stop offset="0.56" stopColor="#1b120c" />
-            <stop offset="1" stopColor="#09070a" />
-          </radialGradient>
-          <linearGradient id={`ea-cone-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff0bd" stopOpacity="0.46" />
-            <stop offset="0.68" stopColor="#f0b650" stopOpacity="0.12" />
-            <stop offset="1" stopColor="#f0b650" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id={`ea-page-${uid}`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#f5e9ce" />
-            <stop offset="0.48" stopColor="#e2cda0" />
-            <stop offset="0.52" stopColor="#cbb27e" />
-            <stop offset="1" stopColor="#f2e4c4" />
-          </linearGradient>
-        </defs>
-
-        <rect x="0" y="0" width="420" height="260" fill={`url(#ea-bg-${uid})`} />
-
-        {/* Ribbed Gothic Library Archway */}
-        <path d="M24 260 V98 C24 38 118 14 210 6 C302 14 396 38 396 98 V260" fill="none" stroke="#805a26" strokeOpacity="0.45" strokeWidth="10" />
-        <path d="M36 260 V102 C36 48 122 24 210 16 C298 24 384 48 384 102 V260" fill="none" stroke="#d9b466" strokeOpacity="0.34" strokeWidth="1.6" />
-
-        {/* Towering flanking bookshelves packed with leather tomes */}
-        <g opacity="0.9">
-          {/* Left Stack */}
-          <rect x="26" y="72" width="84" height="176" fill="#170e09" stroke="#5c3c1e" strokeWidth="1.4" />
-          {[104, 138, 172, 206].map((y) => (
-            <g key={`ls-${y}`}>
-              <rect x="28" y={y} width="80" height="4" fill="#3a2313" />
-              <rect x="33" y={y - 24} width="9" height="24" fill="#5b1f27" stroke="#c99f49" strokeWidth="0.5" />
-              <rect x="44" y={y - 28} width="11" height="28" fill="#1b4338" stroke="#c99f49" strokeWidth="0.5" />
-              <rect x="57" y={y - 21} width="8" height="21" fill="#3a244f" stroke="#c99f49" strokeWidth="0.5" />
-              <rect x="67" y={y - 26} width="10" height="26" fill="#64411b" stroke="#e4c16f" strokeWidth="0.5" />
-              <rect x="79" y={y - 23} width="12" height="23" fill="#232c48" stroke="#c99f49" strokeWidth="0.5" />
-              <rect x="93" y={y - 19} width="10" height="19" fill="#52261e" stroke="#c99f49" strokeWidth="0.5" />
-            </g>
-          ))}
-          {/* Right Stack */}
-          <rect x="310" y="72" width="84" height="176" fill="#170e09" stroke="#5c3c1e" strokeWidth="1.4" />
-          {[104, 138, 172, 206].map((y) => (
-            <g key={`rs-${y}`}>
-              <rect x="312" y={y} width="80" height="4" fill="#3a2313" />
-              <rect x="317" y={y - 26} width="10" height="26" fill="#22364a" stroke="#c99f49" strokeWidth="0.5" />
-              <rect x="329" y={y - 22} width="11" height="22" fill="#5c2128" stroke="#c99f49" strokeWidth="0.5" />
-              <rect x="342" y={y - 27} width="9" height="27" fill="#1b473a" stroke="#e4c16f" strokeWidth="0.5" />
-              <rect x="353" y={y - 20} width="11" height="20" fill="#63401c" stroke="#c99f49" strokeWidth="0.5" />
-              <rect x="366" y={y - 25} width="10" height="25" fill="#3b2350" stroke="#c99f49" strokeWidth="0.5" />
-              <rect x="378" y={y - 18} width="10" height="18" fill="#4f291c" stroke="#c99f49" strokeWidth="0.5" />
-            </g>
-          ))}
-        </g>
-
-        {/* Suspended Brass Astrolabe Armillary Sphere */}
-        <g transform="translate(210 82)">
-          <line x1="0" y1="-82" x2="0" y2="-34" stroke="#b98e3b" strokeWidth="1.8" />
-          <circle r="34" fill="none" stroke="#d9b466" strokeWidth="1.6" opacity="0.72" />
-          <ellipse rx="34" ry="13" fill="none" stroke="#f4d88c" strokeWidth="1.2" opacity="0.65" transform="rotate(-20)" />
-          <ellipse rx="14" ry="34" fill="none" stroke={accent.primary} strokeWidth="1.1" opacity="0.56" transform="rotate(18)" />
-          <circle r="5" fill={accent.bright} opacity="0.88" />
-        </g>
-
-        {/* Overhead Golden Lamp Beam */}
-        <path d="M168 0 H252 L338 250 H82 Z" fill={`url(#ea-cone-${uid})`} />
-
-        {/* Carved Walnut Reading Lectern & Open Illuminated Codex */}
-        <g transform="translate(210 198)">
-          {/* Lectern pedestal */}
-          <path d="M-92 62 L-72 0 H72 L92 62 Z" fill="#23140c" stroke="#8f6729" strokeWidth="1.6" />
-          <rect x="-80" y="-4" width="160" height="7" rx="2" fill="#3a2313" stroke="#d2aa56" strokeWidth="1" />
-          {/* Open Parchment Folio */}
-          <path d="M-66 -4 L-58 -36 Q-28 -44 0 -32 Q28 -44 58 -36 L66 -4 Q32 -12 0 -2 Q-32 -12 -66 -4 Z" fill={`url(#ea-page-${uid})`} stroke="#7c5b28" strokeWidth="1.2" />
-          {/* Illuminated script lines & red wax seal */}
-          <g stroke="#5e4321" strokeWidth="1.1" opacity="0.65">
-            <line x1="-50" y1="-26" x2="-12" y2="-23" />
-            <line x1="-52" y1="-20" x2="-14" y2="-17" />
-            <line x1="-53" y1="-14" x2="-22" y2="-12" />
-            <line x1="12" y1="-23" x2="48" y2="-26" />
-            <line x1="14" y1="-17" x2="50" y2="-20" />
-          </g>
-          {/* Motif Accent Emblem */}
-          {motif === 'scales' ? (
-            <g transform="translate(32 -12)" stroke="#7c5416" strokeWidth="1.2" fill="none">
-              <line x1="0" y1="-8" x2="0" y2="4" />
-              <line x1="-9" y1="-5" x2="9" y2="-5" />
-              <path d="M-12 0 Q-9 3 -6 0 M6 0 Q9 3 12 0" />
-            </g>
-          ) : (
-            <circle cx="34" cy="-12" r="6.5" fill="#9c2231" stroke="#e39c57" strokeWidth="1" />
-          )}
-          {/* Brass Quill */}
-          <path d="M48 -14 C62 -32 76 -48 84 -54 C76 -42 66 -26 52 -11 Z" fill="#f7eed7" stroke="#8a6729" strokeWidth="0.9" />
-        </g>
-
-        {/* Warm candle glows at lower corners */}
-        <circle cx="88" cy="218" r="24" fill="#ffcf72" fillOpacity="0.16" />
-        <circle cx="332" cy="218" r="24" fill="#ffcf72" fillOpacity="0.16" />
-      </svg>
-    );
+}: EventScenographyProps) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  switch (family) {
+    case 'archive':
+      return <ArchiveChamberArt uid={uid} domainTheme={domainTheme} motif={archiveMotif(eventId, motif)} />;
+    case 'altar':
+      return <AltarChamberArt uid={uid} domainTheme={domainTheme} motif={motif} />;
+    case 'sanctuary':
+      return <SanctuaryChamberArt uid={uid} motif={motif} />;
+    case 'rift':
+      return <RiftChamberArt uid={uid} motif={motif} />;
   }
+}
 
-  if (family === 'altar') {
-    return (
-      <svg viewBox="0 0 860 205" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id={`al-bg-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#0a0e19" />
-            <stop offset="0.58" stopColor="#171d2c" />
-            <stop offset="1" stopColor="#080a10" />
-          </linearGradient>
-          <linearGradient id={`al-shaft-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={accent.bright} stopOpacity="0.34" />
-            <stop offset="0.7" stopColor={accent.primary} stopOpacity="0.1" />
-            <stop offset="1" stopColor={accent.primary} stopOpacity="0" />
-          </linearGradient>
-          <radialGradient id={`al-brazier-${uid}`} cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#fff4c8" stopOpacity="0.9" />
-            <stop offset="0.45" stopColor="#f09f3e" stopOpacity="0.4" />
-            <stop offset="1" stopColor="#f09f3e" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        <rect x="0" y="0" width="860" height="205" fill={`url(#al-bg-${uid})`} />
-
-        {/* Perspective Basalt Floor Grid */}
-        <g stroke={accent.primary} strokeOpacity="0.18" strokeWidth="1.2">
-          <line x1="0" y1="158" x2="860" y2="158" />
-          <line x1="0" y1="176" x2="860" y2="176" />
-          {[-340, -230, -135, -60, 60, 135, 230, 340].map((dx) => (
-            <line key={dx} x1={430 + dx * 0.4} y1="138" x2={430 + dx * 1.45} y2="205" />
-          ))}
-        </g>
-
-        {/* Carved Basalt Colonnade Pillars with Gothic Moldings */}
-        {[95, 210, 650, 765].map((x, idx) => (
-          <g key={x} opacity={idx === 0 || idx === 3 ? 0.94 : 0.72}>
-            <rect x={x - 24} y="0" width="48" height="174" fill="#1b202b" stroke="#3c465c" strokeWidth="1.3" />
-            <line x1={x - 10} y1="6" x2={x - 10} y2="168" stroke="#0c0f16" strokeWidth="2.5" />
-            <line x1={x + 10} y1="6" x2={x + 10} y2="168" stroke="#0c0f16" strokeWidth="2.5" />
-            <rect x={x - 30} y="168" width="60" height="14" rx="2" fill="#232937" stroke="#56637d" strokeWidth="1" />
-          </g>
-        ))}
-
-        {/* Nested Carved Gothic Pointed Arch (Portal-grade framing) */}
-        <path d="M268 188 V86 C268 38 352 14 430 2 C508 14 592 38 592 86 V188" fill="none" stroke="#2c3549" strokeWidth="14" />
-        <path d="M280 188 V90 C280 46 356 24 430 14 C504 24 580 46 580 90 V188" fill="none" stroke="#c99f49" strokeOpacity="0.46" strokeWidth="2" />
-        <path d="M430 4 L438 15 L430 26 L422 15 Z" fill="#e6c473" />
-
-        {/* Overhead Celestial Light Beam */}
-        <path d="M366 0 H494 L568 195 H292 Z" fill={`url(#al-shaft-${uid})`} />
-
-        {/* Twin Mineral Braziers */}
-        {[312, 548].map((bx) => (
-          <g key={bx} transform={`translate(${bx} 138)`}>
-            <circle className="chamber-art-hearth-glow" cx="0" cy="-10" r="34" fill={`url(#al-brazier-${uid})`} />
-            <path d="M-16 0 H16 L11 16 H-11 Z" fill="#292f3d" stroke="#a68139" strokeWidth="1.2" />
-            <rect x="-7" y="16" width="14" height="34" fill="#1c212c" stroke="#465066" strokeWidth="1" />
-            <path className="chamber-art-hearth-flame" d="M-8 0 Q0 -18 8 0 Q0 -6 -8 0 Z" fill="#ffd98a" />
-          </g>
-        ))}
-
-        {/* Central Carved Basalt Monolith Altar & Floating Crystalline Seal */}
-        <g transform="translate(430 148)">
-          <rect x="-74" y="24" width="148" height="16" rx="2" fill="#1e2431" stroke="#626f89" strokeWidth="1.2" />
-          <rect x="-56" y="6" width="112" height="18" rx="2" fill="#272f40" stroke="#c99f49" strokeOpacity="0.6" strokeWidth="1.3" />
-          <rect x="-44" y="-12" width="88" height="18" rx="2" fill="#191f2c" stroke="#c99f49" strokeWidth="1.6" />
-          {/* Glowing carved rune line */}
-          <line x1="-28" y1="-3" x2="28" y2="-3" stroke={accent.primary} strokeWidth="2" opacity="0.85" />
-          {/* Floating faceted crystalline seal */}
-          <g className="chamber-art-rift-shard" transform="translate(0 -52)">
-            <circle r="30" fill={accent.primary} fillOpacity="0.18" />
-            <path d="M0 -24 L16 0 L0 24 L-16 0 Z" fill={accent.deep} stroke={accent.bright} strokeWidth="1.8" />
-            <path d="M0 -14 L8 0 L0 14 L-8 0 Z" fill={accent.primary} opacity="0.86" />
-            <circle r="3.5" fill="#ffffff" />
-          </g>
-        </g>
-      </svg>
-    );
-  }
-
-  if (family === 'sanctuary') {
-    return (
-      <svg viewBox="0 0 860 205" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden="true" focusable="false">
-        <defs>
-          <radialGradient id={`sn-bg-${uid}`} cx="0.5" cy="0.38" r="0.72">
-            <stop offset="0" stopColor="#3b2619" />
-            <stop offset="0.55" stopColor="#1d1411" />
-            <stop offset="1" stopColor="#0b090b" />
-          </radialGradient>
-          <radialGradient id={`sn-fire-${uid}`} cx="0.5" cy="0.6" r="0.55">
-            <stop offset="0" stopColor="#fff1bf" stopOpacity="0.95" />
-            <stop offset="0.4" stopColor="#f0953c" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#b8421b" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id={`sn-spring-${uid}`} cx="0.5" cy="0.48" r="0.58">
-            <stop offset="0" stopColor="#94ffcf" stopOpacity="0.9" />
-            <stop offset="0.5" stopColor="#2ea877" stopOpacity="0.65" />
-            <stop offset="1" stopColor="#0a2e25" stopOpacity="0.95" />
-          </radialGradient>
-        </defs>
-
-        <rect x="0" y="0" width="860" height="205" fill={`url(#sn-bg-${uid})`} />
-
-        {/* Timber Chapel Rafters & Cloister Masonry */}
-        <g stroke="#563a24" strokeWidth="8" opacity="0.72">
-          <line x1="40" y1="0" x2="180" y2="54" />
-          <line x1="820" y1="0" x2="680" y2="54" />
-          <line x1="150" y1="36" x2="710" y2="36" strokeWidth="6" />
-        </g>
-
-        {/* Left Stone Hearth Alcove with Warm Firelight */}
-        <g transform="translate(175 130)">
-          <path d="M-70 68 V-18 C-70 -64 -38 -84 0 -84 C38 -84 70 -64 70 -18 V68 Z" fill="#231a16" stroke="#76563b" strokeWidth="3" />
-          <path d="M-50 64 V-12 C-50 -46 -26 -62 0 -62 C26 -62 50 -46 50 -12 V64 Z" fill="#120b09" />
-          <circle className="chamber-art-hearth-glow" cx="0" cy="24" r="56" fill={`url(#sn-fire-${uid})`} />
-          <path className="chamber-art-hearth-flame" d="M-22 52 Q-12 6 0 26 Q12 -6 22 52 Z" fill="#ffce73" opacity="0.92" />
-          <path className="chamber-art-hearth-core" d="M-12 52 Q0 18 12 52 Z" fill="#fff5d1" />
-        </g>
-
-        {/* Central Cloister Arch & Emerald Healing Spring Basin */}
-        <g transform="translate(450 132)">
-          <path d="M-112 62 V-44 C-112 -96 -52 -118 0 -124 C52 -118 112 -96 112 -44 V62" fill="none" stroke="#806243" strokeWidth="8" opacity="0.65" />
-          <path d="M-100 62 V-40 C-100 -88 -46 -108 0 -114 C46 -108 100 -88 100 -40 V62" fill="none" stroke="#d9b466" strokeOpacity="0.45" strokeWidth="1.5" />
-          {/* Spring mist aura */}
-          <ellipse cx="0" cy="26" rx="112" ry="38" fill="#4be3a0" fillOpacity="0.16" />
-          {/* Dressed stone basin rim */}
-          <ellipse cx="0" cy="34" rx="102" ry="30" fill="#2b2621" stroke="#b5945b" strokeWidth="2.4" />
-          <ellipse cx="0" cy="32" rx="88" ry="22" fill={`url(#sn-spring-${uid})`} />
-          {/* Concentric water ripples */}
-          <ellipse className="chamber-art-spring-ripple-a" cx="0" cy="32" rx="58" ry="13" fill="none" stroke="#c8ffe7" strokeOpacity="0.58" strokeWidth="1.2" />
-          <ellipse className="chamber-art-spring-ripple-b" cx="0" cy="32" rx="28" ry="6" fill="none" stroke="#ffffff" strokeOpacity="0.72" strokeWidth="1.2" />
-          {/* Carved Brass Sun/Cloister Crest above spring */}
-          <g transform="translate(0 -46)">
-            <circle r="20" fill="#182b24" stroke="#d9b466" strokeWidth="1.8" />
-            <path className="chamber-art-star-crest" d="M0 -13 L4 -4 L13 0 L4 4 L0 13 L-4 4 L-13 0 L-4 -4 Z" fill="#9ff5cf" />
-          </g>
-        </g>
-
-        {/* Right Votive Candle Niche */}
-        <g transform="translate(705 144)">
-          <path d="M-46 54 V-24 C-46 -56 -24 -70 0 -70 C24 -70 46 -56 46 -24 V54 Z" fill="#1e1714" stroke="#74573b" strokeWidth="2.4" />
-          {[
-            { x: -18, h: 28, flame: 'chamber-art-votive-flame' },
-            { x: 0, h: 38, flame: 'chamber-art-votive-flame v2' },
-            { x: 18, h: 24, flame: 'chamber-art-votive-flame v3' },
-          ].map((c) => (
-            <g key={c.x}>
-              <circle className="chamber-art-votive-halo" cx={c.x} cy={22 - c.h} r="18" fill="#ffcf72" fillOpacity="0.22" />
-              <rect x={c.x - 4} y={26 - c.h} width="8" height={c.h} rx="1.5" fill="#f3e6c8" />
-              <ellipse className={c.flame} cx={c.x} cy={21 - c.h} rx="2.6" ry="5" fill="#fff3c4" />
-            </g>
-          ))}
-        </g>
-      </svg>
-    );
-  }
-
-  // family === 'rift' (Fractured Veil Vault)
-  return (
-    <svg viewBox="0 0 860 205" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id={`rf-bg-${uid}`} cx="0.5" cy="0.45" r="0.72">
-          <stop offset="0" stopColor="#2f1136" />
-          <stop offset="0.52" stopColor="#160a1f" />
-          <stop offset="1" stopColor="#07050c" />
-        </radialGradient>
-        <linearGradient id={`rf-crack-${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff0fb" />
-          <stop offset="0.38" stopColor="#e879f9" />
-          <stop offset="0.72" stopColor="#f43f5e" />
-          <stop offset="1" stopColor="#6b1038" />
-        </linearGradient>
-        <radialGradient id={`rf-glow-${uid}`} cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#f43f5e" stopOpacity="0.42" />
-          <stop offset="0.5" stopColor="#a855f7" stopOpacity="0.2" />
-          <stop offset="1" stopColor="#a855f7" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      <rect x="0" y="0" width="860" height="205" fill={`url(#rf-bg-${uid})`} />
-
-      {/* Outer Carved Gothic Stone Colonnade Framing the Fractured Vault */}
-      <g fill="#120d1f" stroke="#7c5a9c" strokeOpacity="0.62" strokeWidth="1.3">
-        <path d="M44 205 V38 L108 12 L124 38 V205 Z" />
-        <path d="M816 205 V38 L752 12 L736 38 V205 Z" />
-        <line x1="68" y1="36" x2="68" y2="205" stroke="#c99f49" strokeOpacity="0.34" strokeWidth="1.1" />
-        <line x1="792" y1="36" x2="792" y2="205" stroke="#c99f49" strokeOpacity="0.34" strokeWidth="1.1" />
-      </g>
-
-      {/* Shattered Gothic Arch Stones & Brass Molding Fragments suspended across the void */}
-      <g fill="#1b132b" stroke="#8b5bb0" strokeWidth="1.4" opacity="0.92">
-        <path d="M126 205 L126 68 L184 34 L196 86 L164 122 L164 205 Z" />
-        <path d="M734 205 L734 68 L676 34 L664 86 L696 122 L696 205 Z" />
-        {/* Carved broken arch brass ribs */}
-        <path d="M184 34 Q256 14 328 24" fill="none" stroke="#c99f49" strokeOpacity="0.52" strokeWidth="2.2" strokeDasharray="16 8" />
-        <path d="M676 34 Q604 14 532 24" fill="none" stroke="#c99f49" strokeOpacity="0.52" strokeWidth="2.2" strokeDasharray="16 8" />
-        {/* Floating fractured masonry blocks */}
-        <polygon points="236,46 284,30 294,60 248,72" />
-        <polygon points="576,34 626,50 614,76 566,62" />
-        <polygon points="204,128 242,114 250,142 214,152" />
-        <polygon points="614,118 656,130 646,154 608,144" />
-      </g>
-
-      {/* Faceted Floating Amethyst Shards */}
-      <g opacity="0.88">
-        <polygon className="chamber-art-rift-shard" points="296,94 312,72 322,96 306,118" fill="#5e248a" stroke="#f0abfc" strokeWidth="1.1" />
-        <polygon className="chamber-art-rift-shard s2" points="564,88 548,68 538,94 554,116" fill="#5e248a" stroke="#f0abfc" strokeWidth="1.1" />
-        <polygon className="chamber-art-rift-shard" points="348,144 358,128 366,148 354,162" fill="#3b1b60" stroke="#c99f49" strokeWidth="1" />
-        <polygon className="chamber-art-rift-shard s2" points="512,140 502,124 494,146 506,160" fill="#3b1b60" stroke="#c99f49" strokeWidth="1" />
-      </g>
-
-      {/* Concentric Dimensional Veil Ripples & Volumetric Rift Glow */}
-      <ellipse className="chamber-art-rift-glow" cx="430" cy="102" rx="220" ry="92" fill={`url(#rf-glow-${uid})`} />
-      <ellipse className="chamber-art-rift-ring" cx="430" cy="102" rx="142" ry="66" fill="none" stroke="#d88be8" strokeOpacity="0.28" strokeWidth="1.2" strokeDasharray="6 6" />
-      <ellipse className="chamber-art-rift-ring" cx="430" cy="102" rx="94" ry="44" fill="none" stroke="#f6de97" strokeOpacity="0.24" strokeWidth="1" />
-
-      {/* Jagged Dimensional Veil Fissure */}
-      <path
-        d="M442 4 L412 48 L454 84 L400 128 L440 162 L418 202 L448 164 L474 118 L434 82 L470 42 Z"
-        fill={`url(#rf-crack-${uid})`}
-        opacity="0.95"
-      />
-      <path
-        d="M438 12 L422 50 L448 84 L412 126 L436 162 L426 194"
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="2.4"
-        opacity="0.92"
-      />
-      {/* Secondary lightning energy veins */}
-      <path d="M412 48 L348 64 L322 76 M454 84 L524 70 L548 80 M400 128 L334 144 M468 120 L536 138" stroke="#f5d0fe" strokeOpacity="0.62" strokeWidth="1.35" fill="none" />
-
-      {/* Drifting Ember, Gold & Amethyst Motes */}
-      <g className="chamber-art-rift-motes" fill="#ffe4f7" opacity="0.8">
-        <circle cx="318" cy="52" r="2.2" />
-        <circle cx="364" cy="112" r="1.8" />
-        <circle cx="512" cy="48" r="2.1" />
-        <circle cx="548" cy="104" r="2.4" />
-        <circle cx="486" cy="158" r="1.9" />
-        <circle cx="378" cy="166" r="1.6" />
-        <circle cx="268" cy="96" r="1.5" fill="#f6de97" />
-        <circle cx="592" cy="102" r="1.5" fill="#f6de97" />
-      </g>
-    </svg>
-  );
-};
 
 /**
  * Shattered Seal Monumental Arch for Act Completion:

@@ -401,15 +401,17 @@ class LabSessionManager:
             ],
         }
 
-    def get_grimoire_catalog(self) -> dict:
+    @staticmethod
+    def get_grimoire_catalog(*, include_lab_profiles: bool = True) -> dict:
         return {
             "rules_version": GRIMOIRE_VERSION,
             "example": [power.value for power in GRIMOIRE.example],
-            "powers": self._build_power_catalog_for_config(resolve_power_condition(GRIMOIRE_CONDITION)),
+            "powers": LabSessionManager._build_power_catalog_for_config(resolve_power_condition(GRIMOIRE_CONDITION)),
             "profiles": [
                 {"id": condition, "name": name,
-                 "powers": self._build_power_catalog_for_config(resolve_power_condition(condition))}
+                 "powers": LabSessionManager._build_power_catalog_for_config(resolve_power_condition(condition))}
                 for condition, name in GRIMOIRE_PILOTS.items()
+                if include_lab_profiles or condition == GRIMOIRE_CONDITION
             ],
             "builds": [{"id": key, "name": name, "formation": [power.value for power in formation]}
                        for key, (name, formation) in BUILDS.items()],
@@ -641,7 +643,8 @@ class LabSessionManager:
         self._persist()
         return self.build_payload(include_step_events=True)
 
-    def _build_power_catalog_for_config(self, cfg: LabRuleConfig, seat_modifiers=None) -> List[dict]:
+    @staticmethod
+    def _build_power_catalog_for_config(cfg: LabRuleConfig, seat_modifiers=None) -> List[dict]:
         from arcane_poker.progression.upgrades import POWER_UPGRADES_BY_ID
         out = []
         for pid in power_ids(cfg.power_condition):

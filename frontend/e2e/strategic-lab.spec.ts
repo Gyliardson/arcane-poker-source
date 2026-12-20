@@ -241,7 +241,8 @@ test.describe('Arcane Poker — Strategic Gameplay Lab (Prototype 01)', () => {
       await route.abort();
     }, { times: 1 });
     await page.getByTestId('btn-concentrate').click();
-    await expect(errorPanel).toBeVisible();
+    await expect(errorPanel.getByRole('alert')).toHaveText('A conexão caiu antes da confirmação da jogada. Tente novamente para conferir a mesa e continuar.');
+    await expect(retry).toBeFocused();
     await retry.click();
     await expect(page.getByTestId('phase-indicator')).toContainText('Revelação');
     await expect(page.getByTestId('player-zone')).toContainText('Arcana 5/5');

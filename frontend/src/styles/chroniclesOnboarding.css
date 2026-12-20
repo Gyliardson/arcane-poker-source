@@ -1160,3 +1160,6 @@
     transition: none !important;
   }
 }
+
+.guided-duel .duel-instruction { padding: 11px 14px; gap: 8px; }
+.chronicles-invitation-eyebrow { opacity: 0.82; letter-spacing: 0.14em; }

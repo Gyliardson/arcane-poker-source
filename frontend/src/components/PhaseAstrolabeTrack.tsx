@@ -19,6 +19,8 @@ interface Props {
   isPlayingBack: boolean;
   activeBeatIdx: number | null;
   isPlaybackPaused: boolean;
+  sceneIndex: number;
+  sceneCount: number;
   onTogglePause: () => void;
   onStepPlayback: () => void;
   onSkipPlayback: () => void;
@@ -126,6 +128,8 @@ export const PhaseAstrolabeTrack: React.FC<Props> = ({
   isPlayingBack,
   activeBeatIdx,
   isPlaybackPaused,
+  sceneIndex,
+  sceneCount,
   onTogglePause,
   onStepPlayback,
   onSkipPlayback,
@@ -205,7 +209,7 @@ export const PhaseAstrolabeTrack: React.FC<Props> = ({
         <span className="phase-flourish right" aria-hidden="true" />
       </div>
 
-      <div className="phase-status-strip">
+      <div className="phase-status-strip astrolabe-bridge">
         <span
           className="phase-turn-tracker"
           data-testid="priority-status-chip"
@@ -234,7 +238,23 @@ export const PhaseAstrolabeTrack: React.FC<Props> = ({
         )}
 
         {isPlayingBack && (
-          <div className="playback-controls-group" role="group" aria-label={t('board.playback')}>
+          <div className="playback-controls-group astrolabe-transport" role="group" aria-label={t('board.playback')}>
+            {sceneIndex >= 0 && (
+              <>
+                <span className={`scene-state${isPlaybackPaused ? ' is-paused' : ''}`}>
+                  {t(isPlaybackPaused ? 'board.scenePaused' : 'board.scenePlaying')}
+                </span>
+                <span className="scene-diamonds" aria-hidden="true">
+                  {Array.from({ length: sceneCount }, (_, index) => (
+                    <span key={index} className={index === sceneIndex ? 'is-current' : index < sceneIndex ? 'is-done' : undefined} />
+                  ))}
+                </span>
+                <span className="scene-counter" data-testid="playback-scene-counter"
+                  aria-label={t('board.sceneCounter', { current: sceneIndex + 1, total: sceneCount })}>
+                  {sceneIndex + 1}/{sceneCount}
+                </span>
+              </>
+            )}
             {activeBeatIdx !== null && (
               <button
                 type="button"
@@ -255,7 +275,7 @@ export const PhaseAstrolabeTrack: React.FC<Props> = ({
                 title={t('board.stepHint')}
                 data-testid="btn-step-playback"
               >
-                {t('board.step')}
+                {t('board.nextScene')}
               </button>
             )}
             <button

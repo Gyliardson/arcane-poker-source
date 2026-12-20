@@ -226,3 +226,292 @@
   0% { opacity: 0.08; transform: translateY(10px) scale(0.985); filter: brightness(1.14); }
   100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
 }
+
+/* Approved narrative chamber motion. VPL-07 effects retain their existing rules. */
+
+
+
+
+.nc-beam-outer {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: ncBeamBreath calc(6.4s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-beam-core {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: ncBeamCorePulse calc(4.8s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite 0.6s;
+}
+
+.nc-lantern-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ncLanternHalo calc(3.8s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-armillary-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ncSealHaloBreath calc(4.6s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-armillary-ring-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ncArmillarySwayA calc(14s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-armillary-ring-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ncArmillarySwayB calc(17s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-armillary-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ncCoreBreath calc(4.2s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-core-scales-beam,
+.nc-codex-scale-beam {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ncScalesWeigh calc(5.8s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-mirror-glint {
+  animation: ncMirrorShimmer calc(4.4s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-mote {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ncMoteFloat calc(8.4s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-mote.m2 { animation-duration: calc(9.8s * var(--anim-atmosphere-scale, 1)); animation-delay: 1.4s; }
+
+.nc-mote.m3 { animation-duration: calc(7.6s * var(--anim-atmosphere-scale, 1)); animation-delay: 2.8s; }
+
+.nc-mote.m4 { animation-duration: calc(10.6s * var(--anim-atmosphere-scale, 1)); animation-delay: 0.7s; }
+
+.nc-mote.m5 { animation-duration: calc(9.1s * var(--anim-atmosphere-scale, 1)); animation-delay: 3.6s; }
+
+.nc-mote.m6 { animation-duration: calc(11.2s * var(--anim-atmosphere-scale, 1)); animation-delay: 2.1s; }
+
+.nc-candle-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ncCandleHaloBreath calc(3.2s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-candle-r .nc-candle-halo {
+  animation-duration: calc(3.7s * var(--anim-atmosphere-scale, 1));
+  animation-delay: 0.8s;
+}
+
+.nc-candle-flame-outer {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ncFlameConvection calc(2.15s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-candle-r .nc-candle-flame-outer {
+  animation-duration: calc(2.45s * var(--anim-atmosphere-scale, 1));
+  animation-delay: 0.55s;
+}
+
+.nc-candle-flame-core {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ncFlameConvection calc(1.85s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite 0.25s;
+}
+
+.nc-quill-poise {
+  transform-box: fill-box;
+  transform-origin: 2% 96%;
+  animation: ncQuillPoise calc(6.8s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-bookmark-ribbon {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: ncRibbonSway calc(7.4s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-altar-runes {
+  animation: ncRunePulse calc(3.4s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-stone-drift {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ncStoneDrift calc(7.8s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+.nc-stone-drift.d2 {
+  animation-duration: calc(9.2s * var(--anim-atmosphere-scale, 1));
+  animation-delay: 1.9s;
+}
+
+.nc-vein-pulse,
+.nc-blood-seal {
+  animation: ncVeinPulse calc(4.2s * var(--anim-atmosphere-scale, 1)) ease-in-out infinite;
+}
+
+@keyframes ncBeamBreath {
+  0%, 100% { opacity: 0.78; transform: scaleX(0.985); }
+  50% { opacity: 1; transform: scaleX(1.025); }
+}
+
+@keyframes ncBeamCorePulse {
+  0%, 100% { opacity: 0.82; }
+  50% { opacity: 1; }
+}
+
+@keyframes ncLanternHalo {
+  0%, 100% { opacity: 0.76; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes ncSealHaloBreath {
+  0%, 100% { opacity: 0.68; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes ncArmillarySwayA {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(7deg); }
+}
+
+@keyframes ncArmillarySwayB {
+  0%, 100% { transform: rotate(6deg); }
+  50% { transform: rotate(-6deg); }
+}
+
+@keyframes ncCoreBreath {
+  0%, 100% { transform: scale(0.97); opacity: 0.9; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes ncScalesWeigh {
+  0%, 100% { transform: rotate(-3.2deg); }
+  50% { transform: rotate(3.2deg); }
+}
+
+@keyframes ncMirrorShimmer {
+  0%, 100% { opacity: 0.56; }
+  50% { opacity: 1; }
+}
+
+@keyframes ncMoteFloat {
+  0% { opacity: 0; transform: translate(0px, 8px) scale(0.75); }
+  22% { opacity: 0.82; }
+  55% { opacity: 0.95; transform: translate(3px, -5px) scale(1); }
+  85% { opacity: 0.42; }
+  100% { opacity: 0; transform: translate(-2px, -16px) scale(0.65); }
+}
+
+@keyframes ncCandleHaloBreath {
+  0%, 100% { opacity: 0.74; transform: scale(0.95); }
+  48% { opacity: 1; transform: scale(1.07); }
+  80% { opacity: 0.82; transform: scale(0.98); }
+}
+
+@keyframes ncFlameConvection {
+  0%, 100% { transform: translate(0px, 0px) scale(1, 1) skewX(0deg); opacity: 0.94; }
+  22% { transform: translate(-0.35px, -0.8px) scale(0.93, 1.09) skewX(2.1deg); opacity: 1; }
+  48% { transform: translate(0.4px, 0.3px) scale(1.04, 0.93) skewX(-1.8deg); opacity: 0.89; }
+  74% { transform: translate(-0.2px, -1px) scale(0.91, 1.12) skewX(1.4deg); opacity: 1; }
+}
+
+@keyframes ncQuillPoise {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-1.6deg); }
+}
+
+@keyframes ncRibbonSway {
+  0%, 100% { transform: rotate(-1.4deg); }
+  50% { transform: rotate(1.6deg); }
+}
+
+@keyframes ncRunePulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+@keyframes ncStoneDrift {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3.6px); }
+}
+
+@keyframes ncVeinPulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+.nc-risk-wash {
+  fill: var(--chamber-choice-light, transparent);
+  opacity: var(--chamber-choice-light-opacity, 0);
+  transition: opacity 280ms ease;
+}
+
+.vh-event-shell:has([data-chamber-tone="safe"] :focus-visible),
+.vh-event-shell:not(:has([data-chamber-tone] :focus-visible)):has([data-chamber-tone="safe"]:hover) {
+  --chamber-choice-light: rgba(75, 227, 160, 0.12);
+  --chamber-choice-light-opacity: 1;
+}
+
+.vh-event-shell:has([data-chamber-tone="cost"] :focus-visible),
+.vh-event-shell:not(:has([data-chamber-tone] :focus-visible)):has([data-chamber-tone="cost"]:hover) {
+  --chamber-choice-light: rgba(240, 190, 89, 0.13);
+  --chamber-choice-light-opacity: 1;
+}
+
+.vh-event-shell:has([data-chamber-tone="danger"] :focus-visible),
+.vh-event-shell:not(:has([data-chamber-tone] :focus-visible)):has([data-chamber-tone="danger"]:hover) {
+  --chamber-choice-light: rgba(225, 45, 72, 0.13);
+  --chamber-choice-light-opacity: 1;
+}
+
+.vh-event-shell:has([data-chamber-tone="mystery"] :focus-visible),
+.vh-event-shell:not(:has([data-chamber-tone] :focus-visible)):has([data-chamber-tone="mystery"]:hover) {
+  --chamber-choice-light: rgba(199, 125, 255, 0.13);
+  --chamber-choice-light-opacity: 1;
+}
+
+.vh-event-shell:has([data-chamber-tone="forge"] :focus-visible),
+.vh-event-shell:not(:has([data-chamber-tone] :focus-visible)):has([data-chamber-tone="forge"]:hover) {
+  --chamber-choice-light: rgba(244, 176, 58, 0.16);
+  --chamber-choice-light-opacity: 1;
+}
+
+.vh-event-shell:has([data-chamber-tone="forge"] :focus-visible) .nc-sanctuary .chamber-art-hearth-glow,
+.vh-event-shell:not(:has([data-chamber-tone] :focus-visible)):has([data-chamber-tone="forge"]:hover) .nc-sanctuary .chamber-art-hearth-glow,
+.vh-event-shell:has([data-chamber-tone="safe"] :focus-visible) .nc-sanctuary .chamber-art-star-crest,
+.vh-event-shell:not(:has([data-chamber-tone] :focus-visible)):has([data-chamber-tone="safe"]:hover) .nc-sanctuary .chamber-art-star-crest {
+  filter: brightness(1.22);
+}
+
+.vh-event-archive:has([data-chamber-tone]:is(:hover, :focus-within)) .nc-armillary-core {
+  filter: brightness(1.16);
+}
+
+.vh-event-archive:has([data-chamber-tone]:is(:hover, :focus-within)) .nc-quill-poise {
+  filter: brightness(1.12);
+}
+
+.reduced-motion .nc-chamber-svg *,
+.speed-reduced .nc-chamber-svg * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-chamber-svg * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

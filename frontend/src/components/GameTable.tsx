@@ -60,6 +60,7 @@ import {
   CrystalIcon,
   EyeIcon,
   FlagIcon,
+  InfoIcon,
   FocusReticleIcon,
   ShieldIcon,
   SilenceIcon,
@@ -82,6 +83,7 @@ import {
   type PhaseCeremonyState,
   type PriorityBannerState,
 } from './TableTransitionLayer';
+import { groupPlaybackScenes, nextSceneBeat } from '../utils/playbackScenes';
 import { TableVfxLayer, type TableVfxBeam, type ThreatTether, type VfxAnchorId } from './TableVfxLayer';
 
 import { matchesAction, type GuideAnchor } from '../onboarding/duelGuide';
@@ -211,6 +213,8 @@ export const GameTable: React.FC<Props> = ({
   const decisionError = actionError && <p role="alert" className="decision-error">{actionError}</p>;
   const suitName = (suit: string) => t('game.suit.' + suit);
   const [targetMode, setTargetMode] = useState<TargetMode>(null);
+  const targetTrigger = useRef<HTMLButtonElement>(null);
+  const focusTargetOnOpen = useRef(false);
   const [ecoModalOpen, setEcoModalOpen] = useState<{ powerId: string; actions: ActionDTO[] } | null>(null);
   const [ecoSelectedDisc, setEcoSelectedDisc] = useState<number>(0);
   const [escolhaDrawnIdx, setEscolhaDrawnIdx] = useState<number>(0);
@@ -272,6 +276,8 @@ export const GameTable: React.FC<Props> = ({
   const [enemyPulsing, setEnemyPulsing] = useState(false);
   const seqRef = useRef(1);
   const arenaRef = useRef<HTMLElement | null>(null);
+  const [policyOpen, setPolicyOpen] = useState(false);
+  const policyDetailsId = useId();
   const discardWrapRef = useRef<HTMLDivElement | null>(null);
   const playbackTimerRef = useRef<number | null>(null);
   const idleClearTimersRef = useRef<number[]>([]);
@@ -1251,6 +1257,9 @@ export const GameTable: React.FC<Props> = ({
   const activeBeat =
     activeBeatIdx !== null && queuedBeats[activeBeatIdx] ? queuedBeats[activeBeatIdx] : null;
   const activePlaybackStep = activeBeat ? activeBeat.event : null;
+  const playbackScenes = useMemo(() => groupPlaybackScenes(queuedBeats), [queuedBeats]);
+  const playbackSceneIndex = activeBeatIdx === null ? -1
+    : playbackScenes.findIndex(scene => scene.start <= activeBeatIdx && activeBeatIdx <= scene.end);
   const isPlayingBack = activeBeatIdx !== null || queuePendingBeforeCommit;
   const v = isPlayingBack
     ? activeBeat?.snapshot || prevMatchSnapshotRef.current || stepEvents[0]?.snapshot || match
@@ -1268,6 +1277,19 @@ export const GameTable: React.FC<Props> = ({
     );
     target?.focus({ preventScroll: true });
   }, [guide?.anchor, guide?.allowedAction, controlsLocked, targetMode?.powerId]);
+
+  useEffect(() => {
+    if (!targetMode || !focusTargetOnOpen.current || controlsLocked) return;
+    focusTargetOnOpen.current = false;
+    if (document.querySelector('dialog:modal')) return;
+    tableFocus.current?.querySelector<HTMLElement>('.playing-card.selectable[tabindex="0"]')?.focus();
+  }, [targetMode, controlsLocked]);
+
+  const cancelTargeting = () => {
+    arcaneAudio.play('ui_cancel', { volume: 0.7 });
+    setTargetMode(null);
+    targetTrigger.current?.focus();
+  };
 
   const handleTogglePausePlayback = () => {
     if (beatIdxRef.current === null) return;
@@ -1294,23 +1316,9 @@ export const GameTable: React.FC<Props> = ({
   const handleStepPlayback = () => {
     if (beatIdxRef.current === null) return;
     arcaneAudio.play('ui_click', { volume: 0.62 });
-    const list = beatsRef.current;
-    let nextIdx = beatIdxRef.current + 1;
-    // Skip non-textual transition cushions so manual stepping lands cleanly on the next readable event
-    while (
-      nextIdx < list.length &&
-      (list[nextIdx].phase === 'action_close' ||
-        list[nextIdx].phase === 'neutral_rest' ||
-        list[nextIdx].phase === 'opp_chain_step' ||
-        list[nextIdx].phase === 'spell_launch')
-    ) {
-      nextIdx += 1;
-    }
-    if (nextIdx >= list.length) {
-      finishPlaybackSequence();
-      return;
-    }
-    startBeatAt(nextIdx);
+    const nextIdx = nextSceneBeat(playbackScenes, beatIdxRef.current);
+    if (nextIdx === undefined) finishPlaybackSequence();
+    else startBeatAt(nextIdx);
   };
 
   const handleSkipPlayback = () => {
@@ -1360,8 +1368,7 @@ export const GameTable: React.FC<Props> = ({
 
       if (e.key === 'Escape') {
         if (targetMode) {
-          arcaneAudio.play('ui_cancel', { volume: 0.7 });
-          setTargetMode(null);
+          cancelTargeting();
         } else if (showDiscardsPopover) {
           arcaneAudio.play('ui_click', { volume: 0.6 });
           setShowDiscardsPopover(false);
@@ -1466,7 +1473,7 @@ export const GameTable: React.FC<Props> = ({
     return match.public_log.filter((entry) => entry.seq <= logLimit);
   }, [match.public_log, isPlayingBack, activeBeat]);
 
-  const handlePowerClick = (pid: string) => {
+  const handlePowerClick = (pid: string, event: React.MouseEvent<HTMLElement>) => {
     if (controlsLocked) return;
     const avail = availMap[pid];
     if (!avail || !avail.available) return;
@@ -1490,10 +1497,11 @@ export const GameTable: React.FC<Props> = ({
     }
 
     if (targetMode && targetMode.powerId === pid) {
-      arcaneAudio.play('ui_cancel', { volume: 0.7 });
-      setTargetMode(null);
+      cancelTargeting();
       return;
     }
+    targetTrigger.current = event.currentTarget instanceof HTMLButtonElement ? event.currentTarget : null;
+    focusTargetOnOpen.current = !guide && event.detail === 0;
     arcaneAudio.play('ui_select', { volume: 0.82 });
     setTargetMode({
       powerId: pid,
@@ -1532,7 +1540,19 @@ export const GameTable: React.FC<Props> = ({
     v.decision_type === 'reaction' &&
     v.active_player_is_me &&
     Boolean(v.pending_reaction);
+  const reactionBannerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!isReactionTurn || controlsLocked || document.querySelector('dialog:modal')) return;
+    const focused = document.activeElement;
+    if (focused && focused !== document.body && !tableFocus.current?.contains(focused)) return;
+    reactionBannerRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+  }, [isReactionTurn, controlsLocked]);
+
   const reactPowerActions = match.legal_actions.filter((a) => a.type === 'react_power');
+  const discardGroups = [
+    { kind: 'table', cards: v.board.public_discard, short: 'table.boardShort', label: 'table.boardDiscard' },
+    { kind: 'mine', cards: v.me.discarded_private, short: 'table.privateShort', label: 'table.myDiscard' },
+  ];
   const totalDiscards = v.board.public_discard.length + v.me.discarded_private.length;
 
   const curPhaseIdx = phaseOrder.findIndex((p) => p.id === v.phase);
@@ -1693,14 +1713,10 @@ export const GameTable: React.FC<Props> = ({
       : 'opp';
 
   const powerLab = match.grimoire !== undefined || match.rules_version.startsWith('lab-p03.2a:');
-  const useReservedFocalStage =
-    powerLab || (transitionDir.useTransitionPipeline && animationSpeed !== 'reduced');
-  const showFocalCallout = Boolean(
-    useReservedFocalStage &&
-      eventPill &&
-      !isReactionTurn &&
-      !targetMode,
-  );
+  const choicePending = Boolean(ecoModalOpen || (targetMode && (
+    targetMode.effectivePowerId === 'dissipacao' || targetMode.selectedBoardSlot !== undefined
+  ))) || (!isPlayingBack && v.active_player_is_me
+    && ['escolha_arcana', 'oraculo', 'investida_arcana', 'transmutacao_scry'].includes(v.decision_type));
 
   const firstName = v.first_actor_of_phase_is_me ? t('game.you') : enemy.name;
   const secondName = v.first_actor_of_phase_is_me ? enemy.name : t('game.you');
@@ -2057,7 +2073,7 @@ export const GameTable: React.FC<Props> = ({
               draggable={false}
             />
             <div className="scoreboard-core">
-              <span className="scoreboard-label">{winsToFinish === 1 ? t('table.singleHand') : t('table.bestOf', { hands: winsToFinish * 2 - 1 })}</span>
+              <span className="scoreboard-label">{winsToFinish === 1 ? t('table.singleHand') : winsToFinish === 3 ? t('table.winsToFinish') : t('table.bestOf', { hands: winsToFinish * 2 - 1 })}</span>
               <div className="scoreboard-scores tabular-nums">
                 <span className="scoreboard-side">{t('game.you')}</span>
                 <span className="scoreboard-pips" aria-hidden="true">
@@ -2109,38 +2125,102 @@ export const GameTable: React.FC<Props> = ({
             modifierDesc={enemy.modifier.id !== 'none' ? t('content.modifier.' + enemy.modifier.id + '.description', {}, enemy.modifier.description) : undefined}
             isPlayingBack={isPlayingBack}
             activeBeatIdx={activeBeatIdx}
+            sceneIndex={playbackSceneIndex}
+            sceneCount={playbackScenes.length}
             isPlaybackPaused={isPlaybackPaused}
             onTogglePause={handleTogglePausePlayback}
             onStepPlayback={handleStepPlayback}
             onSkipPlayback={handleSkipPlayback}
           />
 
-          {/* Single Predictable Fixed-Height Focal Stage Lane (All player, rival & board callouts anchor here with zero layout shift) */}
-          {useReservedFocalStage && (powerLab || (!isReactionTurn && !targetMode)) && (
-            <div className="focal-stage-lane">
-              {showFocalCallout && eventPill && (
-                <SpellCastCallout
-                  callout={eventPill}
-                  isPlayingBack={isPlayingBack}
-                  onSkip={handleSkipPlayback}
-                  exiting={Boolean(eventPill.exiting)}
-                  compact={Boolean(transitionDir.useCompactTrivialActions && eventPill.isTrivial)}
-                  inlineSkip={false}
-                />
-              )}
-            </div>
-          )}
+          <div className="focal-stage-lane">
+            {eventPill && !isReactionTurn && !targetMode && (
+              <SpellCastCallout
+                callout={eventPill}
+                exiting={Boolean(eventPill.exiting)}
+                compact={Boolean(transitionDir.useCompactTrivialActions && eventPill.isTrivial)}
+              />
+            )}
+            {isReactionTurn && v.pending_reaction && (
+              <div ref={reactionBannerRef} className="table-prompt reaction-banner anim-stage-enter" data-testid="reaction-banner">
+                <div className="table-prompt-copy reaction-banner-info" id={reactionDetailsId}>
+                  <PowerSigil powerId={v.pending_reaction.power_id} size={16} />
+                  <span>
+                    {!(transitionDir.useTransitionPipeline && transitionDir.useSpotlightStaging) && (
+                      <><strong>{t('game.defend')}</strong>{' · '}</>
+                    )}{enemy.name}:{' '}
+                    <strong>
+                      {v.pending_reaction.source_power_id === 'espelho'
+                        ? t('game.powerViaMirror', { power: displayPower(v.pending_reaction.power_id) })
+                        : displayPower(v.pending_reaction.power_id)}
+                    </strong>{' '}
+                    &rarr;{' '}
+                    <strong>
+                      {boardThreat
+                        ? t('table.threatBoard', { slot: v.pending_reaction.target_slot + 1 })
+                        : t('table.threatPlayer', { slot: v.pending_reaction.target_slot + 1 })}
+                    </strong>
+                    {v.pending_reaction.requested_suit && ` · ${suitName(v.pending_reaction.requested_suit)}`}
+                  </span>
+                </div>
+                <div className="table-prompt-actions reaction-banner-actions">
+                  {reactPowerActions.map((reaction, index) => (
+                    <button
+                      key={reaction.power_id}
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      disabled={controlsLocked}
+                      onClick={() => {
+                        onAction(reaction);
+                      }}
+                      data-testid={index === 0 ? 'btn-react-power' : `btn-react-${reaction.power_id}`}
+                      aria-describedby={reactionDetailsId}
+                      title={t('table.reactionHint')}
+                    >
+                      <ShieldIcon size={13} />
+                      <span>{t('table.block', { power: displayPower(reaction.power_id) })}</span>
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    disabled={controlsLocked}
+                    onClick={() => {
+                      onAction({ type: 'react_pass' });
+                    }}
+                    data-testid="btn-react-pass"
+                    aria-describedby={reactionDetailsId}
+                    title={t('table.noReactionHint')}
+                  >
+                    {t('table.noReaction')}
+                  </button>
+                </div>
+              </div>
+            )}
 
-          {/* Persistent Non-Expiring Focal Callout for Reduced Motion & Legacy Baseline (never rushes reading) */}
-          {!useReservedFocalStage && eventPill && !isReactionTurn && !targetMode && (
-            <SpellCastCallout
-              callout={eventPill}
-              isPlayingBack={isPlayingBack}
-              onSkip={handleSkipPlayback}
-              exiting={Boolean(eventPill.exiting)}
-              inlineSkip={!useReservedFocalStage}
-            />
-          )}
+            {targetMode && targetMode.effectivePowerId !== 'dissipacao' && targetMode.selectedBoardSlot === undefined && !(guide && guide.anchor === 'transmute' && targetMode.powerId === 'transmutacao') && (
+              <div className="table-prompt targeting-banner anim-stage-enter" data-testid="targeting-banner">
+                <span className="table-prompt-copy" role="status">
+                  <FocusReticleIcon size={16} />
+                  <span>
+                    {powerLab && targetMode.effectivePowerId === 'investida_arcana'
+                      ? t('table.rushTarget')
+                      : t('table.pickTarget', { power: displayPower(targetMode.powerId) })}
+                  </span>
+                </span>
+                <div className="table-prompt-actions">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={cancelTargeting}
+                    data-testid="btn-cancel-target"
+                  >
+                    {t('table.cancel')}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Accessible concise summary ONLY under Reduced Motion (never clutters normal/fast play) */}
           {!powerLab && animationSpeed === 'reduced' &&
@@ -2159,86 +2239,6 @@ export const GameTable: React.FC<Props> = ({
               </div>
             )}
 
-          {isReactionTurn && v.pending_reaction && (
-            <div className="reaction-banner anim-stage-enter" data-testid="reaction-banner">
-              <div className="reaction-banner-info" id={reactionDetailsId}>
-                <PowerSigil powerId={v.pending_reaction.power_id} size={16} />
-                <span>
-                  {!(transitionDir.useTransitionPipeline && transitionDir.useSpotlightStaging) && (
-                    <><strong>{t('game.defend')}</strong>{' · '}</>
-                  )}{enemy.name}:{' '}
-                  <strong>
-                    {v.pending_reaction.source_power_id === 'espelho'
-                      ? t('game.powerViaMirror', { power: displayPower(v.pending_reaction.power_id) })
-                      : displayPower(v.pending_reaction.power_id)}
-                  </strong>{' '}
-                  &rarr;{' '}
-                  <strong>
-                    {boardThreat
-                      ? t('table.threatBoard', { slot: v.pending_reaction.target_slot + 1 })
-                      : t('table.threatPlayer', { slot: v.pending_reaction.target_slot + 1 })}
-                  </strong>
-                  {v.pending_reaction.requested_suit && ` · ${suitName(v.pending_reaction.requested_suit)}`}
-                </span>
-              </div>
-              <div className="reaction-banner-actions">
-                {reactPowerActions.map((reaction, index) => (
-                  <button
-                    key={reaction.power_id}
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    disabled={controlsLocked}
-                    onClick={() => {
-                      onAction(reaction);
-                    }}
-                    data-testid={index === 0 ? 'btn-react-power' : `btn-react-${reaction.power_id}`}
-                    aria-describedby={reactionDetailsId}
-                    title={t('table.reactionHint')}
-                  >
-                    <ShieldIcon size={13} />
-                    <span>{t('table.block', { power: displayPower(reaction.power_id) })}</span>
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  disabled={controlsLocked}
-                  onClick={() => {
-                    onAction({ type: 'react_pass' });
-                  }}
-                  data-testid="btn-react-pass"
-                  aria-describedby={reactionDetailsId}
-                  title={t('table.noReactionHint')}
-                >
-                  {t('table.noReaction')}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {targetMode && targetMode.effectivePowerId !== 'dissipacao' && targetMode.selectedBoardSlot === undefined && !(guide && guide.anchor === 'transmute' && targetMode.powerId === 'transmutacao') && (
-            <div className="targeting-banner anim-stage-enter" data-testid="targeting-banner">
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <FocusReticleIcon size={16} />
-                <span>
-                  {powerLab && targetMode.effectivePowerId === 'investida_arcana'
-                    ? t('table.rushTarget')
-                    : t('table.pickTarget', { power: displayPower(targetMode.powerId) })}
-                </span>
-              </span>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => {
-                  arcaneAudio.play('ui_cancel', { volume: 0.72 });
-                  setTargetMode(null);
-                }}
-                data-testid="btn-cancel-target"
-              >
-                {t('table.cancel')}
-              </button>
-            </div>
-          )}
           {/* The rival's on-demand rules sit below the phase, callout and active prompts. */}
           {rivalDisclosure === 'guardian' && guardianAbility && (
             <div
@@ -2474,34 +2474,33 @@ export const GameTable: React.FC<Props> = ({
                 </svg>
               </span>
               <span className="discard-well-title">{t('table.discards')}</span>
-              <div className="discard-well-nums tabular-nums">
-                <span>
-                  {t('table.boardShort')} <strong>{v.board.public_discard.length}</strong>
-                </span>
-                <span style={{ color: 'var(--gold-bright)' }}>
-                  {t('table.privateShort')} <strong>{v.me.discarded_private.length}</strong>
-                </span>
-              </div>
+              <span className="discard-abacus" data-testid="discard-abacus">
+                {discardGroups.map(({ kind, cards, short }) => (
+                  <span key={kind} className={`discard-abacus-row is-${kind}${cards.length ? ' is-lit' : ''}`}>
+                    <span className="discard-abacus-lbl">{t(short)}</span>
+                    <span className="discard-abacus-pips" aria-hidden="true">
+                      {[0, 1, 2].map(index => (
+                        <span key={index} className={`discard-bead is-${kind}${index < cards.length ? ' is-on' : ''}`} />
+                      ))}
+                    </span>
+                    <strong className="discard-abacus-val">{cards.length}</strong>
+                  </span>
+                ))}
+              </span>
             </button>
 
             {showDiscardsPopover && (
-              <div className="tooltip-bubble" role="region" aria-label={t('table.discardDetails')} data-testid="discards-popover">
-                {totalDiscards === 0 ? (
-                  <div>{t('table.discardEmpty')}</div>
-                ) : (
-                  <>
-                    {v.board.public_discard.length > 0 && (
-                      <div>
-                        <strong>{t('table.boardDiscard')}</strong> {v.board.public_discard.map((c) => c.label).join(', ')}
-                      </div>
-                    )}
-                    {v.me.discarded_private.length > 0 && (
-                      <div style={{ marginTop: v.board.public_discard.length > 0 ? 4 : 0 }}>
-                        <strong>{t('table.myDiscard')}</strong> {v.me.discarded_private.map((c) => c.label).join(', ')}
-                      </div>
-                    )}
-                  </>
-                )}
+              <div className="tooltip-bubble discard-ledger" role="region" aria-label={t('table.discardDetails')} data-testid="discards-popover">
+                <strong className="discard-ledger-title">{t('table.discardDetails')}</strong>
+                {totalDiscards === 0 && <div>{t('table.discardEmpty')}</div>}
+                {discardGroups.filter(group => group.cards.length > 0).map(({ kind, label, cards }) => (
+                  <div key={kind} className={`discard-ledger-group is-${kind}`} data-discard-group={kind}>
+                    <strong>{t(label)}</strong>
+                    <div className="discard-ledger-cards">
+                      {cards.map(card => <PlayingCard key={card.code} card={card} size="sm" />)}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -2531,6 +2530,7 @@ export const GameTable: React.FC<Props> = ({
             reducedMotion={animationSpeed === 'reduced'}
             oppChainPulseKey={oppChainPulseKey}
             fallbackOwner={stablePriorityOwner}
+            waiting={controlsLocked ? 'resolve' : choicePending ? 'choose' : undefined}
           />
 
           {handoffPulseKey > 0 && animationSpeed !== 'reduced' && (
@@ -2807,7 +2807,7 @@ export const GameTable: React.FC<Props> = ({
                   selected={targetMode?.powerId === pid}
                   phaseEffectHint={hint}
                   focusCapWarning={Boolean(!isPlayingBack && effSpec.grants_focus && v.me.focus >= 1)}
-                  onClick={() => handlePowerClick(pid)}
+                  onClick={event => handlePowerClick(pid, event)}
                   testId={`power-btn-${pid}`}
                 />
               );
@@ -2824,7 +2824,7 @@ export const GameTable: React.FC<Props> = ({
         </div>
 
         {opponentAi && (
-          <div className="chronicle-ai-box" data-testid="ai-policy-badge" title={opponentAi.algorithm}>
+          <div className="chronicle-ai-box" data-testid="ai-policy-badge" title={isMainClean ? undefined : opponentAi.algorithm}>
             <div className="chronicle-ai-top">
               <FlagIcon size={16} />
               <span className="chronicle-ai-name" title={`${enemy.name} (${t('content.archetype.' + enemy.archetype.id + '.name', {}, enemy.archetype.name)})`}>
@@ -2836,13 +2836,23 @@ export const GameTable: React.FC<Props> = ({
                   </>
                 )}
               </span>
-              <span className={`badge-pill ${opponentAi.is_trained_ml ? 'emerald' : 'amber'}`}>
-                {t(opponentAi.is_trained_ml ? 'table.reinforcement' : isMainClean ? 'table.tactics' : 'table.heuristic')}
-              </span>
+              {isMainClean ? (
+                <button type="button" className="policy-info-btn" aria-expanded={policyOpen}
+                  aria-controls={policyDetailsId} onClick={() => setPolicyOpen(open => !open)}>
+                  <InfoIcon size={13} />
+                  {t('table.rivalStyle')}
+                </button>
+              ) : (
+                <span className={`badge-pill ${opponentAi.is_trained_ml ? 'emerald' : 'amber'}`}>
+                  {t(opponentAi.is_trained_ml ? 'table.reinforcement' : 'table.heuristic')}
+                </span>
+              )}
             </div>
-            {!isMainClean && (
-              <span className="chronicle-ai-sub">{opponentAi.algorithm}</span>
-            )}
+            {isMainClean ? (
+              <div className="policy-popover" id={policyDetailsId} hidden={!policyOpen}>
+                {t(opponentAi.is_trained_ml ? 'table.rivalStyleTrained' : 'table.rivalStyleTactical')}
+              </div>
+            ) : <span className="chronicle-ai-sub">{opponentAi.algorithm}</span>}
           </div>
         )}
 

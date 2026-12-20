@@ -2,9 +2,9 @@
   "duel.loading": "Preparando o duelo…",
   "duel.labLoading": "Preparando o laboratório…",
   "duel.plaqueHint": "Cinco fases, Carta Selada e regra 2+3.",
-  "duel.strategic": "Duelo Estratégico",
+  "duel.strategic": "Duelo Livre",
   "duel.arcane": "Duelo Arcano",
-  "duel.plaqueGrimoire": "MD5 · 5 Fases · 2+3",
+  "duel.plaqueGrimoire": "Vença 3 mãos · 5 fases por mão",
   "duel.plaque": "5 Fases · 2+3",
   "duel.publicSeed": "Seed pública",
   "duel.seed": "Seed",
@@ -49,5 +49,6 @@
   "duel.arcanaRecovery": "Entre mãos, você guarda o saldo e recupera até {gain, number} Arcana. Foco e efeitos da mão reiniciam.",
   "duel.concentrate": "Concentrar gera até {gain, number} Arcana, usa sua ação e exige espaço na reserva. {mode, select, once {Uma vez por mão.} spend_focus {Consome o Foco ativo.} other {Você pode repetir enquanto houver espaço.}}",
   "duel.spellWindow": "{name} ({cost, number} Arcana): {phases}",
-  "duel.chooseThree": "Escolha exatamente 3 poderes para seu grimório."
+  "duel.chooseThree": "Escolha exatamente 3 poderes para seu grimório.",
+  "duel.rulesFree": "Regras do Duelo Livre"
 }

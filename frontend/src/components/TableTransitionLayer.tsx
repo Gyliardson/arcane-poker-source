@@ -46,6 +46,7 @@ interface HorizonProps {
   oppChainPulseKey?: number;
   /** Stable fallback priority owner so the rail never flashes internal jargon like "Mesa". */
   fallbackOwner?: 'me' | 'opp' | 'reaction' | 'board';
+  waiting?: 'resolve' | 'choose';
 }
 
 /**
@@ -66,6 +67,7 @@ export const PriorityHorizonRail: React.FC<HorizonProps> = ({
   reducedMotion,
   oppChainPulseKey = 0,
   fallbackOwner = 'me',
+  waiting,
 }) => {
   const { t } = useI18n();
   if (!direction.useTransitionPipeline || !direction.useSpotlightStaging) {
@@ -83,8 +85,11 @@ export const PriorityHorizonRail: React.FC<HorizonProps> = ({
       ? 'board'
       : fallbackOwner;
 
+  const waitingForDecision = Boolean(waiting && (effectiveOwner === 'me' || effectiveOwner === 'reaction'));
   const compassPosClass =
-    effectiveOwner === 'reaction'
+    waitingForDecision
+      ? 'point-board'
+      : effectiveOwner === 'reaction'
       ? 'point-reaction'
       : effectiveOwner === 'opp'
       ? 'point-opp'
@@ -94,11 +99,13 @@ export const PriorityHorizonRail: React.FC<HorizonProps> = ({
 
   const isChainPulse = priorityBanner?.kind === 'opp_chain' && !priorityBanner.exiting;
   const isHorizonBlooming = Boolean(
-    !reducedMotion && priorityBanner && !priorityBanner.exiting && priorityBanner.kind !== 'opp_chain',
+    !reducedMotion && !waitingForDecision && priorityBanner && !priorityBanner.exiting && priorityBanner.kind !== 'opp_chain',
   );
 
   const compassTitle =
-    effectiveOwner === 'reaction'
+    waitingForDecision
+      ? t(waiting === 'choose' ? 'table.priorityChoice' : 'table.priorityResolving')
+      : effectiveOwner === 'reaction'
       ? t('game.defend')
       : effectiveOwner === 'opp'
       ? t('game.rivalTurn', { enemy: enemyName })
@@ -120,7 +127,7 @@ export const PriorityHorizonRail: React.FC<HorizonProps> = ({
         .filter(Boolean)
         .join(' ')}
       data-testid="priority-horizon-rail"
-      data-priority-owner={effectiveOwner}
+      data-priority-owner={waitingForDecision ? 'board' : effectiveOwner}
       data-chain-pulse={isChainPulse ? 'true' : 'false'}
       role="status"
       aria-live="polite"

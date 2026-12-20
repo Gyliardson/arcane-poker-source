@@ -162,7 +162,7 @@ export const MainMenu: React.FC<Props> = ({
     chronicle: {
       title: activeChron ? t('portal.resumeChronicle') : t('portal.chronicles'),
       kicker: activeChron ? t('portal.chronicleActive')
-        : t(recommendChronicles ? 'onboarding.recommended' : 'portal.chronicleTag'),
+        : t('portal.chronicleTag'),
       blurb: t('portal.chronicleBlurb'),
       testId: 'btn-play-chronicle',
       onSelect: onPlayChronicle,
@@ -185,6 +185,7 @@ export const MainMenu: React.FC<Props> = ({
       ref={rootRef}
       className="pm-root"
       data-testid="main-menu"
+      data-recommend-chronicles={recommendChronicles || undefined}
       data-focus={activeAtmosphere}
       data-launching={launching ?? undefined}
     >
@@ -309,6 +310,12 @@ export const MainMenu: React.FC<Props> = ({
                   onBlur={() => setFocusedMode((prev) => (prev === id ? null : prev))}
                   title={mode.blurb}
                 >
+                  {id === 'chronicle' && recommendChronicles && (
+                    <span className="pm-recommend-clasp" data-testid="chronicles-recommendation">
+                      <span className="pm-recommend-gem" aria-hidden="true" />
+                      {t('onboarding.startHere')}
+                    </span>
+                  )}
                   <span className="pm-gate-numeral" aria-hidden="true">
                     {roman}
                   </span>
@@ -320,6 +327,9 @@ export const MainMenu: React.FC<Props> = ({
                     <strong className="pm-threshold-title">
                       <span>{mode.title}</span>
                       {isHero && <ChevronsRightIcon size={16} className="pm-threshold-arrow" />}
+                      {id === 'chronicle' && recommendChronicles && (
+                        <ChevronsRightIcon size={14} className="pm-recommend-arrow" />
+                      )}
                     </strong>
                     <span className="pm-threshold-blurb">{mode.blurb}</span>
                   </span>

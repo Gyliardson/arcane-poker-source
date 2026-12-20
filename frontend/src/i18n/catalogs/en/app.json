@@ -1,4 +1,6 @@
 {
+  "app.tableActionUnconfirmed": "The connection dropped before the move was confirmed. Try again to check the table and continue.",
+  "app.tableReconnecting": "Checking the table…",
   "app.languageStartFailed": "Could not load the game language. Reload to try again.",
   "app.title": "Arcane Poker — Duel Grimoire",
   "app.loading": "Loading the game…",

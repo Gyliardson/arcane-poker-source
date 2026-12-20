@@ -27,5 +27,9 @@
   "board.rushReplace": "Escolha a carta que vai substituir {card}.",
   "board.rushOriginal": "a carta escolhida",
   "board.rushChoice": "{label}: {card}",
-  "board.catalyst": "Catalisador {charges, number}"
+  "board.catalyst": "Catalisador {charges, number}",
+  "board.scenePlaying": "Em cena",
+  "board.scenePaused": "Pausado",
+  "board.sceneCounter": "Acontecimento {current} de {total}",
+  "board.nextScene": "Próximo acontecimento"
 }

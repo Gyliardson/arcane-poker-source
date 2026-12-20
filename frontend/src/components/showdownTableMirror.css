@@ -749,3 +749,180 @@
   0%, 100% { filter: drop-shadow(0 0 5px rgba(240, 207, 123, 0.32)) brightness(1); }
   50% { filter: drop-shadow(0 0 13px rgba(255, 232, 158, 0.76)) brightness(1.06); }
 }
+
+/* Keep the mirror and folio in proportion as the viewport narrows. */
+@media (max-height: 770px) and (min-width: 860px) {
+  .sp-modal.sp-proposal-c {
+    --showdown-type-unit: 0.875rem;
+    max-height: calc(100vh - 20px);
+    padding: 11px 13px;
+    gap: 9px;
+  }
+  .sp-proposal-c .sp-c-grid {
+    gap: 11px;
+  }
+  .sp-proposal-c .sp-c-arena {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .sp-proposal-c .sp-c-seat-lane {
+    padding: 8px 12px;
+  }
+  .sp-proposal-c .sp-c-board-axis {
+    padding: 8px 10px;
+    gap: 5px;
+  }
+  .sp-proposal-c .sp-c-folio {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .sp-proposal-c .sp-c-verdict-scroll {
+    padding: 10px 12px;
+    gap: 5px;
+  }
+  .sp-proposal-c .sp-c-reason-plate {
+    padding: 6px 9px;
+    gap: 4px;
+  }
+  .sp-proposal-c .sp-c-adapt-block {
+    gap: 6px;
+  }
+  .sp-proposal-c .sp-adapt-wing-head {
+    padding-bottom: 6px;
+  }
+  .sp-proposal-c .sp-adapt-options {
+    gap: 6px;
+  }
+  .sp-proposal-c .sp-adapt-card {
+    padding: 6px 9px;
+    gap: 8px;
+  }
+  .sp-proposal-c .sp-adapt-sigil-well {
+    width: 34px;
+    height: 34px;
+  }
+  .sp-proposal-c .sp-wing-cta {
+    padding-top: 6px;
+  }
+}
+
+@media (max-width: 1120px) and (min-width: 860px) {
+  .modal-backdrop.showdown-backdrop {
+    align-items: center;
+  }
+  .showdown-backdrop .sp-modal.sp-proposal-c {
+    --showdown-type-unit: 0.86rem;
+    --card-sm-w: 54px;
+    --card-sm-h: 76px;
+    max-width: calc(100vw - 20px);
+    max-height: calc(100vh - 20px);
+    overflow: auto;
+    padding: 10px 12px;
+  }
+  .sp-proposal-c .sp-c-grid {
+    grid-template-columns: minmax(0, 1.24fr) minmax(308px, 0.94fr);
+    gap: 10px;
+  }
+  .sp-proposal-c .sp-c-seat-plaque {
+    min-width: 126px;
+  }
+  .sp-proposal-c .sp-cards-row {
+    gap: 7px;
+  }
+  .sp-proposal-c .sp-c-board-cards {
+    gap: 6px;
+  }
+  .sp-proposal-c .sp-c-folio {
+    padding: 10px 11px;
+    gap: 8px;
+  }
+  .sp-proposal-c .sp-c-verdict-scroll {
+    padding: 9px 11px;
+    gap: 5px;
+  }
+  .sp-proposal-c .sp-adapt-card {
+    padding: 6px 8px;
+    gap: 8px;
+  }
+  .sp-proposal-c .sp-adapt-sigil-well {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (max-width: 859px) {
+  .modal-backdrop.showdown-backdrop {
+    align-items: flex-start;
+    padding: 8px;
+    overflow-y: auto;
+  }
+  .showdown-backdrop .sp-modal.sp-proposal-c {
+    --showdown-type-unit: 0.875rem;
+    --card-sm-w: clamp(32px, calc((100vw - 110px) / 6), 46px);
+    --card-sm-h: calc(var(--card-sm-w) * 1.435);
+    max-height: none;
+    overflow: visible;
+    padding: 10px;
+  }
+  .sp-proposal-c .sp-c-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sp-proposal-c .sp-c-folio {
+    display: contents;
+  }
+  .sp-proposal-c .sp-c-verdict-scroll {
+    order: 1;
+    padding: 11px 12px;
+  }
+  .sp-proposal-c .sp-c-arena {
+    order: 2;
+    padding: 10px;
+    gap: 8px;
+  }
+  .sp-proposal-c .sp-c-arena-topbar {
+    gap: 6px;
+    padding-bottom: 6px;
+  }
+  .sp-proposal-c .sp-c-seat-lane {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 9px 10px;
+  }
+  .sp-proposal-c .sp-c-seat-plaque {
+    min-width: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+  }
+  .sp-proposal-c .sp-c-board-axis {
+    padding: 8px 6px;
+    gap: 6px;
+  }
+  .sp-proposal-c .sp-c-board-cards {
+    gap: 4px;
+    flex-wrap: nowrap;
+    justify-content: center;
+  }
+  .sp-proposal-c .sp-c-pin {
+    width: 20px;
+    height: 4px;
+  }
+  .sp-proposal-c .sp-c-adapt-block {
+    order: 3;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(201, 159, 73, 0.45);
+    background: rgba(14, 18, 30, 0.92);
+  }
+  .sp-proposal-c .sp-wing-cta {
+    order: 4;
+    margin-top: 2px;
+    padding: 8px 0 2px;
+    border-top: 1px solid rgba(201, 159, 73, 0.32);
+  }
+}

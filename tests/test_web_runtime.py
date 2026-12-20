@@ -130,6 +130,20 @@ def postgres():
                           " arcane_runtime, supabase_auth_admin, service_role, authenticated, anon")
 
 
+def test_hosted_strategic_catalog_is_available_before_visitor_entry(web):
+    _, _, start, _ = web
+    with start() as client:
+        assert client.get("/api/bootstrap").json()["account"] == "none"
+        response = client.get("/api/grimoire/catalog")
+        assert response.status_code == 200
+        assert "set-cookie" not in response.headers
+        powers = response.json()["powers"]
+        assert len({power["id"] for power in powers}) == 18
+        assert "investida_arcana" in {power["id"] for power in powers}
+        assert client.get("/api/grimoire/session").status_code == 401
+        assert client.post("/api/grimoire/action", json={"type": "pass"}, headers={"Origin": ORIGIN}).status_code == 401
+
+
 def test_hosted_onboarding_follows_the_runtime_flag(web, monkeypatch):
     _, _, start, _ = web
     monkeypatch.delenv("ARCANE_CHRONICLES_ONBOARDING", raising=False)

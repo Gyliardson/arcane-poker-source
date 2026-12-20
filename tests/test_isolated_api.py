@@ -103,6 +103,18 @@ def test_same_revision_applies_once_and_survives_restart(isolated_app):
     assert snapshot(TestClient(isolated_app(), base_url="https://testserver", cookies=client.cookies)) == cleared
 
 
+def test_grimoire_reference_is_public_without_opening_a_player_session(isolated_app):
+    client = TestClient(isolated_app(), base_url="https://testserver")
+    reference = client.get("/api/grimoire/catalog")
+    assert reference.status_code == 200
+    assert "set-cookie" not in reference.headers
+    catalog = reference.json()
+    assert len({power["id"] for power in catalog["powers"]}) == 18
+    assert {power["id"] for power in catalog["powers"]} >= {"investida_arcana", "transposicao_arcana"}
+    assert len(catalog["profiles"]) == 1
+    assert client.get("/api/grimoire/session").status_code == 401
+
+
 def test_duel_is_private_and_resumes_after_reload(isolated_app):
     app = isolated_app()
     a, b = player(app), player(app)

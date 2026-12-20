@@ -282,6 +282,7 @@ test.describe('Arcane Poker v0.5.3 — Cognitive UX, Reading Time & Information 
     await page.keyboard.press('p');
     await expect(page.getByTestId('btn-pause-playback')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('btn-step-playback')).toBeVisible();
+    await expect(page.getByTestId('playback-scene-counter')).toHaveText(/^\d+\/\d+$/);
 
     const pausedCalloutBefore = await page
       .locator('[data-testid="arcane-event-pill"], [data-testid="priority-horizon-rail"]')

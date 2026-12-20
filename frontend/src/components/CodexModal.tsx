@@ -6,6 +6,7 @@ import './readingModal.css';
 import { api } from '../api/client';
 import type { BootstrapDTO, PowerCatalogItem, PowerCategory, RulesReferenceDTO } from '../types/game';
 import { ArchetypeEmblem, CheckIcon, CloseIcon, CodexIcon } from './ArcaneIcons';
+import { CodexRulesFolio } from './codex/CodexRulesFolio';
 import { VisualRulesGuide } from './codex/VisualRulesGuide';
 import { PowerCard } from './PowerCard';
 
@@ -41,31 +42,30 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose, initialTab = '
   const content = useRef<HTMLDivElement>(null);
   const [catFilter, setCatFilter] = useState<'all' | PowerCategory>('all');
   const [expandedPowers, setExpandedPowers] = useState<PowerCatalogItem[] | null>(null);
+  const [catalogFailed, setCatalogFailed] = useState(false);
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
 
   // Fetch the complete 18-power catalog used by Expedições, Crônicas e Duelo Independente
   useEffect(() => {
     let active = true;
-    api
-      .getGrimoireCatalog()
+    setCatalogFailed(false);
+    api.getGrimoireCatalog()
       .then((cat) => {
-        if (active && Array.isArray(cat.powers) && cat.powers.length > 0) {
-          setExpandedPowers(cat.powers);
-        }
+        if (!active) return;
+        if (Array.isArray(cat.powers) && cat.powers.length > 0) setExpandedPowers(cat.powers);
+        else setCatalogFailed(true);
       })
       .catch(() => {
-        // Fallback silently to bootstrap.powers when catalog endpoint is unavailable
+        if (active) setCatalogFailed(true);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [catalogAttempt]);
 
   const catalogPowers = useMemo(() => {
     const classicById = new Map(bootstrap.powers.map((p) => [p.id, p]));
-    if (!expandedPowers || expandedPowers.length === 0) {
-      return bootstrap.powers.map((p) => ({ ...p, isStrategicOnly: false }));
-    }
-    return expandedPowers.map((p) => {
+    return (expandedPowers ?? []).map((p) => {
       const classic = classicById.get(p.id);
       return {
         ...p,
@@ -103,7 +103,7 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose, initialTab = '
             </span>
             <div>
               <h2 id="codex-modal-title" tabIndex={-1} data-dialog-focus className="sanctuary-modal-title">
-                {t('codex.title', { count: totalCount })}
+                {expandedPowers ? t('codex.title', { count: totalCount }) : t('codex.titlePending')}
               </h2>
               <p className="sanctuary-modal-sub">
                 {t('codex.subtitle', { version: bootstrap.game_version || productVersion, rules: bootstrap.rules_version })}
@@ -132,13 +132,13 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose, initialTab = '
               aria-selected={tab === key} tabIndex={tab === key ? 0 : -1}
               className={`codex-tab-btn ${tab === key ? 'is-active' : ''}`}
               onClick={() => setTab(key)}>
-              {key === 'powers' ? t('codex.catalog', { count: totalCount }) : key === 'rules' ? t('codex.rules')
+              {key === 'powers' ? (expandedPowers ? t('codex.catalog', { count: totalCount }) : t('codex.catalogPending')) : key === 'rules' ? t('codex.rules')
                 : t('codex.unlocks', { unlocked: unlockedCount, total: bootstrap.unlocks.length })}
             </button>
           ))}
         </div>
 
-        {tab === 'powers' && (
+        {tab === 'powers' && expandedPowers && (
             <div className="codex-filter-row" role="group" aria-label={t('codex.filter')}>
               {categories.map((category) => {
                 const count =
@@ -163,7 +163,19 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose, initialTab = '
 
         <div ref={content} className="reading-modal-scroll codex-scroll" role="tabpanel" id={tabId + 'content'}
           aria-labelledby={tabId + tab} tabIndex={0}>
-        {tab === 'powers' && (
+        {tab === 'powers' && !expandedPowers && (
+          <section className="codex-rules-block">
+            {catalogFailed ? (
+              <>
+                <p role="alert">{t('codex.catalogUnavailable')}</p>
+                <button type="button" className="btn btn-secondary btn-sm"
+                  onClick={() => setCatalogAttempt(attempt => attempt + 1)}>{t('app.retry')}</button>
+              </>
+            ) : <p role="status">{t('codex.catalogLoading')}</p>}
+          </section>
+        )}
+
+        {tab === 'powers' && expandedPowers && (
           <>
             <div className="codex-summary-strip">{t('codex.summary')}</div>
             <div className="cards-grid-3">
@@ -188,6 +200,7 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose, initialTab = '
 
         {tab === 'rules' && (
           <div className="codex-rules-stack">
+            <CodexRulesFolio reference={reference} />
             {reference ? (
               <VisualRulesGuide reference={reference} />
             ) : reference === undefined && (
@@ -199,27 +212,6 @@ export const CodexModal: React.FC<Props> = ({ bootstrap, onClose, initialTab = '
                 ) : <p role="status">{t('onboarding.referenceLoading')}</p>}
               </section>
             )}
-
-            <section className="codex-rules-block">
-              <h3>{t('codex.essentials')}</h3>
-              <ul className="codex-rules-list">
-                <li>{t('codex.win')}</li>
-                <li>{t('codex.sealed')}</li>
-                <li>{t('codex.twoPlusThree')}</li>
-                <li>{t('codex.priority')}</li>
-                <li>{t('codex.grimoire')}</li>
-              </ul>
-
-              <details className="codex-advanced-details">
-                <summary>{t('codex.advanced')}</summary>
-                <ul className="codex-rules-list">
-                  <li>{t('codex.omen')}</li>
-                  <li>{t('codex.reaction')}</li>
-                  <li>{t('codex.silence')}</li>
-                  <li>{t('codex.classic')}</li>
-                </ul>
-              </details>
-            </section>
 
             <section className="codex-rules-block">
               <h3>{t('codex.archetypes')}</h3>

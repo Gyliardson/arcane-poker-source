@@ -18,7 +18,7 @@ async function playPasses(page: Page) {
   await expect(page.getByTestId('showdown-overlay')).toBeVisible();
 }
 
-test('P02 main uses MD5 and switching surfaces preserves the laboratory save', async ({ page, request }) => {
+test('P02 main requires three wins and switching surfaces preserves the laboratory save', async ({ page, request }) => {
   await post(request, '/api/lab/start', { seed: 213, hands_to_win_match: 2, opponent_policy_id: 'passive' });
   await post(request, '/api/duel/start', { seed: 6247496 });
   await page.goto('/?view=lab');
@@ -38,7 +38,7 @@ test('P02 main uses MD5 and switching surfaces preserves the laboratory save', a
   await page.getByTestId('btn-lab-rules').click();
   await page.getByRole('button', { name: 'Jogar Duelo Arcano com as regras atuais' }).click();
   await expect(page.getByTestId('main-duel-screen')).toBeVisible();
-  await expect(page.getByTestId('match-scoreboard')).toContainText('MD5');
+  await expect(page.getByTestId('match-scoreboard')).toContainText('Vença 3 mãos');
   await expect(page.locator('.score-pip')).toHaveCount(6);
   await page.getByTestId('btn-duel-rules').click();
   const rules = page.getByTestId('duel-rules-modal');
@@ -60,7 +60,7 @@ test('P02 browser comeback and persistent recovery without motion', async ({ pag
     });
     await page.goto('/?view=lab');
     await expect(page.getByTestId('lab-rules-generation')).toHaveText('Regras P02');
-    await expect(page.getByTestId('match-scoreboard')).toContainText('MD5');
+    await expect(page.getByTestId('match-scoreboard')).toContainText('Vença 3 mãos');
 
     for (const [idx, [me, rival]] of [[0, 1], [0, 2], [1, 2], [2, 2], [3, 2]].entries()) {
       await playPasses(page);

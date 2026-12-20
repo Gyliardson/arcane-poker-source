@@ -364,3 +364,15 @@ O painel de prática apresenta a meta e a ação experimental antes da distribui
 A introdução guiada usa um fólio persistente. A meta, a composição e a ação esperada aparecem antes de habilitar o controle. O contorno fica no objeto real. O texto de consequência só aparece após a apresentação do evento confirmado.
 
 A prática aparece quando o cliente e o servidor a oferecem. Se a API anterior responder que a referência de combinações está ausente, a consulta mantém as regras disponíveis no mesmo Códice. Uma falha transitória conserva a ação de tentar novamente na própria seção. A consulta e o retorno ao acionador continuam manuais nos três ritmos, inclusive com áudio mudo.
+
+## Correções da auditoria v0.7.0
+
+A faixa de prioridade distingue uma ação disponível, a resolução em andamento e uma escolha obrigatória. Reação e seleção usam a área focal de decisão. Na falha de uma resposta de jogada, a recuperação consulta o estado confirmado antes de liberar outra ação. [Composição das faixas](DESIGN_SYSTEM.md#correções-da-auditoria-v070).
+
+## Acontecimentos no Astrolábio
+
+A ponte apresenta a ordem e reúne a leitura agrupada durante a reprodução. O passo manual usa os acontecimentos perceptivos para saltar micro-batidas internas. A fila automática, o orçamento de leitura, a Crônica e as janelas de decisão continuam vinculados aos eventos autorizados. O prólogo indica o passo exclusivamente no topo. [Refinamento v0.7.1](DESIGN_SYSTEM.md#refinamento-v071).
+
+## Cenografia das câmaras narrativas
+
+A luz reage ao cartão inspecionado. A decisão continua no cartão, com benefício, contrapartida, disponibilidade e foco nativo. No Santuário, a ordem da leitura e do teclado é Forja, Fonte e Relicário. A Forja mantém sua classificação segura e o texto de custo. O movimento ambiente cessa em Movimento Reduzido e a decisão independe de áudio. [Cenografia das câmaras](DESIGN_SYSTEM.md#câmaras-narrativas-da-v071).

@@ -97,7 +97,9 @@ test('procedural expedition: starter draft, map travel, optional challenge, duel
     const rewardScreen = page.getByTestId('journey-reward-screen');
     let selectedReserve = false;
 
-    for (let guard = 0; guard < 260; guard++) {
+    for (let guard = 0; guard < 96; guard++) {
+      const enabled = page.locator('button:enabled');
+      await expect(rewardScreen.or(continueBtn.or(nextHand).or(reactPass).or(passBtn).and(enabled)).first()).toBeVisible();
       if (await rewardScreen.isVisible()) break;
       if (await verdict.isVisible()) {
         if (await clickEnabledButton(continueBtn)) break;
@@ -106,7 +108,6 @@ test('procedural expedition: starter draft, map travel, optional challenge, duel
       } else if (!(await clickEnabledButton(reactPass))) {
         await clickEnabledButton(passBtn);
       }
-      await page.waitForTimeout(60);
     }
 
     // 6. Post-duel Multi-axis Reward Screen -> returns cleanly to Map

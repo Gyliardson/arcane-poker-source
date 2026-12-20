@@ -27,6 +27,7 @@ import { ChroniclePractice } from './journey/ChroniclePractice';
 import { ChamberGuideOverlay } from './journey/ChamberGuideOverlay';
 import { CloseIcon, PlayIcon } from './ArcaneIcons';
 import { ThresholdCandle } from './candles/ThresholdCandle';
+import { ConnectionThreshold } from './ConnectionErrorPanel';
 import { GameTable } from './GameTable';
 import { JourneyActCompleteScreen } from './journey/JourneyActCompleteScreen';
 import { JourneyEndScreen } from './journey/JourneyEndScreen';
@@ -98,6 +99,7 @@ export const JourneyScreen: React.FC<Props> = ({
   const [restartOpen, setRestartOpen] = useState(qaOverlay === 'restart');
   const [error, setError] = useState<{ cause: unknown; key: string } | null>(null);
   const [connectionError, setConnectionError] = useState<ApiConnectionError | null>(null);
+  const [actionUnconfirmed, setActionUnconfirmed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const inFlight = useRef(false);
   const qaConnectionFailure = qaOverlay === 'connection';
@@ -123,6 +125,7 @@ export const JourneyScreen: React.FC<Props> = ({
         setSession(next);
         setSessionSeq((s) => s + 1);
         setConnectionError(null);
+        setActionUnconfirmed(false);
       } catch (e) {
         if (!cancelled) {
           if (e instanceof ApiConnectionError) {
@@ -230,7 +233,7 @@ export const JourneyScreen: React.FC<Props> = ({
     if (journeyFragments !== null) prevJourneyFragmentsRef.current = journeyFragments;
   }, [journeyStage, journeyAct, journeyLives, journeyFragments]);
 
-  const runCall = useCallback(async (fn: () => Promise<JourneySessionPayloadDTO>) => {
+  const runCall = useCallback(async (fn: () => Promise<JourneySessionPayloadDTO>, confirmsTableAction = false) => {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
@@ -242,6 +245,7 @@ export const JourneyScreen: React.FC<Props> = ({
       setSessionSeq((s) => s + 1);
     } catch (e) {
       if (e instanceof ApiConnectionError) {
+        setActionUnconfirmed(confirmsTableAction);
         setConnectionError(e);
       } else {
         setError({ cause: e, key: 'journey.errorAction' });
@@ -384,50 +388,53 @@ export const JourneyScreen: React.FC<Props> = ({
     );
   }
 
-  if (connectionError || !session || !session.active || !session.build) {
-    const failed = Boolean(connectionError || error);
+  if (connectionError || (actionUnconfirmed && busy && !session)) {
     return (
-      <div className="journey-root vh-threshold-only" data-testid={connectionError ? undefined : 'journey-loading'}>
-        <div className="menu-screen vh-threshold-screen" data-testid={connectionError ? 'connection-error' : undefined}>
-          <div className="pixel-panel vh-threshold-panel vh-brass-clasp" role={failed ? undefined : 'status'}>
-            <ThresholdCandle state={failed ? 'error' : loadAttempt > 0 ? 'reconnecting' : 'loading'} motion={animationSpeed} />
-            {connectionError ? (
-              <>
-                <p role="alert" className="vh-threshold-msg">{translateConnectionError(t, connectionError, 'journey.errorConnection')}</p>
-                <div className="vh-threshold-actions">
-                  <button type="button" className="btn btn-primary" onClick={() => {
-                    setSession(null);
-                    setBusy(true);
-                    setConnectionError(null);
-                    setLoadAttempt((a) => a + 1);
-                  }}>{t('app.retry')}</button>
-                  <button type="button" className="btn btn-secondary" onClick={onBackToMenu}>{t('app.backToMenu')}</button>
-                </div>
-              </>
-            ) : (
-              <>
-                <h2 className="vh-threshold-title">
-                  {t(error ? 'journey.errorTitle' : mode === 'chronicle' ? 'journey.loadingChronicle' : 'journey.loadingExpedition')}
-                </h2>
-                {error && <p role="alert" className="vh-threshold-msg">{translatePlayerError(t, error.cause, error.key)}</p>}
-                <div className="vh-threshold-actions">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    disabled={busy}
-                    onClick={() => void runCall(() => api.startNewJourney(initialSeed, mode))}
-                  >
-                    <PlayIcon size={14} />
-                    <span>{t(error ? 'app.retry' : 'journey.start')}</span>
-                  </button>
-                  {error && (
-                    <button type="button" className="btn btn-secondary" onClick={onBackToMenu}>
-                      {t('app.backToMenu')}
-                    </button>
-                  )}
-                </div>
-              </>
-            )}
+      <div className="journey-root vh-threshold-only">
+        <ConnectionThreshold
+          state={connectionError ? 'error' : 'reconnecting'}
+          motion={animationSpeed}
+          message={connectionError
+            ? translateConnectionError(t, connectionError, actionUnconfirmed ? 'app.tableActionUnconfirmed' : 'journey.errorConnection')
+            : t('app.tableReconnecting')}
+          onRetry={connectionError ? () => {
+            setSession(null);
+            setBusy(true);
+            setConnectionError(null);
+            setLoadAttempt((a) => a + 1);
+          } : undefined}
+          onBack={onBackToMenu}
+        />
+      </div>
+    );
+  }
+
+  if (!session || !session.active || !session.build) {
+    return (
+      <div className="journey-root vh-threshold-only" data-testid="journey-loading">
+        <div className="menu-screen vh-threshold-screen">
+          <div className="pixel-panel vh-threshold-panel vh-brass-clasp" role={error ? undefined : 'status'}>
+            <ThresholdCandle state={error ? 'error' : loadAttempt > 0 ? 'reconnecting' : 'loading'} motion={animationSpeed} />
+            <h2 className="vh-threshold-title">
+              {t(error ? 'journey.errorTitle' : mode === 'chronicle' ? 'journey.loadingChronicle' : 'journey.loadingExpedition')}
+            </h2>
+            {error && <p role="alert" className="vh-threshold-msg">{translatePlayerError(t, error.cause, error.key)}</p>}
+            <div className="vh-threshold-actions">
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={busy}
+                onClick={() => void runCall(() => api.startNewJourney(initialSeed, mode))}
+              >
+                <PlayIcon size={14} />
+                <span>{t(error ? 'app.retry' : 'journey.start')}</span>
+              </button>
+              {error && (
+                <button type="button" className="btn btn-secondary" onClick={onBackToMenu}>
+                  {t('app.backToMenu')}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -571,7 +578,7 @@ export const JourneyScreen: React.FC<Props> = ({
           presentationMode="main"
           actionError={error ? translatePlayerError(t, error.cause, error.key) : null}
           onAction={(action: ActionDTO) =>
-            void runCall(() => api.submitJourneyAction(action, session.decision_token, mode))
+            void runCall(() => api.submitJourneyAction(action, session.decision_token, mode), true)
           }
           onNextHand={(reservePower?: string) =>
             void runCall(() =>
@@ -581,9 +588,10 @@ export const JourneyScreen: React.FC<Props> = ({
                 reservePower,
                 mode,
               ),
+              true,
             )
           }
-          onContinueAfterMatch={() => void runCall(() => api.finishJourneyMatch(mode))}
+          onContinueAfterMatch={() => void runCall(() => api.finishJourneyMatch(mode), true)}
           continueMatchLabel={t('journey.finishDuel')}
         />
       )}

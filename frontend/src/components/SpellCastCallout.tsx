@@ -1,27 +1,19 @@
 import React from 'react';
-import { useI18n } from '../i18n';
 import type { EventPillState } from '../utils/stepEventFormatters';
 import { PowerSigil } from './PowerSigil';
 import { ShieldIcon, SparkIcon } from './ArcaneIcons';
 
 interface Props {
   callout: EventPillState;
-  isPlayingBack: boolean;
-  onSkip: () => void;
   exiting?: boolean;
   compact?: boolean;
-  inlineSkip?: boolean;
 }
 
 export const SpellCastCallout: React.FC<Props> = ({
   callout,
-  isPlayingBack,
-  onSkip,
   exiting = false,
   compact = false,
-  inlineSkip = false,
 }) => {
-  const { t } = useI18n();
   const isMirrorCopy =
     callout.sourcePowerId === 'espelho' &&
     callout.powerId &&
@@ -73,17 +65,6 @@ export const SpellCastCallout: React.FC<Props> = ({
         {callout.detail && <div className="callout-detail">{callout.detail}</div>}
       </div>
 
-      {inlineSkip && isPlayingBack && (
-        <button
-          type="button"
-          className="skip-playback-btn"
-          onClick={onSkip}
-          title={t('board.skipHint')}
-          data-testid="btn-skip-playback"
-        >
-          {t('board.skip')}
-        </button>
-      )}
       <span className="callout-brass-notch right" aria-hidden="true" />
     </div>
   );

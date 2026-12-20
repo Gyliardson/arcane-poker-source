@@ -144,3 +144,15 @@ O brilho dos cristais, o selo de confirmação do Mercador e os ciclos cenográf
 A prática usa a cena de duelo de Esmeralda e encaminha ao AudioEngine os eventos autorizados do motor pelo fluxo usual da mesa. As orientações são estáticas. Todas as instruções e a escolha de avançar permanecem legíveis com áudio mudo.
 
 O guia usa os mesmos eventos causais da mesa ao executar a ação prescrita. Leitura, aprovação do exercício e destaque do alvo dependem da interface visual.
+
+## Correções da auditoria v0.7.0
+
+O ajuste das faixas da mesa segue o disparo causal já associado a cada evento. O aviso de resolução e as ações de recuperação permanecem legíveis com áudio mudo. [Comportamento das faixas](COGNITIVE_UX_GUIDELINES.md#correções-da-auditoria-v070).
+
+## Navegação por acontecimentos
+
+O passo agrupado usa o mesmo som de controle de reprodução e as batidas causais da mesa. O agrupamento da interface conserva a reprodução automática sincronizada com a fila autorizada.
+
+## Câmaras narrativas da v0.7.1
+
+A resposta luminosa acompanha a inspeção por ponteiro ou teclado. A ação confirmada usa o som causal já associado ao comando. O benefício, o risco e o custo ficam no cartão e permanecem legíveis com áudio mudo.

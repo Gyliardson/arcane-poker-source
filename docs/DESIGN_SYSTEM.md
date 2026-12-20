@@ -404,3 +404,15 @@ Quando a API anterior exige a declaração de idade, o Altar reutiliza a caixa n
 O prólogo reutiliza o painel de umbral, o cabeçalho de jornada e a mesa. A referência de combinações fica na área rolável das regras do Códice. A faixa de orientação das câmaras usa a moldura recuada e os botões de dispensa existentes. [Gate cognitivo de Crônicas](COGNITIVE_UX_GUIDELINES.md#onboarding-de-crônicas).
 
 O fólio de treino divide a ala da Crônica do Duelo no desktop e vem antes da mesa na grade estreita. As âncoras reais recebem contorno estático de latão.
+
+## Correções da auditoria v0.7.0
+
+A área focal da mesa centraliza reação e seleção no mesmo eixo da mesa. Em telas estreitas, os controles passam para novas linhas e o acabamento chanfrado fica separado da área de foco e de acionamento. [Comportamento das faixas](COGNITIVE_UX_GUIDELINES.md#correções-da-auditoria-v070).
+
+## Refinamento v0.7.1
+
+A Cartilha do Códice separa as composições de mesa e usa um fecho de latão para a leitura sob demanda. O relicário de descartes usa ábaco numérico e cartas em miniatura. Cantoneiras e faixa externa preservam o canto de valor. No veredito estreito, o pergaminho precede o espelho de feltro e a confirmação. A legenda do tabuleiro 2+3 identifica os dois duelistas. Uma carta compartilhada recebe as duas marcas, uma acima e outra abaixo da carta. O selo de início pertence ao arco de Crônicas quando o perfil é elegível. [Acontecimentos no Astrolábio](COGNITIVE_UX_GUIDELINES.md#acontecimentos-no-astrolábio).
+
+## Câmaras narrativas da v0.7.1
+
+O Arquivo preserva o fólio em pergaminho ao lado das arandelas nos pilares e do códice em perspectiva. O Altar usa a mesma paleta do domínio para o monólito, o selo e as runas. A Fenda distingue fissura, pacto e relicário. O Santuário coloca a Forja, a Fonte e o Relicário sob seus objetos cenográficos. A Forja usa âmbar na moldura e mantém o selo verde de segurança. A Taverna e o Colecionador usam lanternas e frascos do Empório. [Foco e leitura nas câmaras](COGNITIVE_UX_GUIDELINES.md#cenografia-das-câmaras-narrativas).

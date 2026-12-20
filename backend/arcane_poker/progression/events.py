@@ -800,20 +800,6 @@ def generate_sanctuary_event(
 
     choices = [
         _choice(
-            "restaurar_vitalidade",
-            "Fonte da Vitalidade" if injured else "Vigília Plena",
-            "Recuperação e Reserva" if injured else "Preparo Econômico",
-            (
-                "Restaura +1 Vida e concede +15 Fragmentos Arcanos."
-                if injured
-                else "Vida já está completa: concede +35 Fragmentos Arcanos e +1 Reroll Gratuito."
-            ),
-            gain_summary="+1 Vida + 15 Fragmentos" if injured else "+35 Fragmentos + 1 Reroll Grátis",
-            risk_summary="Sem custo",
-            risk_level="seguro",
-            payload={"kind": "heal_or_fragments", "heal": 1, "fragments_with_heal": 15, "fallback_fragments": 35, "fallback_rerolls": 1},
-        ),
-        _choice(
             "forja_arcana",
             (
                 f"Forja do Santuário: {upg[1].name}"
@@ -838,6 +824,20 @@ def generate_sanctuary_event(
                 if upg
                 else ({"kind": "free_build_upgrade", "upgrade_id": b_upg} if b_upg else {"kind": "fragments", "fragments": 40})
             ),
+        ),
+        _choice(
+            "restaurar_vitalidade",
+            "Fonte da Vitalidade" if injured else "Vigília Plena",
+            "Recuperação e Reserva" if injured else "Preparo Econômico",
+            (
+                "Restaura +1 Vida e concede +15 Fragmentos Arcanos."
+                if injured
+                else "Vida já está completa: concede +35 Fragmentos Arcanos e +1 Reroll Gratuito."
+            ),
+            gain_summary="+1 Vida + 15 Fragmentos" if injured else "+35 Fragmentos + 1 Reroll Grátis",
+            risk_summary="Sem custo",
+            risk_level="seguro",
+            payload={"kind": "heal_or_fragments", "heal": 1, "fragments_with_heal": 15, "fallback_fragments": 35, "fallback_rerolls": 1},
         ),
         _choice(
             "tesouro_arriscado",

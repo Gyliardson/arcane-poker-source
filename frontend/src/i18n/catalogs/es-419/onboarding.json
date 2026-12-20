@@ -3,7 +3,7 @@
   "onboarding.title": "Introducción de Crónicas",
   "onboarding.rival": "Centinela de práctica",
   "onboarding.openCodex": "Códice",
-  "onboarding.leaveTable": "Opciones de la introducción",
+  "onboarding.leaveTable": "Salir / Saltar",
   "onboarding.play": "Iniciar introducción",
   "onboarding.resume": "Retomar introducción",
   "onboarding.restart": "Reiniciar introducción",
@@ -36,7 +36,7 @@
   "onboarding.hand.four_of_a_kind": "Cuatro cartas del mismo valor.",
   "onboarding.hand.straight_flush": "Cinco valores consecutivos del mismo palo.",
   "onboarding.hand.royal_flush": "10, J, Q, K y A del mismo palo.",
-  "onboarding.invitation": "Aprende a leer la mesa y a usar tus primeros poderes en un duelo guiado. Luego elige el núcleo de tu grimorio y emprende la travesía.",
+  "onboarding.invitation": "Juega un duelo guiado breve antes de elegir el núcleo de tu grimorio.",
   "onboarding.saveAndLeave": "Guardar y volver al menú",
   "onboarding.guide.next": "Continuar",
   "onboarding.guide.goal.title": "Cómo ganar",
@@ -80,7 +80,7 @@
   "onboarding.feature.powers": "Arcana y Enfoque",
   "onboarding.feature.powersDesc": "Usa poderes para espiar y cambiar cartas.",
   "onboarding.feature.safe": "Práctica sin riesgo",
-  "onboarding.feature.safeDesc": "Sin perder vidas ni alterar tu partida.",
+  "onboarding.feature.safeDesc": "Sin perder vidas ni alterar tu progreso.",
   "onboarding.journey.lives": "3 Vidas",
   "onboarding.journey.livesDesc": "Cada derrota cuesta una vida.",
   "onboarding.journey.fragments": "Fragmentos",
@@ -170,5 +170,6 @@
   "onboarding.chamber.merchant.2.title": "Compra, vende o ahorra",
   "onboarding.chamber.merchant.2.body": "Compara cada oferta con tu grimorio actual. También puedes vender artículos excedentes o salir sin gastar para guardar fragmentos.",
   "onboarding.chamber.event.1.title": "Evalúa beneficio y contrapartida",
-  "onboarding.chamber.event.1.body": "Altares, santuarios y eventos siempre muestran la ganancia y el costo o riesgo de cada opción antes de confirmar. Compara los sellos antes de decidir."
+  "onboarding.chamber.event.1.body": "Altares, santuarios y eventos siempre muestran la ganancia y el costo o riesgo de cada opción antes de confirmar. Compara los sellos antes de decidir.",
+  "onboarding.startHere": "Empieza aquí · Recomendada"
 }

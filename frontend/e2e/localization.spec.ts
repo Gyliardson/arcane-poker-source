@@ -16,7 +16,7 @@ test('browser locale, language selection and an in-progress duel share the same 
     expect(start.ok()).toBe(true);
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByTestId('btn-play-grimoire')).toContainText('Independent Duel');
+    await expect(page.getByTestId('btn-play-grimoire')).toContainText('Free Duel');
     await page.goto('/?view=grimoire');
     const table = page.getByTestId('game-table');
     await expect(table.getByTestId('priority-horizon-rail')).toContainText('Your turn');
@@ -110,7 +110,7 @@ test('switching language keeps a normal-speed playback paused at the authorized 
   await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await expect(pause).toHaveText('Reanudar');
   await expect(pause).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('btn-step-playback')).toHaveText('Paso >');
+  await expect(page.getByTestId('btn-step-playback')).toHaveText('Siguiente suceso');
   expect({ phase: await phase(), entries: await count() }).toEqual(before);
 
   await page.getByTestId('btn-skip-playback').click();

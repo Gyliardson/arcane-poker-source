@@ -191,7 +191,12 @@ def test_event_preconditions_path_alteration_and_conditional_bounty():
 
     # Sanctuary & Preparation Altar
     s_ev = generate_sanctuary_event(b2, rng=random.Random(1), lives=2, max_lives=3, node_id="s1")
-    assert len(s_ev["choices"]) == 3
+    assert [choice["choice_id"] for choice in s_ev["choices"]] == [
+        "forja_arcana", "restaurar_vitalidade", "tesouro_arriscado",
+    ]
+    forge = s_ev["choices"][0]
+    assert forge["risk_level"] == "seguro" and forge["enabled"]
+    assert forge["payload"]["kind"] in {"free_power_upgrade", "free_build_upgrade", "fragments"}
     p_ev = generate_preparation_event(b2, rng=random.Random(2), lives=2, max_lives=3, node_id="p1")
     assert len(p_ev["choices"]) == 3
 

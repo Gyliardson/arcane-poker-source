@@ -129,10 +129,8 @@ def register_public_grimoire(app: FastAPI, resolve_session: Callable) -> None:
     Match = Annotated[LabSessionManager, Depends(resolve_session, scope="function")]
 
     @router.get("/catalog")
-    def catalog(session: Match):
-        catalog = session.get_grimoire_catalog()
-        catalog["profiles"] = [profile for profile in catalog["profiles"] if profile["id"] == GRIMOIRE_CONDITION]
-        return catalog
+    def catalog():
+        return LabSessionManager.get_grimoire_catalog(include_lab_profiles=False)
 
     @router.post("/start")
     def start(session: Match, req: GrimoireStartRequest, revision: str | None = Header(None, alias="If-Match", max_length=96)):

@@ -5,6 +5,10 @@
   max-height: calc(100dvh - 24px);
   overflow: hidden;
 }
+.sanctuary-modal.reading-modal.codex-modal-card {
+  block-size: calc(100dvh - 24px);
+}
+.reading-modal.codex-modal-card .reading-modal-scroll { flex: 1; }
 .reading-modal > :is(header, .codex-tab-bar, .codex-filter-row) { flex: none; }
 .reading-modal-scroll { min-block-size: 0; overflow: auto; overscroll-behavior: contain; padding: 3px; }
 .reading-modal-scroll:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -2px; }

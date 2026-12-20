@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { ThresholdCandle } from './candles/ThresholdCandle';
 import type { ThresholdState } from './candles/thresholdCandlePaint';
 import { useI18n } from '../i18n';
@@ -7,10 +8,11 @@ interface ConnectionErrorProps {
   message: string;
   onRetry: () => void;
   onBack?: () => void;
+  motion?: 'normal' | 'fast' | 'reduced';
 }
 
-export function ConnectionErrorPanel(props: ConnectionErrorProps) {
-  return <ConnectionThreshold {...props} state="error" motion={readWebReducedMotion() ? 'reduced' : 'normal'} />;
+export function ConnectionErrorPanel({ motion, ...props }: ConnectionErrorProps) {
+  return <ConnectionThreshold {...props} state="error" motion={motion ?? (readWebReducedMotion() ? 'reduced' : 'normal')} />;
 }
 
 export function ConnectionThreshold({ message, onRetry, onBack, state, title, motion }: {
@@ -22,6 +24,10 @@ export function ConnectionThreshold({ message, onRetry, onBack, state, title, mo
   motion?: 'normal' | 'fast' | 'reduced';
 }) {
   const { t } = useI18n();
+  const retryRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (state === 'error') retryRef.current?.focus();
+  }, [state]);
   return (
     <div className="menu-screen vh-threshold-screen" data-testid={state === 'error' ? 'connection-error' : undefined}>
       <div className="pixel-panel vh-threshold-panel vh-brass-clasp">
@@ -30,7 +36,7 @@ export function ConnectionThreshold({ message, onRetry, onBack, state, title, mo
         <p role={state === 'error' ? 'alert' : 'status'} className="vh-threshold-msg">{message}</p>
         {onRetry && (
           <div className="vh-threshold-actions">
-            <button type="button" className="btn btn-primary" onClick={onRetry}>{t('app.retry')}</button>
+            <button ref={retryRef} type="button" className="btn btn-primary" onClick={onRetry}>{t('app.retry')}</button>
             {onBack && <button type="button" className="btn btn-secondary" onClick={onBack}>{t('app.backToMenu')}</button>}
           </div>
         )}

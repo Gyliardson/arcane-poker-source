@@ -2928,3 +2928,23 @@
   border: 1.5px solid rgba(201, 159, 73, 0.44);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
 }
+
+.vh-family-card-sanctuary.vh-sanctuary-hearth-card {
+  background:
+    radial-gradient(ellipse 92% 46% at 50% 0%, rgba(244, 178, 66, 0.21) 0%, transparent 68%),
+    linear-gradient(180deg, rgba(46, 30, 14, 0.95), rgba(21, 13, 9, 0.99));
+  border-color: rgba(235, 178, 76, 0.62);
+  border-top: 3px solid #f0b84b;
+}
+
+.vh-family-card-sanctuary.vh-sanctuary-hearth-card:is(:hover, :focus-within) {
+  border-color: rgba(252, 208, 114, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 176, 0.24), 0 14px 32px rgba(0, 0, 0, 0.56), 0 0 18px rgba(240, 176, 62, 0.16);
+}
+
+/* The amber hearth frame keeps the safe seal and label emerald. */
+.vh-sanctuary-hearth-card .badge-pill.emerald {
+  border-color: rgba(75, 227, 160, 0.62);
+  background: rgba(11, 46, 34, 0.88);
+  color: #a7f9d4;
+}

@@ -2,9 +2,9 @@
   "duel.loading": "Preparing duel…",
   "duel.labLoading": "Preparing the lab…",
   "duel.plaqueHint": "Five phases, Sealed Card, and 2+3 hands.",
-  "duel.strategic": "Strategic Duel",
+  "duel.strategic": "Free Duel",
   "duel.arcane": "Arcane Duel",
-  "duel.plaqueGrimoire": "BO5 · 5 Phases · 2+3",
+  "duel.plaqueGrimoire": "Win 3 hands · 5 phases per hand",
   "duel.plaque": "5 Phases · 2+3",
   "duel.publicSeed": "Public seed",
   "duel.seed": "Seed",
@@ -49,5 +49,6 @@
   "duel.arcanaRecovery": "Between hands, keep your balance and recover up to {gain, number} Arcana. Focus and hand effects reset.",
   "duel.concentrate": "Concentrate to gain up to {gain, number} Arcana. It uses your action and requires room in your reserve. {mode, select, once {Once per hand.} spend_focus {It spends your active Focus.} other {Repeat while you have room.}}",
   "duel.spellWindow": "{name} ({cost, number} Arcana): {phases}",
-  "duel.chooseThree": "Choose exactly 3 spells for your grimoire."
+  "duel.chooseThree": "Choose exactly 3 spells for your grimoire.",
+  "duel.rulesFree": "Free Duel Rules"
 }

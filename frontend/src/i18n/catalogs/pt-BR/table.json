@@ -1,4 +1,6 @@
 {
+  "table.priorityResolving": "Aguarde a resolução",
+  "table.priorityChoice": "Escolha pendente",
   "table.casts": "Conjurações:",
   "table.powers": "Poderes:",
   "table.focus": "Foco",
@@ -118,5 +120,9 @@
   "table.effectZone.board": "mesa {slot, number}",
   "table.effectZone.hand": "sua carta {slot, number}",
   "table.effectZone.rivalHand": "carta rival {slot, number}",
-  "table.effectAt": "{power} · {location}"
+  "table.effectAt": "{power} · {location}",
+  "table.winsToFinish": "Vença 3 mãos",
+  "table.rivalStyle": "Estilo",
+  "table.rivalStyleTactical": "Este rival avalia a força da mão, a reserva de Arcana e as janelas defensivas a cada fase.",
+  "table.rivalStyleTrained": "Este rival usa um estilo treinado para escolher suas ações."
 }

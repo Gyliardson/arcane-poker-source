@@ -319,10 +319,11 @@ export const MerchantScaleIcon: React.FC<IconProps> = ({ size = 16, className })
   </svg>
 );
 
-export const WagerSealIcon: React.FC<IconProps> = ({ size = 15, className }) => (
-  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className={className} aria-hidden="true">
-    <circle cx="10" cy="10" r="6.8" fill="currentColor" fillOpacity="0.16" />
-    <polygon points="10,5.8 13.5,10 10,14.2 6.5,10" stroke="#f0cf7b" fill="rgba(240,207,123,0.28)" />
+export const WagerSealIcon: React.FC<IconProps> = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" className={className} aria-hidden="true">
+    <polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8" fill="currentColor" fillOpacity="0.16" strokeWidth="2" />
+    <polygon points="12,5.6 18.4,12 12,18.4 5.6,12" fill="currentColor" fillOpacity="0.28" strokeWidth="1.8" />
+    <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none" />
   </svg>
 );
 

@@ -3,7 +3,7 @@
   "onboarding.title": "Chronicles introduction",
   "onboarding.rival": "Training sentinel",
   "onboarding.openCodex": "Codex",
-  "onboarding.leaveTable": "Introduction options",
+  "onboarding.leaveTable": "Leave / Skip",
   "onboarding.play": "Start introduction",
   "onboarding.resume": "Resume introduction",
   "onboarding.restart": "Restart introduction",
@@ -36,7 +36,7 @@
   "onboarding.hand.four_of_a_kind": "Four cards of the same rank.",
   "onboarding.hand.straight_flush": "Five consecutive ranks of the same suit.",
   "onboarding.hand.royal_flush": "10, J, Q, K, and A of the same suit.",
-  "onboarding.invitation": "Learn to read the table and use your first powers in a guided duel. Then pick your grimoire core and begin your journey.",
+  "onboarding.invitation": "Play one quick guided duel before choosing your starting grimoire core.",
   "onboarding.saveAndLeave": "Save and return to menu",
   "onboarding.guide.next": "Continue",
   "onboarding.guide.goal.title": "How to win",
@@ -80,7 +80,7 @@
   "onboarding.feature.powers": "Arcana & Focus",
   "onboarding.feature.powersDesc": "Cast powers to peek and swap cards.",
   "onboarding.feature.safe": "Risk-free duel",
-  "onboarding.feature.safeDesc": "No lives lost and your save stays safe.",
+  "onboarding.feature.safeDesc": "Without losing lives or altering your progress.",
   "onboarding.journey.lives": "3 Lives",
   "onboarding.journey.livesDesc": "Each defeat costs one life.",
   "onboarding.journey.fragments": "Shards",
@@ -170,5 +170,6 @@
   "onboarding.chamber.merchant.2.title": "Buy, sell, or save",
   "onboarding.chamber.merchant.2.body": "Compare each offer against your current grimoire. You can also sell surplus items or leave without spending to save Shards.",
   "onboarding.chamber.event.1.title": "Weigh benefit and trade-off",
-  "onboarding.chamber.event.1.body": "Altars, sanctuaries, and events always show each option's gain and cost or risk before confirming. Compare the seals before deciding."
+  "onboarding.chamber.event.1.body": "Altars, sanctuaries, and events always show each option's gain and cost or risk before confirming. Compare the seals before deciding.",
+  "onboarding.startHere": "Start here · Recommended"
 }

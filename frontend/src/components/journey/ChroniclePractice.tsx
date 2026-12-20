@@ -353,14 +353,11 @@ export function ChroniclePractice({
                 selectingTarget={selectingTarget}
                 codexVisited={codexVisited}
                 playing={playing || match.is_finished || match.awaiting_next_hand}
-                stepNumber={activeStepNum}
-                totalSteps={guidedSteps.length}
                 heading={t(`onboarding.guide.${stage}.title`)}
                 explanation={t(`onboarding.guide.${stage === 'transmute' && selectingTarget ? 'target' : stage}.body`)}
                 onNext={step?.kind === 'read' ? advance : undefined}
                 onQuizAnswer={step?.kind === 'quiz' ? advance : undefined}
                 onCancelTarget={selectingTarget ? onCancelTarget : undefined}
-                onOpenCodex={stage === 'codex' ? handleOpenCodex : undefined}
                 error={!optionsOpen && (match.decision_type === 'normal' || match.decision_type === 'reaction') ? actionError : null}
               />
             ),
@@ -400,9 +397,6 @@ export function ChroniclePractice({
         <div className="topbar-left">
           <div className="topbar-logo">
             <BrandCrestIcon size={28} />
-            <span className="topbar-act-plaque">
-              <span className="topbar-act-main">{t('onboarding.title')}</span>
-            </span>
           </div>
         </div>
         <div />
@@ -431,7 +425,6 @@ export function ChroniclePractice({
             <SettingsIcon size={15} />
             <span>{t('journey.options')}</span>
           </button>
-          {topbarOptionsButton}
           <button
             type="button"
             className="topbar-btn"

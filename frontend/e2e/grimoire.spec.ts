@@ -104,7 +104,7 @@ test('play Pacto, mark a rival card and dispel the effect', async ({ page, reque
     await expect(page.getByText('Arcana 5/5', { exact: false }).first()).toBeVisible();
     await page.getByTestId('power-btn-marca_do_destino').click();
     await page.getByTestId('opp-card-0').click();
-    const marker = page.getByTestId('opp-card-0').getByText('Marca', { exact: true });
+    const marker = page.getByTestId('opp-card-0').locator('.card-status-footer').getByText('Marca', { exact: true });
     await expect(marker).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('marca.png') });
     await page.getByTestId('power-btn-dissipacao').click();

@@ -1,4 +1,6 @@
 {
+  "table.priorityResolving": "Resolving the action",
+  "table.priorityChoice": "Choice pending",
   "table.casts": "Spells cast:",
   "table.powers": "Powers:",
   "table.focus": "Focus",
@@ -118,5 +120,9 @@
   "table.effectZone.board": "board card {slot, number}",
   "table.effectZone.hand": "your card {slot, number}",
   "table.effectZone.rivalHand": "rival card {slot, number}",
-  "table.effectAt": "{power} · {location}"
+  "table.effectAt": "{power} · {location}",
+  "table.winsToFinish": "Win 3 hands",
+  "table.rivalStyle": "Style",
+  "table.rivalStyleTactical": "This rival weighs hand strength, Arcana reserves and defensive windows in each phase.",
+  "table.rivalStyleTrained": "This rival uses a trained style to choose its actions."
 }

@@ -5,7 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.7.1]
+
+### Changed
+
+- The Codex gains an illustrated rules folio. Free Duel makes the win target and phases per hand clear. New players can see an invitation to Chronicles, and the introduction keeps its progress in one place.
+- The phase controls step through complete events. The table gains a discard ledger, heraldic card markers and a disclosure for the rival's style.
+- The Showdown leads with the verdict on mobile and uses two ownership markers to trace each shared card.
+- The Archive, Altar, Rift and Sanctuary gain new scenery. The Sanctuary places the free Forge first, followed by the Fountain and Reliquary.
+
+### Fixed
+
+- The public Codex loads all 18 strategic powers before visitor entry and offers a retry if the catalog fails.
+- The table keeps selection and defensive reactions reachable on narrow screens, and its priority display follows action availability.
+- After a lost action response, the game checks the saved table before offering another action.
 
 ## [0.7.0]
 

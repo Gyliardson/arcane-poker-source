@@ -1,4 +1,6 @@
 {
+  "app.tableActionUnconfirmed": "La conexión se interrumpió antes de confirmar la jugada. Vuelve a intentarlo para revisar la mesa y continuar.",
+  "app.tableReconnecting": "Verificando la mesa…",
   "app.languageStartFailed": "No se pudo cargar el idioma del juego. Recarga la página para reintentar.",
   "app.title": "Arcane Poker — Grimorio de Duelos",
   "app.loading": "Cargando el juego…",

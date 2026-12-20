@@ -1,10 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api } from './api/client';
+import { api, ApiConnectionError } from './api/client';
 import { consumeOAuthError, currentWebOwner, startVisitor, turnstileSiteKey, webBuild } from './api/webAuth';
 import { readWebReducedMotion, rememberWebReducedMotion } from './config/webMotion';
 import { arcaneAudio } from './audio/AudioEngine';
 import { useI18n } from './i18n';
-import { translatePlayerError } from './i18n/playerError';
+import { translateConnectionError, translatePlayerError } from './i18n/playerError';
 import { CloseIcon } from './components/ArcaneIcons';
 import { isNewToJourneys, onboardingEnabled, readOnboarding } from './onboarding/progress';
 import { CodexModal } from './components/CodexModal';
@@ -106,6 +106,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [error, setError] = useState<{ failure: unknown } | null>(null);
+  const [classicConnectionError, setClassicConnectionError] = useState<ApiConnectionError | null>(null);
   const [codexOpen, setCodexOpen] = useState<boolean | 'rules'>(qaOverlay === 'codex');
   const [settingsOpen, setSettingsOpen] = useState(qaOverlay === 'settings');
   const [devHubOpen, setDevHubOpen] = useState(initialRoute.openDev);
@@ -193,13 +194,16 @@ export function App() {
     return m;
   }, [bootstrap]);
 
-  const runAction = async (fn: () => Promise<SessionPayloadDTO>, refreshBootAfter = false) => {
+  const runAction = async (fn: () => Promise<SessionPayloadDTO>, refreshBootAfter = false, confirmsTableAction = false) => {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
     setError(null);
+    let received = false;
     try {
       const next = await fn();
+      received = true;
+      setClassicConnectionError(null);
       setSession(next);
       setSessionSeq((s) => s + 1);
       setViewMode('run');
@@ -207,7 +211,8 @@ export function App() {
         await refreshBootstrap();
       }
     } catch (failure) {
-      setError({ failure });
+      if (confirmsTableAction && !received && failure instanceof ApiConnectionError) setClassicConnectionError(failure);
+      else setError({ failure });
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -237,14 +242,14 @@ export function App() {
     arcaneAudio.play('ui_select', { volume: 0.86 });
     void runAction(() => api.equipPowers(powerIds));
   };
-  const handleMatchAction = (action: ActionDTO) => runAction(() => api.submitAction(action));
+  const handleMatchAction = (action: ActionDTO) => runAction(() => api.submitAction(action), false, true);
   const handleNextHand = () => {
     arcaneAudio.play('card_shuffle', { volume: 0.78 });
-    void runAction(() => api.nextHand());
+    void runAction(() => api.nextHand(), false, true);
   };
   const handleContinueAfterMatch = () => {
     arcaneAudio.play('ui_click', { volume: 0.8 });
-    void runAction(() => api.continueAfterMatch(), true);
+    void runAction(() => api.continueAfterMatch(), true, true);
   };
   const handleReroll = () => {
     arcaneAudio.play('card_shuffle', { volume: 0.86 });
@@ -316,6 +321,7 @@ export function App() {
       window.history.replaceState(null, '', url);
     }
     setForceNewExpedition(false);
+    setClassicConnectionError(null);
     setViewMode(labOriginRef.current ? 'menulab' : 'menu');
     loadBootstrap();
   };
@@ -561,7 +567,17 @@ export function App() {
         />
       )}
 
-      {viewMode === 'run' && run && (
+      {viewMode === 'run' && classicConnectionError && (
+        <ConnectionThreshold
+          state={busy ? 'reconnecting' : 'error'}
+          motion={animationSpeed}
+          message={busy ? t('app.tableReconnecting') : translateConnectionError(t, classicConnectionError, 'app.tableActionUnconfirmed')}
+          onRetry={busy ? undefined : () => void runAction(() => api.getCurrentRun(), false, true)}
+          onBack={handleBackToMenu}
+        />
+      )}
+
+      {viewMode === 'run' && run && !classicConnectionError && (
         <>
           <RunTopBar
             run={run}

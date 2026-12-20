@@ -366,7 +366,6 @@ export const ShowdownVerdictModal: React.FC<Props> = ({
                 {isExact23 && (
                   <span className="sp-legend-row">
                     <span className="sp-leg-item"><i className="legend-dot opp" />{enemy.name}</span>
-                    <span className="sp-leg-item"><i className="legend-dot both" />{t('showdown.both')}</span>
                     <span className="sp-leg-item"><i className="legend-dot me" />{t('game.you')}</span>
                   </span>
                 )}

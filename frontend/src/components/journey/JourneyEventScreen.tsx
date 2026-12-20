@@ -2,7 +2,6 @@ import React from 'react';
 import { useI18n } from '../../i18n';
 import { eventChoiceText, eventSceneText } from './journeyContent';
 import type { JourneySessionPayloadDTO } from '../../types/game';
-type EventChoiceItem = NonNullable<JourneySessionPayloadDTO['event']>['choices'][number];
 import { SparkIcon } from '../ArcaneIcons';
 import { EventMotifSigil } from './MapNodeSigil';
 import {
@@ -12,6 +11,14 @@ import {
   type DomainVisualTheme,
   type EventVisualFamily,
 } from './ChamberScenography';
+
+type EventChoiceItem = NonNullable<JourneySessionPayloadDTO['event']>['choices'][number];
+
+const SANCTUARY_CHOICE_ORDER: Partial<Record<string, number>> = {
+  forja_arcana: 0,
+  restaurar_vitalidade: 1,
+  tesouro_arriscado: 2,
+};
 
 interface Props {
   session: JourneySessionPayloadDTO;
@@ -71,8 +78,15 @@ export const JourneyEventScreen: React.FC<Props> = ({ session, busy, onChoose })
   const title = eventSceneText(t, ev.event_id, 'title', ev.title);
   const description = eventSceneText(t, ev.event_id, 'description', ev.description);
 
+  // Saves created before this release can still contain the previous order.
+  const isSanctuary = ev.event_id === 'sanctuary';
+  const choices = isSanctuary ? [...ev.choices].sort((left, right) =>
+    (SANCTUARY_CHOICE_ORDER[left.choice_id] ?? 3) - (SANCTUARY_CHOICE_ORDER[right.choice_id] ?? 3),
+  ) : ev.choices;
+
   const renderChoiceCard = (c: EventChoiceItem, idx: number, isArchiveFolio: boolean) => {
     const riskCls = (RISK_BADGE_CLASS[c.risk_level || 'seguro'] || 'safe') as ChoiceRiskTone;
+    const isHearth = isSanctuary && c.choice_id === 'forja_arcana';
     const pillCls = RISK_PILL_CLASS[riskCls] || 'gold';
     const ctaLabel = t(`journey.event.confirm.${riskCls}`);
     const copy = eventChoiceText(t, c, session.lives < session.max_lives, session.catalogs);
@@ -80,7 +94,8 @@ export const JourneyEventScreen: React.FC<Props> = ({ session, busy, onChoose })
     return (
       <article
         key={c.choice_id}
-        className={`vh-event-choice-card ${isArchiveFolio ? 'vh-archive-decree' : `vh-family-card-${family}`} risk-${riskCls} anim-stagger-${idx + 1}`}
+        className={`vh-event-choice-card ${isArchiveFolio ? 'vh-archive-decree' : `vh-family-card-${family}`} risk-${riskCls}${isHearth ? ' vh-sanctuary-hearth-card' : ''} anim-stagger-${idx + 1}`}
+        data-chamber-tone={isHearth ? 'forge' : riskCls}
         data-testid={`event-choice-${c.choice_id}`}
       >
         <div className="vh-event-choice-head">
@@ -113,7 +128,7 @@ export const JourneyEventScreen: React.FC<Props> = ({ session, busy, onChoose })
           {c.disabled_reason && <div className="jwb-warn">{copy.disabled_reason}</div>}
           <button
             type="button"
-            className={`btn ${resolveCtaClass(riskCls)} etc-cta`}
+            className={`btn ${isHearth ? 'btn-primary' : resolveCtaClass(riskCls)} etc-cta`}
             disabled={busy || !c.enabled}
             aria-label={t('journey.namedAction', { action: ctaLabel, item: copy.title })}
             onClick={() => onChoose(c.choice_id)}
@@ -138,9 +153,9 @@ export const JourneyEventScreen: React.FC<Props> = ({ session, busy, onChoose })
               <div className="vh-event-diorama-frame archive">
                 <EventScenographyArt
                   family="archive"
+                  eventId={ev.event_id}
                   motif={ev.motif}
                   domainTheme={domainTheme}
-                  className="vh-event-diorama-svg"
                 />
                 <div className="vh-event-motif-crest" aria-hidden="true">
                   <EventMotifSigil motif={ev.motif || 'oracle'} size={34} />
@@ -160,7 +175,7 @@ export const JourneyEventScreen: React.FC<Props> = ({ session, busy, onChoose })
             {/* Right: Warm Ivory Parchment Folio with Wax-Sealed Decrees */}
             <section className="vh-archive-folio vh-mat-parchment vh-brass-clasp">
               <div className="vh-archive-decrees-stack">
-                {ev.choices.map((c, idx) => renderChoiceCard(c, idx, true))}
+                {choices.map((c, idx) => renderChoiceCard(c, idx, true))}
               </div>
             </section>
           </div>
@@ -186,9 +201,9 @@ export const JourneyEventScreen: React.FC<Props> = ({ session, busy, onChoose })
           <div className="vh-event-diorama-frame panoramic">
             <EventScenographyArt
               family={family}
+              eventId={ev.event_id}
               motif={ev.motif}
               domainTheme={domainTheme}
-              className="vh-event-diorama-svg"
             />
           </div>
           <div className="vh-event-hero-overlay">
@@ -207,8 +222,8 @@ export const JourneyEventScreen: React.FC<Props> = ({ session, busy, onChoose })
         </header>
 
         {/* Compact Choice Grid tailored to the Chamber's Material Grammar */}
-        <div className={`vh-event-choices-grid cols-${Math.min(3, Math.max(1, ev.choices.length))}`}>
-          {ev.choices.map((c, idx) => renderChoiceCard(c, idx, false))}
+        <div className={`vh-event-choices-grid cols-${Math.min(3, Math.max(1, choices.length))}`}>
+          {choices.map((c, idx) => renderChoiceCard(c, idx, false))}
         </div>
       </div>
     </div>
