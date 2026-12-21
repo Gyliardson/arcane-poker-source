@@ -2497,7 +2497,7 @@ export const GameTable: React.FC<Props> = ({
                   <div key={kind} className={`discard-ledger-group is-${kind}`} data-discard-group={kind}>
                     <strong>{t(label)}</strong>
                     <div className="discard-ledger-cards">
-                      {cards.map(card => <PlayingCard key={card.code} card={card} size="sm" />)}
+                      {cards.map(card => <PlayingCard key={card.code} card={card} size="xs" />)}
                     </div>
                   </div>
                 ))}

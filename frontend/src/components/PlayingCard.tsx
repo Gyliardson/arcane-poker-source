@@ -31,7 +31,7 @@ export type CardAnimState =
 interface Props {
   card: CardDTO | null;
   faceDown?: boolean;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   shielded?: boolean;
   anchored?: boolean;
   marked?: boolean;
@@ -133,7 +133,7 @@ export const PlayingCard: React.FC<Props> = ({
 
   const classes = [
     'playing-card',
-    size === 'lg' ? 'lg' : size === 'sm' ? 'sm' : '',
+    size === 'lg' ? 'lg' : size === 'sm' ? 'sm' : size === 'xs' ? 'xs' : '',
     shielded ? 'shielded' : '',
     anchored ? 'anchored' : '',
     sealed && showBack ? 'sealed-card' : '',
@@ -284,7 +284,7 @@ export const PlayingCard: React.FC<Props> = ({
             <SealedCardOverlay
               ownerSide={sealedOwnerSide}
               imminent={sealedImminent}
-              compact={size === 'sm'}
+              compact={size === 'sm' || size === 'xs'}
             />
           )}
           {animState === 'spy-scan' && <div className="card-scan-sweep" aria-hidden="true" />}
@@ -298,7 +298,7 @@ export const PlayingCard: React.FC<Props> = ({
           <div className="card-face-back-flip" aria-hidden="true">
             {renderBackSprite('card-sprite-layer')}
             {animState === 'sealed-unseal' && (
-              <SealedCardOverlay ownerSide="player" imminent compact={size === 'sm'} />
+              <SealedCardOverlay ownerSide="player" imminent compact={size === 'sm' || size === 'xs'} />
             )}
           </div>
 
@@ -309,17 +309,19 @@ export const PlayingCard: React.FC<Props> = ({
 
             <div className="card-corner">
               <span className="rk">{card.rank_label}</span>
-              <img
-                src={size === 'sm' ? CARD_ASSETS.suitXs[card.suit] : CARD_ASSETS.suitSm[card.suit]}
-                alt=""
-                aria-hidden="true"
-                className="card-corner-suit"
-                draggable={false}
-              />
+              {size !== 'xs' && (
+                <img
+                  src={size === 'sm' ? CARD_ASSETS.suitXs[card.suit] : CARD_ASSETS.suitSm[card.suit]}
+                  alt=""
+                  aria-hidden="true"
+                  className="card-corner-suit"
+                  draggable={false}
+                />
+              )}
             </div>
 
             {courtSrc && courtSmSrc && (
-              size === 'sm' ? (
+              size === 'sm' || size === 'xs' ? (
                 <img
                   src={courtSmSrc}
                   alt=""
@@ -350,7 +352,9 @@ export const PlayingCard: React.FC<Props> = ({
             )}
 
             <div className="card-center-suit">
-              {size === 'sm' ? (
+              {size === 'xs' ? (
+                <img src={CARD_ASSETS.suitSm[card.suit]} alt="" aria-hidden="true" draggable={false} />
+              ) : size === 'sm' ? (
                 <img src={CARD_ASSETS.suitMd[card.suit]} alt="" aria-hidden="true" draggable={false} />
               ) : size === 'md' ? (
                 <picture>

@@ -21,6 +21,11 @@
   height: var(--card-sm-h, 84px);
 }
 
+.playing-card.xs {
+  width: var(--card-xs-w, 28px);
+  height: var(--card-xs-h, 39px);
+}
+
 .playing-card.subdued {
   opacity: 0.48;
   filter: saturate(0.68) brightness(0.84);
@@ -105,9 +110,15 @@
 }
 
 .playing-card.sm .card-corner {
-  top: 4px;
-  left: 5px;
+  top: clamp(3px, calc(var(--card-sm-w, 60px) / 15), 4px);
+  left: clamp(4px, calc(var(--card-sm-w, 60px) / 12), 5px);
   gap: 1px;
+}
+
+.playing-card.xs .card-corner {
+  top: 3px;
+  left: 4px;
+  gap: 0;
 }
 
 .card-corner .rk {
@@ -123,7 +134,11 @@
 }
 
 .playing-card.sm .card-corner .rk {
-  font-size: 1.04rem;
+  font-size: clamp(0.68rem, calc(var(--card-sm-w, 60px) * 0.277334), 1.04rem);
+}
+
+.playing-card.xs .card-corner .rk {
+  font-size: 0.68rem;
 }
 
 .card-corner-suit {
@@ -135,8 +150,8 @@
 }
 
 .playing-card.sm .card-corner-suit {
-  width: 10px;
-  height: 10px;
+  width: clamp(6px, calc(var(--card-sm-w, 60px) / 6), 10px);
+  height: clamp(6px, calc(var(--card-sm-w, 60px) / 6), 10px);
 }
 
 .card-court-watermark {
@@ -154,8 +169,14 @@
 }
 
 .playing-card.sm .card-court-watermark {
-  width: 32px;
-  height: 32px;
+  width: min(32px, calc(var(--card-sm-w, 60px) * 0.533334));
+  height: min(32px, calc(var(--card-sm-w, 60px) * 0.533334));
+}
+
+.playing-card.xs .card-court-watermark {
+  top: 63%;
+  width: 16px;
+  height: 16px;
 }
 
 .card-center-suit {
@@ -170,6 +191,10 @@
   pointer-events: none;
 }
 
+.playing-card.xs .card-center-suit {
+  top: 65%;
+}
+
 .card-center-suit img {
   display: block;
   width: 32px;
@@ -180,8 +205,13 @@
 }
 
 .playing-card.sm .card-center-suit img {
-  width: 24px;
-  height: 24px;
+  width: min(24px, calc(var(--card-sm-w, 60px) * 0.4));
+  height: min(24px, calc(var(--card-sm-w, 60px) * 0.4));
+}
+
+.playing-card.xs .card-center-suit img {
+  width: 12px;
+  height: 12px;
 }
 
 /* Back Face (Ornate Royal Purple & Gold Pixel Art) */

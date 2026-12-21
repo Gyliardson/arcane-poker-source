@@ -376,3 +376,7 @@ A ponte apresenta a ordem e reúne a leitura agrupada durante a reprodução. O 
 ## Cenografia das câmaras narrativas
 
 A luz reage ao cartão inspecionado. A decisão continua no cartão, com benefício, contrapartida, disponibilidade e foco nativo. No Santuário, a ordem da leitura e do teclado é Forja, Fonte e Relicário. A Forja mantém sua classificação segura e o texto de custo. O movimento ambiente cessa em Movimento Reduzido e a decisão independe de áudio. [Cenografia das câmaras](DESIGN_SYSTEM.md#câmaras-narrativas-da-v071).
+
+## Miniaturas de cartas
+
+Valor e naipe permitem reconhecer os descartes consultados e conferir as combinações no Showdown. A leitura acontece na própria carta e dura enquanto a consulta ou o veredito está aberto. Nos descartes, o valor no canto e o naipe central bastam para identificar a carta. No Showdown, as marcas de autoria continuam disponíveis junto de cada combinação. A consulta permanece manual em Normal, Rápida e Movimento Reduzido, inclusive com áudio mudo. [Proporções das miniaturas](DESIGN_SYSTEM.md#miniaturas-de-cartas).

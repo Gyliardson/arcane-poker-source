@@ -3740,12 +3740,12 @@
     font-size: 1.44rem;
   }
 
-  .playing-card:not(.lg):not(.sm) .card-center-suit img {
+  .playing-card:not(.lg):not(.sm):not(.xs) .card-center-suit img {
     width: 24px;
     height: 24px;
   }
 
-  .playing-card:not(.lg):not(.sm) .card-court-watermark {
+  .playing-card:not(.lg):not(.sm):not(.xs) .card-court-watermark {
     width: 32px;
     height: 32px;
   }
@@ -5139,8 +5139,8 @@
 .discard-ledger-group.is-table > strong { color: #8af4c5; }
 .discard-ledger-group.is-mine > strong { color: var(--gold-bright); }
 .discard-ledger-cards {
-  --card-sm-w: 28px;
-  --card-sm-h: 39px;
+  --card-xs-w: 28px;
+  --card-xs-h: 39px;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;

@@ -416,3 +416,7 @@ A Cartilha do Códice separa as composições de mesa e usa um fecho de latão p
 ## Câmaras narrativas da v0.7.1
 
 O Arquivo preserva o fólio em pergaminho ao lado das arandelas nos pilares e do códice em perspectiva. O Altar usa a mesma paleta do domínio para o monólito, o selo e as runas. A Fenda distingue fissura, pacto e relicário. O Santuário coloca a Forja, a Fonte e o Relicário sob seus objetos cenográficos. A Forja usa âmbar na moldura e mantém o selo verde de segurança. A Taverna e o Colecionador usam lanternas e frascos do Empório. [Foco e leitura nas câmaras](COGNITIVE_UX_GUIDELINES.md#cenografia-das-câmaras-narrativas).
+
+## Miniaturas de cartas
+
+Os descartes usam cartas de 28 × 39 px, com valor no canto e naipe central em sprite nativo de 12 px. O Showdown reduz a insígnia central, a marca de canto e a marca-d'água à medida que a carta compacta perde largura. A insígnia central ocupa 40% dessa largura, até 24 px. As cartas normais mantêm suas proporções. As marcas de autoria da prova 2+3 ficam na moldura.
