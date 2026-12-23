@@ -135,7 +135,7 @@ def _validate_mode(mode: str) -> str:
 logger = logging.getLogger(__name__)
 LEGACY_JOURNEY_REVISION = 1
 CURRENT_JOURNEY_REVISION = 2
-DEFAULT_JOURNEY_REVISION = LEGACY_JOURNEY_REVISION
+DEFAULT_JOURNEY_REVISION = CURRENT_JOURNEY_REVISION
 TERMINAL_OUTCOMES = {
     JourneyStage.DEFEAT: "defeat",
     JourneyStage.VICTORY: "chronicle_victory",
