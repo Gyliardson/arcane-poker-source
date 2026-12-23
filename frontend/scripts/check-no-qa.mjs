@@ -4,7 +4,7 @@ import { join } from 'node:path';
 const roots = process.argv.slice(2);
 if (!roots.length) throw new Error('Pass the standard local and web build directories.');
 
-const privateContent = /arcane-qa-v1|Arcane QA Lab|\/api\/qa\/|data-qa-(?:revision|playback)|id="qa-root"|(?:showdown|account|about)-proposal-studio|button-family-studio|sp-proposal-[ab]\b|folio-c21\b/;
+const privateContent = /arcane-qa-v1|Arcane QA Lab|\/api\/qa\/|\/api\/analytics-stage\/|data-qa-(?:revision|playback)|id="qa-root"|(?:showdown|account|about)-proposal-studio|button-family-studio|sp-proposal-[ab]\b|folio-c21\b/;
 for (const root of roots) {
   const files = await readdir(root, { recursive: true, withFileTypes: true });
   if (!files.some(entry => entry.isFile() && entry.name === 'index.html')) {

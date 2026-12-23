@@ -42,5 +42,12 @@
   "codex.topic.omen": "Presságio",
   "codex.topic.reaction": "Reações defensivas",
   "codex.topic.silence": "Silêncio",
-  "codex.topic.classic": "Campanha Clássica"
+  "codex.topic.classic": "Campanha Clássica",
+  "codex.journeyEconomy": "Contratos, preparo e espólio",
+  "codex.topic.contracts": "Contratos",
+  "codex.contracts": "Aceitar um contrato não custa Fragmentos. Confira o objetivo, o prêmio e a vantagem que o rival pode receber.",
+  "codex.topic.preparation": "Serviços de preparo",
+  "codex.preparation": "Quando houver um serviço de preparo, consulte seu custo e efeito antes de confirmar.",
+  "codex.topic.loot": "Escolha de espólio",
+  "codex.loot": "Pular encerra a escolha e concede os Fragmentos exibidos. A partir do Ato II, a Reserva de Adaptação pode aparecer entre as ofertas. Se escolhida, cada troca do poder adaptável concede até +1 Foco adicional no próximo duelo."
 }

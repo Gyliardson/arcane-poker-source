@@ -42,5 +42,12 @@
   "codex.topic.omen": "Presagio",
   "codex.topic.reaction": "Reacciones defensivas",
   "codex.topic.silence": "Silencio",
-  "codex.topic.classic": "Campaña Clásica"
+  "codex.topic.classic": "Campaña Clásica",
+  "codex.journeyEconomy": "Contratos, preparación y botín",
+  "codex.topic.contracts": "Contratos",
+  "codex.contracts": "Aceptar un contrato no cuesta Fragmentos. Revisa el objetivo, el premio y la ventaja que puede recibir el rival.",
+  "codex.topic.preparation": "Servicios de preparación",
+  "codex.preparation": "Si hay un servicio de preparación disponible, consulta su costo y efecto antes de confirmar.",
+  "codex.topic.loot": "Elección de botín",
+  "codex.loot": "Omitir cierra la elección y otorga los Fragmentos indicados. A partir del Acto II, puede aparecer la Reserva de Adaptación. Si la eliges, cada cambio del poder adaptable otorga hasta 1 Foco adicional en el próximo duelo."
 }

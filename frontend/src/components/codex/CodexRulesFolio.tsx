@@ -49,7 +49,9 @@ export function CodexPhaseRail({ phases }: { phases: readonly FolioPhase[] }) {
 export function CodexRulesFolio({ reference }: { reference?: RulesReferenceDTO | null }) {
   const { t } = useI18n();
   const [advanced, setAdvanced] = useState(false);
+  const [journeyEconomy, setJourneyEconomy] = useState(false);
   const advancedId = useId();
+  const journeyEconomyId = useId();
   const chapters = [
     { title: 'codex.strategicFolio', summary: 'codex.win', phases: reference?.chronicles.phases ?? strategicPhases },
     { title: 'codex.classicFolio', summary: 'duel.freeHand', phases: classicPhases },
@@ -85,6 +87,21 @@ export function CodexRulesFolio({ reference }: { reference?: RulesReferenceDTO |
         </button>
         <div id={advancedId} className="codex-brass-details-body" hidden={!advanced}>
           {(['omen', 'reaction', 'silence', 'classic'] as const).map(topic => (
+            <div key={topic} className="codex-detail-tile">
+              <strong>{t(`codex.topic.${topic}`)}</strong>
+              <span>{t(`codex.${topic}`)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="codex-brass-details">
+        <button type="button" className="codex-brass-clasp" aria-expanded={journeyEconomy}
+          aria-controls={journeyEconomyId} onClick={() => setJourneyEconomy(open => !open)}>
+          {t('codex.journeyEconomy')}
+          <span className="codex-clasp-indicator" aria-hidden="true"><ChevronsRightIcon size={13} /></span>
+        </button>
+        <div id={journeyEconomyId} className="codex-brass-details-body" hidden={!journeyEconomy}>
+          {(['contracts', 'preparation', 'loot'] as const).map(topic => (
             <div key={topic} className="codex-detail-tile">
               <strong>{t(`codex.topic.${topic}`)}</strong>
               <span>{t(`codex.${topic}`)}</span>

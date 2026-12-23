@@ -82,6 +82,7 @@ class Principal:
     owner: str
     session_id: str
     anonymous: bool
+    qa_fixture_marker: str | None = None
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -90,7 +91,8 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 class SupabaseIdentity:
-    def __init__(self, url: str) -> None:
+    def __init__(self, url: str, *, verify_qa_marker: bool = False) -> None:
+        self.verify_qa_marker = verify_qa_marker
         self.issuer = f"{url}/auth/v1"
         self.keys = jwt.PyJWKClient(f"{self.issuer}/.well-known/jwks.json", lifespan=300, timeout=3)
         self.key_fetch_lock = Lock()
@@ -118,7 +120,13 @@ class SupabaseIdentity:
             )
             if claims["role"] != "authenticated" or type(claims["is_anonymous"]) is not bool:
                 raise jwt.InvalidTokenError()
-            return Principal(str(UUID(claims["sub"])), str(UUID(claims["session_id"])), claims["is_anonymous"])
+            marker = None
+            if self.verify_qa_marker and not claims["is_anonymous"]:
+                metadata = claims.get("app_metadata")
+                candidate = metadata.get("arcane_staging_qa") if isinstance(metadata, dict) else None
+                if isinstance(candidate, str) and re.fullmatch(r"[0-9a-f]{32}", candidate):
+                    marker = candidate
+            return Principal(str(UUID(claims["sub"])), str(UUID(claims["session_id"])), claims["is_anonymous"], marker)
         except jwt.PyJWKClientConnectionError as exc:
             raise OSError("Identity signing keys are unavailable") from exc
         except (jwt.PyJWTError, ValueError, TypeError, AttributeError):
@@ -150,7 +158,10 @@ class WebRuntime:
             validate_hosted_database(deletion_dsn, project, deletion=True)
             if os.environ.get("PGHOSTADDR") or os.environ.get("PGSERVICE"):
                 raise ValueError("Hosted database cannot use libpq endpoint overrides")
-        self.identity = SupabaseIdentity(url)
+        self.analytics = None
+        self.identity = SupabaseIdentity(
+            url, verify_qa_marker=self.environment == "staging" and os.environ.get("ARCANE_TELEMETRY_STAGING") == "1",
+        )
         self.store = PostgresPlayerStore(dsn)
         self.journey_previews = ValidatedJourneyPreviews()
         self.account_deleter = PostgresAccountDeleter(deletion_dsn)
@@ -303,14 +314,32 @@ class WebRuntime:
         return GameSessionManager(location, profile_only=True, profile_store=SnapshotProfileStore(snapshots))
 
     def journey(self, request: Request):
+        capture = self.analytics.for_request(request) if self.analytics else None
+        facts = []
         with self.player(request) as (principal, snapshots):
             path = Path(principal.owner) / "progression_p04"
             records = ExpeditionRecordsStore(path / "expedition_records.json", strict=True, snapshots=snapshots)
-            yield JourneySessionManager(
+            manager = JourneySessionManager(
                 path, isolated=True, snapshots=snapshots, records_store=records,
                 validated_previews=self.journey_previews,
             )
+            if capture:
+                manager._analytics_observer = lambda mode, command, selection: capture.observe(
+                    manager, mode, command, selection, emit=facts.extend,
+                )
+            yield manager
+        if capture and facts:
+            capture.collector.submit(facts)
 
     def grimoire(self, request: Request):
+        capture = self.analytics.for_request(request) if self.analytics else None
+        facts = []
         with self.player(request) as (principal, snapshots):
-            yield LabSessionManager(Path(principal.owner) / "grimoire", isolated=True, snapshots=snapshots)
+            manager = LabSessionManager(Path(principal.owner) / "grimoire", isolated=True, snapshots=snapshots)
+            if capture:
+                manager._analytics_observer = lambda manager, command, selection: capture.observe_duel(
+                    manager, command, selection, emit=facts.extend,
+                )
+            yield manager
+        if capture and facts:
+            capture.collector.submit(facts)

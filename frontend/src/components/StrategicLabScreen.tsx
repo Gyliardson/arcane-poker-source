@@ -4,6 +4,7 @@ import { PlayerMessageError, translateConnectionError, translatePlayerError } fr
 import { phaseName, powerName, powerCopy } from '../i18n/gameText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiConnectionError } from '../api/client';
+import { mark, qaRetry } from '../api/qaTelemetry';
 import { arcaneAudio } from '../audio/AudioEngine';
 import type {
   ActionDTO,
@@ -142,6 +143,15 @@ export const StrategicLabScreen: React.FC<Props> = ({
     setFormSingleUse(Boolean(payload.config.single_use_powers_per_hand));
   }, []);
 
+  const retryObservation = useRef<string | undefined>(undefined);
+
+  function finishRetry(success: boolean) {
+    if (import.meta.env.ARCANE_ANALYTICS && retryObservation.current) {
+      mark('reconnect', 'combat', success ? 'ok' : 'failed', undefined, retryObservation.current);
+      retryObservation.current = undefined;
+    }
+  }
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -181,8 +191,12 @@ export const StrategicLabScreen: React.FC<Props> = ({
           setSessionSeq((s) => s + 1);
           syncFormFromSession(started);
         }
+        finishRetry(true);
       } catch (e: any) {
-        if (!cancelled) setConnectionFailure({ cause: e });
+        if (!cancelled) {
+          finishRetry(false);
+          setConnectionFailure({ cause: e });
+        }
       }
     })();
     return () => {
@@ -191,6 +205,10 @@ export const StrategicLabScreen: React.FC<Props> = ({
   }, [loadAttempt, isMainMode, isPowerMode, isGrimoireMode, surface, syncFormFromSession, usesOwnCatalog]);
 
   const retryConnection = () => {
+    if (import.meta.env.ARCANE_ANALYTICS && isGrimoireMode) {
+      retryObservation.current = qaRetry();
+      mark('reconnect', 'combat', 'started', undefined, retryObservation.current);
+    }
     setConnectionFailure(null);
     setSession(null);
     setLoadAttempt((attempt) => attempt + 1);

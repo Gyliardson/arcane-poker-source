@@ -29,6 +29,10 @@ export default defineConfig(async ({ command, mode }) => {
   const env = loadEnv(mode, process.cwd());
   const webOrigin = env.VITE_WEB_ORIGIN;
   const authOrigin = env.VITE_SUPABASE_URL;
+  const stageAnalytics = process.env.ARCANE_TELEMETRY_STAGE_BUILD === '1';
+  if (stageAnalytics && (!web || command !== 'build' || webOrigin !== 'https://arcane-staging.example')) {
+    throw new Error('Analytics build requires the exact protected staging Pages origin.');
+  }
   const turnstileOrigin = env.VITE_TURNSTILE_SITE_KEY ? ' https://challenges.cloudflare.com' : '';
   if (web && (!/^https:\/\/(?:[a-z0-9-]+\.)+pages\.dev$/.test(webOrigin ?? '')
     || !/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(authOrigin ?? '')
@@ -60,9 +64,10 @@ export default defineConfig(async ({ command, mode }) => {
 
   return {
   // The hosted Pages artifact follows the candidate SHA without an Ops variable.
-  define: web ? {
-    'import.meta.env.VITE_CHRONICLES_ONBOARDING': JSON.stringify(env.VITE_CHRONICLES_ONBOARDING ?? '1'),
-  } : undefined,
+  define: {
+    'import.meta.env.ARCANE_ANALYTICS': JSON.stringify(qa || stageAnalytics),
+    ...(web && { 'import.meta.env.VITE_CHRONICLES_ONBOARDING': JSON.stringify(env.VITE_CHRONICLES_ONBOARDING ?? '1') }),
+  },
   build: web ? {
     // The public CSP serves fonts only from this origin, including small font subsets.
     assetsInlineLimit: (file) => /\.woff2?$/i.test(file) ? false : undefined,

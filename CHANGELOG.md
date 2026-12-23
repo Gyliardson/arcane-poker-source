@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Journey rivals use calibrated R4 tactics after the introductory acts, with observed counterplay, distinct styles, and increasingly specialized Echo encounters.
+- Optional contracts have no stake. Their bonuses require a tactical objective or a real disadvantage at the table.
+- Expeditions unlock advanced acquisitions by route. Skipping spoils preserves liquidity, and preparation offers specialization, reforging, and optional late Vault exchanges.
+
+## [0.7.3] · Compatibility candidate
+
+### Fixed
+
+- Saved Journeys resume with their rules, resources and pending choices during a compatible version change.
+
 ## [0.7.2]
 
 ### Fixed

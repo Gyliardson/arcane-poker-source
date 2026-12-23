@@ -1,5 +1,7 @@
 """Duel preferences and orthogonal competence tiers for Journey opponents."""
 
+from functools import lru_cache
+
 from arcane_poker.config.balance import PowerId as P
 from arcane_poker.lab.policies import (
     COMPETENCE_LEVELS,
@@ -8,8 +10,8 @@ from arcane_poker.lab.policies import (
     StrategicPreferences,
     get_lab_policy,
 )
+from arcane_poker.lab.selective_policy import CalibratedOpponent
 from arcane_poker.progression.models import NodeKind
-
 
 _PROFILES = {
     "pressao": StrategicPreferences(
@@ -60,6 +62,24 @@ _NEUTRAL_POLICIES_BY_COMPETENCE = {
     level: LabStrategicPolicy(None, competence=COMPETENCE_PROFILES[level])
     for level in COMPETENCE_LEVELS
 }
+
+
+@lru_cache(maxsize=36)
+def get_calibrated_opponent(level: str, style: str | None = None) -> CalibratedOpponent:
+    return CalibratedOpponent(level, _PROFILES.get(style))
+
+
+def resolve_calibrated_competence(mode: str, act: int, kind: NodeKind) -> str | None:
+    """Keep the introductory reference until the player has learned the table."""
+    if mode == "chronicle":
+        return "tatico" if act >= 3 else None
+    if act < 2:
+        return None
+    if act == 2:
+        return "iniciante" if kind == NodeKind.DUEL else "tatico"
+    if act >= 5 and kind in {NodeKind.BOSS, NodeKind.CHALLENGE, NodeKind.ELITE}:
+        return "especialista"
+    return "veterano" if act >= 4 or kind == NodeKind.BOSS else "tatico"
 
 
 def resolve_opponent_competence(

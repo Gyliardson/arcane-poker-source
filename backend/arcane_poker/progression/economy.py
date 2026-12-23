@@ -41,6 +41,27 @@ WAGER_CATALOG: Dict[str, ActiveWager] = {
         rival_hand1_focus=1,
         description="Vença após conceder 1 Foco inicial ao rival na primeira mão. A vitória também concede uma renovação.",
     ),
+    "vantagem_abertura": ActiveWager(
+        wager_id="vantagem_abertura",
+        name="Vantagem de Abertura",
+        stake=0,
+        payout_fragments=25,
+        bonus_rerolls=0,
+        rival_hand1_focus=0,
+        description="O rival começa com +1 Arcana. Vença a primeira mão e o duelo.",
+        objective="first_hand_win",
+        rival_hand1_arcana=1,
+    ),
+    "prova_adaptacao": ActiveWager(
+        wager_id="prova_adaptacao",
+        name="Prova de Adaptação",
+        stake=0,
+        payout_fragments=25,
+        bonus_rerolls=0,
+        rival_hand1_focus=1,
+        description="O rival começa com +1 Foco. Troque o poder adaptável e vença o duelo.",
+        objective="grimoire_swap",
+    ),
 }
 
 
@@ -51,6 +72,7 @@ def compute_duel_payout(
     node_kind: NodeKind,
     won: bool,
     lives_remaining_after: int,
+    grant_amulet_bonus: bool = True,
 ) -> dict:
     """Compute fair Fragmentos Arcanos earned from duel outcome (never rewards Arcana overspend or speed)."""
     if won:
@@ -65,7 +87,8 @@ def compute_duel_payout(
     else:
         base = DEFEAT_CONSOLATION_FRAGMENTS if lives_remaining_after > 0 else 0
 
-    amulet_bonus = AMULET_DUEL_BONUS_FRAGMENTS if "amuleto_do_mercador" in build.equipped_artifacts else 0
+    amulet_bonus = (AMULET_DUEL_BONUS_FRAGMENTS
+                    if grant_amulet_bonus and "amuleto_do_mercador" in build.equipped_artifacts else 0)
     if not won and lives_remaining_after <= 0:
         amulet_bonus = 0
 
@@ -88,6 +111,7 @@ def reserve_wager(build: RunBuildState, wager_id: str) -> ActiveWager:
 
 def settle_wager(
     build: RunBuildState, wager: Optional[ActiveWager], won: bool, *, clean_win: bool = False,
+    first_hand_win: bool = False, grimoire_swap: bool = False,
 ) -> dict:
     """Award the bonus only after the duel meets its saved condition."""
     if wager is None:
@@ -100,7 +124,9 @@ def settle_wager(
             "bonus_rerolls": 0,
             "net_fragments": 0,
         }
-    fulfilled = won and (clean_win if wager.objective == "clean_win" else wager.objective is None)
+    goals = {None: True, "clean_win": clean_win, "first_hand_win": first_hand_win,
+             "grimoire_swap": grimoire_swap}
+    fulfilled = won and goals.get(wager.objective, False)
     reward = wager.payout_fragments if fulfilled else 0
     rerolls = wager.bonus_rerolls if fulfilled else 0
     build.fragments += reward

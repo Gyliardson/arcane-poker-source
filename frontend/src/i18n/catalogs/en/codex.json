@@ -42,5 +42,12 @@
   "codex.topic.omen": "Omen",
   "codex.topic.reaction": "Defensive reactions",
   "codex.topic.silence": "Silence",
-  "codex.topic.classic": "Classic Campaign"
+  "codex.topic.classic": "Classic Campaign",
+  "codex.journeyEconomy": "Contracts, preparation and loot",
+  "codex.topic.contracts": "Contracts",
+  "codex.contracts": "Accepting a contract costs no Shards. Check its objective, reward, and any advantage the rival may receive.",
+  "codex.topic.preparation": "Preparation services",
+  "codex.preparation": "When a preparation service is available, check its cost and effect before confirming.",
+  "codex.topic.loot": "Loot choice",
+  "codex.loot": "Skip closes the loot choice and grants the displayed Shards. From Act II onward, the Adaptation Reserve may appear among the offers. If chosen, each flex-slot swap grants up to 1 extra Focus in the next duel."
 }

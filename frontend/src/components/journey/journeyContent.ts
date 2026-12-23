@@ -1,5 +1,5 @@
 import type { Translate } from '../../i18n';
-import type { ActMapDTO, JourneyConditionalBountyDTO, JourneyEventStateDTO, JourneyMerchantOffer, JourneyNodeDTO, JourneyPowerUpgradeSpec, JourneyRewardOffer, JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
+import type { ActMapDTO, JourneyConditionalBountyDTO, JourneyEventStateDTO, JourneyMerchantOffer, JourneyNodeDTO, JourneyPowerUpgradeSpec, JourneyPrepService, JourneyRewardOffer, JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
 
 const ROMAN_VALUES = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']] as const;
 
@@ -224,6 +224,9 @@ export function merchantOfferText(t: Translate, offer: JourneyMerchantOffer, pow
 }
 
 export function rewardOfferText(t: Translate, offer: JourneyRewardOffer, powers: Record<string, PowerCatalogItem>, field: 'title' | 'detail' | 'subtitle', catalogs: Catalogs) {
+  if (offer.offer_id === 'cache:adaptation_reserve') {
+    return t(`journey.economy.reserve.${field}`, {}, offer[field]);
+  }
   const fallback = offer[field];
   const { payload } = offer;
   const power = powers[payload.power_id];
@@ -292,4 +295,38 @@ export function journeyOutcomeText(t: Translate, locale: string, session: Journe
     detail = t('journey.map.challengeReward');
   }
   return { title: t('journey.map.outcomeTitle', { event, choice }), detail };
+}
+
+
+export function artifactSummary(t: Translate, session: JourneySessionPayloadDTO, artifact: string, fallback: string) {
+  return session.amulet_discount_only && artifact === 'amuleto_do_mercador'
+    ? t('journey.economy.amuletDiscount')
+    : t(`content.artifact.${artifact}.summary`, {}, fallback);
+}
+
+export function prepServiceText(t: Translate, session: JourneySessionPayloadDTO, service: Omit<JourneyPrepService, 'affordable'>) {
+  const power = service.power;
+  const powerName = (id: string) => t(`content.power.${id}.name`, {},
+    session.catalogs?.powers.find(spec => spec.id === id)?.name || id);
+  if (service.kind === 'exchange' && service.outgoing && power) {
+    const spec = session.catalogs?.powers.find(item => item.id === power);
+    return {
+      name: t('journey.service.exchange.name', { outgoing: powerName(service.outgoing), incoming: powerName(power) }),
+      detail: t(`content.power.${power}.summary`, {}, spec?.summary || ''),
+    };
+  }
+  if (service.upgrade && power) {
+    const upgrade = session.catalogs?.powers.find(item => item.id === power)?.upgrades.find(
+      item => item.upgrade_id === service.upgrade,
+    );
+    const summary = upgrade ? t(`content.upgrade.${upgrade.text_id ?? upgrade.upgrade_id}.summary`, {}, upgrade.summary) : '';
+    return {
+      name: t(`journey.service.${service.kind}.name`, { power: powerName(power) }),
+      detail: service.kind === 'reforge' ? t('journey.service.reforge.detail', { summary }) : summary,
+    };
+  }
+  return {
+    name: t(`journey.service.${service.kind}.name`),
+    detail: t(`journey.service.${service.kind}.detail`),
+  };
 }

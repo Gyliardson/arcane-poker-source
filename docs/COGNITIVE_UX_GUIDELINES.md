@@ -380,3 +380,7 @@ A luz reage ao cartão inspecionado. A decisão continua no cartão, com benefí
 ## Miniaturas de cartas
 
 Valor e naipe permitem reconhecer os descartes consultados e conferir as combinações no Showdown. A leitura acontece na própria carta e dura enquanto a consulta ou o veredito está aberto. Nos descartes, o valor no canto e o naipe central bastam para identificar a carta. No Showdown, as marcas de autoria continuam disponíveis junto de cada combinação. A consulta permanece manual em Normal, Rápida e Movimento Reduzido, inclusive com áudio mudo. [Proporções das miniaturas](DESIGN_SYSTEM.md#miniaturas-de-cartas).
+
+## Preparo econômico da v0.8.0
+
+O prêmio e a contrapartida ficam na ficha do contrato. As opções de serviço mantêm efeito, preço e disponibilidade na seção expansível do preparo. A Reserva pendente aparece antes do duelo em que produz efeito. Pular mantém seu ganho no controle de espólio. As dicas das câmaras indicam como comparar as opções quando a escolha está visível. A síntese no Códice fica disponível sob demanda. Essas escolhas esperam pela ação do jogador em todos os modos. [Preparo, contratos e espólio](DESIGN_SYSTEM.md#preparo-econômico-da-v080).

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { JourneyArtifactSpec, JourneyMerchantOffer, JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
-import { merchantOfferText } from './journeyContent';
+import { artifactSummary, merchantOfferText } from './journeyContent';
 import { useI18n } from '../../i18n';
 import {
   ArcaneAdvanceIcon,
@@ -60,6 +60,9 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
   onLeave,
 }) => {
   const { t, formatNumber } = useI18n();
+  const offerDetail = (offer: JourneyMerchantOffer) => offer.kind === 'artifact'
+    ? artifactSummary(t, session, offer.target_id, offer.detail)
+    : merchantOfferText(t, offer, powersMap, 'detail', session.catalogs);
   const merchant = session.merchant!;
   const build = session.build!;
   const purchasedCount = merchant.offers.filter(offer => offer.purchased).length;
@@ -228,7 +231,7 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
                                 )}
                               </div>
                               <h3 className="vh-merch-item-title">{name}</h3>
-                              <p className="vh-merch-item-desc">{merchantOfferText(t, offer, powersMap, 'detail', session.catalogs)}</p>
+                              <p className="vh-merch-item-desc">{offerDetail(offer)}</p>
                             </div>
                           </div>
                           {renderPriceAndBuy(offer, false)}
@@ -266,7 +269,7 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
                               <h3 className="vh-merch-item-title">{name}</h3>
                             </div>
                           </div>
-                          <p className="vh-merch-item-desc">{merchantOfferText(t, offer, powersMap, 'detail', session.catalogs)}</p>
+                          <p className="vh-merch-item-desc">{offerDetail(offer)}</p>
                           {renderPriceAndBuy(offer, false)}
                           {offer.purchased && <MerchantWaxSeal onParchment={false} label={t('journey.merchant.waxSeal')} />}
                         </article>
@@ -310,7 +313,7 @@ export const JourneyMerchantScreen: React.FC<Props> = ({
                           <h3 className="vh-merch-ledger-title">{name}</h3>
                         </div>
                       </div>
-                      <p className="vh-merch-ledger-desc">{merchantOfferText(t, offer, powersMap, 'detail', session.catalogs)}</p>
+                      <p className="vh-merch-ledger-desc">{offerDetail(offer)}</p>
                       {renderPriceAndBuy(offer, true)}
                       {offer.purchased && <MerchantWaxSeal onParchment={true} label={t('journey.merchant.waxSeal')} />}
                     </article>

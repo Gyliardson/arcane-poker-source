@@ -21,6 +21,7 @@ import { PRACTICE_VERSION, type PracticeCommand } from '../onboarding/progress';
 import type { MessageParams } from '../i18n';
 import { PlayerMessageError } from '../i18n/playerError';
 import { readBootstrapProgress, type BootstrapProgress } from './bootstrapProgress';
+import { mark, qaSurface, type QaStatus } from './qaTelemetry';
 
 export class ApiConnectionError extends PlayerMessageError {}
 class ApiNotFound extends PlayerMessageError {}
@@ -41,6 +42,33 @@ let grimoireRevision: string | undefined;
 async function request<T>(
   url: string, options?: RequestInit, bounded = false, timeout = CONNECTION_TIMEOUT_MS, deadline?: AbortSignal,
   onProgress?: (state: BootstrapProgress) => void,
+): Promise<T> {
+  if (!import.meta.env.ARCANE_ANALYTICS) return performRequest<T>(url, options, bounded, timeout, deadline, onProgress);
+  const surface = qaSurface(url);
+  if (!surface) return performRequest<T>(url, options, bounded, timeout, deadline, onProgress);
+  const started = performance.now();
+  let status: QaStatus = 'network';
+  try {
+    const result = await performRequest<T>(url, options, bounded, timeout, deadline, onProgress, response => {
+      status = response >= 500 ? 'server_error' : response >= 400 ? 'client_error' : 'invalid_response';
+    });
+    status = 'ok';
+    return result;
+  } catch (error) {
+    if (error instanceof Error) {
+      const underlying = error.cause instanceof Error ? error.cause : error;
+      if (underlying.name === 'TimeoutError' || deadline?.aborted) status = 'timeout';
+    }
+    throw error;
+  } finally {
+    mark('api', surface, status, performance.now() - started);
+  }
+}
+
+async function performRequest<T>(
+  url: string, options?: RequestInit, bounded = false, timeout = CONNECTION_TIMEOUT_MS, deadline?: AbortSignal,
+  onProgress?: (state: BootstrapProgress) => void,
+  observeStatus?: (status: number) => void,
 ): Promise<T> {
   const token = webBuild ? await accessToken() : undefined;
   const send = async (bearer?: string) => {
@@ -71,6 +99,7 @@ async function request<T>(
       if (renewedToken && renewedToken !== token) res = await send(renewedToken);
     }
   }
+  observeStatus?.(res.status);
   if (!res.ok) {
     const body = await res.json().catch(() => null) as {
       message_key?: unknown;
@@ -283,6 +312,8 @@ export const api = {
     journeyCommand('prep/sell-power', { power_id, mode }),
   sellJourneyArtifact: (artifact_id: string, mode: JourneyMode = 'expedition') =>
     journeyCommand('prep/sell-artifact', { artifact_id, mode }),
+  buyJourneyPrepService: (service_id: string, mode: JourneyMode = 'expedition') =>
+    journeyCommand('prep/service', { service_id, mode }),
   startJourneyDuel: (wager_id?: string | null, mode: JourneyMode = 'expedition') =>
     journeyCommand('prep/start-duel', { wager_id: wager_id ?? null, mode }),
   submitJourneyAction: (action: ActionDTO, decisionToken?: string, mode: JourneyMode = 'expedition') =>

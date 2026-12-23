@@ -1,20 +1,29 @@
 """FastAPI routes for the isolated Strategic Gameplay Lab (Prototype 01)."""
 
+from contextlib import nullcontext
 from typing import Annotated, Callable, List, Optional
 
 from fastapi import APIRouter, Depends, FastAPI, Header
 from pydantic import BaseModel, Field, StrictBool
 
-from arcane_poker.api.player_errors import command_error, player_error, require_recovery_confirmation
+from arcane_poker.api.player_errors import (
+    command_error,
+    player_error,
+    require_recovery_confirmation,
+)
 from arcane_poker.engine import IllegalActionError
 from arcane_poker.engine.duel_rules import (
-    ConcentrateMode,
     P02_ARCANA_RECOVERY,
     P02_CONCENTRATE_MODE,
     P02_WINS_TO_FINISH,
+    ConcentrateMode,
+)
+from arcane_poker.lab.power_catalog import (
+    GRIMOIRE_CONDITION,
+    GRIMOIRE_PILOTS,
+    GRIMOIRE_VERSIONS,
 )
 from arcane_poker.lab.session import LabSessionManager
-from arcane_poker.lab.power_catalog import GRIMOIRE_CONDITION, GRIMOIRE_PILOTS, GRIMOIRE_VERSIONS
 
 
 class DuelStartRequest(BaseModel):
@@ -78,7 +87,13 @@ class NextHandRequest(BaseModel):
     reserve_power: Optional[str] = None
 
 
-def _match_routes(resolve_session: Callable, *, powers: bool = False, grimoire: bool = False) -> APIRouter:
+def observe_grimoire(session, command, selection=None, fallback=None):
+    observer = getattr(session, "_analytics_observer", None) or fallback
+    return observer(session, command, selection) if observer else nullcontext()
+
+
+def _match_routes(resolve_session: Callable, *, powers: bool = False, grimoire: bool = False,
+                  observe=None) -> APIRouter:
     router = APIRouter()
     Match = Annotated[LabSessionManager, Depends(resolve_session, scope="function")]
 
@@ -98,7 +113,8 @@ def _match_routes(resolve_session: Callable, *, powers: bool = False, grimoire: 
                     if session.isolated and req.decision_token != session.decision_token():
                         raise player_error(412, "errors.tableChanged", "A mesa mudou. Tente novamente para retomar.")
                     session.require_current_decision(req.decision_token)
-                return session.submit_action(req.model_dump(exclude={"decision_token"}))
+                with observe_grimoire(session, "duel/action", {"type": req.type, "power_id": req.power_id}, observe):
+                    return session.submit_action(req.model_dump(exclude={"decision_token"}))
         except (IllegalActionError, ValueError) as e:
             detail = "Esta ação não está disponível. Atualize a mesa para continuar." if powers else str(e)
             raise command_error(e, legacy_detail=detail if powers else None) from e
@@ -113,7 +129,8 @@ def _match_routes(resolve_session: Callable, *, powers: bool = False, grimoire: 
                 if grimoire and req:
                     if session.isolated and session.active_match and req.hand_number != session.active_match.hand_number:
                         raise player_error(412, "errors.tableChanged", "A mesa mudou. Tente novamente para retomar.")
-                    return session.continue_grimoire(req.hand_number, req.decision_token, req.reserve_power)
+                    with observe_grimoire(session, "duel/next-hand", {"reserve_power": req.reserve_power}, observe):
+                        return session.continue_grimoire(req.hand_number, req.decision_token, req.reserve_power)
                 if powers:
                     session.require_current_decision(req.decision_token if req else None)
                 return session.start_next_hand(req.hand_number if req else None)
@@ -142,7 +159,7 @@ def register_public_grimoire(app: FastAPI, resolve_session: Callable) -> None:
                 raise player_error(412, "errors.tableChanged", "A mesa mudou. Reconecte para continuar.")
             require_recovery_confirmation(session.snapshot_recovery, req.replace_unreadable)
             try:
-                with session.power_transaction():
+                with observe_grimoire(session, "duel/start"), session.power_transaction():
                     return session.start_session(req.model_dump(exclude={"replace_unreadable"}))
             except ValueError as e:
                 raise player_error(400, "errors.duelFormationUnavailable", "Formação ou rival indisponível para este duelo.") from e
@@ -152,14 +169,14 @@ def register_public_grimoire(app: FastAPI, resolve_session: Callable) -> None:
 
 def register_lab_routes(
     app: FastAPI, lab_session: LabSessionManager, duel_session: LabSessionManager,
-    power_lab_session: LabSessionManager, grimoire_session: LabSessionManager,
+    power_lab_session: LabSessionManager, grimoire_session: LabSessionManager, *, observe=None,
 ) -> None:
     app.state.lab_session = lab_session
     app.state.duel_session = duel_session
     app.include_router(_match_routes(lambda: lab_session), prefix="/api/lab")
     app.include_router(_match_routes(lambda: duel_session), prefix="/api/duel")
     app.include_router(_match_routes(lambda: power_lab_session, powers=True), prefix="/api/powers")
-    app.include_router(_match_routes(lambda: grimoire_session, powers=True, grimoire=True), prefix="/api/grimoire")
+    app.include_router(_match_routes(lambda: grimoire_session, powers=True, grimoire=True, observe=observe), prefix="/api/grimoire")
 
     @app.get("/api/grimoire/catalog")
     def grimoire_catalog():
@@ -170,7 +187,7 @@ def register_lab_routes(
         try:
             if req.power_condition not in GRIMOIRE_PILOTS:
                 raise ValueError("Perfil experimental indisponível para um novo duelo.")
-            with grimoire_session.power_transaction():
+            with observe_grimoire(grimoire_session, "duel/start", fallback=observe), grimoire_session.power_transaction():
                 return grimoire_session.start_session(req.model_dump())
         except ValueError as e:
             raise command_error(e) from e

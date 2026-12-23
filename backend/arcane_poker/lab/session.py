@@ -8,6 +8,7 @@ import logging
 import random
 import secrets
 import time
+from time import perf_counter_ns
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -582,7 +583,12 @@ class LabSessionManager:
             if actor != 1:
                 break
             opp_view = LabMatchEngine.get_authorized_view(self.active_match, viewer_id=1)
+            observe = getattr(self, "_analytics_decision", None)
+            if observe:
+                started = perf_counter_ns()
             opp_act = pol.select_action(opp_view, rng, deterministic=False)
+            if observe:
+                observe("grimoire_strategic", None, opp_act, started)
             LabMatchEngine.step(
                 self.active_match, 1, opp_act,
                 event_sink=event_sink, event_viewer_id=0,
@@ -598,7 +604,8 @@ class LabSessionManager:
         sink: List[dict] = []
         self._last_step_events = sink
         LabMatchEngine.step(
-            self.active_match, 0, action, event_sink=sink, event_viewer_id=0
+            self.active_match, 0, action, event_sink=sink, event_viewer_id=0,
+            observe_eligible_powers=getattr(self, "_analytics_eligible_powers", None),
         )
         self._run_opponent_until_player_turn(sink)
         self._flush_new_telemetry()
@@ -634,7 +641,13 @@ class LabSessionManager:
         if hand_number not in state.grimoires[1].confirmations:
             policy = get_lab_policy(self.session_config.opponent_policy_id)
             assert self._ai_rng is not None
-            choice = choose_grimoire_reserve(LabMatchEngine.get_authorized_view(state, 1), policy, self._ai_rng)
+            view = LabMatchEngine.get_authorized_view(state, 1)
+            observe = getattr(self, "_analytics_decision", None)
+            if observe:
+                started = perf_counter_ns()
+            choice = choose_grimoire_reserve(view, policy, self._ai_rng)
+            if observe:
+                observe("grimoire_strategic", None, None, started)
             LabMatchEngine.confirm_grimoire(state, 1, hand_number, choice, sink, 0)
         LabMatchEngine.confirm_grimoire(state, 0, hand_number, reserve, sink, 0)
         self._last_step_events = sink

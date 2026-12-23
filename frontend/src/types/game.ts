@@ -827,6 +827,17 @@ export interface JourneyWagerSpec {
   rival_hand1_focus: number;
   description: string;
   affordable?: boolean;
+  unavailable_reason?: string | null;
+}
+
+export interface JourneyPrepService {
+  id: string;
+  kind: 'specialize' | 'reforge' | 'exchange' | 'preparation' | 'adaptation' | 'channeling';
+  price: number;
+  power?: string | null;
+  upgrade?: string | null;
+  outgoing?: string | null;
+  affordable: boolean;
 }
 
 export interface GuardianAbilityDTO {
@@ -859,6 +870,7 @@ export interface JourneyEnemyDTO {
 export type JourneyMode = 'expedition' | 'chronicle';
 
 export interface JourneyNodeDTO {
+  acquisition_hint?: string;
   node_id: string;
   event_id?: string | null;
   index: number;
@@ -1147,9 +1159,13 @@ export interface JourneySessionPayloadDTO {
     pending_bounty?: JourneyConditionalBountyDTO | null;
     enemy: JourneyEnemyDTO;
     available_wagers: JourneyWagerSpec[];
+    services?: JourneyPrepService[];
+    service_used?: Omit<JourneyPrepService, 'affordable'> | null;
+    reserve_ready?: boolean;
     extra_scout_count: number;
   } | null;
   active_wager?: JourneyWagerSpec | null;
+  amulet_discount_only?: boolean;
   pending_next_duel_rival_focus?: number;
   pending_conditional_bounty?: JourneyConditionalBountyDTO | null;
   last_event_outcome?: {

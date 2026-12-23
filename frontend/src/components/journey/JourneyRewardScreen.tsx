@@ -1,7 +1,7 @@
 import React from 'react';
 import { HUD_SPRITES } from '../../assets/pixelAssets';
 import type { JourneyRewardOffer, JourneySessionPayloadDTO, PowerCatalogItem } from '../../types/game';
-import { challengeResults, rewardBranchSummary, rewardOfferText } from './journeyContent';
+import { artifactSummary, challengeResults, rewardBranchSummary, rewardOfferText } from './journeyContent';
 import { useI18n } from '../../i18n';
 import {
   ArcaneAdvanceIcon,
@@ -207,7 +207,9 @@ export const JourneyRewardScreen: React.FC<Props> = ({
                       )}
                     </div>
                     <h2 className="rpc-title">{title}</h2>
-                    <p className="rpc-desc">{rewardOfferText(t, offer, powersMap, 'detail', session.catalogs)}</p>
+                    <p className="rpc-desc">{offer.axis === 'artifact' && typeof offer.payload.artifact_id === 'string'
+                      ? artifactSummary(t, session, offer.payload.artifact_id, offer.detail)
+                      : rewardOfferText(t, offer, powersMap, 'detail', session.catalogs)}</p>
                   </div>
                 </div>
 

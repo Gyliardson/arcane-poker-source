@@ -8,7 +8,7 @@ hand/match telemetry without mutating production v1.1.0 rules.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from arcane_poker.player_text import PlayerText, message_fields
 from arcane_poker.config.balance import (
@@ -438,6 +438,7 @@ class LabAuthorizedView:
     opp_guardian_ready: Optional[bool] = None
     my_guardian_ability: Optional[str] = None
     known_opponent_discards: Tuple[Card, ...] = ()
+    my_build: SeatBuildModifiers = DEFAULT_SEAT_MODIFIERS
 
     def _effect_payload(self) -> dict:
         if self.effects is None:
@@ -1587,11 +1588,19 @@ class LabMatchEngine:
         action: Action,
         event_sink: Optional[List[dict]] = None,
         event_viewer_id: Optional[int] = None,
+        *,
+        observe_eligible_powers: Callable[[frozenset[PowerId], PowerId | None], None] | None = None,
     ) -> None:
         legal = cls.get_legal_actions(state, player_id)
         if action not in legal:
             raise IllegalActionError(
                 f"Illegal action {action} for player {player_id}. Legal actions: {legal}"
+            )
+        if observe_eligible_powers is not None:
+            casts = {ActionType.USE_POWER, ActionType.REACT_POWER}
+            observe_eligible_powers(
+                frozenset(item.power_id for item in legal if item.type in casts and item.power_id),
+                action.power_id if action.type in casts else None,
             )
 
         assert state.current_hand is not None
@@ -3127,6 +3136,7 @@ class LabMatchEngine:
             opp_guardian_ready=not opp.guardian_ability_spent if state.seat_modifiers[opp_id].guardian_ability else None,
             my_guardian_ability=state.seat_modifiers[viewer_id].guardian_ability,
             known_opponent_discards=tuple(sorted(me.known_opponent_discards)),
+            my_build=state.seat_modifiers[viewer_id],
         )
 
     @classmethod

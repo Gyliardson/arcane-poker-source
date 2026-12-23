@@ -6,7 +6,7 @@ import hashlib
 import random
 from typing import Dict, List, Set, Tuple
 
-from arcane_poker.progression.enemies import pick_enemy_for_node
+from arcane_poker.progression.enemies import pick_enemy_for_node, specialize_echo
 from arcane_poker.progression.encounter_conditions import ENCOUNTER_CONDITIONS
 from arcane_poker.progression.events import EVENT_SPECS
 from arcane_poker.progression.map_models import ActMapState, get_domain_for_act
@@ -181,7 +181,8 @@ def _pick_wing_for_lane(lane: int, size: int, wing_order: Tuple[str, str, str]) 
     return wing_order[1]
 
 
-def generate_procedural_act_map(run_seed: int, act_number: int, *, private_seed: bool = False) -> ActMapState:
+def generate_procedural_act_map(run_seed: int, act_number: int, *, private_seed: bool = False,
+                                calibrated_encounters: bool = False) -> ActMapState:
     """Generate a deterministic, validated branching ActMapState for Expeditions."""
     act = max(1, int(act_number))
     map_seed, rng = _seed_rng(run_seed, act, private_seed=private_seed)
@@ -507,11 +508,16 @@ def generate_procedural_act_map(run_seed: int, act_number: int, *, private_seed:
                 challenge_mod = "rival_focus_1"
                 enemy = pick_enemy_for_node(rng, act=act, node_kind=NodeKind.CHALLENGE, used_enemy_ids=used_enemies)
 
+        variation = map_seed + gid + act
+        if enemy and calibrated_encounters:
+            enemy = specialize_echo(enemy, variation)
         condition_id = None
         if enemy and enemy.node_kind in (NodeKind.ELITE, NodeKind.BOSS, NodeKind.CHALLENGE):
             condition_id = domain_condition
             if act >= 4:
-                condition_id = condition_ids[(map_seed + gid + act) % len(condition_ids)]
+                condition_id = condition_ids[variation % len(condition_ids)]
+        elif enemy and calibrated_encounters and act >= 10 and (gid + act) % 2 == 0:
+            condition_id = condition_ids[variation % len(condition_ids)]
         nodes.append(
             JourneyNode(
                 node_id=nid,

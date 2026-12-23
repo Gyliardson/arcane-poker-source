@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ModalOverlay } from '../ModalOverlay';
 import { arcaneAudio } from '../../audio/AudioEngine';
 import { useI18n } from '../../i18n';
-import { domainName, domainText, journeyOutcomeText, nodeText, pendingBountyText } from './journeyContent';
+import { artifactSummary, domainName, domainText, journeyOutcomeText, nodeText, pendingBountyText } from './journeyContent';
 import type {
   JourneyArtifactSpec,
   JourneyNodeDTO,
@@ -246,6 +246,9 @@ export const JourneyMapScreen: React.FC<Props> = ({
                     <span className="mip-ledger-k">{t('journey.map.reward')}</span>
                     <strong className="mip-reward-val">{nodeText(t, selectedNode, 'reward_hint')}</strong>
                   </div>
+                )}
+                {selectedNode.acquisition_hint && (
+                  <p>{t(`journey.economy.route.${selectedNode.acquisition_hint}`)}</p>
                 )}
                 {selectedNode.encounter_condition && (
                   <div className="journey-rival-specialty">
@@ -549,7 +552,7 @@ export const JourneyMapScreen: React.FC<Props> = ({
                         <ArtifactSigil artifactId={aid} size={20} />
                         <div className="jar-info">
                           <strong>{t(`content.artifact.${aid}.name`, {}, art?.name || aid)}</strong>
-                          <span>{art && t(`content.artifact.${aid}.summary`, {}, art.summary)}</span>
+                          <span>{art && artifactSummary(t, session, aid, art.summary)}</span>
                         </div>
                         <div className="jar-actions">
                           <button

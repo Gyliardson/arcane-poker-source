@@ -347,6 +347,7 @@ class ActiveWager:
     rival_hand1_focus: int
     description: str
     objective: Optional[str] = None
+    rival_hand1_arcana: int = 0
 
     def to_dict(self) -> dict:
         return {
@@ -358,12 +359,13 @@ class ActiveWager:
             "rival_hand1_focus": self.rival_hand1_focus,
             "description": self.description,
             **({"objective": self.objective} if self.objective else {}),
+            **({"rival_hand1_arcana": self.rival_hand1_arcana} if self.rival_hand1_arcana else {}),
         }
 
     def to_storage_dict(self) -> dict:
         data = self.to_dict()
         # A rollback reader can resume this duel without paying a bonus it cannot evaluate.
-        if self.objective == "clean_win":
+        if self.objective:
             data.update(challenge_reward=self.payout_fragments, payout_fragments=0)
         return data
 
@@ -378,6 +380,7 @@ class ActiveWager:
             rival_hand1_focus=int(data.get("rival_hand1_focus", 0)),
             description=str(data.get("description", "")),
             objective=data.get("objective"),
+            rival_hand1_arcana=int(data.get("rival_hand1_arcana", 0)),
         )
 
 

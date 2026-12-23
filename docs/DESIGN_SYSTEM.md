@@ -420,3 +420,9 @@ O Arquivo preserva o fólio em pergaminho ao lado das arandelas nos pilares e do
 ## Miniaturas de cartas
 
 Os descartes usam cartas de 28 × 39 px, com valor no canto e naipe central em sprite nativo de 12 px. O Showdown reduz a insígnia central, a marca de canto e a marca-d'água à medida que a carta compacta perde largura. A insígnia central ocupa 40% dessa largura, até 24 px. As cartas normais mantêm suas proporções. As marcas de autoria da prova 2+3 ficam na moldura.
+
+## Preparo econômico da v0.8.0
+
+Os serviços reaproveitam o livro-razão do preparo e as fichas de contrato. O preço fica junto da ação no próprio cartão de serviço. O Dossiê conserva a previsão de estoque nas rotas elegíveis e a indicação da Reserva antes do confronto. [Comportamento e leitura](COGNITIVE_UX_GUIDELINES.md#preparo-econômico-da-v080).
+
+Contratos concedem prêmios por objetivos, sem custo de adesão em Fragmentos. Pular encerra o espólio pelo valor anunciado. Em encontros elegíveis a partir do Ato II, a Reserva de Adaptação ocupa uma opção de espólio e pode acrescentar Foco às trocas do poder adaptável no próximo duelo. A Cartilha do Códice reúne essas regras em um fecho próprio.

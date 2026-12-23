@@ -7,6 +7,7 @@ from dataclasses import replace
 from typing import List, Optional, Set, Tuple
 
 from arcane_poker.config.balance import ArchetypeId, PowerId as P
+from arcane_poker.progression.artifacts import MAX_EQUIPPED_ARTIFACTS
 from arcane_poker.progression.models import JourneyEnemySpec, JourneyNode, NodeKind
 
 _ACT1_DUEL_POOL: Tuple[JourneyEnemySpec, ...] = (
@@ -456,6 +457,49 @@ def pick_enemy_for_node(
         act=act,
         node_kind=node_kind,
     )
+
+
+_ECHO_SPECIALTIES = {
+    P.INVESTIDA_ARCANA: "investida_focada", P.ORACULO: "oraculo_eficiente",
+    P.REESCREVER_DESTINO: "reescrita_ancorada", P.TRANSMUTACAO: "transmutacao_precisa",
+    P.ESCOLHA_ARCANA: "escolha_clarividente", P.DESORIENTAR: "desorientar_eficiente",
+    P.SILENCIO: "silencio_preciso", P.PACTO_ARCANO: "pacto_amplo",
+}
+
+_ECHO_RELICS = (
+    ("lente_astral", {P.PRESSAGIO, P.ORACULO, P.OLHO_ARCANO},
+     {P.TRANSMUTACAO, P.REESCREVER_DESTINO, P.ESCOLHA_ARCANA}),
+    ("egide_recursiva", {P.ANCORA, P.ESCUDO_ARCANO},
+     {P.TRANSMUTACAO, P.SILENCIO, P.ECO_DO_PASSADO}),
+    ("selo_do_sabotador", {P.SILENCIO, P.DESORIENTAR}, {P.DISSIPACAO, P.MARCA_DO_DESTINO, P.ESPELHO}),
+    ("grimorio_fluido", {P.ESPELHO, P.DISSIPACAO, P.ECO_DO_PASSADO}, {P.ANCORA, P.ESCUDO_ARCANO, P.OLHO_ARCANO}),
+)
+
+
+def specialize_echo(enemy: JourneyEnemySpec, variation: int) -> JourneyEnemySpec:
+    """Vary the adaptable slot, specialization, and compatible relic in later cycles."""
+    if enemy.act < 4:
+        return enemy
+    formation = list(enemy.grimoire_powers)
+    swaps = [index for index in (4, 5) if formation[index] not in enemy.scouted_powers]
+    if formation[3] not in enemy.scouted_powers and swaps and variation % 3:
+        swap = swaps[(variation - 1) % len(swaps)]
+        formation[3], formation[swap] = formation[swap], formation[3]
+    upgrades = dict(enemy.power_upgrades)
+    eligible = [power for power in formation[:4]
+                if power in enemy.scouted_powers and power in _ECHO_SPECIALTIES and power.value not in upgrades]
+    if eligible and enemy.act >= 7 and (enemy.node_kind != NodeKind.DUEL or enemy.act >= 10):
+        power = eligible[variation % len(eligible)]
+        upgrades[power.value] = _ECHO_SPECIALTIES[power]
+    relics = enemy.artifacts
+    if (enemy.act >= 12 and enemy.node_kind in {NodeKind.ELITE, NodeKind.BOSS, NodeKind.CHALLENGE}
+            and len(relics) < MAX_EQUIPPED_ARTIFACTS):
+        active = set(formation[:4])
+        compatible = [artifact for artifact, setup, payoff in _ECHO_RELICS
+                      if artifact not in relics and active & setup and active & payoff]
+        if compatible:
+            relics = (*relics, compatible[variation % len(compatible)])
+    return replace(enemy, grimoire_powers=tuple(formation), power_upgrades=tuple(upgrades.items()), artifacts=relics)
 
 
 def build_journey_nodes(seed: int) -> List[JourneyNode]:

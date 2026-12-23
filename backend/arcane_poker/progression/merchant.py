@@ -19,6 +19,7 @@ from arcane_poker.progression.inventory import (
 )
 from arcane_poker.progression.models import MAX_COLLECTION_SIZE, RunBuildState
 from arcane_poker.progression.starter import CAPSTONE_POWERS
+from arcane_poker.progression.offer_policy import ADVANCED_ARTIFACTS, OfferPolicy
 from arcane_poker.progression.upgrades import (
     PRECISE_TRANSMUTATION_JOURNEY_SUMMARY,
     BUILD_UPGRADE_CATALOG,
@@ -159,19 +160,21 @@ def _generate_stock_offers(
     max_lives: int,
     seen: set[str],
     purchased_offers: Sequence[MerchantOffer] = (),
+    policy: OfferPolicy | None = None,
 ) -> List[MerchantOffer]:
     purchased_targets = {o.offer_id for o in purchased_offers}
     offers: List[MerchantOffer] = list(purchased_offers)
 
     # 1. Up to 2 powers
-    want_powers = max(0, 2 - sum(1 for o in purchased_offers if o.kind == "power"))
+    slots = policy.merchant_slots if policy else 2
+    want_powers = max(0, slots - sum(1 for o in purchased_offers if o.kind == "power"))
     if want_powers > 0 and len(build.inventory.collection) < MAX_COLLECTION_SIZE:
         owned_p = set(build.inventory.collection)
         pool_p = [
             p for p in power_ids(GRIMOIRE_CONDITION)
             if p not in owned_p
             and f"power:{p.value}" not in purchased_targets
-            and (act >= 2 or p not in CAPSTONE_POWERS or len(owned_p) >= 6)
+            and (p not in CAPSTONE_POWERS or (policy.advanced if policy else act >= 2 or len(owned_p) >= 6))
         ]
         fresh_p = [p for p in pool_p if f"power:{p.value}" not in seen]
         use_p = fresh_p if len(fresh_p) >= want_powers else (fresh_p + [p for p in pool_p if p not in fresh_p])
@@ -189,17 +192,18 @@ def _generate_stock_offers(
                     detail=sp.summary,
                     base_price=base_p,
                     price=_discounted_price(build, base_p),
-                    payload={"power_id": p.value},
+                    payload={"power_id": p.value, **({"advanced": True} if policy and p in CAPSTONE_POWERS else {})},
                 )
             )
 
     # 2. Up to 2 artifacts
-    want_arts = max(0, 2 - sum(1 for o in purchased_offers if o.kind == "artifact"))
+    want_arts = max(0, slots - sum(1 for o in purchased_offers if o.kind == "artifact"))
     if want_arts > 0:
         owned_a = set(build.owned_artifacts)
         pool_a = [
             aid for aid in ORDERED_ARTIFACT_IDS
             if aid not in owned_a and f"artifact:{aid}" not in purchased_targets
+            and (policy is None or policy.advanced or aid not in ADVANCED_ARTIFACTS)
         ]
         fresh_a = [a for a in pool_a if f"artifact:{a}" not in seen]
         use_a = fresh_a if len(fresh_a) >= want_arts else (fresh_a + [a for a in pool_a if a not in fresh_a])
@@ -216,7 +220,7 @@ def _generate_stock_offers(
                     detail=aspec.summary,
                     base_price=aspec.price,
                     price=_discounted_price(build, aspec.price),
-                    payload={"artifact_id": aid},
+                    payload={"artifact_id": aid, **({"advanced": True} if policy and aid in ADVANCED_ARTIFACTS else {})},
                 )
             )
 
@@ -320,15 +324,17 @@ def generate_merchant_stock(
     node_id: str,
     seen_ids: Sequence[str] = (),
     free_reroll_granted: bool = False,
+    grant_amulet_refresh: bool = True,
+    policy: OfferPolicy | None = None,
 ) -> MerchantStockState:
     """Generate curated shop inventory for a Merchant node."""
-    if not free_reroll_granted and "amuleto_do_mercador" in build.equipped_artifacts:
+    if grant_amulet_refresh and not free_reroll_granted and "amuleto_do_mercador" in build.equipped_artifacts:
         build.free_rerolls += 1
         free_reroll_granted = True
 
     discount_pct = int(AMULET_DISCOUNT_RATE * 100) if "amuleto_do_mercador" in build.equipped_artifacts else 0
     offers = _generate_stock_offers(
-        build, rng=rng, act=act, lives=lives, max_lives=max_lives, seen=set(seen_ids)
+        build, rng=rng, act=act, lives=lives, max_lives=max_lives, seen=set(seen_ids), policy=policy
     )
     merged_seen = list(dict.fromkeys([*seen_ids, *(o.offer_id for o in offers if o.kind != "service")]))
     return MerchantStockState(
@@ -406,13 +412,14 @@ def preview_merchant_reroll(
     act: int,
     lives: int,
     max_lives: int,
+    policy: OfferPolicy | None = None,
 ) -> tuple[list[MerchantOffer], list[str]] | None:
     """Plan the next stock without charging or changing the current offers."""
     purchased = [o for o in stock.offers if o.purchased]
     seen = list(dict.fromkeys([*stock.seen_ids, *(o.offer_id for o in stock.offers if o.kind != "service")]))
     offers = _generate_stock_offers(
         build, rng=rng, act=act, lives=lives, max_lives=max_lives,
-        seen=set(seen), purchased_offers=purchased,
+        seen=set(seen), purchased_offers=purchased, policy=policy,
     )
     current = {o.offer_id for o in stock.offers if not o.purchased}
     if not any(o.offer_id not in current for o in offers if not o.purchased):
@@ -428,6 +435,7 @@ def reroll_merchant_stock(
     act: int,
     lives: int,
     max_lives: int,
+    policy: OfferPolicy | None = None,
 ) -> MerchantStockState:
     """Reroll unpurchased items in Merchant stock with bounded cap and atomic cost deduction."""
     if stock.rerolls_used >= stock.max_rerolls:
@@ -441,7 +449,7 @@ def reroll_merchant_stock(
     preview_rng = random.Random()
     preview_rng.setstate(rng.getstate())
     preview = preview_merchant_reroll(
-        build, stock, rng=preview_rng, act=act, lives=lives, max_lives=max_lives,
+        build, stock, rng=preview_rng, act=act, lives=lives, max_lives=max_lives, policy=policy,
     )
     if preview is None:
         raise ValueError(PlayerText("errors.noDifferentStock", NO_DIFFERENT_OFFERS))

@@ -94,6 +94,34 @@ test.afterEach(async ({ request }) => {
   await setMotion(request, false);
 });
 
+test('the public Codex explains contracts, services and loot with a keyboard-operable clasp', async ({ page }) => {
+  const locales = [
+    ['pt-BR', 'Contratos, preparo e espólio', 'Aceitar um contrato não custa Fragmentos.', 'Pular encerra a escolha'],
+    ['en', 'Contracts, preparation and loot', 'Accepting a contract costs no Shards.', 'Skip closes the loot choice'],
+    ['es-419', 'Contratos, preparación y botín', 'Aceptar un contrato no cuesta Fragmentos.', 'Omitir cierra la elección'],
+  ] as const;
+  for (const [locale, title, contract, skip] of locales) {
+    await page.setViewportSize(locale === 'pt-BR' ? { width: 1366, height: 820 } : { width: 390, height: 844 });
+    await page.goto('/');
+    await page.evaluate(lang => localStorage.setItem('arcane_poker_locale', lang), locale);
+    await page.reload();
+    await page.getByTestId('btn-open-codex').click();
+    await page.getByTestId('codex-modal').getByRole('tab').nth(1).click();
+    const folio = page.getByTestId('codex-rules-folio');
+    const clasp = folio.getByRole('button', { name: title });
+    await expect(clasp).toHaveAttribute('aria-expanded', 'false');
+    await expect(folio.getByText(contract, { exact: false })).toBeHidden();
+    await clasp.focus();
+    await clasp.press('Enter');
+    await expect(clasp).toHaveAttribute('aria-expanded', 'true');
+    await expect(folio.getByText(contract, { exact: false })).toBeVisible();
+    await expect(folio.getByText(skip, { exact: false })).toBeVisible();
+    await capture(page, `v080-codex-${locale}`);
+    await clasp.press('Space');
+    await expect(clasp).toHaveAttribute('aria-expanded', 'false');
+  }
+});
+
 test.describe('PT-02 and PT-04 desktop and compact widths', () => {
   for (const [locale, rule, description] of releases) {
     test(`PT-02 shows the full 2+3 rule in the verdict scroll in ${locale}`, async ({ page, request }) => {

@@ -1,6 +1,6 @@
 import { SCENE_SPRITES } from '../../assets/pixelAssets';
 import { useI18n } from '../../i18n';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { arcaneAudio } from '../../audio/AudioEngine';
 import type {
   JourneyArtifactSpec,
@@ -19,7 +19,7 @@ import {
 import { ArtifactSigil } from '../ArtifactSigil';
 import { PowerSigil } from '../PowerSigil';
 import { useGrimoireArrangement } from '../useGrimoireArrangement';
-import { nodeText, pendingBountyText } from './journeyContent';
+import { artifactSummary, nodeText, pendingBountyText, prepServiceText } from './journeyContent';
 import JourneyRivalSpecialty from './JourneyRivalSpecialty';
 
 interface Props {
@@ -31,6 +31,7 @@ interface Props {
   onSellPower: (powerId: string) => void;
   onSellArtifact: (artifactId: string) => void;
   onStartDuel: (wagerId: string | null) => void;
+  onBuyService: (serviceId: string) => void;
   onDeclineChallenge?: () => void;
 }
 
@@ -43,6 +44,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
   onSellPower,
   onSellArtifact,
   onStartDuel,
+  onBuyService,
   onDeclineChallenge,
 }) => {
   const { t, formatNumber } = useI18n();
@@ -51,6 +53,16 @@ export const JourneyPrepScreen: React.FC<Props> = ({
   const enemy = prep.enemy;
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
   const [selectedWagerId, setSelectedWagerId] = useState<string | null>(null);
+  const activeWager = prep.available_wagers.find(wager => wager.wager_id === selectedWagerId && wager.affordable);
+  const services = prep.services ?? [];
+  const serviceStatus = useRef<HTMLDivElement>(null);
+  const requestedService = useRef(false);
+  useEffect(() => {
+    if (prep.service_used && requestedService.current) {
+      serviceStatus.current?.focus();
+      requestedService.current = false;
+    }
+  }, [prep.service_used]);
 
   const grimoire = build.grimoire_formation;
   const arrangement = useGrimoireArrangement(grimoire, busy, next => {
@@ -216,7 +228,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                     {enemy.artifacts.map((aid) => {
                       const art = artifactsMap[aid];
                       return (
-                        <span key={aid} className="journey-relic-pill" title={art && t(`content.artifact.${aid}.summary`, {}, art.summary)}>
+                        <span key={aid} className="journey-relic-pill" title={art && artifactSummary(t, session, aid, art.summary)}>
                           <ArtifactSigil artifactId={aid} size={16} />
                           <span>{t(`content.artifact.${aid}.name`, {}, art?.name || aid)}</span>
                         </span>
@@ -227,14 +239,15 @@ export const JourneyPrepScreen: React.FC<Props> = ({
               )}
             </div>
 
-            <div className="prep-inset-ledger prep-wagers-ledger">
+            {prep.available_wagers.length > 0 && <div className="prep-inset-ledger prep-wagers-ledger">
               <div className="j-block-label">
                 <WagerSealIcon />
                 <span>{t('journey.prep.wagers')}</span>
               </div>
+              <p className="jwb-desc">{t('journey.contract.terms')}</p>
               <div className="journey-wager-list">
                 {prep.available_wagers.map((w) => {
-                  const active = selectedWagerId === w.wager_id;
+                  const active = activeWager?.wager_id === w.wager_id;
                   return (
                     <button
                       key={w.wager_id}
@@ -257,13 +270,15 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                       </div>
                       <div className="jwb-desc">{w.stake > 0 ? w.description : t(`content.wager.${w.wager_id}.description`, {}, w.description)}</div>
                       {!w.affordable && !active && (
-                        <div className="jwb-warn">{t('journey.prep.needFunds', { cost: t('journey.shards', { count: w.stake }) })}</div>
+                        <div className="jwb-warn">{w.unavailable_reason
+                          ? t(`journey.contract.${w.unavailable_reason}`)
+                          : t('journey.prep.needFunds', { cost: t('journey.shards', { count: w.stake }) })}</div>
                       )}
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </div>}
 
             {(prep.is_optional_challenge || (prep.pending_rival_focus ?? 0) > 0 || prep.pending_bounty) && (
               <div className="prep-inset-ledger" style={{ display: 'grid', gap: 4 }}>
@@ -285,16 +300,53 @@ export const JourneyPrepScreen: React.FC<Props> = ({
               </div>
             )}
 
+            {prep.reserve_ready && (
+              <div className="prep-inset-ledger">
+                <div className="j-block-label">{t('journey.economy.reserve.title')}</div>
+                <p className="jwb-desc">{t('journey.economy.reserve.detail')}</p>
+              </div>
+            )}
+            {prep.service_used && (
+              <div ref={serviceStatus} tabIndex={-1} className="prep-inset-ledger" data-testid="prep-service-used">
+                <div className="j-block-label">{t('journey.service.used')}</div>
+                <p className="jwb-desc">{prepServiceText(t, session, prep.service_used).name}</p>
+              </div>
+            )}
+            {services.length > 0 && (
+              <details className="prep-inset-ledger prep-wagers-ledger" data-testid="prep-services">
+                <summary className="j-block-label">{t('journey.service.list')}</summary>
+                <p className="jwb-desc">{t('journey.service.limit')}</p>
+                <div className="journey-wager-list">
+                  {services.map(service => {
+                    const text = prepServiceText(t, session, service);
+                    return (
+                      <button key={service.id} type="button" className="journey-wager-btn wager-slip-v2"
+                        disabled={busy || !service.affordable} onClick={() => {
+                          requestedService.current = true;
+                          onBuyService(service.id);
+                        }}>
+                        <span className="jwb-top">
+                          <strong>{text.name}</strong>
+                          <span className="wager-payout-pill">{t('journey.shards', { count: service.price })}</span>
+                        </span>
+                        <span className="jwb-desc">{text.detail}</span>
+                        {!service.affordable && <span className="jwb-warn">{t('journey.service.insufficient')}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </details>
+            )}
             <div className="prep-cta-stack">
               <button
                 type="button"
                 className="btn btn-primary btn-lg"
                 disabled={busy}
-                onClick={() => onStartDuel(selectedWagerId)}
+                onClick={() => onStartDuel(activeWager?.wager_id ?? null)}
                 data-testid="btn-journey-start-duel"
               >
                 <SwordCrossIcon size={16} />
-                <span>{selectedWagerId ? t('journey.prep.startContract') : t('journey.prep.startDuel')}</span>
+                <span>{activeWager ? t('journey.prep.startContract') : t('journey.prep.startDuel')}</span>
               </button>
 
               {prep.is_optional_challenge && onDeclineChallenge && (
@@ -428,7 +480,7 @@ export const JourneyPrepScreen: React.FC<Props> = ({
                           <ArtifactSigil artifactId={aid} size={22} />
                           <div className="jar-info">
                             <strong>{t(`content.artifact.${aid}.name`, {}, art?.name || aid)}</strong>
-                            <span>{art && t(`content.artifact.${aid}.summary`, {}, art.summary)}</span>
+                            <span>{art && artifactSummary(t, session, aid, art.summary)}</span>
                           </div>
                           <div className="jar-actions">
                             <button

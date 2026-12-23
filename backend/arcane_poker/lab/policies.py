@@ -636,6 +636,11 @@ class LabStrategicPolicy(LabHeuristicPolicy):
                  competence: Optional[CompetenceProfile] = None) -> None:
         super().__init__(strategic=True, preferences=preferences, competence=competence)
 
+    def choose_reserve(self, view: LabAuthorizedView, rng: random.Random) -> Optional[PowerId]:
+        active = tuple(PowerId(power) for power in view.grimoire["formation"][:4])
+        reserves = tuple(PowerId(power) for power in view.grimoire["formation"][4:])
+        return _heuristic_reserve(view, self, active, reserves)
+
 LAB_POLICIES: Dict[str, object] = {
     "heuristic": LabHeuristicPolicy(),
     "strategic": LabStrategicPolicy(),
@@ -660,6 +665,12 @@ def choose_grimoire_reserve(view: LabAuthorizedView, policy: LabHeuristicPolicy 
     if isinstance(policy, LabRandomPolicy):
         return rng.choice((None, *reserves))
 
+    if isinstance(policy, LabStrategicPolicy):
+        return policy.choose_reserve(view, rng)
+    return _heuristic_reserve(view, policy, active, reserves)
+
+
+def _heuristic_reserve(view, policy, active, reserves):
     comp = getattr(policy, "competence", COMPETENCE_PROFILES["veterano"])
     if not comp.adapt_reserves:
         return None

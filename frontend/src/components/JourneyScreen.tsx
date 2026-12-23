@@ -3,6 +3,7 @@ import '../styles/journeyScenography.css';
 import '../styles/chroniclesOnboarding.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiConnectionError, syncJourneyRevision } from '../api/client';
+import { mark, qaRetry } from '../api/qaTelemetry';
 import { arcaneAudio, type AudioSceneId } from '../audio/AudioEngine';
 import { useI18n } from '../i18n';
 import { snapshotIssueKey, translateConnectionError, translatePlayerError } from '../i18n/playerError';
@@ -101,6 +102,14 @@ export const JourneyScreen: React.FC<Props> = ({
   const [connectionError, setConnectionError] = useState<ApiConnectionError | null>(null);
   const [actionUnconfirmed, setActionUnconfirmed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const retryObservation = useRef<string | undefined>(undefined);
+
+  function finishRetry(success: boolean) {
+    if (import.meta.env.ARCANE_ANALYTICS && retryObservation.current) {
+      mark('reconnect', 'journey', success ? 'ok' : 'failed', undefined, retryObservation.current);
+      retryObservation.current = undefined;
+    }
+  }
   const inFlight = useRef(false);
   const qaConnectionFailure = qaOverlay === 'connection';
 
@@ -117,6 +126,7 @@ export const JourneyScreen: React.FC<Props> = ({
         if (practiceAvailable && offerAtEntry.current && !current.active && !current.snapshot_issue) {
           setSession(current);
           setPracticeOpen(true);
+          finishRetry(true);
           return;
         }
         const shouldStart = !current.snapshot_issue && (!current.active || (forceNew && loadAttempt === 0));
@@ -126,8 +136,10 @@ export const JourneyScreen: React.FC<Props> = ({
         setSessionSeq((s) => s + 1);
         setConnectionError(null);
         setActionUnconfirmed(false);
+        finishRetry(true);
       } catch (e) {
         if (!cancelled) {
+          finishRetry(false);
           if (e instanceof ApiConnectionError) {
             setConnectionError(e);
           } else {
@@ -398,6 +410,10 @@ export const JourneyScreen: React.FC<Props> = ({
             ? translateConnectionError(t, connectionError, actionUnconfirmed ? 'app.tableActionUnconfirmed' : 'journey.errorConnection')
             : t('app.tableReconnecting')}
           onRetry={connectionError ? () => {
+            if (import.meta.env.ARCANE_ANALYTICS) {
+              retryObservation.current = qaRetry();
+              mark('reconnect', 'journey', 'started', undefined, retryObservation.current);
+            }
             setSession(null);
             setBusy(true);
             setConnectionError(null);
@@ -553,6 +569,7 @@ export const JourneyScreen: React.FC<Props> = ({
             arcaneAudio.play('merchant_sell', { volume: 0.82 });
             void runCall(() => api.sellJourneyArtifact(artifactId, mode));
           }}
+          onBuyService={(serviceId) => void runCall(() => api.buyJourneyPrepService(serviceId, mode))}
           onStartDuel={(wagerId) => {
             arcaneAudio.play('ui_select', { volume: 0.88 });
             void runCall(() => api.startJourneyDuel(wagerId, mode));

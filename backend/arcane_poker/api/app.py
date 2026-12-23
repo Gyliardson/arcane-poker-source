@@ -125,17 +125,42 @@ def create_app(
     elif web is None and (f_dist / "qa" / "index.html").is_file():
         raise ValueError("The QA frontend is available only in a dedicated local QA instance")
 
+    hosted_analytics = None
+    if web is not None and getattr(web, "environment", None) == "staging" and os.environ.get("ARCANE_TELEMETRY_STAGING") == "1":
+        from arcane_poker.qa.telemetry.hosted import (
+            configure as configure_stage_analytics,
+        )
+
+        hosted_analytics = configure_stage_analytics(web)
+        web.analytics = hosted_analytics
+
+    capture = None
+    if qa_dir is not None and os.environ.get("ARCANE_QA_TELEMETRY") == "1":
+        from arcane_poker.qa.telemetry.qa import configure
+
+        capture = configure(qa_dir)
+
     @asynccontextmanager
     async def isolated_lifespan(app: FastAPI):
         if web is not None:
             web.store.pool.open()
+            if hosted_analytics:
+                hosted_analytics.collector.start()
             try:
                 yield
             finally:
+                if hosted_analytics:
+                    hosted_analytics.collector.close()
                 web.store.pool.close()
             return
         with exclusive_writer(qa_dir if qa_dir is not None else d_dir):
-            yield
+            if capture:
+                capture.collector.start()
+            try:
+                yield
+            finally:
+                if capture:
+                    capture.collector.close()
 
     app = FastAPI(
         title="Arcane Poker API", version=GAME_VERSION,
@@ -160,6 +185,8 @@ def create_app(
         app.add_middleware(CommandBodyLimit, limit=16 * 1024)
         register_journey_routes(app, web.journey, isolated=True)
         register_public_grimoire(app, web.grimoire)
+        if hosted_analytics:
+            hosted_analytics.register(app)
         if web.feedback.enabled:
             register_feedback_routes(app, web)
     elif isolated:
@@ -184,13 +211,13 @@ def create_app(
             )
         app.state.journey_session = journey_session
         register_lab_routes(app, lab_session, duel_session, LabSessionManager(l_dir / "powers_p03_2a"),
-                            LabSessionManager(l_dir / "duel_p03"))
+                            LabSessionManager(l_dir / "duel_p03"), observe=capture.observe_duel if capture else None)
         if qa_dir is not None:
             from arcane_poker.qa.routes import register_qa_routes
             from arcane_poker.qa.runtime import protect_local_instance
 
             protect_local_instance(app)
-            register_qa_routes(app, journey_session, qa_dir)
+            register_qa_routes(app, journey_session, qa_dir, capture=capture)
         else:
             register_journey_routes(app, lambda: journey_session)
             app.add_middleware(

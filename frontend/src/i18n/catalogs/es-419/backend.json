@@ -411,5 +411,10 @@
   "errors.noLabSession": "No hay una sesión del laboratorio en curso.",
   "errors.serviceUnavailable": "El servidor no está disponible. Inténtalo de nuevo en unos instantes.",
   "errors.snapshotIncompatible": "Este progreso se guardó en una versión incompatible.",
-  "errors.snapshotCorrupt": "No se pudieron leer los datos de este progreso."
+  "errors.snapshotCorrupt": "No se pudieron leer los datos de este progreso.",
+  "content.wager.vantagem_abertura.name": "Ventaja de Apertura",
+  "content.wager.vantagem_abertura.description": "El rival comienza con +1 Arcana. Gana la primera mano y el duelo.",
+  "content.wager.prova_adaptacao.name": "Prueba de Adaptación",
+  "content.wager.prova_adaptacao.description": "El rival comienza con +1 Foco. Cambia el poder adaptable y gana el duelo.",
+  "errors.prepServiceUnavailable": "El servicio no está disponible en esta preparación."
 }

@@ -55,7 +55,8 @@ def token_factory(monkeypatch):
         now = int(time.time())
         claims = {
             "sub": str(owner or uuid4()), "session_id": str(session_id or uuid4()),
-            "iss": f"{SUPABASE_URL}/auth/v1", "aud": "authenticated", "iat": now,
+            # Valid fixtures represent sessions issued before the request, away from the clock boundary.
+            "iss": f"{SUPABASE_URL}/auth/v1", "aud": "authenticated", "iat": now - 5,
             "exp": now + 600, "role": "authenticated", "is_anonymous": True,
         }
         return jwt.encode({**claims, **overrides}, private_key, algorithm="ES256", headers={"kid": "test-key"})
@@ -634,7 +635,8 @@ def test_web_validates_jwt_claims_and_signature(token_factory):
                         algorithm="ES256", headers={"kid": "test-key"})
     from fastapi import HTTPException
 
-    for rejected in (forged, token_factory(exp=1), token_factory(iss="https://other.example"),
+    for rejected in (forged, token_factory(exp=1), token_factory(iat=int(time.time()) + 60),
+                     token_factory(iss="https://other.example"),
                      token_factory(aud="other"), token_factory(role="service_role"), token_factory(sub="invalid")):
         with pytest.raises(HTTPException) as error:
             identity.principal(request(rejected))

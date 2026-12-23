@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { api } from '../../api/client';
+import { forgetQaAttempt, mark, qaAttempt } from '../../api/qaTelemetry';
 import { arcaneAudio } from '../../audio/AudioEngine';
 import { useI18n } from '../../i18n';
 import { translatePlayerError } from '../../i18n/playerError';
@@ -59,6 +60,7 @@ export function ChroniclePractice({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const inFlight = useRef(false);
+  const attempt = useRef<string | undefined>(undefined);
   const mounted = useRef(false);
   const powersMap = useMemo(() => Object.fromEntries(
     (payload?.powers_catalog ?? []).map(power => [power.id, power]),
@@ -90,6 +92,14 @@ export function ChroniclePractice({
     try {
       const next = await api.practiceChronicles(history, command);
       if (!mounted.current) return;
+      if (import.meta.env.ARCANE_ANALYTICS) {
+        if (reset || !history.length && !command && !attempt.current && progress.status !== 'playing') {
+          attempt.current = qaAttempt(true);
+          mark('guide_start', 'practice', 'ok', undefined, attempt.current);
+        } else {
+          attempt.current ??= qaAttempt();
+        }
+      }
       let guideIndex = reset ? 0 : progress.guideIndex;
       if (command && step?.kind === 'action' && guideIndex !== undefined) {
         guideIndex = confirmedStep(step, next.match, next.step_events) ? guideIndex + 1 : undefined;
@@ -112,6 +122,11 @@ export function ChroniclePractice({
   }
 
   function leave(status: 'skipped' | 'disabled') {
+    if (import.meta.env.ARCANE_ANALYTICS) {
+      mark('guide_skip', 'practice', 'ok', undefined, attempt.current ?? qaAttempt());
+      attempt.current = undefined;
+      forgetQaAttempt();
+    }
     if (status === 'disabled') {
       onChange(disableAllOnboarding(progress));
     } else if (progress.status !== 'disabled') {
@@ -270,6 +285,7 @@ export function ChroniclePractice({
     const handleOpenCodex = () => {
       arcaneAudio.play('ui_click', { volume: 0.6 });
       setCodexVisited(true);
+      if (import.meta.env.ARCANE_ANALYTICS) mark('rules_open', 'rules', 'ok', undefined, attempt.current);
       onOpenCodex();
     };
 
@@ -369,6 +385,11 @@ export function ChroniclePractice({
             kind: 'next_hand', hand_number: match.hand_number, reserve_power: reservePower,
           })}
           onContinueAfterMatch={() => {
+            if (import.meta.env.ARCANE_ANALYTICS) {
+              mark('guide_complete', 'practice', 'ok', undefined, attempt.current);
+              attempt.current = undefined;
+              forgetQaAttempt();
+            }
             onChange(completeIntroDuel(progress));
             setPayload(null);
           }}

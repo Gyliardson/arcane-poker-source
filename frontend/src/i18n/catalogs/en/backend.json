@@ -411,5 +411,10 @@
   "errors.noLabSession": "There’s no lab session in progress.",
   "errors.serviceUnavailable": "The server is unavailable. Try again in a moment.",
   "errors.snapshotIncompatible": "This progress was saved in an incompatible version.",
-  "errors.snapshotCorrupt": "This saved progress could not be read."
+  "errors.snapshotCorrupt": "This saved progress could not be read.",
+  "content.wager.vantagem_abertura.name": "Opening Advantage",
+  "content.wager.vantagem_abertura.description": "The rival starts with +1 Arcana. Win the first hand and the duel.",
+  "content.wager.prova_adaptacao.name": "Adaptation Trial",
+  "content.wager.prova_adaptacao.description": "The rival starts with +1 Focus. Swap the flex-slot power and win the duel.",
+  "errors.prepServiceUnavailable": "This service is unavailable for the current preparation."
 }

@@ -10,9 +10,11 @@ import secrets
 import time
 from collections import OrderedDict
 from contextlib import contextmanager
+from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from threading import RLock
+from time import perf_counter_ns
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from arcane_poker.player_text import PlayerText
@@ -34,7 +36,7 @@ from arcane_poker.persistence.compatibility import (
 )
 from arcane_poker.persistence.journey_snapshots import JourneySnapshots, JsonJourneySnapshots
 from arcane_poker.progression.artifacts import ARTIFACT_CATALOG, MAX_EQUIPPED_ARTIFACTS, ORDERED_ARTIFACT_IDS
-from arcane_poker.progression.economy import WAGER_CATALOG, compute_duel_payout, reserve_wager, settle_wager
+from arcane_poker.progression.economy import WAGER_CATALOG, compute_duel_payout, settle_wager
 from arcane_poker.progression.encounter_conditions import with_encounter_condition
 from arcane_poker.progression.enemies import pick_enemy_for_node
 from arcane_poker.progression.events import (
@@ -47,10 +49,24 @@ from arcane_poker.progression.events import (
     upgrade_event_challenge,
 )
 from arcane_poker.progression.inventory import (
+    add_power_to_collection,
+    apply_power_upgrade,
     sell_artifact,
     sell_power,
     set_equipped_artifacts,
     set_grimoire_formation,
+)
+from arcane_poker.progression.journey_economy import (
+    PROGRESSION_CONTRACTS,
+    RESERVE_ID,
+    acquisition_policy,
+    act_service,
+    amulet_full_effect,
+    apply_reserve_offer,
+    contract_options,
+    reserve_pending,
+    rival_initial_focus,
+    service_options,
 )
 from arcane_poker.progression.map_generator import CHRONICLE_PASSAGES, build_chronicle_act_map, generate_procedural_act_map
 from arcane_poker.progression.map_models import ActMapState
@@ -70,7 +86,12 @@ from arcane_poker.progression.models import (
     RunBuildState,
 )
 from arcane_poker.progression.modifiers import SeatBuildModifiers, compile_seat_modifiers
-from arcane_poker.progression.opponents import get_journey_opponent_policy, resolve_opponent_competence
+from arcane_poker.progression.opponents import (
+    get_calibrated_opponent,
+    get_journey_opponent_policy,
+    resolve_calibrated_competence,
+    resolve_opponent_competence,
+)
 from arcane_poker.progression.records import ExpeditionRecordsStore
 from arcane_poker.progression.rewards import (
     RewardScreenState,
@@ -112,7 +133,9 @@ def _validate_mode(mode: str) -> str:
 
 
 logger = logging.getLogger(__name__)
-JOURNEY_SCHEMA_VERSION = 1
+LEGACY_JOURNEY_REVISION = 1
+CURRENT_JOURNEY_REVISION = 2
+DEFAULT_JOURNEY_REVISION = LEGACY_JOURNEY_REVISION
 TERMINAL_OUTCOMES = {
     JourneyStage.DEFEAT: "defeat",
     JourneyStage.VICTORY: "chronicle_victory",
@@ -131,6 +154,7 @@ class JourneyRunState:
     act_number: int
     act_map: ActMapState
     build: RunBuildState
+    rules_revision: int = LEGACY_JOURNEY_REVISION
     chronicle_stages: int = 1
     precise_transmutation: bool = False
     state_revision: int = 1
@@ -180,6 +204,29 @@ class JourneyRunState:
     match_opponent_rng_state: Optional[list] = None
     match_nonce: Optional[str] = None
     match_strategic_policy: Optional[str] = None
+
+    @property
+    def uses_v080_rules(self) -> bool:
+        return self.rules_revision == CURRENT_JOURNEY_REVISION
+
+    def adopt_current_rules_at_boundary(self) -> None:
+        if self.stage in (JourneyStage.MAP, JourneyStage.ACT_COMPLETE):
+            self.rules_revision = max(self.rules_revision, DEFAULT_JOURNEY_REVISION)
+
+    def recognize_preview_rules(self) -> None:
+        # The unpublished v0.8 preview still wrote schema 1. Recover its rules
+        # when the save contains a choice or effect only that preview produced.
+        if self.active_wager and (
+            self.active_wager.wager_id in PROGRESSION_CONTRACTS or self.active_wager.rival_hand1_arcana
+        ):
+            self.rules_revision = CURRENT_JOURNEY_REVISION
+        elif any(event.get("type") in {"journey_contract", "journey_service", "adaptation_reserve"}
+                 for event in self.history):
+            self.rules_revision = CURRENT_JOURNEY_REVISION
+        else:
+            offers = (self.reward_state or self.merchant_state)
+            if offers and any(offer.offer_id == RESERVE_ID or offer.payload.get("advanced") for offer in offers.offers):
+                self.rules_revision = CURRENT_JOURNEY_REVISION
 
     def current_node(self) -> Optional[JourneyNode]:
         if self.act_map.current_node_id is None:
@@ -360,6 +407,21 @@ class JourneySessionManager:
         )
         if node and node.enemy and node.enemy.guardian_ability:
             m1 = replace(m1, guardian_ability=node.enemy.guardian_ability)
+        if run.active_wager and run.active_wager.rival_hand1_arcana:
+            m1 = replace(m1, hand1_starting_arcana_delta=(
+                m1.hand1_starting_arcana_delta + run.active_wager.rival_hand1_arcana
+            ))
+        if reserve_pending(run):
+            m0 = replace(m0, swap_focus_bonus=m0.swap_focus_bonus + 1)
+        service = act_service(run)
+        if service and service["before_duel"] == run.duels_played:
+            match service["kind"]:
+                case "preparation":
+                    m0 = replace(m0, hand1_starting_arcana_delta=m0.hand1_starting_arcana_delta + 1)
+                case "adaptation":
+                    m0 = replace(m0, swap_recovery_bonus=max(1, m0.swap_recovery_bonus))
+                case "channeling":
+                    m0 = replace(m0, concentrate_preserves_focus=True)
         condition = node.encounter_condition if node else None
         return with_encounter_condition(m0, condition), with_encounter_condition(m1, condition)
 
@@ -372,7 +434,9 @@ class JourneySessionManager:
             if raw is None:
                 return
             raw = snapshot_object(raw)
-            require_version(raw.get("schema_version", 1), JOURNEY_SCHEMA_VERSION)
+            schema = raw.get("schema_version", LEGACY_JOURNEY_REVISION)
+            require_version(schema, LEGACY_JOURNEY_REVISION if schema == LEGACY_JOURNEY_REVISION
+                            else CURRENT_JOURNEY_REVISION)
             require_version(raw.get("rules_version", UNVERSIONED_JOURNEY_RULES), RULES_VERSION)
             if "empty_revision" in raw:
                 if not isinstance(raw["empty_revision"], str) or not raw["empty_revision"] or "journey_id" in raw:
@@ -400,6 +464,7 @@ class JourneySessionManager:
                 act_number=int(raw.get("act_number", act_map.act_number)),
                 act_map=act_map,
                 build=build,
+                rules_revision=schema,
                 state_revision=int(raw.get("state_revision", 1)),
                 rng_calls=int(raw.get("rng_calls", 0)),
                 core_offers=core_offers,
@@ -448,6 +513,10 @@ class JourneySessionManager:
                 chronicle_stages=int(raw.get("chronicle_stages", 1)),
                 precise_transmutation=bool(raw.get("precise_transmutation", False)),
             )
+
+            if schema == LEGACY_JOURNEY_REVISION:
+                run.recognize_preview_rules()
+            run.adopt_current_rules_at_boundary()
 
             if run.active_wager and run.active_wager.stake:
                 wager = run.active_wager
@@ -519,12 +588,13 @@ class JourneySessionManager:
         slot = self._slots[m]
         if slot.run is None:
             if self.isolated:
-                self.snapshots.write(m, {"schema_version": JOURNEY_SCHEMA_VERSION, "empty_revision": slot.empty_revision})
+                self.snapshots.write(m, {"schema_version": LEGACY_JOURNEY_REVISION, "empty_revision": slot.empty_revision})
             else:
                 self.snapshots.delete(m)
             return
 
         run = slot.run
+        run.adopt_current_rules_at_boundary()
         if slot.active_match is not None:
             run.match_action_trace = list(slot.active_match.action_trace)
             run.match_hand_number = slot.active_match.hand_number
@@ -534,7 +604,7 @@ class JourneySessionManager:
             run.match_opponent_rng_state = [v, list(st), gn]
 
         payload = {
-            "schema_version": JOURNEY_SCHEMA_VERSION,
+            "schema_version": run.rules_revision,
             "rules_version": RULES_VERSION,
             "engine_rules_version": GRIMOIRE_VERSION,
             "replay_version": STRATEGIC_REPLAY_VERSION,
@@ -747,6 +817,7 @@ class JourneySessionManager:
             act_number=1,
             act_map=act_map,
             build=build,
+            rules_revision=DEFAULT_JOURNEY_REVISION,
             chronicle_stages=len(CHRONICLE_PASSAGES) + 1 if m == "chronicle" else 1,
             precise_transmutation=True,
             core_offers=core_offers,
@@ -887,6 +958,8 @@ class JourneySessionManager:
                 max_lives=run.max_lives,
                 node_id=node.node_id,
                 seen_ids=run.seen_merchant_ids,
+                grant_amulet_refresh=amulet_full_effect(run),
+                policy=acquisition_policy(run, node),
             )
             run.merchant_state = stock
             run.seen_merchant_ids = list(stock.seen_ids)
@@ -897,7 +970,9 @@ class JourneySessionManager:
                 rng=self._next_rng(run, 380 + node.index),
                 seen_offer_ids=run.seen_reward_ids,
                 source_node_id=node.node_id,
+                policy=acquisition_policy(run, node),
             )
+            apply_reserve_offer(run, relic_reward)
             run.advance_after_reward = True
             run.reward_state = relic_reward
             run.seen_reward_ids = list(relic_reward.seen_offer_ids)
@@ -1015,6 +1090,33 @@ class JourneySessionManager:
         self._persist(m)
         return self.build_payload(mode=m)
 
+    def buy_prep_service(self, service_id: str, *, mode: str = "expedition") -> dict:
+        m = _validate_mode(mode)
+        run = self._slot(m).run
+        service = next((offer for offer in service_options(run) if offer.service_id == service_id), None) if run else None
+        if run is None or service is None:
+            raise ValueError(PlayerText("errors.prepServiceUnavailable", "Serviço indisponível neste preparo."))
+        if run.build.fragments < service.price:
+            raise ValueError(PlayerText("errors.shardsRequired", "Fragmentos insuficientes.", cost=service.price))
+
+        build = deepcopy(run.build)
+        if service.power and service.upgrade:
+            if service.kind == "reforge":
+                del build.power_upgrades[service.power.value]
+            apply_power_upgrade(build, service.power, service.upgrade)
+        elif service.power and service.outgoing:
+            build.inventory.collection.remove(service.outgoing)
+            add_power_to_collection(build, service.power)
+        build.fragments -= service.price
+        build.validate()
+        run.build = build
+        run.fragments_spent_total += service.price
+        run.history.append({**service.to_dict(), "type": "journey_service",
+                            "act": run.act_number, "before_duel": run.duels_played})
+        run.state_revision += 1
+        self._persist(m)
+        return self.build_payload(mode=m)
+
     def start_duel(self, wager_id: Optional[str] = None, *, mode: str = "expedition") -> dict:
         m = _validate_mode(mode)
         slot = self._slots[m]
@@ -1027,7 +1129,11 @@ class JourneySessionManager:
 
         wager: Optional[ActiveWager] = None
         if wager_id:
-            wager = reserve_wager(run.build, wager_id)
+            offer = next(((contract, reason) for contract, reason in contract_options(run, node)
+                          if contract.wager_id == wager_id), None)
+            if offer is None or offer[1] is not None:
+                raise ValueError(PlayerText("errors.wagerUnavailable", "Contrato indisponível neste preparo."))
+            wager = offer[0]
 
         enemy = node.enemy
         total_scouted = min(len(enemy.grimoire_powers), len(enemy.scouted_powers) + run.extra_scout_count)
@@ -1036,14 +1142,12 @@ class JourneySessionManager:
         match_seed = secrets.randbits(128) if self.isolated else match_rng.randint(100_000, 99_999_999)
         starting_player = match_rng.randint(0, 1)
 
-        challenge_focus = 1 if node.challenge_modifier == "rival_focus_1" else 0
-        total_rival_hand1_focus = (
-            (wager.rival_hand1_focus if wager else 0)
-            + run.pending_next_duel_rival_focus
-            + challenge_focus
-        )
+        total_rival_hand1_focus = rival_initial_focus(run, node) + (wager.rival_hand1_focus if wager else 0)
 
         run.active_wager = wager
+        if wager and wager.wager_id in PROGRESSION_CONTRACTS:
+            run.history.append({"type": "journey_contract", "act": run.act_number,
+                                "node_id": node.node_id, "wager_id": wager.wager_id})
         run.match_seed = match_seed
         run.match_starting_player = starting_player
         run.match_p0_formation = tuple(run.build.inventory.grimoire)
@@ -1084,16 +1188,21 @@ class JourneySessionManager:
         self._persist(m)
         return self.build_payload(mode=m, include_step_events=True)
 
+    def _opponent_policy(self, mode: str, node: JourneyNode, *, calibrated: bool = True):
+        assert node.enemy is not None
+        style = node.enemy.strategy
+        level = resolve_calibrated_competence(mode, node.act, node.effective_kind) if calibrated else None
+        if level is not None:
+            return get_calibrated_opponent(level, style)
+        level = resolve_opponent_competence(mode, node.act, node.effective_kind, node.node_id) if style else None
+        return get_journey_opponent_policy(style, level)
+
     def _run_opponent_until_player_turn(self, mode: str, event_sink: Optional[List[dict]] = None) -> None:
         slot = self._slots[mode]
         assert slot.active_match is not None and slot.ai_rng is not None and slot.run is not None
         node = slot.run.current_node()
         assert node is not None and node.enemy is not None
-        competence = (
-            resolve_opponent_competence(mode, node.act, node.effective_kind, node.node_id)
-            if node.enemy.strategy is not None else None
-        )
-        pol = get_journey_opponent_policy(node.enemy.strategy, competence)
+        pol = self._opponent_policy(mode, node, calibrated=slot.run.uses_v080_rules)
         while not slot.active_match.is_finished and not slot.active_match.awaiting_next_hand:
             actor, decision = LabMatchEngine.get_decision_context(slot.active_match)
             if decision == DecisionType.REACTION:
@@ -1105,9 +1214,21 @@ class JourneySessionManager:
             if actor != 1:
                 break
             opp_view = LabMatchEngine.get_authorized_view(slot.active_match, viewer_id=1)
+            observe = getattr(self, "_analytics_decision", None)
+            if observe:
+                manifest = slot.run.match_strategic_policy
+                started = perf_counter_ns()
             learned = self._strategic_choice(slot, opp_view)
             opp_act = learned if isinstance(learned, Action) else pol.select_action(opp_view, slot.ai_rng, deterministic=False)
+            if observe:
+                fallback = self._analytics_fallback(manifest, isinstance(learned, Action))
+                observe("strategic_manifest" if manifest else "scripted", manifest, opp_act, started, fallback=fallback)
             LabMatchEngine.step(slot.active_match, 1, opp_act, event_sink=event_sink, event_viewer_id=0)
+
+    def _analytics_fallback(self, manifest: str | None, matched: bool) -> str | None:
+        if not manifest or matched:
+            return None
+        return "policy_unavailable" if not self.expedition_policy or self.expedition_policy.digest != manifest else "no_policy_action"
 
     def _strategic_choice(self, slot: _ModeSlot, view: LabAuthorizedView) -> Action | Adaptation | None:
         assert slot.run is not None and slot.ai_rng is not None
@@ -1157,7 +1278,8 @@ class JourneySessionManager:
         action = Action.from_dict(action_dict)
         sink: List[dict] = []
         slot.last_step_events = sink
-        LabMatchEngine.step(slot.active_match, 0, action, event_sink=sink, event_viewer_id=0)
+        LabMatchEngine.step(slot.active_match, 0, action, event_sink=sink, event_viewer_id=0,
+                            observe_eligible_powers=getattr(self, "_analytics_eligible_powers", None))
         self._run_opponent_until_player_turn(m, sink)
         slot.run.state_revision += 1
         self._persist(m)
@@ -1189,15 +1311,18 @@ class JourneySessionManager:
         if hand_number not in state.grimoires[1].confirmations:
             node = slot.run.current_node()
             assert node is not None and node.enemy is not None
-            competence = (
-                resolve_opponent_competence(m, node.act, node.effective_kind, node.node_id)
-                if node.enemy.strategy is not None else None
-            )
-            pol = get_journey_opponent_policy(node.enemy.strategy, competence)
+            pol = self._opponent_policy(m, node, calibrated=slot.run.uses_v080_rules)
             assert slot.ai_rng is not None
             view = LabMatchEngine.get_authorized_view(state, 1)
+            observe = getattr(self, "_analytics_decision", None)
+            if observe:
+                manifest = slot.run.match_strategic_policy
+                started = perf_counter_ns()
             learned = self._strategic_choice(slot, view)
             choice = learned.reserve(view) if isinstance(learned, Adaptation) else choose_grimoire_reserve(view, pol, slot.ai_rng)
+            if observe:
+                fallback = self._analytics_fallback(manifest, isinstance(learned, Adaptation))
+                observe("strategic_manifest" if manifest else "scripted", manifest, None, started, fallback=fallback)
             LabMatchEngine.confirm_grimoire(state, 1, hand_number, choice, sink, 0)
         LabMatchEngine.confirm_grimoire(state, 0, hand_number, reserve, sink, 0)
         slot.last_step_events = sink
@@ -1236,12 +1361,19 @@ class JourneySessionManager:
             node_kind=eff_kind,
             won=won,
             lives_remaining_after=run.lives,
+            grant_amulet_bonus=amulet_full_effect(run),
         )
         challenge_bonus = CHALLENGE_WIN_BONUS_FRAGMENTS if (won and eff_kind == NodeKind.CHALLENGE) else 0
         payout["challenge_bonus"] = challenge_bonus
         payout["total_fragments"] += challenge_bonus
 
-        wager_res = settle_wager(run.build, run.active_wager, won, clean_win=final_scores[0] > 0 and final_scores[1] == 0)
+        match = slot.active_match
+        wager_res = settle_wager(
+            run.build, run.active_wager, won,
+            clean_win=final_scores[0] > 0 and final_scores[1] == 0,
+            first_hand_win=bool(match.hand_history and match.hand_history[0].winner == 0),
+            grimoire_swap=bool(match.grimoires and any(match.grimoires[0].confirmations.values())),
+        )
 
         bounty_res = {"source": None, "net_fragments": 0, "bonus_rerolls": 0}
         if run.pending_conditional_bounty and run.lives > 0:
@@ -1342,7 +1474,10 @@ class JourneySessionManager:
                 source_node_id=node.node_id,
                 lives=run.lives,
                 max_lives=run.max_lives,
+                grant_amulet_refresh=amulet_full_effect(run),
+                policy=acquisition_policy(run, node),
             )
+            apply_reserve_offer(run, reward)
             run.reward_state = reward
             run.seen_reward_ids = list(reward.seen_offer_ids)
             run.stage = JourneyStage.REWARD
@@ -1380,6 +1515,8 @@ class JourneySessionManager:
             run.fragments_earned_total += int(res.get("fragments", 0))
         node = run.current_node()
         run.history.append({"type": "reward_claim", "node_id": node.node_id if node else "", **res})
+        if offer_id == RESERVE_ID:
+            run.history.append({"type": "adaptation_reserve", "before_duel": run.duels_played})
         run.reward_state = None
         self._finish_current_node_to_map(run, advance=run.advance_after_reward)
         run.state_revision += 1
@@ -1401,7 +1538,10 @@ class JourneySessionManager:
             node_kind=node.effective_kind if node else NodeKind.DUEL,
             lives=run.lives,
             max_lives=run.max_lives,
+            grant_amulet_refresh=amulet_full_effect(run),
+            policy=acquisition_policy(run, node),
         )
+        apply_reserve_offer(run, run.reward_state)
         run.fragments_spent_total += max(0, before_frag - run.build.fragments)
         run.seen_reward_ids = list(run.reward_state.seen_offer_ids)
         run.state_revision += 1
@@ -1459,6 +1599,7 @@ class JourneySessionManager:
             act=node.act if node else run.act_number,
             lives=run.lives,
             max_lives=run.max_lives,
+            policy=acquisition_policy(run, node),
         )
         run.rng_calls += 1
         run.fragments_spent_total += max(0, before_frag - run.build.fragments)
@@ -1487,6 +1628,7 @@ class JourneySessionManager:
             stock.rerolls_used >= stock.max_rerolls or preview_merchant_reroll(
                 run.build, stock, rng=self._next_rng(run, 350 + stock.rerolls_used, advance=False),
                 act=node.act if node else run.act_number, lives=run.lives, max_lives=run.max_lives,
+                policy=acquisition_policy(run, node),
             ) is not None
         )
         return stock.to_public_dict(run.build, precise_transmutation=run.precise_transmutation,
@@ -1548,6 +1690,7 @@ class JourneySessionManager:
         if is_chronicle and run.act_number >= run.chronicle_stages:
             raise ValueError(PlayerText("errors.chronicleComplete", "A última passagem de Crônicas já foi concluída."))
 
+        run.adopt_current_rules_at_boundary()
         run.act_number += 1
         run.build.fragments += ACT_TRAVERSAL_BONUS_FRAGMENTS
         run.fragments_earned_total += ACT_TRAVERSAL_BONUS_FRAGMENTS
@@ -1557,7 +1700,9 @@ class JourneySessionManager:
             run.act_map = build_chronicle_act_map(f"chronicle_{run.act_number}")
             run.lives = min(run.max_lives, run.lives + 1)
         else:
-            run.act_map = generate_procedural_act_map(run.seed, run.act_number, private_seed=self.isolated)
+            run.act_map = generate_procedural_act_map(
+                run.seed, run.act_number, private_seed=self.isolated, calibrated_encounters=run.uses_v080_rules,
+            )
         run.last_event_outcome = {
             "event_title": f"Travessia para o Ato {run.act_number}",
             "title": run.act_map.domain_name,
@@ -1671,6 +1816,12 @@ class JourneySessionManager:
         if self.isolated:
             act_map_public.pop("map_seed", None)
         public_nodes = act_map_public["nodes"]
+        for node, public_node in zip(run.act_map.nodes, public_nodes, strict=True):
+            policy = acquisition_policy(run, node)
+            if policy and node.kind in {NodeKind.ELITE, NodeKind.CHALLENGE, NodeKind.RELIC}:
+                public_node["acquisition_hint"] = "advancedRelics" if node.kind == NodeKind.RELIC else "advancedSpoils"
+            elif policy and policy.advanced and node.kind == NodeKind.MERCHANT:
+                public_node["acquisition_hint"] = "advancedStock"
         current_node_pub = next((n for n in public_nodes if current_node and n["node_id"] == current_node.node_id), None)
 
         match_payload = None
@@ -1725,9 +1876,13 @@ class JourneySessionManager:
                 "pending_bounty": run.pending_conditional_bounty,
                 "enemy": current_node.enemy.to_public_dict(extra_scout_count=run.extra_scout_count),
                 "available_wagers": [
-                    {**w.to_dict(), "affordable": run.build.fragments >= w.stake}
-                    for w in WAGER_CATALOG.values()
-                ],
+                    {**wager.to_dict(), "affordable": reason is None, "unavailable_reason": reason}
+                    for wager, reason in contract_options(run, current_node)
+                ] if run.stage == JourneyStage.PREP else [],
+                "services": [{**service.to_dict(), "affordable": run.build.fragments >= service.price}
+                             for service in service_options(run)],
+                "service_used": act_service(run) if run.stage == JourneyStage.PREP else None,
+                "reserve_ready": run.stage == JourneyStage.PREP and reserve_pending(run),
                 "extra_scout_count": run.extra_scout_count,
             }
 
@@ -1765,6 +1920,7 @@ class JourneySessionManager:
             },
             "prep": prep_payload,
             "active_wager": run.active_wager.to_dict() if run.active_wager else None,
+            "amulet_discount_only": not amulet_full_effect(run),
             "pending_next_duel_rival_focus": run.pending_next_duel_rival_focus,
             "pending_conditional_bounty": run.pending_conditional_bounty,
             "last_event_outcome": run.last_event_outcome,

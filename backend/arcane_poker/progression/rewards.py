@@ -18,6 +18,7 @@ from arcane_poker.progression.inventory import (
 )
 from arcane_poker.progression.models import MAX_COLLECTION_SIZE, NodeKind, RunBuildState
 from arcane_poker.progression.starter import CAPSTONE_POWERS
+from arcane_poker.progression.offer_policy import ADVANCED_ARTIFACTS, OfferPolicy
 from arcane_poker.progression.upgrades import (
     PRECISE_TRANSMUTATION_JOURNEY_SUMMARY,
     BUILD_UPGRADE_CATALOG,
@@ -146,12 +147,13 @@ def _pick_power_offer(
     node_kind: NodeKind,
     seen: set[str],
     allow_seen_fallback: bool = True,
+    policy: OfferPolicy | None = None,
 ) -> Optional[RewardOffer]:
     if len(build.inventory.collection) >= MAX_COLLECTION_SIZE:
         return None
     owned = set(build.inventory.collection)
     all_18 = list(power_ids(GRIMOIRE_CONDITION))
-    unowned = [p for p in all_18 if p not in owned]
+    unowned = [p for p in all_18 if p not in owned and (policy is None or policy.advanced or p not in CAPSTONE_POWERS)]
     if not unowned:
         return None
 
@@ -159,6 +161,9 @@ def _pick_power_offer(
     pool = fresh if fresh else (unowned if allow_seen_fallback else [])
     if not pool:
         return None
+
+    if policy and policy.prioritize_advanced:
+        pool = [power for power in pool if power in CAPSTONE_POWERS] or pool
 
     # Weight toward capstones in Elite / Act II and categories complementing owned artifacts
     owned_cats = {power_spec(p, GRIMOIRE_CONDITION).category for p in owned}
@@ -189,7 +194,7 @@ def _pick_power_offer(
         title=sp.name,
         subtitle=f"Novo Poder · {sp.category.value.capitalize()}{capstone_tag}",
         detail=sp.summary,
-        payload={"power_id": picked.value},
+        payload={"power_id": picked.value, **({"advanced": True} if policy and picked in CAPSTONE_POWERS else {})},
     )
 
 
@@ -200,6 +205,7 @@ def _pick_upgrade_offer(
     *,
     allow_seen_fallback: bool = True,
     exclude_ids: set[str] = frozenset(),
+    policy: OfferPolicy | None = None,
 ) -> Optional[RewardOffer]:
     # Priority: active 6-slot grimoire un-upgraded powers -> vault powers -> build capacity upgrades
     active_unupgraded = [
@@ -257,7 +263,10 @@ def _pick_upgrade_offer(
             pid = item  # type: ignore[assignment]
             in_active = pid in build.inventory.grimoire
             is_branching = len(get_power_upgrade_options(pid.value)) == 2
-            weights.append(2.2 if (in_active and is_branching) else (1.7 if in_active else 0.9))
+            weight = 2.2 if (in_active and is_branching) else (1.7 if in_active else 0.9)
+            if policy and policy.specialize and pid in build.inventory.grimoire[:4]:
+                weight *= 2
+            weights.append(weight)
         else:
             weights.append(1.4)
 
@@ -306,15 +315,19 @@ def _pick_artifact_offer(
     seen: set[str],
     *,
     allow_seen_fallback: bool = True,
+    policy: OfferPolicy | None = None,
 ) -> Optional[RewardOffer]:
     owned = set(build.owned_artifacts)
-    unowned = [aid for aid in ORDERED_ARTIFACT_IDS if aid not in owned]
+    unowned = [aid for aid in ORDERED_ARTIFACT_IDS if aid not in owned
+               and (policy is None or policy.advanced or aid not in ADVANCED_ARTIFACTS)]
     if not unowned:
         return None
     fresh = [aid for aid in unowned if f"artifact:{aid}" not in seen]
     pool = fresh if fresh else (unowned if allow_seen_fallback else [])
     if not pool:
         return None
+    if policy and policy.prioritize_advanced:
+        pool = [artifact for artifact in pool if artifact in ADVANCED_ARTIFACTS] or pool
     picked = rng.choice(pool)
     spec = ARTIFACT_CATALOG[picked]
     return RewardOffer(
@@ -323,7 +336,7 @@ def _pick_artifact_offer(
         title=spec.name,
         subtitle=f"Artefato Passivo · {spec.category.capitalize()}",
         detail=spec.summary,
-        payload={"artifact_id": picked},
+        payload={"artifact_id": picked, **({"advanced": True} if policy and picked in ADVANCED_ARTIFACTS else {})},
     )
 
 
@@ -367,9 +380,11 @@ def generate_post_duel_rewards(
     lives: Optional[int] = None,
     max_lives: int = 3,
     allow_seen_fallback: bool = True,
+    grant_amulet_refresh: bool = True,
+    policy: OfferPolicy | None = None,
 ) -> RewardScreenState:
     """Generate 4 curated multi-axis post-duel reward choices."""
-    if not free_reroll_granted and "amuleto_do_mercador" in build.equipped_artifacts:
+    if grant_amulet_refresh and not free_reroll_granted and "amuleto_do_mercador" in build.equipped_artifacts:
         build.free_rerolls += 1
         free_reroll_granted = True
 
@@ -377,23 +392,23 @@ def generate_post_duel_rewards(
     offers: List[RewardOffer] = []
 
     p_offer = _pick_power_offer(
-        build, rng, act=act, node_kind=node_kind, seen=seen, allow_seen_fallback=allow_seen_fallback
+        build, rng, act=act, node_kind=node_kind, seen=seen, allow_seen_fallback=allow_seen_fallback, policy=policy
     )
     if p_offer is not None:
         offers.append(p_offer)
 
-    u_offer = _pick_upgrade_offer(build, rng, seen, allow_seen_fallback=allow_seen_fallback)
+    u_offer = _pick_upgrade_offer(build, rng, seen, allow_seen_fallback=allow_seen_fallback, policy=policy)
     if u_offer is not None:
         offers.append(u_offer)
     if len(offers) < 2:
         u_extra = _pick_upgrade_offer(
             build, rng, seen, allow_seen_fallback=allow_seen_fallback,
-            exclude_ids={o.offer_id for o in offers},
+            exclude_ids={o.offer_id for o in offers}, policy=policy,
         )
         if u_extra is not None:
             offers.append(u_extra)
 
-    a_offer = _pick_artifact_offer(build, rng, seen, allow_seen_fallback=allow_seen_fallback)
+    a_offer = _pick_artifact_offer(build, rng, seen, allow_seen_fallback=allow_seen_fallback, policy=policy)
     if a_offer is not None:
         offers.append(a_offer)
 
@@ -418,6 +433,8 @@ def reroll_reward_offers(
     node_kind: NodeKind,
     lives: Optional[int] = None,
     max_lives: int = 3,
+    grant_amulet_refresh: bool = True,
+    policy: OfferPolicy | None = None,
 ) -> RewardScreenState:
     """Reroll non-cache offers with bounded cap (2), free-reroll consumption, and unseen pool guard."""
     if reward_state.rerolls_used >= reward_state.max_rerolls:
@@ -431,19 +448,27 @@ def reroll_reward_offers(
 
     # Probe unseen offers strictly before charging cost so exhausted pools remain atomic
     seen_before = list(dict.fromkeys([*reward_state.seen_offer_ids, *(o.offer_id for o in reward_state.offers if o.axis != "cache")]))
-    probe = generate_post_duel_rewards(
-        build,
-        rng=rng,
-        act=act,
-        node_kind=node_kind,
-        is_recovery=reward_state.is_recovery,
-        seen_offer_ids=seen_before,
-        source_node_id=reward_state.source_node_id,
-        free_reroll_granted=reward_state.free_reroll_granted,
-        lives=lives,
-        max_lives=max_lives,
-        allow_seen_fallback=False,
-    )
+    if policy is not None and node_kind == NodeKind.RELIC:
+        probe = generate_relic_node_rewards(
+            build, rng=rng, seen_offer_ids=seen_before, source_node_id=reward_state.source_node_id,
+            policy=policy, allow_seen_fallback=False,
+        )
+    else:
+        probe = generate_post_duel_rewards(
+            build,
+            rng=rng,
+            act=act,
+            node_kind=node_kind,
+            is_recovery=reward_state.is_recovery,
+            seen_offer_ids=seen_before,
+            source_node_id=reward_state.source_node_id,
+            free_reroll_granted=reward_state.free_reroll_granted,
+            lives=lives,
+            max_lives=max_lives,
+            allow_seen_fallback=False,
+            grant_amulet_refresh=grant_amulet_refresh,
+            policy=policy,
+        )
     fresh_non_cache = [o for o in probe.offers if o.axis != "cache"]
     if not fresh_non_cache:
         raise ValueError(PlayerText("errors.noDifferentRewards", "Não há novas recompensas inéditas disponíveis para reroll."))
@@ -546,16 +571,21 @@ def generate_relic_node_rewards(
     rng: random.Random,
     seen_offer_ids: Sequence[str] = (),
     source_node_id: str = "",
+    policy: OfferPolicy | None = None,
+    allow_seen_fallback: bool = True,
 ) -> RewardScreenState:
     """Generate dedicated Relic Chamber reward offers (up to 3 distinct passive artifacts)."""
     seen = set(seen_offer_ids)
     owned = set(build.owned_artifacts)
-    unowned = [aid for aid in ORDERED_ARTIFACT_IDS if aid not in owned]
+    unowned = [aid for aid in ORDERED_ARTIFACT_IDS if aid not in owned
+               and (policy is None or policy.advanced or aid not in ADVANCED_ARTIFACTS)]
     fresh = [aid for aid in unowned if f"artifact:{aid}" not in seen]
-    pool = fresh if len(fresh) >= 2 else unowned
+    pool = fresh if len(fresh) >= 2 or not allow_seen_fallback else unowned
     rng.shuffle(pool)
 
     offers: List[RewardOffer] = []
+    if policy and policy.prioritize_advanced:
+        pool.sort(key=lambda aid: aid not in ADVANCED_ARTIFACTS)
     for aid in pool[:3]:
         spec = ARTIFACT_CATALOG[aid]
         offers.append(
@@ -565,13 +595,14 @@ def generate_relic_node_rewards(
                 title=spec.name,
                 subtitle=f"Relíquia Passiva · {spec.category.capitalize()}",
                 detail=spec.summary,
-                payload={"artifact_id": aid},
+                payload={"artifact_id": aid, **({"advanced": True} if policy and aid in ADVANCED_ARTIFACTS else {})},
             )
         )
 
     if len(offers) < 2:
         for bid in ORDERED_BUILD_UPGRADE_IDS:
-            if bid not in build.build_upgrades and len(offers) < 3:
+            if (bid not in build.build_upgrades and len(offers) < 3
+                    and (allow_seen_fallback or f"upgrade_build:{bid}" not in seen)):
                 bspec = BUILD_UPGRADE_CATALOG[bid]
                 offers.append(
                     RewardOffer(
